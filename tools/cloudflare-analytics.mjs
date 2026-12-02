@@ -233,30 +233,44 @@ function printTable(rows) {
   }
 }
 
+async function verifyToken(token, account) {
+  try {
+    return await request(`${API}/user/tokens/verify`, token);
+  } catch (error) {
+    if (!account) throw error;
+    return request(`${API}/accounts/${account}/tokens/verify`, token);
+  }
+}
+
+/** null when the token cannot read site settings; an empty array is a real "none". */
 async function listRumSites(token, account) {
   try {
     const body = await request(`${API}/accounts/${account}/rum/site_info/list?per_page=50`, token);
     return (body && body.result) || [];
   } catch {
-    return [];
+    return null;
   }
 }
 
 async function runCheck(token, account) {
-  const verify = await request(`${API}/user/tokens/verify`, token);
-  console.log(`Token: ${(verify && verify.result && verify.result.status) || "unknown"}`);
   if (!account) {
     console.error("Set CLOUDFLARE_ACCOUNT_ID: an account-scoped token cannot list accounts.");
     return false;
   }
+  const verify = await verifyToken(token, account);
+  console.log(`Token: ${(verify && verify.result && verify.result.status) || "unknown"}`);
   const sites = await listRumSites(token, account);
+  if (sites === null) {
+    console.log("Web Analytics sites: not readable with this token (needs Account Settings Read); registration was not checked.");
+    return true;
+  }
   console.log(`Web Analytics sites: ${sites.length}`);
   for (const site of sites) {
     const host = String((site.rules && site.rules[0] && site.rules[0].host) || site.host || "").replace(/[()$^]/g, "");
     console.log(`  host=${host || "unknown"} site_tag=${site.site_tag || "unknown"}`);
   }
   if (!sites.some(site => JSON.stringify(site).includes("contenttrackerdashboard"))) {
-    console.log("  This site is not registered yet: Cloudflare dashboard -> Speed -> Web Analytics -> Add a site.");
+    console.log("  This site is not registered yet: enable Web Analytics on the Pages project (Metrics -> Web Analytics).");
   }
   return true;
 }
