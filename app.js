@@ -2781,12 +2781,52 @@ function syncDataURL() {
   try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + '#data'); } catch (e) {}
 }
 
+// The Data page is the one view whose contents are the dataset, so it carries
+// an ItemList of the rows it is showing. Only the first 50 are named (a list of
+// 380 would bloat every render and say nothing a search engine cannot already
+// read from the table); numberOfItems reports the full filtered count. The
+// block lives inside #app, so the next navigateTo() removes it with the page.
+function updateDataItemList(rows) {
+  const host = document.getElementById('app');
+  if (!host) return;
+  const existing = document.getElementById('data-itemlist');
+  if (!rows.length) {
+    if (existing) existing.remove();
+    return;
+  }
+  let node = existing;
+  if (!node) {
+    node = document.createElement('script');
+    node.type = 'application/ld+json';
+    node.id = 'data-itemlist';
+    host.appendChild(node);
+  }
+  const itemListElement = rows.slice(0, 50).map((row, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: row.type && row.type.toLowerCase() === 'movie'
+      ? row.name
+      : row.name + ' S' + (row.season || '1'),
+    url: 'https://contenttrackerdashboard.pages.dev/#data'
+  }));
+  node.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Content Tracker watchlist',
+    description: 'The titles and seasons currently shown in the Content Tracker watchlist table.',
+    numberOfItems: rows.length,
+    itemListOrder: 'https://schema.org/ItemListOrderDescending',
+    itemListElement
+  });
+}
+
 function updateDataTable() {
   // Sort by the active column (default: newest watch date first); empty values
   // always drop to the bottom.
   const d = filterData(rawData, datFilters).slice().sort(compareData);
   dataFiltered = d;
   syncDataURL();
+  updateDataItemList(d);
 
   const shows  = d.filter(r => r.type && (r.type.includes('Show') || r.type.includes('Series'))).length;
   const movies = d.filter(r => r.type && r.type.toLowerCase() === 'movie').length;

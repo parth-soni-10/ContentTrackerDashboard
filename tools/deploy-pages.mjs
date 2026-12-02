@@ -17,8 +17,10 @@
  *             and bundles it itself; copying it into the assets would publish
  *             the router source at /functions/.
  */
+import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
@@ -73,6 +75,18 @@ const copyTree = (from, to, relBase = '') => {
     else if (entry.isFile() || entry.isSymbolicLink()) copyFileSync(source, target);
   }
 };
+
+// Refresh the per-page Last-Modified stamps from git before Pages compiles
+// functions/. A build without git keeps the committed stamps; a failed run must
+// not fail the deploy, because the stamps are metadata, not content.
+try {
+  execFileSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), 'build-meta.mjs')], {
+    cwd: assets,
+    stdio: 'inherit',
+  });
+} catch (error) {
+  console.warn(`build-meta skipped: ${error.message}`);
+}
 
 rmSync(out, { recursive: true, force: true });
 copyTree(assets, out);

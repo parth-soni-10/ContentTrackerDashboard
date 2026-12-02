@@ -12,6 +12,11 @@
   <title>Content Tracker - media watchlist &amp; analytics dashboard</title>
   <meta name="description" content="Content Tracker is a personal media watchlist and analytics dashboard: films and series tracked by genre, platform, screentime and watch date, with year-over-year viewing trends.">
   <link rel="canonical" href="https://contenttrackerdashboard.pages.dev/">
+  <!-- The two image hosts the cards, the Data table and the calendar paint
+       posters from. Preconnect starts DNS + TLS before a poster is needed;
+       the router sends the same hint as a Link header for cached navigations. -->
+  <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+  <link rel="preconnect" href="https://static.tvmaze.com" crossorigin>
   <!-- The same page as text, at a stable URL and through Accept negotiation.
        Both relations are from the llms.txt proposal: `alternate` names the
        Markdown representation, `describedby` names the map of the whole site. -->
@@ -100,6 +105,13 @@
         "description": "A personal media watchlist and analytics dashboard.",
         "inLanguage": "en",
         "publisher": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://contenttrackerdashboard.pages.dev/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://contenttrackerdashboard.pages.dev/" }
+        ]
       },
       {
         "@type": "SoftwareApplication",
@@ -281,7 +293,8 @@
       <h2>Reading this site as an agent</h2>
       <p>Every page has a Markdown representation. Send <code>Accept: text/markdown</code> to this URL and the response is Markdown with <code>Content-Type: text/markdown</code> and <code>Vary: Accept</code>; the static copies are at <a href="/index.md">/index.md</a>, <a href="/about.md">/about.md</a>, <a href="/contact.md">/contact.md</a> and <a href="/privacy.md">/privacy.md</a>. <a href="/llms.txt">llms.txt</a> explains when this site is worth using and how to read the public watchlist JSON; the <a href="/sitemap.xml">sitemap</a> lists every page; and the JSON-LD in this page's head describes the site, its author and the application.</p>
 
-      <h2>About, contact and privacy</h2>
+      <h2>Help, press, about and privacy</h2>
+      <p>The <a href="/help">help page</a> answers the questions the numbers raise - how hours are calculated, why a show appears once per season, and why a release can be missing from the calendar. The <a href="/press">press page</a> carries key figures, a reusable chart, a citation snippet and the reuse terms.</p>
       <p>Content Tracker is built and maintained by <a href="/about">Parth Shirish Soni</a>, a data analyst in Dublin. The <a href="/contact">contact page</a> explains how to report a correction or an accessibility problem, and the <a href="/privacy">privacy page</a> lists exactly what the site stores - including the local storage keys it uses and the third parties it fetches media metadata from.</p>
     </div>
     <aside>

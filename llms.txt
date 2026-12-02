@@ -31,6 +31,8 @@ How an agent should call it:
 - [Homepage as Markdown](https://contenttrackerdashboard.pages.dev/index.md): the same content without the application shell.
 - [About](https://contenttrackerdashboard.pages.dev/about): why the site exists, what it tracks, how it is built, and who maintains it.
 - [Contact](https://contenttrackerdashboard.pages.dev/contact): how to report a data correction, an accessibility problem, a broken link or a security issue, and what to include.
+- [Help & FAQ](https://contenttrackerdashboard.pages.dev/help): how hours are calculated, why a show appears once per season, why a title or release can be missing, which services the calendar covers, and what the ratings mean. The HTML page carries FAQPage structured data.
+- [Press & citation](https://contenttrackerdashboard.pages.dev/press): key figures with their date, a reusable share-of-hours chart, a citation snippet, media assets and the reuse terms.
 - [Privacy](https://contenttrackerdashboard.pages.dev/privacy): the local storage keys the page uses, the data stored in D1, the admin cookie, rate limiting and the third parties that supply metadata.
 - [Current Year](https://contenttrackerdashboard.pages.dev/#current): this year's titles and hours, split by show and film, with platform, genre and monthly viewing charts.
 - [All Time](https://contenttrackerdashboard.pages.dev/#alltime): complete history across every year, filterable by year, platform, genre and type.
@@ -45,9 +47,12 @@ How an agent should call it:
 
 - [Watchlist JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist): a JSON array of every entry. Fields are `_row` (entry id), `Name`, `Season`, `Type`, `Details/Genre`, `Platform`, `Episode Count`, `Screentime`, `Watch Date`, `Month` and `Year`.
 - [Suggestions JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist?sheet=Suggestions): titles visitors have suggested, stored separately from the watchlist.
+- [Release RSS](https://contenttrackerdashboard.pages.dev/feed.xml): the next 60 days of film and episode releases as RSS 2.0.
+- [Release JSON Feed](https://contenttrackerdashboard.pages.dev/calendar-feed.json): the same releases as JSON Feed 1.1, with platform, release date and rating per item.
+- [Release calendar (.ics)](https://contenttrackerdashboard.pages.dev/calendar.ics): the same releases as iCalendar, subscribable in Google Calendar, Apple Calendar or Outlook. Each service has its own feed, for example https://contenttrackerdashboard.pages.dev/calendar/netflix.ics; the slugs are netflix, prime-video, disney-plus, hbo-max, hulu, apple-tv-plus, paramount-plus, peacock, jiohotstar, sonyliv, zee5, cbs and other.
 - [Release calendar JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies): films and TV episodes releasing on the tracked platforms in a window. `from` defaults to today, `to` to 61 days later, and `region` to `US`. Add `include=episodes` for TV episodes, `include=search&title=...` for by-name lookup.
 - [Watchlist with goal](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist?goal=1): includes the yearly watch goal.
-- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): every indexable page.
+- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): every indexable page and feed, each with a `<lastmod>` taken from the page's own last commit.
 - [Robots](https://contenttrackerdashboard.pages.dev/robots.txt): everything published is crawlable.
 - [Agent guide](https://contenttrackerdashboard.pages.dev/llms.txt): this file.
 
@@ -58,7 +63,8 @@ How an agent should call it:
 - A future-dated row is a planned watch. It appears in the table and calendar but not in "recently watched" figures.
 - Year-over-year figures compare the same months on both sides, and leave out a month that is still running.
 - The release calendar only covers the streaming platforms the watchlist itself uses; a service outside that list is deliberately excluded.
-- The homepage HTML carries JSON-LD for the site, its author and the application. The Organization has a contact point and a locality, not a street address.
+- The homepage HTML carries JSON-LD for the site, its author and the application, plus a BreadcrumbList. The Organization has a contact point and a locality, not a street address. The written pages carry their own BreadcrumbList, the Help page carries FAQPage, and the Data view injects an ItemList of the rows it is showing.
+- HTML and Markdown responses carry a strong `ETag` and a `Last-Modified` date; send `If-None-Match` back to receive a bodyless 304. The date is the last commit that touched the page, not the deploy time.
 - An unknown path returns HTTP 404, and with `Accept: text/markdown` its body is Markdown that links the sitemap and this file.
 
 ## Page state

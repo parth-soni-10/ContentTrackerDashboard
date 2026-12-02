@@ -61,6 +61,8 @@ import {
   notAcceptableBody,
   notFoundMarkdown,
 } from "./_documents.js";
+import { BUILD } from "./_build-meta.js";
+import { PLATFORM_SLUGS } from "./_feeds.js";
 
 const ROUTES = {
   "/.netlify/functions/watchlist": watchlistModule,
@@ -74,18 +76,24 @@ const ROUTES = {
   "/.netlify/functions/calendar": calendarModule,
 };
 
-// Feed paths
+// Release feeds: one representation each, all fed by the calendar handler.
 const FEED_PATHS = new Set(["/feed.xml", "/calendar-feed.json"]);
-// Calendar .ics paths
 const CALENDAR_PATH = "/calendar.ics";
-const OFFICES_CALENDAR_PATH = "/calendar/offices.ics";
-// Legacy redirects
+const PLATFORM_CALENDAR_PATH = /^\/calendar\/([a-z0-9-]+)\.ics$/;
+
+// Legacy addresses the page or a link may still use. A fragment is part of a
+// URL, never a request, so these point at the real path the router serves and
+// let the app's own hash routing take over after the navigation.
 const LEGACY_REDIRECTS = new Map([
   ["/readme", "/"],
   ["/readme/", "/"],
   ["/current-year", "/#current"],
   ["/all-time", "/#alltime"],
   ["/watchlist", "/#data"],
+  ["/faq", "/help"],
+  ["/faq/", "/help"],
+  ["/media-kit", "/press"],
+  ["/media-kit/", "/press"],
 ]);
 
 /** Hand this request's bindings to the code that expects Netlify's shape. */
@@ -146,6 +154,8 @@ const jsonError = (status, message) =>
  * links the sitemap and llms.txt for recovery.
  */
 const MARKDOWN_TYPE = "text/markdown; charset=utf-8";
+const HTML_TYPE = "text/html; charset=utf-8";
+const SITE_ORIGIN = "https://contenttrackerdashboard.pages.dev";
 
 /** Append Accept to a response's Vary, without dropping what is already there. */
 function addVary(headers) {
@@ -154,27 +164,99 @@ function addVary(headers) {
   else if (!/(^|,)\s*accept\s*(,|$)/i.test(current)) headers.set("Vary", current + ", Accept");
 }
 
-/** A Markdown response: the negotiated representation and its .md alias share it. */
-function markdownResponse(request, body, status, extraHeaders = {}) {
-  const headers = new Headers({
-    "Content-Type": MARKDOWN_TYPE,
-    "Cache-Control": "public, max-age=0, must-revalidate",
-    "X-Content-Type-Options": "nosniff",
-    ...extraHeaders,
-  });
-  addVary(headers);
-  const payload = request.method === "HEAD" ? null : body;
-  return new Response(payload, { status, headers });
+/** The date this page's source last changed, as an HTTP date. */
+function lastModifiedFor(canonical) {
+  const stamp = (canonical && BUILD.pages[canonical]) || BUILD.builtAt;
+  const date = new Date(stamp);
+  return Number.isNaN(date.getTime()) ? "" : date.toUTCString();
 }
 
-/** Fetch one asset by path, keeping this request's method and headers. */
+/**
+ * A strong ETag for the exact bytes being served.
+ *
+ * The hash is taken over the body this function is about to send, not over the
+ * asset on disk, because negotiation and the Link header make two different
+ * responses for the same URL. A client that sends the tag back gets 304 from
+ * the same bytes it already has.
+ */
+async function etagFor(body) {
+  const bytes = new TextEncoder().encode(body);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  return `"${hex.slice(0, 32)}"`;
+}
+
+/** Whether this request already has the representation described by the headers. */
+function isNotModified(request, headers) {
+  const ifNoneMatch = request.headers.get("if-none-match");
+  if (ifNoneMatch) {
+    const current = headers.get("ETag");
+    return ifNoneMatch.split(",").some(tag => {
+      const value = tag.trim();
+      return value === "*" || value === current || value === `W/${current}`;
+    });
+  }
+  // If-Modified-Since is only consulted when If-None-Match is absent (RFC 9110
+  // §13.1.3). HTTP dates have second resolution, so compare at that resolution.
+  const ifModifiedSince = request.headers.get("if-modified-since");
+  const lastModified = headers.get("Last-Modified");
+  if (!ifModifiedSince || !lastModified) return false;
+  const since = Date.parse(ifModifiedSince);
+  const modified = Date.parse(lastModified);
+  return (
+    Number.isFinite(since) &&
+    Number.isFinite(modified) &&
+    Math.floor(modified / 1000) <= Math.floor(since / 1000)
+  );
+}
+
+function notModifiedResponse(headers) {
+  const next = new Headers(headers);
+  // A 304 carries no body; these describe the representation that was matched.
+  next.delete("Content-Length");
+  return new Response(null, { status: 304, headers: next });
+}
+
+/**
+ * The Link header for an HTML document: its Markdown alternate, the llms.txt
+ * that describes it, and the two image hosts the app paints posters from.
+ * Preconnect as a header reaches the browser before it parses `<link>` tags, and
+ * the in-document tags in index.html cover the case where this function is not
+ * in front of a cached copy.
+ */
+function documentLinks(canonical) {
+  return [
+    documentLinkHeader(canonical),
+    `<https://image.tmdb.org>; rel=preconnect`,
+    `<https://static.tvmaze.com>; rel=preconnect`,
+  ].join(", ");
+}
+
+/** A body this function produced, with the cache validators every page needs. */
+async function documentResponse(request, body, {
+  status = 200,
+  type = HTML_TYPE,
+  canonical = null,
+  seed = {},
+  extra = {},
+} = {}) {
+  const headers = new Headers(seed);
+  headers.set("Content-Type", type);
+  headers.set("Last-Modified", lastModifiedFor(canonical));
+  headers.set("ETag", await etagFor(body));
+  for (const [name, value] of Object.entries(extra)) headers.set(name, value);
+  addVary(headers);
+  if (isNotModified(request, headers)) return notModifiedResponse(headers);
+  return new Response(request.method === "HEAD" ? null : body, { status, headers });
+}
+
+/** Fetch one asset as a GET, keeping this request's headers for the lookup. */
 function assetAt(request, env, pathname) {
-  // Built from method + headers rather than the whole Request: a navigation
-  // request's mode is not a valid RequestInit, and this lookup only needs to
-  // name an asset on the same origin.
+  // Always GET: a HEAD lookup would give this function an empty body, and then
+  // its ETag could not describe the representation a GET returns.
   return env.ASSETS.fetch(
     new Request(new URL(pathname, request.url), {
-      method: request.method,
+      method: "GET",
       headers: request.headers,
       // Pages canonicalises /about.html to /about and /index.html to / with a
       // 308. The lookup wants the asset, so it follows that hop internally
@@ -182,18 +264,6 @@ function assetAt(request, env, pathname) {
       redirect: "follow",
     })
   );
-}
-
-/** Add the negotiation headers to an HTML response without touching its body. */
-function withDocumentHeaders(response, alternatePath) {
-  const headers = new Headers(response.headers);
-  addVary(headers);
-  if (alternatePath) headers.set("Link", documentLinkHeader(alternatePath));
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
 }
 
 async function serveDocument(request, env, url) {
@@ -208,8 +278,14 @@ async function serveDocument(request, env, url) {
 
   // A Markdown address is always Markdown; an unknown one is a 404 in Markdown.
   if (markdown && (mdAddress || choice === "markdown")) {
-    return markdownResponse(request, markdown, 200, {
-      Link: `</llms.txt>; rel="describedby"`,
+    return documentResponse(request, markdown, {
+      type: MARKDOWN_TYPE,
+      canonical,
+      seed: {
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        "X-Content-Type-Options": "nosniff",
+      },
+      extra: { Link: `</llms.txt>; rel="describedby"` },
     });
   }
 
@@ -228,19 +304,44 @@ async function serveDocument(request, env, url) {
 
   const response = await assetAt(request, env, htmlAsset || pathname);
 
+  // An asset that is not a document is passed through untouched. Reading its
+  // body first and returning the same Response would hand back a disturbed
+  // stream, which the runtime reports as a 500 - that is how sitemap.xml,
+  // llms.txt and the IndexNow key briefly stopped being served.
+  if (!htmlAsset && response.status !== 404) return response;
+
+  const body = await response.text();
+
   if (response.status === 404) {
     if (mdAddress || choice === "markdown") {
-      return markdownResponse(request, notFoundMarkdown(pathname), 404, {
-        Link: `</llms.txt>; rel="describedby"`,
+      return documentResponse(request, notFoundMarkdown(pathname), {
+        status: 404,
+        type: MARKDOWN_TYPE,
+        canonical,
+        seed: {
+          "Cache-Control": "public, max-age=0, must-revalidate",
+          "X-Content-Type-Options": "nosniff",
+        },
+        extra: { Link: `</llms.txt>; rel="describedby"` },
       });
     }
-    return withDocumentHeaders(response, null);
+    return documentResponse(request, body, {
+      status: 404,
+      seed: response.headers,
+      extra: { "X-Robots-Tag": "noindex" },
+    });
   }
 
   // Only the pages this module knows about get the alternate/describedby links;
   // every other asset (CSS, JS, images, robots.txt) is served untouched.
   if (!htmlAsset) return response;
-  return withDocumentHeaders(response, canonical);
+
+  const headers = new Headers(response.headers);
+  return documentResponse(request, body, {
+    canonical,
+    seed: headers,
+    extra: { Link: documentLinks(canonical) },
+  });
 }
 
 export default {
@@ -253,24 +354,30 @@ export default {
       const target = LEGACY_REDIRECTS.get(pathname);
       return new Response(null, {
         status: 301,
-        headers: { Location: target },
+        headers: { Location: target, "Cache-Control": "public, max-age=86400" },
       });
     }
 
-    // Feed endpoints
-    if (FEED_PATHS.has(pathname) && (request.method === "GET" || request.method === "HEAD")) {
-      const { calendarFeedResponse } = await import("./calendar-feed.js");
-      return calendarFeedResponse(env, request, pathname);
-    }
-
-    // Calendar .ics endpoints
-    if (pathname === CALENDAR_PATH && (request.method === "GET" || request.method === "HEAD")) {
-      const { calendarResponse } = await import("./calendar-ics.js");
-      return calendarResponse(new Date(), request.method === "HEAD");
-    }
-    if (pathname === OFFICES_CALENDAR_PATH && (request.method === "GET" || request.method === "HEAD")) {
-      const { officesCalendarResponse } = await import("./calendar-ics.js");
-      return officesCalendarResponse(env, request);
+    // Feeds and the calendar answer from the same handler the page uses, so
+    // their bindings have to be in place before the handler runs.
+    const head = request.method === "HEAD";
+    if (request.method === "GET" || head) {
+      if (FEED_PATHS.has(pathname)) {
+        wireBindings(env);
+        const { calendarFeedResponse } = await import("./calendar-feed.js");
+        return calendarFeedResponse(env, request, pathname);
+      }
+      if (pathname === CALENDAR_PATH) {
+        wireBindings(env);
+        const { calendarResponse } = await import("./calendar-ics.js");
+        return calendarResponse(env, { head });
+      }
+      const platform = PLATFORM_CALENDAR_PATH.exec(pathname);
+      if (platform && PLATFORM_SLUGS.includes(platform[1])) {
+        wireBindings(env);
+        const { calendarResponse } = await import("./calendar-ics.js");
+        return calendarResponse(env, { platform: platform[1], head });
+      }
     }
 
     const mod = ROUTES[pathname];
@@ -290,3 +397,5 @@ export default {
     }
   },
 };
+
+export { SITE_ORIGIN };

@@ -45,6 +45,27 @@
 .doc-lead { font-size: 15px !important; color: var(--text) !important; }
 .doc-meta { font-size: 12.5px; color: var(--text-soft); margin-top: 14px; }
 
+/* ── PRESS PAGE ───────────────────────────────────────────────────────────
+   Four figures, one static SVG chart and its fallback table. The chart uses
+   presentation attributes only: an inline style attribute would be dropped by
+   style-src 'self'. */
+.press-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 10px; }
+.press-stat { border: 1px solid var(--border); border-radius: 10px; padding: 14px 12px; background: var(--surface-soft); display: grid; gap: 4px; }
+.press-stat strong { font-family: var(--serif); font-size: 26px; font-weight: 600; color: var(--green); line-height: 1; }
+.press-stat span { font-size: 12px; line-height: 1.45; color: var(--text-soft); }
+.press-figure { margin: 14px 0 10px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); }
+.press-figure figcaption { margin-top: 8px; }
+.press-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+.press-table th, .press-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.press-table th { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-soft); }
+.press-table td:last-child, .press-table th:last-child { text-align: right; }
+.press-cite { margin: 12px 0 10px; padding: 14px 16px; border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 8px; background: var(--surface-soft); overflow-x: auto; }
+.press-cite code { background: none; border: 0; padding: 0; font-size: 12.5px; line-height: 1.7; white-space: pre; }
+
+@media (max-width: 900px) {
+  .press-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* The error page has no header band and no nav: one card, centred. */
 .doc-error { min-height: calc(100dvh - var(--nav-h)); display: grid; place-items: center; padding: 32px 20px 56px; }
 .doc-error .doc-card { max-width: 560px; text-align: center; }

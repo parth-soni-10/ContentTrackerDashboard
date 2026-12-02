@@ -8,6 +8,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "build:meta": "node tools/build-meta.mjs",
+    "seo:indexnow": "node tools/indexnow.mjs",
+    "perf:field": "node tools/cloudflare-analytics.mjs"
   }
 }

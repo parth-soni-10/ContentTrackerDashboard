@@ -1,56 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The dashboard and the pages an agent or a reader checks before
-     trusting the site. No <lastmod>: nothing in the repo records a build date,
-     and a guessed one is worse than an absent one. -->
+<!-- The dashboard, the written pages and the feeds an agent or a reader checks
+     before trusting the site. `<lastmod>` is the last commit that touched the
+     page's source, produced by `node tools/build-meta.mjs`; it is not the build
+     clock, because telling a crawler that unchanged HTML changed is worse than
+     saying nothing. /#admin is deliberately absent: it is a password-gated
+     write surface, not a page to index. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/about</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/contact</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/privacy</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/#current</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/#alltime</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/#data</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/#timeline</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/#calendar</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/#suggestions</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/#submit</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/#admin</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/llms.txt</loc>
-  </url>
-  <url>
-    <loc>https://contenttrackerdashboard.pages.dev/robots.txt</loc>
-  </url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/about</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/help</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/press</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/contact</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/privacy</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/#current</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/#alltime</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/#data</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/#timeline</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/#calendar</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/#suggestions</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/#submit</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/feed.xml</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar-feed.json</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar.ics</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/llms.txt</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/robots.txt</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>
-
-

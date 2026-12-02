@@ -44,6 +44,12 @@
   Referrer-Policy: strict-origin-when-cross-origin
   # Nothing here uses a device API.
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=()
+  # The two hosts posters are painted from. The HTML pages also carry these as
+  # <link rel="preconnect"> tags and the router sends the same hint on a
+  # document response; this block covers every other HTML response (an asset
+  # page served without passing the router). Preconnect is a hint only - a
+  # browser that already has the connection ignores it.
+  Link: <https://image.tmdb.org>; rel=preconnect, <https://static.tvmaze.com>; rel=preconnect
 
 # Homepage only: a browser revalidates a cached copy before using it, while
 # the edge may serve its minute-old copy without a round trip.

@@ -1,0 +1,440 @@
+// The indexing surface: feeds, conditional responses, structured data and the
+// files a crawler reads. The router is driven directly with a stubbed asset
+// layer and a stubbed calendar handler, so nothing here needs a network, a
+// database or a browser.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import router from "../functions/_router.js";
+import calendarModule from "../netlify/functions/calendar.js";
+import { buildICS, escapeICSText } from "../functions/calendar-ics.js";
+import { buildRSS, buildJSONFeed } from "../functions/calendar-feed.js";
+import { SITE_URL } from "../functions/_documents.js";
+import { gateFailures, metricStatus } from "../tools/cloudflare-analytics.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = name => readFile(join(root, name), "utf8");
+
+const PAGES = {
+  "/index.html": "index.html",
+  "/about.html": "about.html",
+  "/contact.html": "contact.html",
+  "/privacy.html": "privacy.html",
+  "/help.html": "help.html",
+  "/press.html": "press.html",
+  "/404.html": "404.html",
+};
+
+async function harness() {
+  const files = {};
+  for (const [pathname, name] of Object.entries(PAGES)) {
+    files[pathname] = { body: await read(name), type: "text/html; charset=utf-8" };
+  }
+  files["/styles.css"] = { body: await read("styles.css"), type: "text/css; charset=utf-8" };
+  files["/llms.txt"] = { body: await read("llms.txt"), type: "text/plain; charset=utf-8" };
+  return {
+    ASSETS: {
+      async fetch(request) {
+        const { pathname } = new URL(request.url);
+        const file = files[pathname];
+        if (!file) {
+          return new Response(files["/404.html"].body, {
+            status: 404,
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+          });
+        }
+        return new Response(file.body, { status: 200, headers: { "Content-Type": file.type } });
+      },
+    },
+  };
+}
+
+const env = await harness();
+const get = (path, headers = {}) =>
+  router.fetch(new Request(SITE_URL + path, { headers }), env);
+
+function percentDecode(text) {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)));
+}
+
+function visibleText(html) {
+  const body = html.replace(/<head[\s\S]*?<\/head>/gi, " ");
+  const withoutCode = body.replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, " ");
+  return percentDecode(withoutCode.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+}
+
+function headings(html) {
+  return [...html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)].map(match => ({
+    level: Number(match[1]),
+    text: percentDecode(match[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim(),
+  }));
+}
+
+function jsonLd(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)]
+    .flatMap(match => {
+      const parsed = JSON.parse(match[1]);
+      return parsed["@graph"] || [parsed];
+    });
+}
+
+/* ── CONDITIONAL RESPONSES ───────────────────────────────────────────────── */
+
+test("an HTML page carries a strong ETag and a Last-Modified date", async () => {
+  const response = await get("/");
+  assert.equal(response.status, 200);
+  const etag = response.headers.get("etag") || "";
+  assert.match(etag, /^"[a-f0-9]{32}"$/, `ETag is ${etag}`);
+  const lastModified = response.headers.get("last-modified") || "";
+  assert.ok(!Number.isNaN(Date.parse(lastModified)), `Last-Modified is ${lastModified}`);
+});
+
+test("If-None-Match gets a bodyless 304 with the same validators", async () => {
+  const first = await get("/about");
+  const etag = first.headers.get("etag");
+  const lastModified = first.headers.get("last-modified");
+  const second = await get("/about", { "If-None-Match": etag });
+  assert.equal(second.status, 304);
+  assert.equal(second.headers.get("etag"), etag);
+  assert.equal(second.headers.get("last-modified"), lastModified);
+  assert.equal(await second.text(), "");
+});
+
+test("If-Modified-Since is honoured when no ETag is sent", async () => {
+  const first = await get("/help");
+  const second = await get("/help", { "If-Modified-Since": first.headers.get("last-modified") });
+  assert.equal(second.status, 304);
+});
+
+test("a HEAD request carries the same ETag as the GET it describes", async () => {
+  const getResponse = await get("/");
+  const headResponse = await router.fetch(
+    new Request(SITE_URL + "/", { method: "HEAD", headers: { Accept: "text/html" } }),
+    env,
+  );
+  assert.equal(headResponse.status, 200);
+  assert.equal(headResponse.headers.get("etag"), getResponse.headers.get("etag"));
+  assert.equal(await headResponse.text(), "");
+});
+
+test("Markdown has its own ETag, distinct from the HTML", async () => {
+  const html = await get("/help", { Accept: "text/html" });
+  const markdown = await get("/help", { Accept: "text/markdown" });
+  assert.equal(markdown.status, 200);
+  assert.match(markdown.headers.get("content-type"), /^text\/markdown/);
+  assert.notEqual(markdown.headers.get("etag"), html.headers.get("etag"));
+  const cached = await get("/help", { Accept: "text/markdown", "If-None-Match": markdown.headers.get("etag") });
+  assert.equal(cached.status, 304);
+});
+
+test("the new pages exist in both representations", async () => {
+  for (const path of ["/help", "/press"]) {
+    const html = await get(path, { Accept: "text/html" });
+    assert.equal(html.status, 200, `${path} HTML`);
+    assert.match(await html.text(), /<h1[^>]*>/);
+    const markdown = await get(path + ".md");
+    assert.equal(markdown.status, 200, `${path}.md`);
+    assert.match(markdown.headers.get("content-type"), /^text\/markdown/);
+    assert.match(markdown.headers.get("link"), /llms\.txt/);
+  }
+});
+
+/* ── FEEDS, WITH A STUBBED CALENDAR ──────────────────────────────────────── */
+
+const FILMS = [
+  {
+    tmdbId: 101,
+    title: "A Film, With a Comma & an Ampersand",
+    date: "2026-12-10",
+    providers: ["Netflix", "Theater"],
+    rating: 8.2,
+    genres: ["Drama"],
+  },
+  {
+    tmdbId: 102,
+    title: "Prime Only",
+    date: "2026-12-11",
+    providers: ["Prime Video"],
+    rating: 0,
+    genres: [],
+  },
+];
+const EPISODES = [
+  {
+    id: 9001,
+    title: "A Show",
+    episode: "The Long Episode Name",
+    date: "2026-12-12",
+    season: 2,
+    number: 3,
+    platform: "Netflix",
+    rating: 7.5,
+    genres: ["Comedy"],
+    imdb: "https://www.imdb.com/title/tt1234567/",
+  },
+];
+
+test("the release feeds route through the calendar handler", async () => {
+  const original = calendarModule.handler;
+  calendarModule.handler = async () => ({
+    statusCode: 200,
+    body: JSON.stringify({ movies: FILMS, episodes: EPISODES }),
+  });
+  try {
+    const rss = await get("/feed.xml");
+    assert.equal(rss.status, 200);
+    assert.match(rss.headers.get("content-type"), /^application\/rss\+xml/);
+    const xml = await rss.text();
+    assert.match(xml, /<rss version="2.0"/);
+    assert.match(xml, /A Film, With a Comma &amp; an Ampersand/);
+    assert.equal((xml.match(/<item>/g) || []).length, 3);
+
+    const json = await get("/calendar-feed.json");
+    assert.equal(json.status, 200);
+    const feed = JSON.parse(await json.text());
+    assert.equal(feed.version, "https://jsonfeed.org/version/1.1");
+    assert.equal(feed.items.length, 3);
+
+    const ics = await get("/calendar.ics");
+    assert.equal(ics.status, 200);
+    assert.match(ics.headers.get("content-type"), /^text\/calendar/);
+    assert.equal(((await ics.text()).match(/BEGIN:VEVENT/g) || []).length, 3);
+
+    const netflix = await get("/calendar/netflix.ics");
+    assert.equal(netflix.status, 200);
+    const netflixBody = await netflix.text();
+    assert.equal((netflixBody.match(/BEGIN:VEVENT/g) || []).length, 2);
+    assert.ok(!netflixBody.includes("Prime Only"), "the platform feed filters by service");
+
+    const offices = await get("/calendar/offices.ics");
+    assert.equal(offices.status, 404, "the visa-era offices path is not a route here");
+  } finally {
+    calendarModule.handler = original;
+  }
+});
+
+test("a failing calendar answers 502 rather than an empty feed", async () => {
+  const original = calendarModule.handler;
+  calendarModule.handler = async () => ({ statusCode: 502, body: '{"error":"down"}' });
+  try {
+    const response = await get("/feed.xml");
+    assert.equal(response.status, 502);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  } finally {
+    calendarModule.handler = original;
+  }
+});
+
+/* ── iCALENDAR ───────────────────────────────────────────────────────────── */
+
+test("the .ics document is CRLF, folded to 75 octets and escapes TEXT", () => {
+  const items = [{
+    kind: "film",
+    id: "tmdb-movie-1",
+    title: "A very long title, with a comma; a slash \\ and " + "x".repeat(120),
+    date: "2026-12-10",
+    platforms: ["Netflix"],
+    genres: ["Drama"],
+    url: "https://www.imdb.com/title/tt1234567/",
+    description: "First line\nSecond line, with a comma",
+  }];
+  const ics = buildICS(items, { now: new Date("2026-12-02T10:00:00Z") });
+  assert.ok(ics.startsWith("BEGIN:VCALENDAR\r\n"));
+  assert.ok(ics.endsWith("END:VCALENDAR\r\n"));
+  assert.ok(!/[^\r]\n/.test(ics), "no bare LF line endings");
+  for (const line of ics.split("\r\n")) {
+    assert.ok(new TextEncoder().encode(line).length <= 75, `line over 75 octets: ${line.slice(0, 40)}…`);
+  }
+  assert.match(ics, /DTSTART;VALUE=DATE:20261210/);
+  assert.match(ics, /DTEND;VALUE=DATE:20261211/);
+  assert.match(ics, /SUMMARY:A very long title\\, with a comma\\; a slash \\\\/);
+  assert.match(ics, /First line\\nSecond line\\, with a comma/);
+  assert.match(ics, /TRANSP:TRANSPARENT/);
+});
+
+test("an empty feed is still a valid calendar", () => {
+  const ics = buildICS([], { now: new Date("2026-12-02T10:00:00Z") });
+  assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(ics, /\r\nEND:VCALENDAR\r\n$/);
+  assert.ok(!ics.includes("BEGIN:VEVENT"));
+});
+
+test("TEXT escaping covers the RFC 5545 characters", () => {
+  assert.equal(escapeICSText("a,b;c\\d\ne"), "a\\,b\\;c\\\\d\\ne");
+  assert.equal(escapeICSText("plain"), "plain");
+});
+
+test("RSS escapes XML and JSON Feed reports the 1.1 version", () => {
+  const items = [{
+    kind: "film",
+    id: "x",
+    title: "A & B <tag>",
+    date: "2026-12-10",
+    platforms: ["Netflix"],
+    genres: [],
+    url: "https://www.imdb.com/title/tt1/",
+    description: 'quote " and apostrophe \'',
+  }];
+  const rss = buildRSS(items);
+  assert.match(rss, /A &amp; B &lt;tag&gt;/);
+  assert.match(rss, /&quot;/);
+  assert.equal(buildJSONFeed(items).version, "https://jsonfeed.org/version/1.1");
+});
+
+/* ── STRUCTURED DATA ─────────────────────────────────────────────────────── */
+
+test("every trust page and the homepage carries a BreadcrumbList", async () => {
+  const pages = {
+    "/": "index.html",
+    "/about": "about.html",
+    "/contact": "contact.html",
+    "/privacy": "privacy.html",
+    "/help": "help.html",
+    "/press": "press.html",
+  };
+  for (const [path, file] of Object.entries(pages)) {
+    const html = await read(file);
+    const breadcrumb = jsonLd(html).find(node => node["@type"] === "BreadcrumbList");
+    assert.ok(breadcrumb, `${path} has a BreadcrumbList`);
+    assert.ok(breadcrumb.itemListElement.length >= 1);
+    assert.equal(breadcrumb.itemListElement[0].name, "Home");
+    if (path !== "/") {
+      assert.equal(breadcrumb.itemListElement.length, 2, `${path} has Home + itself`);
+      assert.equal(breadcrumb.itemListElement[1].item, SITE_URL + path);
+    }
+  }
+});
+
+test("the Help page carries FAQPage whose questions match the visible headings", async () => {
+  const html = await read("help.html");
+  const faq = jsonLd(html).find(node => node["@type"] === "FAQPage");
+  assert.ok(faq, "FAQPage is present");
+  assert.ok(faq.mainEntity.length >= 8, `${faq.mainEntity.length} questions`);
+  const visible = headings(html).map(heading => heading.text);
+  for (const question of faq.mainEntity) {
+    assert.equal(question["@type"], "Question");
+    assert.ok(question.name.length > 10);
+    assert.ok(question.acceptedAnswer.text.length > 60, question.name);
+    assert.ok(visible.includes(question.name), `the answer is visible under "${question.name}"`);
+  }
+});
+
+test("the Help and Press pages are real content under one H1", async () => {
+  for (const file of ["help.html", "press.html"]) {
+    const html = await read(file);
+    const all = headings(html);
+    assert.equal(all.filter(heading => heading.level === 1).length, 1, `${file}: one H1`);
+    assert.ok(visibleText(html).length >= 1200, `${file}: enough content`);
+  }
+});
+
+test("the Press page carries the figures, citation and licence it promises", async () => {
+  const html = await read("press.html");
+  const text = visibleText(html);
+  for (const expected of ["380+", "3,090+", "44.3%", "MIT licence", "Soni, Parth Shirish"]) {
+    assert.ok(text.includes(expected), `the press page says ${expected}`);
+  }
+  assert.match(html, /role="img"/, "the chart has an accessible role");
+  assert.match(html, /<table class="press-table">/, "the chart has a data-table fallback");
+});
+
+test("the Data page injects an ItemList for the rows it shows", async () => {
+  const app = await read("app.js");
+  assert.match(app, /function updateDataItemList\(/);
+  assert.match(app, /'@type': 'ItemList'/);
+  assert.match(app, /id = 'data-itemlist'/);
+  assert.match(app, /updateDataItemList\(d\);/);
+});
+
+/* ── DISCOVERY FILES ─────────────────────────────────────────────────────── */
+
+test("the sitemap lists help, press and the feeds with a lastmod on every URL", async () => {
+  const xml = await read("sitemap.xml");
+  const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
+  assert.ok(urls.length >= 18);
+  for (const block of urls) {
+    assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, "every URL has a lastmod");
+  }
+  for (const path of ["/help", "/press", "/feed.xml", "/calendar.ics", "/calendar-feed.json"]) {
+    assert.ok(xml.includes(`<loc>${SITE_URL}${path}</loc>`), `the sitemap lists ${path}`);
+  }
+  assert.ok(!xml.includes(`<loc>${SITE_URL}/#admin</loc>`), "the admin view is not in the sitemap");
+});
+
+test("llms.txt names the new pages and every feed", async () => {
+  const text = await read("llms.txt");
+  for (const path of ["/help", "/press", "/feed.xml", "/calendar-feed.json", "/calendar.ics", "/calendar/netflix.ics"]) {
+    assert.ok(text.includes(SITE_URL + path), `llms.txt names ${path}`);
+  }
+  assert.match(text, /ETag/);
+  assert.match(text, /FAQPage/);
+});
+
+test("the homepage and the header policy both preconnect to the image hosts", async () => {
+  const html = await read("index.html");
+  assert.match(html, /<link rel="preconnect" href="https:\/\/image\.tmdb\.org" crossorigin>/);
+  assert.match(html, /<link rel="preconnect" href="https:\/\/static\.tvmaze\.com" crossorigin>/);
+  const headers = await read("_headers");
+  assert.match(headers, /Link: <https:\/\/image\.tmdb\.org>; rel=preconnect/);
+  assert.match(headers, /<https:\/\/static\.tvmaze\.com>; rel=preconnect/);
+});
+
+test("the router sends the preconnect hint with an HTML document", async () => {
+  const response = await get("/about");
+  const link = response.headers.get("link") || "";
+  assert.match(link, /<https:\/\/image\.tmdb\.org>; rel=preconnect/);
+  assert.match(link, /<https:\/\/static\.tvmaze\.com>; rel=preconnect/);
+  assert.match(link, /rel="alternate"; type="text\/markdown"/);
+});
+
+/* ── THE FIELD GATE ──────────────────────────────────────────────────────── */
+
+const good = {
+  device: "desktop",
+  samples: 120,
+  lcp_ms: 1000,
+  lcp_p95_ms: 1400,
+  inp_ms: 50,
+  inp_p95_ms: 90,
+  cls: 0.01,
+  cls_p95: 0.02,
+};
+
+test("the field gate passes only rows that are Good at p75 and p95", () => {
+  assert.deepEqual(gateFailures([good], []), []);
+  assert.equal(metricStatus("lcp_ms", 1000, 120), "good");
+  assert.equal(metricStatus("lcp_ms", 3000, 120), "needs-improvement");
+  assert.equal(metricStatus("lcp_ms", 5000, 120), "poor");
+});
+
+test("a tail metric outside Good fails the gate even when p75 passes", () => {
+  const failures = gateFailures([{ ...good, lcp_p95_ms: 5000 }], []);
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0].percentile, "p95");
+  assert.equal(failures[0].metric, "lcp_ms");
+  assert.equal(failures[0].status, "poor");
+});
+
+test("under 50 sessions is insufficient data, and insufficient fails", () => {
+  assert.equal(metricStatus("lcp_ms", 1000, 49), "insufficient");
+  const failures = gateFailures([{ ...good, samples: 49 }], []);
+  assert.equal(failures.length, 6);
+  assert.ok(failures.every(failure => failure.status === "insufficient"));
+  assert.equal(gateFailures([], []).length, 1, "no field data is a failure, not a pass");
+});
+
+test("every device x path row is gated", () => {
+  const failures = gateFailures([good], [
+    { ...good, path: "/", samples: 80 },
+    { ...good, path: "/help", samples: 12, device: "mobile" },
+  ]);
+  assert.ok(failures.some(failure => failure.scope === "path" && failure.path === "/help"));
+});

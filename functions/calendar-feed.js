@@ -1,28 +1,31 @@
 /**
- * Calendar feed endpoints:
- *   /feed.xml          - RSS 2.0 of upcoming releases
- *   /calendar-feed.json - JSON Feed 1.1 of upcoming releases
+ * Release feeds, as text:
+ *   /feed.xml           RSS 2.0
+ *   /calendar-feed.json JSON Feed 1.1
  *
- * Both show the next 60 days of film and episode releases from the
- * tracked platforms. The JSON Feed includes full item details; the RSS
- * is a minimal representation for broad reader compatibility.
+ * Both carry the next 60 days of film and episode releases from the platforms
+ * the watchlist tracks. The item list comes from `_feeds.js`, which calls the
+ * calendar handler directly - the same data the Calendar page renders.
+ *
+ * A feed is a promise to a reader that did not ask twice, so it is never
+ * published empty when the source failed: the handler answers 502 and says so.
+ * A genuinely quiet window still returns a valid, empty feed.
  */
 
-import { tmdbUrl, TMDB_API_KEY } from "./lib/tmdb.js";
+import {
+  FEED_LANGUAGE,
+  FEED_TIME_ZONE,
+  FEED_WINDOW_DAYS,
+  SITE_URL,
+  loadFeedItems,
+} from "./_feeds.js";
 
-const SITE_URL = "https://contenttrackerdashboard.pages.dev";
-const FEED_WINDOW_DAYS = 60;
+const FEED_TITLE = "Content Tracker - Upcoming Releases";
+const FEED_DESCRIPTION =
+  "Upcoming film and television releases on the streaming services this watchlist follows.";
 
-function formatRFC822(date) {
-  return date.toUTCString();
-}
-
-function formatISO(date) {
-  return date.toISOString();
-}
-
-function escapeXml(str) {
-  return String(str)
+export function escapeXml(value) {
+  return String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -30,145 +33,112 @@ function escapeXml(str) {
     .replace(/'/g, "&apos;");
 }
 
-async function fetchCalendarData(env) {
-  const today = new Date();
-  const from = today.toISOString().slice(0, 10);
-  const to = new Date(today.getTime() + FEED_WINDOW_DAYS * 86400000).toISOString().slice(0, 10);
-  const url = `https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=${from}&to=${to}&region=US&include=movies,episodes`;
-
-  const response = await fetch(url, {
-    headers: { "Accept": "application/json" },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Calendar fetch failed: ${response.status}`);
-  }
-
-  return response.json();
+/** RFC 822 date for RSS, at UTC midnight of the release day. */
+export function rssDate(day) {
+  return new Date(`${day}T00:00:00Z`).toUTCString();
 }
 
-function buildRSS(data) {
-  const { movies = [], episodes = [] } = data;
-  const allItems = [
-    ...movies.map(m => ({
-      type: "film",
-      title: m.title,
-      date: m.date,
-      platform: m.platforms?.[0] || "Unknown",
-      link: m.imdb_id ? `https://www.imdb.com/title/tt${m.imdb_id}/` : `${SITE_URL}/#calendar`,
-      description: `${m.title} (${m.date}) on ${m.platforms?.join(", ") || "Unknown platform"} - ${m.rating ? `★ ${m.rating}` : "No rating"}`,
-    })),
-    ...episodes.map(e => ({
-      type: "episode",
-      title: `${e.title} - ${e.episode || `S${e.season}E${e.number}`}`,
-      date: e.date,
-      platform: e.platform || "Unknown",
-      link: e.imdb_id ? `https://www.imdb.com/title/tt${e.imdb_id}/` : `${SITE_URL}/#calendar`,
-      description: `${e.title} ${e.episode || `S${e.season}E${e.number}`} (${e.date}) on ${e.platform || "Unknown"} - ${e.rating ? `★ ${e.rating}` : "No rating"}`,
-    })),
-  ].sort((a, b) => a.date.localeCompare(b.date));
-
-  const now = new Date();
-  const rssItems = allItems.map(item => `
-    <item>
+/** Build the RSS document. Exported so the tests can validate it directly. */
+export function buildRSS(items, { now = new Date(), self = `${SITE_URL}/feed.xml` } = {}) {
+  const entries = items.map(item => {
+    const categories = [item.kind, ...item.platforms, ...item.genres]
+      .filter(Boolean)
+      .map(name => `      <category>${escapeXml(name)}</category>`)
+      .join("\n");
+    return `    <item>
       <title>${escapeXml(item.title)}</title>
-      <link>${escapeXml(item.link)}</link>
-      <guid isPermaLink="false">${escapeXml(item.link)}</guid>
-      <pubDate>${formatRFC822(new Date(item.date + "T00:00:00Z"))}</pubDate>
+      <link>${escapeXml(item.url)}</link>
+      <guid isPermaLink="false">${escapeXml(`${item.kind}:${item.id}:${item.date}`)}</guid>
+      <pubDate>${rssDate(item.date)}</pubDate>
       <description>${escapeXml(item.description)}</description>
-    </item>
-  `).join("");
+${categories}
+    </item>`;
+  }).join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Content Tracker - Upcoming Releases</title>
+    <title>${escapeXml(FEED_TITLE)}</title>
     <link>${SITE_URL}/#calendar</link>
-    <description>Upcoming film and TV episode releases on tracked streaming platforms</description>
-    <language>en-GB</language>
-    <lastBuildDate>${formatRFC822(now)}</lastBuildDate>
-    <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />
-    ${rssItems}
+    <description>${escapeXml(FEED_DESCRIPTION)}</description>
+    <language>${FEED_LANGUAGE}</language>
+    <lastBuildDate>${now.toUTCString()}</lastBuildDate>
+    <generator>Content Tracker</generator>
+    <ttl>360</ttl>
+    <atom:link href="${escapeXml(self)}" rel="self" type="application/rss+xml" />
+${entries}
   </channel>
-</rss>`;
+</rss>
+`;
 }
 
-function buildJSONFeed(data) {
-  const { movies = [], episodes = [] } = data;
-  const allItems = [
-    ...movies.map(m => ({
-      type: "film",
-      id: m.tmdb_id ? `tmdb-movie-${m.tmdb_id}` : `movie-${m.title}-${m.date}`,
-      title: m.title,
-      date: m.date,
-      platform: m.platforms?.[0] || "Unknown",
-      url: m.imdb_id ? `https://www.imdb.com/title/tt${m.imdb_id}/` : `${SITE_URL}/#calendar`,
-      content_text: `${m.title} (${m.date}) on ${m.platforms?.join(", ") || "Unknown platform"} - ${m.rating ? `★ ${m.rating}` : "No rating"}`,
-      tags: ["film", ...(m.platforms || []), ...(m.genres || [])],
-      date_published: m.date + "T00:00:00Z",
-    })),
-    ...episodes.map(e => ({
-      type: "episode",
-      id: e.tvmaze_id ? `tvmaze-episode-${e.tvmaze_id}` : `episode-${e.title}-${e.date}`,
-      title: `${e.title} - ${e.episode || `S${e.season}E${e.number}`}`,
-      date: e.date,
-      platform: e.platform || "Unknown",
-      url: e.imdb_id ? `https://www.imdb.com/title/tt${e.imdb_id}/` : `${SITE_URL}/#calendar`,
-      content_text: `${e.title} ${e.episode || `S${e.season}E${e.number}`} (${e.date}) on ${e.platform || "Unknown"} - ${e.rating ? `★ ${e.rating}` : "No rating"}`,
-      tags: ["episode", e.platform || "Unknown", ...(e.genres || [])],
-      date_published: e.date + "T00:00:00Z",
-    })),
-  ].sort((a, b) => a.date.localeCompare(b.date));
-
+/** Build the JSON Feed 1.1 document. */
+export function buildJSONFeed(items, { self = `${SITE_URL}/calendar-feed.json` } = {}) {
   return {
     version: "https://jsonfeed.org/version/1.1",
-    title: "Content Tracker - Upcoming Releases",
+    title: FEED_TITLE,
     home_page_url: `${SITE_URL}/#calendar`,
-    feed_url: `${SITE_URL}/calendar-feed.json`,
-    description: "Upcoming film and TV episode releases on tracked streaming platforms",
-    language: "en-GB",
-    items: allItems.map(item => ({
-      id: item.id,
-      title: item.title,
+    feed_url: self,
+    description: FEED_DESCRIPTION,
+    language: FEED_LANGUAGE,
+    items: items.map(item => ({
+      id: `${item.kind}:${item.id}:${item.date}`,
       url: item.url,
-      content_text: item.content_text,
-      tags: item.tags,
-      date_published: item.date_published,
+      title: item.title,
+      content_text: item.description,
+      date_published: `${item.date}T00:00:00Z`,
+      tags: [item.kind, ...item.platforms, ...item.genres].filter(Boolean),
+      _content_tracker: {
+        kind: item.kind,
+        release_date: item.date,
+        platforms: item.platforms,
+        rating: item.rating || null,
+      },
     })),
   };
 }
 
+const feedHeaders = contentType => ({
+  "Content-Type": contentType,
+  // A feed reader may ask often; the calendar behind it already caches for
+  // fifteen minutes, so matching that keeps a poll cheap without pinning a
+  // stale window for long.
+  "Cache-Control": "public, max-age=900, stale-while-revalidate=3600",
+  "X-Content-Type-Options": "nosniff",
+  "Content-Language": FEED_LANGUAGE,
+  "Access-Control-Allow-Origin": "*",
+});
+
 export async function calendarFeedResponse(env, request, pathname) {
   try {
-    const data = await fetchCalendarData(env);
+    const { items } = await loadFeedItems(env, { days: FEED_WINDOW_DAYS });
+    const head = request.method === "HEAD";
 
     if (pathname === "/feed.xml") {
-      const rss = buildRSS(data);
-      return new Response(rss, {
+      return new Response(head ? null : buildRSS(items), {
         status: 200,
-        headers: {
-          "Content-Type": "application/rss+xml; charset=utf-8",
-          "Cache-Control": "public, max-age=3600, must-revalidate",
-          "X-Content-Type-Options": "nosniff",
-        },
+        headers: feedHeaders("application/rss+xml; charset=utf-8"),
       });
     }
-
     if (pathname === "/calendar-feed.json") {
-      const jsonFeed = buildJSONFeed(data);
-      return new Response(JSON.stringify(jsonFeed), {
+      return new Response(head ? null : JSON.stringify(buildJSONFeed(items), null, 2), {
         status: 200,
-        headers: {
-          "Content-Type": "application/feed+json; charset=utf-8",
-          "Cache-Control": "public, max-age=3600, must-revalidate",
-          "X-Content-Type-Options": "nosniff",
-        },
+        headers: feedHeaders("application/feed+json; charset=utf-8"),
       });
     }
-
     return new Response("Not found", { status: 404 });
   } catch (error) {
-    console.error("Calendar feed error:", error);
-    return new Response("Feed generation failed", { status: 500 });
+    console.error(`Release feed ${pathname} failed:`, (error && error.stack) || error);
+    // No cached copy of a failure: the next request should try the source again.
+    return new Response(`The release feed is temporarily unavailable.\n${String((error && error.message) || error)}\n`, {
+      status: 502,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Retry-After": "300",
+      },
+    });
   }
 }
+
+export { FEED_TIME_ZONE };

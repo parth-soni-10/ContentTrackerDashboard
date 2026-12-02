@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f5ef">
+  <title>Help &amp; FAQ - Content Tracker</title>
+  <meta name="description" content="Answers about Content Tracker: how viewing hours are calculated, why a title or season appears more than once, why a release is missing from the calendar, what the ratings mean, and how to report a correction.">
+  <link rel="canonical" href="https://contenttrackerdashboard.pages.dev/help">
+  <link rel="alternate" type="text/markdown" href="/help.md" title="Help &amp; FAQ as Markdown">
+  <link rel="describedby" href="/llms.txt" type="text/plain" title="How agents should use this site">
+  <link rel="alternate" type="application/rss+xml" title="Upcoming releases RSS" href="/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="Upcoming releases JSON Feed" href="/calendar-feed.json">
+  <link rel="alternate" type="text/calendar" title="Upcoming releases calendar" href="/calendar.ics">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "FAQPage",
+        "@id": "https://contenttrackerdashboard.pages.dev/help#faq",
+        "url": "https://contenttrackerdashboard.pages.dev/help",
+        "name": "Content Tracker help and FAQ",
+        "description": "How the watchlist figures are calculated, why a title or release can be missing, and how to report a correction.",
+        "inLanguage": "en",
+        "isPartOf": { "@id": "https://contenttrackerdashboard.pages.dev/#website" },
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How are viewing hours calculated?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every entry stores its screentime in minutes. A film is one row; a series is one row per season, so a show watched across four seasons is four entries and its total is the sum of those rows. The dashboard adds the rows, so a title that was rewatched on two dates contributes both viewings."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is the same show listed more than once?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Because a series entry is one season, not one series. Season 1 and Season 2 are separate rows with their own episode counts, screentime and watch dates, which is what makes a season-level timeline possible. A rewatch on a different date is also a separate row."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is a film or series missing from the watchlist?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The watchlist only contains titles that were actually watched and logged. It is not a catalogue, so a missing title means it was not watched or not recorded - not that it does not exist. A title can be suggested through the Submit page, which stores suggestions separately."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does the year-over-year comparison work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It compares the same months on both sides. If this year has data through September, the previous year is measured January to September as well, and a month that is still running is left out of both. The full previous year appears only as context, never as the comparison figure."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is a release missing from the calendar?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The calendar is best-effort and covers one region at a time. It only keeps releases on the platforms the watchlist logs, and a streaming date can differ by country. A source that failed is reported in the response's warnings rather than turned into an empty day; pressing Refresh asks the sources again."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which streaming services does the calendar cover?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The services the watchlist itself uses, including Netflix, Prime Video, Disney+, HBO Max, Hulu, Apple TV+, Paramount+, Peacock, JioHotstar, SonyLIV, ZEE5 and CBS. Cinema releases appear as Theater. YouTube is deliberately excluded because nothing in the watchlist logs it, and Other means no platform was recorded."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I subscribe to the release calendar?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The combined feed is at /calendar.ics, and each service has its own feed such as /calendar/netflix.ics. The same releases are published as RSS at /feed.xml and as JSON Feed at /calendar-feed.json. All of them cover the next 60 days and need no account or key."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What do the ratings show?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "They are public ratings from TMDB and OMDb, not personal scores. A rating is fetched on demand and cached on the device, so a title that has never been opened can show no rating. A title the sources cannot rate is treated as unavailable rather than retried on every visit."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the site track visitors?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There are no accounts, advertising pixels or third-party tracking scripts. The page keeps a small amount of state in local storage for the theme, media cache, calendar filters and watch goal, and the server stores the watchlist and public suggestions. The privacy page lists every key."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I report a correction?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Email the address on the Contact page with the page URL, the title and season, and the field that is wrong. A link to a source showing the correct value helps. Corrections are applied to the stored row, so every view of that entry changes together."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://contenttrackerdashboard.pages.dev/help#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://contenttrackerdashboard.pages.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Help", "item": "https://contenttrackerdashboard.pages.dev/help" }
+        ]
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://contenttrackerdashboard.pages.dev/#organization",
+        "name": "Content Tracker",
+        "url": "https://contenttrackerdashboard.pages.dev/",
+        "email": "soni.soni.parth@gmail.com"
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/doc-page.css">
+  <script src="/theme-init.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#doc">Skip to content</a>
+
+<nav>
+  <a class="nav-brand" href="/" aria-label="Content Tracker home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg> Content Tracker</a>
+  <div class="nav-tabs">
+    <a class="nav-tab" href="/">Dashboard</a>
+    <a class="nav-tab" href="/about">About</a>
+    <a class="nav-tab active" href="/help" aria-current="page">Help</a>
+    <a class="nav-tab" href="/press">Press</a>
+    <a class="nav-tab" href="/contact">Contact</a>
+    <a class="nav-tab" href="/privacy">Privacy</a>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="ph-left">
+    <h1>Help &amp; FAQ</h1>
+    <p>How the numbers are made, why something can be missing, and how to get it fixed</p>
+  </div>
+</header>
+
+<main id="doc" class="doc-main">
+  <div class="doc-card">
+    <h2>How are viewing hours calculated?</h2>
+    <p>Every entry stores its screentime in minutes. A film is one row; a series is one row per season, so a show watched across four seasons is four entries and its total is the sum of those rows. The dashboard adds the rows, so a title that was rewatched on two dates contributes both viewings.</p>
+  </div>
+
+  <div class="doc-card">
+    <h2>Why is the same show listed more than once?</h2>
+    <p>Because a series entry is one season, not one series. Season 1 and Season 2 are separate rows with their own episode counts, screentime and watch dates, which is what makes a season-level timeline possible. A rewatch on a different date is also a separate row.</p>
+  </div>
+
+  <div class="doc-card">
+    <h2>Why is a film or series missing from the watchlist?</h2>
+    <p>The watchlist only contains titles that were actually watched and logged. It is not a catalogue, so a missing title means it was not watched or not recorded - not that it does not exist. A title can be suggested through the <a href="/#submit">Submit page</a>, which stores suggestions separately.</p>
+  </div>
+
+  <div class="doc-card">
+    <h2>How does the year-over-year comparison work?</h2>
+    <p>It compares the same months on both sides. If this year has data through September, the previous year is measured January to September as well, and a month that is still running is left out of both. The full previous year appears only as context, never as the comparison figure.</p>
+  </div>
+
+  <div class="doc-card">
+    <h2>Why is a release missing from the calendar?</h2>
+    <p>The calendar is best-effort and covers one region at a time. It only keeps releases on the platforms the watchlist logs, and a streaming date can differ by country. A source that failed is reported in the response's warnings rather than turned into an empty day; pressing Refresh asks the sources again.</p>
+  </div>
+
+  <div class="doc-card">
+    <h2>Which streaming services does the calendar cover?</h2>
+    <p>The services the watchlist itself uses, including Netflix, Prime Video, Disney+, HBO Max, Hulu, Apple TV+, Paramount+, Peacock, JioHotstar, SonyLIV, ZEE5 and CBS. Cinema releases appear as Theater. YouTube is deliberately excluded because nothing in the watchlist logs it, and Other means no platform was recorded.</p>
+  </div>
+
+  <div class="doc-card">
+    <h2>Can I subscribe to the release calendar?</h2>
+    <p>Yes. The combined feed is at <a href="/calendar.ics">/calendar.ics</a>, and each service has its own feed such as <a href="/calendar/netflix.ics">/calendar/netflix.ics</a>. The same releases are published as <a href="/feed.xml">RSS at /feed.xml</a> and as <a href="/calendar-feed.json">JSON Feed at /calendar-feed.json</a>. All of them cover the next 60 days and need no account or key.</p>
+  </div>
+
+  <div class="doc-card">
+    <h2>What do the ratings show?</h2>
+    <p>They are public ratings from TMDB and OMDb, not personal scores. A rating is fetched on demand and cached on the device, so a title that has never been opened can show no rating. A title the sources cannot rate is treated as unavailable rather than retried on every visit.</p>
+  </div>
+
+  <div class="doc-card">
+    <h2>Does the site track visitors?</h2>
+    <p>There are no accounts, advertising pixels or third-party tracking scripts. The page keeps a small amount of state in local storage for the theme, media cache, calendar filters and watch goal, and the server stores the watchlist and public suggestions. The <a href="/privacy">privacy page</a> lists every key.</p>
+  </div>
+
+  <div class="doc-card">
+    <h2>How do I report a correction?</h2>
+    <p>Email the address on the <a href="/contact">Contact page</a> with the page URL, the title and season, and the field that is wrong. A link to a source showing the correct value helps. Corrections are applied to the stored row, so every view of that entry changes together.</p>
+    <p class="doc-meta">Last updated: 2 December 2026.</p>
+  </div>
+</main>
+
+<footer class="doc-foot">
+  <a href="/">Dashboard</a><span class="doc-foot-sep">·</span>
+  <a href="/about">About</a><span class="doc-foot-sep">·</span>
+  <a href="/help">Help</a><span class="doc-foot-sep">·</span>
+  <a href="/press">Press</a><span class="doc-foot-sep">·</span>
+  <a href="/contact">Contact</a><span class="doc-foot-sep">·</span>
+  <a href="/privacy">Privacy</a><span class="doc-foot-sep">·</span>
+  <a href="/help.md">Markdown</a><span class="doc-foot-sep">·</span>
+  <a href="/llms.txt">llms.txt</a><span class="doc-foot-sep">·</span>
+  <a href="/sitemap.xml">Sitemap</a>
+</footer>
+</body>
+</html>

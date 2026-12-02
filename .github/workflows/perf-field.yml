@@ -1,0 +1,109 @@
+name: Field Core Web Vitals
+
+# Lab budgets cannot see INP or real devices. This job reads Cloudflare Web
+# Analytics RUM for the deployed origin and fails when a device or a
+# device x path row is outside Google's Good band at p75 *or* p95.
+#
+# A row with fewer than 50 sessions is "insufficient data" and fails the gate.
+# It is not evidence of a fast page, and a gate that treats it as a pass is a
+# gate that goes green on one visitor.
+#
+# It needs two repository secrets:
+#   CLOUDFLARE_API_TOKEN   Account -> Account Analytics -> Read
+#   CLOUDFLARE_ACCOUNT_ID  the 32-character account id
+#
+# Web Analytics must also be enabled once on the site (Cloudflare dashboard ->
+# Speed -> Web Analytics -> Add a site, host contenttrackerdashboard.pages.dev).
+# Without credentials the job says so and skips; a scheduled job that fails
+# every week because nobody added a secret is noise, not a gate.
+
+on:
+  schedule:
+    # Mondays 06:17 UTC: after the weekend, before the week.
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      since:
+        description: 'Window start (YYYY-MM-DD). Empty = 7 days.'
+        required: false
+        default: ''
+
+concurrency:
+  group: perf-field
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  field:
+    name: Field p75 + p95 gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20.x'
+
+      - name: Check Cloudflare credentials
+        id: creds
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Field Core Web Vitals skipped"
+              echo ""
+              echo "Set CLOUDFLARE_API_TOKEN (Account Analytics: Read) and CLOUDFLARE_ACCOUNT_ID as repository secrets, then re-run."
+              echo "Also enable Web Analytics once in the Cloudflare dashboard for contenttrackerdashboard.pages.dev."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Read field vitals
+        id: field
+        if: steps.creds.outputs.available == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          if [ -n "${{ inputs.since }}" ]; then
+            node tools/cloudflare-analytics.mjs --since="${{ inputs.since }}" --gate --markdown --write-field | tee field-report.txt
+          else
+            node tools/cloudflare-analytics.mjs --days=7 --gate --markdown --write-field | tee field-report.txt
+          fi
+
+      - name: Write the run summary
+        if: always() && steps.creds.outputs.available == 'true'
+        run: |
+          {
+            echo "### Field Core Web Vitals (7-day p75 + p95)"
+            echo ""
+            echo '```'
+            cat field-report.txt 2>/dev/null || echo 'No report was produced.'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the field snapshot
+        if: always() && steps.creds.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: field-web-vitals
+          path: |
+            perf/field-*.json
+            field-report.txt
+          if-no-files-found: warn
+
+      - name: Fail on a regression
+        if: steps.field.outcome == 'failure'
+        run: |
+          echo "A device or path is outside the Good band at p75/p95, or has insufficient field data; see the run summary."
+          exit 1

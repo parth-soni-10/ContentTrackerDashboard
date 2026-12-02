@@ -17,6 +17,8 @@ netlify/
 migrations/
 tools/
 brag-output/
+# Field-vitals snapshots written by tools/cloudflare-analytics.mjs in CI.
+perf/
 # The handler tests: a local harness, not a published page. Without this rule
 # `node --test`'s sources would be served at /tests/.
 tests/

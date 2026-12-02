@@ -59,6 +59,12 @@ export const HTML_ASSETS = {
   "/privacy": "/privacy.html",
   "/privacy/": "/privacy.html",
   "/privacy.html": "/privacy.html",
+  "/help": "/help.html",
+  "/help/": "/help.html",
+  "/help.html": "/help.html",
+  "/press": "/press.html",
+  "/press/": "/press.html",
+  "/press.html": "/press.html",
   "/current": "/index.html",
   "/alltime": "/index.html",
   "/data": "/index.html",
@@ -82,6 +88,12 @@ const CANONICAL = {
   "/privacy": "/privacy",
   "/privacy/": "/privacy",
   "/privacy.html": "/privacy",
+  "/help": "/help",
+  "/help/": "/help",
+  "/help.html": "/help",
+  "/press": "/press",
+  "/press/": "/press",
+  "/press.html": "/press",
   "/current": "/current",
   "/alltime": "/alltime",
   "/data": "/data",
@@ -98,6 +110,8 @@ export const MARKDOWN_ALIASES = {
   "/about.md": "/about",
   "/contact.md": "/contact",
   "/privacy.md": "/privacy",
+  "/help.md": "/help",
+  "/press.md": "/press",
   "/current.md": "/current",
   "/alltime.md": "/alltime",
   "/data.md": "/data",
@@ -264,6 +278,103 @@ Last updated: 21 October 2026.
 ## Contact
 
 Questions about this policy go to ${AUTHOR.email}. The [contact page](${SITE_URL}/contact) has the other routes.
+`;
+
+export const HELP_MARKDOWN = `# Help & FAQ - Content Tracker
+
+How the watchlist figures are calculated, why a title or a release can be missing, and how to get something fixed. The same answers are published as FAQPage structured data on the HTML page.
+
+## How are viewing hours calculated?
+
+Every entry stores its screentime in minutes. A film is one row; a series is one row per season, so a show watched across four seasons is four entries and its total is the sum of those rows. The dashboard adds the rows, so a title that was rewatched on two dates contributes both viewings.
+
+## Why is the same show listed more than once?
+
+Because a series entry is one season, not one series. Season 1 and Season 2 are separate rows with their own episode counts, screentime and watch dates, which is what makes a season-level timeline possible. A rewatch on a different date is also a separate row.
+
+## Why is a film or series missing from the watchlist?
+
+The watchlist only contains titles that were actually watched and logged. It is not a catalogue, so a missing title means it was not watched or not recorded - not that it does not exist. A title can be suggested through the Submit page (${SITE_URL}/#submit), which stores suggestions separately.
+
+## How does the year-over-year comparison work?
+
+It compares the same months on both sides. If this year has data through September, the previous year is measured January to September as well, and a month that is still running is left out of both. The full previous year appears only as context, never as the comparison figure.
+
+## Why is a release missing from the calendar?
+
+The calendar is best-effort and covers one region at a time. It only keeps releases on the platforms the watchlist logs, and a streaming date can differ by country. A source that failed is reported in the response's warnings rather than turned into an empty day; pressing Refresh asks the sources again.
+
+## Which streaming services does the calendar cover?
+
+The services the watchlist itself uses, including Netflix, Prime Video, Disney+, HBO Max, Hulu, Apple TV+, Paramount+, Peacock, JioHotstar, SonyLIV, ZEE5 and CBS. Cinema releases appear as Theater. YouTube is deliberately excluded because nothing in the watchlist logs it, and Other means no platform was recorded.
+
+## Can I subscribe to the release calendar?
+
+Yes. The combined feed is ${SITE_URL}/calendar.ics, and each service has its own feed such as ${SITE_URL}/calendar/netflix.ics. The same releases are published as RSS at ${SITE_URL}/feed.xml and as JSON Feed at ${SITE_URL}/calendar-feed.json. All of them cover the next 60 days and need no account or key.
+
+## What do the ratings show?
+
+They are public ratings from TMDB and OMDb, not personal scores. A rating is fetched on demand and cached on the device, so a title that has never been opened can show no rating. A title the sources cannot rate is treated as unavailable rather than retried on every visit.
+
+## Does the site track visitors?
+
+There are no accounts, advertising pixels or third-party tracking scripts. The page keeps a small amount of state in local storage for the theme, media cache, calendar filters and watch goal, and the server stores the watchlist and public suggestions. The [privacy page](${SITE_URL}/privacy) lists every key.
+
+## How do I report a correction?
+
+Email ${AUTHOR.email} with the page URL, the title and season, and the field that is wrong. A link to a source showing the correct value helps. Corrections are applied to the stored row, so every view of that entry changes together.
+
+Last updated: 2 December 2026.
+`;
+
+export const PRESS_MARKDOWN = `# Press & Citation - Content Tracker
+
+Content Tracker is a personal media watchlist and analytics dashboard, built and maintained by ${AUTHOR.name}, a data analyst in Dublin. It records every film and series its author watches - with genre, platform, episode count, screentime and watch date - and turns that history into viewing statistics, filters and year-over-year comparisons.
+
+It is one person's viewing history, not a catalogue, a ratings database or a survey of an audience. The site has no accounts, no advertising and no third-party tracking scripts.
+
+## Key figures
+
+As of 2 December 2026:
+
+- **380+** titles and seasons logged
+- **3,090+** hours watched
+- **44%** of hours on Netflix
+- **29%** of hours in Drama
+
+Totals are the sum of stored screentime, rounded down to the nearest ten hours. Platform and genre shares are of all-time screentime. Quote the date with any figure; the totals change as titles are logged.
+
+## Share of viewing hours
+
+Netflix accounts for 44.3% of all-time viewing hours; every other tracked service together accounts for 55.7%. The HTML page carries this as a static SVG plus a table of the same numbers.
+
+## Citation
+
+\`\`\`
+Soni, Parth Shirish. Content Tracker. 2026.
+${SITE_URL}/. Accessed 2 December 2026.
+\`\`\`
+
+For a figure, name the page it came from as well - Current Year, All Time, Data or Press - because each view applies its own filters.
+
+## Media assets
+
+- Social preview image: ${SITE_URL}/og-image.png (1200 x 630)
+- Square mark: ${SITE_URL}/icon-180.png (180 x 180)
+- Live dashboard for a screenshot: ${SITE_URL}/
+
+## Reuse terms
+
+- **Code**: MIT licence, at ${AUTHOR.repository}.
+- **Text and charts**: quote or reproduce with attribution to Content Tracker and a link to the page.
+- **Watchlist data**: one person's viewing history, published for transparency. Do not present it as audience, industry or box-office data, and do not redistribute the full list as a dataset without asking first.
+- **Third-party metadata**: posters, ratings and release dates belong to TMDB, TVmaze, Watchmode and OMDb and carry their own terms.
+
+Last updated: 2 December 2026.
+
+## Contact
+
+${AUTHOR.email} - the [contact page](${SITE_URL}/contact) says what to include.
 `;
 
 export const CURRENT_MARKDOWN = `# Current Year - Content Tracker
@@ -459,6 +570,8 @@ export const MARKDOWN_PAGES = {
   "/about": ABOUT_MARKDOWN,
   "/contact": CONTACT_MARKDOWN,
   "/privacy": PRIVACY_MARKDOWN,
+  "/help": HELP_MARKDOWN,
+  "/press": PRESS_MARKDOWN,
   "/current": CURRENT_MARKDOWN,
   "/alltime": ALLTIME_MARKDOWN,
   "/data": DATA_MARKDOWN,
@@ -610,6 +723,8 @@ The pages that do exist are:
 - [About](${SITE_URL}/about): who runs the site, why it exists and how it is built.
 - [Contact](${SITE_URL}/contact): how to report a correction or a problem.
 - [Privacy](${SITE_URL}/privacy): what the site stores and what it does not.
+- [Help & FAQ](${SITE_URL}/help): how the figures are calculated and why a title can be missing.
+- [Press & citation](${SITE_URL}/press): key figures, a reusable chart and the reuse terms.
 
 A machine index of the same pages is in the [sitemap](${SITE_URL}/sitemap.xml), and [llms.txt](${SITE_URL}/llms.txt) explains when this site is worth using and how to read the watchlist. This response carries HTTP 404, so it is an error rather than a page that happened to be empty.
 `;
