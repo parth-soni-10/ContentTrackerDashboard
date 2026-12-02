@@ -59,6 +59,14 @@ export const HTML_ASSETS = {
   "/privacy": "/privacy.html",
   "/privacy/": "/privacy.html",
   "/privacy.html": "/privacy.html",
+  "/current": "/index.html",
+  "/alltime": "/index.html",
+  "/data": "/index.html",
+  "/timeline": "/index.html",
+  "/calendar": "/index.html",
+  "/suggestions": "/index.html",
+  "/submit": "/index.html",
+  "/admin": "/index.html",
 };
 
 /** The canonical page each address belongs to. */
@@ -74,6 +82,14 @@ const CANONICAL = {
   "/privacy": "/privacy",
   "/privacy/": "/privacy",
   "/privacy.html": "/privacy",
+  "/current": "/current",
+  "/alltime": "/alltime",
+  "/data": "/data",
+  "/timeline": "/timeline",
+  "/calendar": "/calendar",
+  "/suggestions": "/suggestions",
+  "/submit": "/submit",
+  "/admin": "/admin",
 };
 
 /** A `.md` address and the page whose Markdown it serves. */
@@ -82,6 +98,14 @@ export const MARKDOWN_ALIASES = {
   "/about.md": "/about",
   "/contact.md": "/contact",
   "/privacy.md": "/privacy",
+  "/current.md": "/current",
+  "/alltime.md": "/alltime",
+  "/data.md": "/data",
+  "/timeline.md": "/timeline",
+  "/calendar.md": "/calendar",
+  "/suggestions.md": "/suggestions",
+  "/submit.md": "/submit",
+  "/admin.md": "/admin",
 };
 
 export const HOME_MARKDOWN = `# Content Tracker - media watchlist and analytics dashboard
@@ -242,12 +266,207 @@ Last updated: 21 October 2026.
 Questions about this policy go to ${AUTHOR.email}. The [contact page](${SITE_URL}/contact) has the other routes.
 `;
 
+export const CURRENT_MARKDOWN = `# Current Year - Content Tracker
+
+This page shows this year's viewing data: titles and hours split by show and film, with platform, genre and monthly viewing charts.
+
+## What it shows
+
+- **Total titles and hours** for the current year
+- **Show vs Film split** with counts and screentime
+- **Top platform** by hours watched
+- **Monthly viewing chart** - hours per month
+- **Platform distribution chart** - hours by streaming service
+- **Genre distribution chart** - hours by genre
+- **Recently watched** - last 5 entries with dates
+
+## Machine-readable access
+
+- **Markdown**: request with \`Accept: text/markdown\` or read /current.md
+- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all entries; filter by \`Year\` for current year data.
+- **Year-over-year comparison**: same months on both sides, current month excluded.
+
+## What the numbers mean
+
+Screentime is stored in minutes per entry. A series entry is one season. Year-over-year compares the same months on both sides; a month still running is excluded.
+
+[Back to dashboard](${SITE_URL}/)
+`;
+
+export const ALLTIME_MARKDOWN = `# All Time - Content Tracker
+
+This page shows the complete viewing history across every year, filterable by year, platform, genre and type.
+
+## What it shows
+
+- **Year selector** - choose a specific year or "all" for complete history
+- **Platform filter** - filter by streaming service
+- **Genre filter** - filter by genre
+- **Type filter** - filter by Movie or Series/Show
+- **Searchable table** - all entries with sorting and CSV export
+- **Year-over-year comparison** - same months compared across years
+
+## Machine-readable access
+
+- **Markdown**: request with \`Accept: text/markdown\` or read /alltime.md
+- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all entries.
+
+[Back to dashboard](${SITE_URL}/)
+`;
+
+export const DATA_MARKDOWN = `# Data - Content Tracker
+
+The full watchlist as a searchable, sortable table with CSV export.
+
+## What it shows
+
+- **Search by title** - filter the table in real-time
+- **Multi-filter** - year, platform, genre, type, month
+- **Sortable columns** - click any header to sort
+- **CSV export** - download filtered data
+- **Rows per page** - 25, 50, 100, or all
+- **Load all ratings** - fetch missing TMDB/OMDb ratings
+
+## Machine-readable access
+
+- **Markdown**: request with \`Accept: text/markdown\` or read /data.md
+- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all entries as JSON array.
+- **CSV export**: use the export button on the page, or build from the JSON.
+
+## Fields
+
+Each entry: \`_row\` (id), \`Name\`, \`Season\`, \`Type\`, \`Details/Genre\`, \`Platform\`, \`Episode Count\`, \`Screentime\` (minutes), \`Watch Date\`, \`Month\`, \`Year\`.
+
+[Back to dashboard](${SITE_URL}/)
+`;
+
+export const TIMELINE_MARKDOWN = `# Timeline - Content Tracker
+
+The history month by month, grouped by year.
+
+## What it shows
+
+- **Monthly bars** - hours watched per month
+- **Year groups** - expandable by year
+- **Monthly detail** - titles and hours for each month
+- **Empty months** - shown as gaps, not zeros
+
+## Machine-readable access
+
+- **Markdown**: request with \`Accept: text/markdown\` or read /timeline.md
+- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all entries; group by Month/Year.
+
+[Back to dashboard](${SITE_URL}/)
+`;
+
+export const CALENDAR_MARKDOWN = `# Calendar - Content Tracker
+
+Upcoming film releases and TV episodes on the streaming services the watchlist follows, with a day-by-day drawer.
+
+## What it shows
+
+- **Month strip** - this year month by month, next year at a glance
+- **Day grid** - notable releases per day (max 3 per cell)
+- **Day drawer** - click a day for complete list with sticky tier headings
+- **Agenda view** - mobile-friendly list skipping empty days
+- **Filters** - Everything, Films & TV, Episode releases; platform, region, search
+- **Quick add** - ＋ button on listings (admin only) adds to watchlist
+
+## Data sources
+
+- **Films**: TMDB /discover/movie with release date window + with_watch_providers per platform
+- **Episodes**: TVmaze /schedule/full (includes web channels like Netflix)
+- **Streaming arrivals**: Watchmode release feed (service-indexed)
+
+## Machine-readable access
+
+- **Markdown**: request with \`Accept: text/markdown\` or read /calendar.md
+- **Calendar JSON**: \`GET ${SITE_URL}/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies|episodes|search\`
+- **By-name lookup**: \`include=search&title=...\` finds titles not in TMDB discover
+
+## What the numbers mean
+
+- \`providers\`: streaming services carrying the title (max 3 shown)
+- \`theater\`: cinema release (appended last)
+- \`premiere\`: series/season premiere flag
+- \`direct=true\`: found by name, not via provider filter
+
+[Back to dashboard](${SITE_URL}/)
+`;
+
+export const SUGGESTIONS_MARKDOWN = `# Random Pick - Content Tracker
+
+A random title from the watchlist, filterable by genre and type.
+
+## What it shows
+
+- **Random title** - picked from the watchlist
+- **Genre filter** - narrow to a specific genre
+- **Type filter** - Movie or Series/Show
+- **Details** - genre, platform, episodes, screentime, watch date
+
+## Machine-readable access
+
+- **Markdown**: request with \`Accept: text/markdown\` or read /suggestions.md
+- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` - pick randomly client-side.
+
+[Back to dashboard](${SITE_URL}/)
+`;
+
+export const SUBMIT_MARKDOWN = `# Submit - Content Tracker
+
+A suggestion box for titles not in the watchlist yet.
+
+## What it shows
+
+- **Suggestion form** - title, type, genre, platform, note
+- **Public list** - all submitted titles (no personal data stored)
+- **Rate limited** - 3 submissions per hour per IP
+
+## Machine-readable access
+
+- **Markdown**: request with \`Accept: text/markdown\` or read /submit.md
+- **Suggestions JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist?sheet=Suggestions\`
+
+[Back to dashboard](${SITE_URL}/)
+`;
+
+export const ADMIN_MARKDOWN = `# Admin - Content Tracker
+
+Protected admin panel for direct watchlist writes (requires password).
+
+## What it shows
+
+- **Add entry form** - title, type, season, genre, platform, episodes, screentime, watch date
+- **Duplicate check** - gate before write (same title, kind, season, date, screentime)
+- **Edit existing entry** - search, then edit in place or via form
+- **Database cleanup** - scan for entries with no usable watch date
+- **Fill in zeros** - TMDB lookup for entries at 0 screentime
+- **Release calendar embed** - same calendar with ＋ quick-add buttons
+
+## Machine-readable access
+
+- **Markdown**: request with \`Accept: text/markdown\` or read /admin.md
+- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` (read-only)
+- **Admin writes**: POST to \`/.netlify/functions/admin-entry\` (requires admin session)
+
+[Back to dashboard](${SITE_URL}/)
+`;
+
 /** Markdown for the pages that have a representation, keyed by canonical path. */
 export const MARKDOWN_PAGES = {
   "/": HOME_MARKDOWN,
   "/about": ABOUT_MARKDOWN,
   "/contact": CONTACT_MARKDOWN,
   "/privacy": PRIVACY_MARKDOWN,
+  "/current": CURRENT_MARKDOWN,
+  "/alltime": ALLTIME_MARKDOWN,
+  "/data": DATA_MARKDOWN,
+  "/timeline": TIMELINE_MARKDOWN,
+  "/calendar": CALENDAR_MARKDOWN,
+  "/suggestions": SUGGESTIONS_MARKDOWN,
+  "/submit": SUBMIT_MARKDOWN,
+  "/admin": ADMIN_MARKDOWN,
 };
 
 /**

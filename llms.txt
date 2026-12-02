@@ -32,14 +32,24 @@ How an agent should call it:
 - [About](https://contenttrackerdashboard.pages.dev/about): why the site exists, what it tracks, how it is built, and who maintains it.
 - [Contact](https://contenttrackerdashboard.pages.dev/contact): how to report a data correction, an accessibility problem, a broken link or a security issue, and what to include.
 - [Privacy](https://contenttrackerdashboard.pages.dev/privacy): the local storage keys the page uses, the data stored in D1, the admin cookie, rate limiting and the third parties that supply metadata.
+- [Current Year](https://contenttrackerdashboard.pages.dev/#current): this year's titles and hours, split by show and film, with platform, genre and monthly viewing charts.
+- [All Time](https://contenttrackerdashboard.pages.dev/#alltime): complete history across every year, filterable by year, platform, genre and type.
+- [Data](https://contenttrackerdashboard.pages.dev/#data): the full watchlist as a searchable, sortable table with CSV export.
+- [Timeline](https://contenttrackerdashboard.pages.dev/#timeline): the history month by month, grouped by year.
+- [Calendar](https://contenttrackerdashboard.pages.dev/#calendar): upcoming film releases and TV episodes on tracked streaming services, with a day-by-day drawer.
+- [Random Pick](https://contenttrackerdashboard.pages.dev/#suggestions): a random title from the watchlist, filterable by genre and type.
+- [Submit](https://contenttrackerdashboard.pages.dev/#submit): a suggestion box for titles not in the watchlist yet.
+- [Admin](https://contenttrackerdashboard.pages.dev/#admin): protected admin panel for direct watchlist writes (requires password).
 
 ## Machine-readable
 
 - [Watchlist JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist): a JSON array of every entry. Fields are `_row` (entry id), `Name`, `Season`, `Type`, `Details/Genre`, `Platform`, `Episode Count`, `Screentime`, `Watch Date`, `Month` and `Year`.
 - [Suggestions JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist?sheet=Suggestions): titles visitors have suggested, stored separately from the watchlist.
-- [Release calendar JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=2026-10-01&to=2026-10-31&region=US&include=movies): films and TV episodes releasing on the tracked platforms in a window. `from` defaults to today, `to` to 61 days later, and `region` to `US`.
+- [Release calendar JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies): films and TV episodes releasing on the tracked platforms in a window. `from` defaults to today, `to` to 61 days later, and `region` to `US`. Add `include=episodes` for TV episodes, `include=search&title=...` for by-name lookup.
+- [Watchlist with goal](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist?goal=1): includes the yearly watch goal.
 - [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): every indexable page.
 - [Robots](https://contenttrackerdashboard.pages.dev/robots.txt): everything published is crawlable.
+- [Agent guide](https://contenttrackerdashboard.pages.dev/llms.txt): this file.
 
 ## Facts an answer should get right
 
@@ -50,6 +60,18 @@ How an agent should call it:
 - The release calendar only covers the streaming platforms the watchlist itself uses; a service outside that list is deliberately excluded.
 - The homepage HTML carries JSON-LD for the site, its author and the application. The Organization has a contact point and a locality, not a street address.
 - An unknown path returns HTTP 404, and with `Accept: text/markdown` its body is Markdown that links the sitemap and this file.
+
+## Page state
+
+The page's own state is readable without a screenshot. Each surface carries
+`data-<machine>-state` (`data-app-state="ready"`); a change fires a bubbling
+`machine:change` event; `window.StateMachine.snapshot()` returns every machine
+from the console.
+
+- `app`: `booting`, `ready`, `error` (the first watchlist read)
+- `theme`: `light`, `dark`
+- `page`: `readme`, `current`, `alltime`, `data`, `timeline`, `calendar`, `suggestions`, `submit`, `admin`
+- `filters`: `all`, `filtered` (the Data page)
 
 ## Optional
 

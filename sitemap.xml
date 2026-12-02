@@ -1,23 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The dashboard and the three pages an agent or a reader checks before
+<!-- The dashboard and the pages an agent or a reader checks before
      trusting the site. No <lastmod>: nothing in the repo records a build date,
      and a guessed one is worse than an absent one. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://contenttrackerdashboard.pages.dev/</loc>
-    <lastmod>2026-10-27T15:00:00+00:00</lastmod>
   </url>
   <url>
     <loc>https://contenttrackerdashboard.pages.dev/about</loc>
-    <lastmod>2026-10-27T15:00:00+00:00</lastmod>
   </url>
   <url>
     <loc>https://contenttrackerdashboard.pages.dev/contact</loc>
-    <lastmod>2026-10-27T15:00:00+00:00</lastmod>
   </url>
   <url>
     <loc>https://contenttrackerdashboard.pages.dev/privacy</loc>
-    <lastmod>2026-10-27T15:00:00+00:00</lastmod>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/#current</loc>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/#alltime</loc>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/#data</loc>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/#timeline</loc>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/#calendar</loc>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/#suggestions</loc>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/#submit</loc>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/#admin</loc>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist</loc>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar</loc>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/llms.txt</loc>
+  </url>
+  <url>
+    <loc>https://contenttrackerdashboard.pages.dev/robots.txt</loc>
   </url>
 </urlset>
 

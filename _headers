@@ -45,17 +45,16 @@
   # Nothing here uses a device API.
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=()
 
-# Caching for the static assets. None of these filenames carry a content hash,
-# so none can be `immutable` — a changed file has to reach a returning visitor.
-# Deliberately not applied to the HTML: index.html is the app, and a cached copy
-# of it is how a deploy appears not to have happened.
-/vendor/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
-
+# Homepage only: a browser revalidates a cached copy before using it, while
+# the edge may serve its minute-old copy without a round trip.
 # The app's own code: five minutes, not heuristic browser caching. app.js once
 # rode the browser's default cache with no rule of its own, so a deploy read as
 # "nothing changed" until a hard refresh — the Admin page ran the previous
 # release's logic while the rest of the site had moved on.
+/index.html
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: public, s-maxage=60, stale-while-revalidate=300
+
 /*.js
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
@@ -67,3 +66,14 @@
 
 /*.png
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# Data endpoints: always fresh
+/.netlify/functions/watchlist
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+
+/.netlify/functions/calendar
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+
+# Markdown alternates: revalidate on every visit
+/*.md
+  Cache-Control: no-cache, must-revalidate, max-age=0

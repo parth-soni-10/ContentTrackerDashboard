@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Tracker - colour directions</title>
+<style>
+  :root {
+    --page: #0c0e10;
+    --page-raised: #14171a;
+    --page-line: #2a2f34;
+    --page-ink: #f3f0e8;
+    --page-mid: #b6bbbc;
+    --page-muted: #858c8f;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --r: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    color: var(--page-ink);
+    background:
+      radial-gradient(circle at 6% -7%, rgba(88, 116, 99, .22), transparent 31rem),
+      radial-gradient(circle at 96% 12%, rgba(59, 85, 104, .13), transparent 28rem),
+      linear-gradient(180deg, #0b0d0f 0%, #111416 62%, #0d1012 100%);
+    font: 14px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .15;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(180deg, #000, transparent 55%);
+  }
+  a { color: inherit; }
+  .wrap { width: min(1380px, calc(100% - 48px)); margin: 0 auto; position: relative; }
+
+  /* Hero */
+  .hero { padding: 70px 0 34px; border-bottom: 1px solid var(--page-line); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 395px); gap: 56px; align-items: end; }
+  .eyebrow { display: flex; align-items: center; gap: 10px; color: #a8afab; font-size: 10px; font-weight: 650; letter-spacing: .17em; text-transform: uppercase; }
+  .eyebrow::before { content: ""; width: 29px; height: 1px; background: #747e76; }
+  .hero h1 {
+    margin: 22px 0 20px;
+    max-width: 800px;
+    font: 600 clamp(48px, 7vw, 88px)/.94 var(--serif);
+    letter-spacing: -.045em;
+    text-wrap: balance;
+  }
+  .hero h1 em { color: #c0c7bd; font-weight: 400; }
+  .lede { max-width: 620px; margin: 0; color: var(--page-mid); font-size: 15px; line-height: 1.65; }
+  .lede strong { color: var(--page-ink); font-weight: 550; }
+  .current {
+    border: 1px solid var(--page-line);
+    border-radius: var(--r);
+    padding: 17px;
+    background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+  }
+  .current-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 13px; }
+  .current-head b { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #d3d7d4; }
+  .current-head span { color: var(--page-muted); font-size: 10px; }
+  .current-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .cur {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 17px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 7px;
+    align-items: center;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 5px;
+    padding: 7px;
+    background: rgba(0,0,0,.17);
+  }
+  .cur::before { content: ""; grid-row: 1 / 3; width: 17px; height: 28px; border-radius: 3px; background: var(--cur); border: 1px solid rgba(255,255,255,.15); }
+  .cur b { color: #d8dcd9; font-size: 8px; font-weight: 600; line-height: 1.2; }
+  .cur code { color: #8f9692; font: 8px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .cur-bg { --cur: #f6f2e7; }
+  .cur-surface { --cur: #fdfaf2; }
+  .cur-ink { --cur: #191712; }
+  .cur-green { --cur: #1f4a36; }
+  .cur-gold { --cur: #8f6425; }
+  .cur-rust { --cur: #9a4a2f; }
+  .current-note { margin: 12px 0 0; color: #8e9691; font-size: 11.5px; line-height: 1.5; }
+
+  /* Options */
+  .options { padding: 36px 0 0; display: flex; flex-direction: column; gap: 20px; }
+  .option {
+    border: 1px solid var(--page-line);
+    border-radius: 14px;
+    background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.008) 62%);
+    padding: 25px;
+    scroll-margin-top: 24px;
+  }
+  .opt-head { display: grid; grid-template-columns: 56px minmax(0, 1fr) 360px; gap: 23px; align-items: start; }
+  .opt-no { padding-top: 4px; color: #f4f0e5; opacity: .32; font: 400 48px/.82 var(--serif); letter-spacing: -.04em; }
+  .kicker { margin: 0 0 8px; color: #99a19d; font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+  .opt-title h2 { margin: 0; color: #f2efe7; font: 600 38px/1 var(--serif); letter-spacing: -.025em; }
+  .opt-title p { max-width: 66ch; margin: 12px 0 0; color: #afb4b2; font-size: 12.5px; line-height: 1.65; }
+  .chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .chip { min-width: 0; border: 1px solid rgba(255,255,255,.1); border-radius: 5px; overflow: hidden; background: rgba(0,0,0,.15); }
+  .chip .tone { display: block; height: 32px; border-bottom: 1px solid rgba(255,255,255,.11); }
+  .chip b, .chip code { display: block; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip b { padding-top: 6px; color: #d5d9d6; font-size: 8px; font-weight: 600; }
+  .chip code { padding-bottom: 6px; color: #858d88; font: 8px/1.35 ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .tone-canvas { background: var(--bg); }
+  .tone-panel { background: var(--surface); }
+  .tone-ink { background: var(--ink); }
+  .tone-primary { background: var(--primary); }
+  .tone-accent { background: var(--secondary); }
+
+  .stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-top: 20px; }
+  .stage { min-width: 0; padding: 14px; border: 1px solid rgba(255,255,255,.11); border-radius: 9px; background: var(--stage); overflow: hidden; }
+  .stage-label { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin: 0 1px 9px; color: #5b625e; font-size: 8px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  .stage-dark .stage-label { color: #707975; }
+  .stage-label span:last-child { font-weight: 500; letter-spacing: .08em; opacity: .75; }
+
+  /* Mini dashboard, shared across every palette */
+  .mini { min-width: 0; overflow: hidden; background: var(--bg); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 18px 36px rgba(0,0,0,.16); }
+  .mini-nav { height: 34px; display: flex; align-items: center; gap: 13px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .mini-brand { display: inline-flex; align-items: center; gap: 6px; flex: none; font: 600 10px/1 var(--serif); color: var(--ink); white-space: nowrap; }
+  .mini-logo { position: relative; display: inline-block; width: 12px; height: 12px; border: 1.4px solid var(--primary); border-radius: 2px; }
+  .mini-logo::after { content: ""; position: absolute; left: 2px; right: 2px; top: 4px; border-top: 1px solid var(--primary); }
+  .mini-tabs { display: flex; align-items: stretch; align-self: stretch; gap: 11px; margin-left: auto; color: var(--muted); font-size: 8px; }
+  .mini-tabs span { display: flex; align-items: center; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .mini-tabs .active { color: var(--ink); border-bottom-color: var(--primary); }
+  .mini-mode { position: relative; flex: none; width: 23px; height: 13px; margin-left: 1px; border-radius: 999px; background: var(--primary); }
+  .mini-mode::after { content: ""; position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--on-primary); }
+  .mini-head { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 17px 15px 13px; background: var(--primary-pale); border-bottom: 1px solid var(--border); }
+  .mini-head::before { content: ""; position: absolute; left: 15px; bottom: -1px; width: 39px; height: 2px; background: var(--primary); }
+  .mini-head::after { content: ""; position: absolute; left: 54px; bottom: -1px; width: 17px; height: 2px; background: var(--secondary); }
+  .mini-eyebrow { display: block; margin-bottom: 5px; color: var(--primary); font-size: 7px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+  .mini-head h3 { margin: 0; color: var(--ink); font: 600 19px/1.03 var(--serif); letter-spacing: -.02em; }
+  .mini-head h3 span { display: block; margin-top: 4px; color: var(--mid); font: 400 9px/1.2 var(--sans); letter-spacing: 0; }
+  .mini-control { flex: none; padding: 5px 6px; border: 1px solid var(--border-strong); border-radius: 3px; background: var(--surface); color: var(--mid); font-size: 7px; white-space: nowrap; }
+  .mini-control i { display: inline-block; margin-left: 3px; color: var(--muted); font-style: normal; }
+  .mini-body { padding: 11px 12px 12px; }
+  .mini-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .mini-kpi { min-width: 0; padding: 7px 8px 8px; background: var(--primary-pale); border-top: 2px solid var(--primary); }
+  .mini-kpi.k-secondary { background: var(--secondary-pale); border-top-color: var(--secondary); }
+  .mini-kpi > span { display: block; color: var(--primary); font-size: 6.5px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+  .k-secondary > span { color: var(--secondary); }
+  .mini-kpi strong { display: block; margin-top: 2px; color: var(--primary); font: 600 17px/1.05 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .k-secondary strong { color: var(--secondary); }
+  .mini-kpi strong small { font: 500 8px/1 var(--sans); }
+  .mini-kpi em { display: block; margin-top: 3px; color: var(--muted); font-size: 6.5px; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-grid { display: grid; grid-template-columns: 1.4fr .9fr; gap: 7px; margin-top: 7px; }
+  .mini-panel { min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+  .mini-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .mini-panel-head b { color: var(--ink); font-size: 7.5px; font-weight: 650; }
+  .mini-panel-head span { color: var(--muted); font-size: 6.5px; }
+  .mini-bars { display: flex; align-items: flex-end; gap: 3px; height: 67px; padding-top: 4px; background: repeating-linear-gradient(to top, transparent 0 16px, var(--border) 16px 17px); }
+  .mini-bars i { flex: 1; min-width: 0; height: 30%; border-radius: 1px 1px 0 0; background: var(--primary); opacity: .9; }
+  .mini-bars i:nth-child(1) { height: 25%; }
+  .mini-bars i:nth-child(2) { height: 42%; opacity: .58; }
+  .mini-bars i:nth-child(3) { height: 35%; }
+  .mini-bars i:nth-child(4) { height: 54%; opacity: .74; }
+  .mini-bars i:nth-child(5) { height: 46%; }
+  .mini-bars i:nth-child(6) { height: 67%; opacity: .63; }
+  .mini-bars i:nth-child(7) { height: 58%; }
+  .mini-bars i:nth-child(8) { height: 80%; opacity: .78; }
+  .mini-bars i:nth-child(9) { height: 68%; }
+  .mini-bars i:nth-child(10) { height: 94%; background: var(--secondary); opacity: .95; }
+  .mini-axis { display: flex; justify-content: space-between; gap: 2px; margin-top: 4px; color: var(--muted); font-size: 6px; }
+  .mini-genre { display: grid; grid-template-columns: 5px minmax(0, 1fr) auto; align-items: center; gap: 5px; padding: 5px 0; border-bottom: 1px solid var(--border); color: var(--mid); font-size: 7px; }
+  .mini-genre:last-child { border-bottom: 0; }
+  .mini-genre i { display: block; width: 5px; height: 5px; background: var(--primary); }
+  .mini-genre:nth-child(3) i { background: var(--secondary); }
+  .mini-genre:nth-child(4) i { background: var(--blue); }
+  .mini-genre b { color: var(--ink); font-size: 7px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mini-footer { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .mini-pill { padding: 3px 5px; border: 1px solid var(--border); border-radius: 3px; color: var(--muted); font-size: 6.5px; line-height: 1.2; background: var(--soft); white-space: nowrap; }
+  .mini-pill.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+  .opt-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 16px; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.09); }
+  .opt-foot p { margin: 0; color: #9ca3a0; font-size: 10.5px; line-height: 1.55; }
+  .opt-foot b { display: inline-block; margin-right: 5px; color: #d2d6d2; font-size: 8px; letter-spacing: .1em; text-transform: uppercase; }
+
+  /* Palettes: light values live on the option, dark values on the dark stage */
+  .sage {
+    --stage: #e5e8e0; --bg: #f4f5ef; --surface: #ffffff; --soft: #e9ede4;
+    --ink: #17201a; --mid: #405046; --muted: #5c675d;
+    --border: #d6ddd2; --border-strong: #b7c3b8;
+    --primary: #1f6049; --primary-pale: #dfeee5; --on-primary: #ffffff;
+    --secondary: #8a5b18; --secondary-pale: #f4e9d6;
+    --blue: #30617c; --blue-pale: #e2edf2;
+    --red: #a84733; --red-pale: #f5e3dd;
+    --teal: #2b6b64; --teal-pale: #deeeea;
+  }
+  .sage .stage-dark {
+    --stage: #0b0f0c; --bg: #101512; --surface: #171e19; --soft: #202821;
+    --ink: #f1f4ed; --mid: #c7d0c7; --muted: #97a399;
+    --border: #313b33; --border-strong: #455247;
+    --primary: #9bceb1; --primary-pale: #203026; --on-primary: #0e1510;
+    --secondary: #e3b674; --secondary-pale: #332817;
+    --blue: #94bfd6; --blue-pale: #1b2a33;
+    --red: #e6a38d; --red-pale: #35231e;
+    --teal: #8dc9c0; --teal-pale: #1c2c29;
+  }
+  .studio {
+    --stage: #e7eaf0; --bg: #f2f4f7; --surface: #ffffff; --soft: #e9edf3;
+    --ink: #141a22; --mid: #3d4957; --muted: #5f6b7a;
+    --border: #d8dfe8; --border-strong: #b7c2d0;
+    --primary: #2457c5; --primary-pale: #e4ebfa; --on-primary: #ffffff;
+    --secondary: #b23b0b; --secondary-pale: #fae8e0;
+    --blue: #3567b8; --blue-pale: #e4ebfa;
+    --red: #b42318; --red-pale: #fde4e1;
+    --teal: #0f766e; --teal-pale: #dff2f0;
+  }
+  .studio .stage-dark {
+    --stage: #080b0f; --bg: #0d1117; --surface: #151b23; --soft: #1e2630;
+    --ink: #f0f4f8; --mid: #c8d1dc; --muted: #94a2b2;
+    --border: #2b3541; --border-strong: #3d4a58;
+    --primary: #7fa8ff; --primary-pale: #1a2740; --on-primary: #0b1220;
+    --secondary: #ff9d70; --secondary-pale: #35231b;
+    --blue: #7fa8ff; --blue-pale: #192840;
+    --red: #ff8d84; --red-pale: #351f1f;
+    --teal: #5ed4c7; --teal-pale: #16302e;
+  }
+  .cinema {
+    --stage: #e6e1d8; --bg: #f2eee5; --surface: #fcf9f2; --soft: #e8e1d4;
+    --ink: #1a1714; --mid: #473f37; --muted: #675e53;
+    --border: #d7cec0; --border-strong: #bdb09e;
+    --primary: #8f2f2f; --primary-pale: #f2dfdc; --on-primary: #fff9f0;
+    --secondary: #7d5418; --secondary-pale: #f3e7d1;
+    --blue: #3b5d77; --blue-pale: #e2eaf0;
+    --red: #8f2f2f; --red-pale: #f2dfdc;
+    --teal: #356b63; --teal-pale: #e0eeea;
+  }
+  .cinema .stage-dark {
+    --stage: #07090b; --bg: #0b0d10; --surface: #14171b; --soft: #1d2228;
+    --ink: #f4efe4; --mid: #d0c7b8; --muted: #a49b8d;
+    --border: #2d3239; --border-strong: #434a53;
+    --primary: #e4ba74; --primary-pale: #322616; --on-primary: #17120b;
+    --secondary: #d97a66; --secondary-pale: #34201b;
+    --blue: #93b1ce; --blue-pale: #1b2530;
+    --red: #e58b7f; --red-pale: #35201d;
+    --teal: #7fc6b9; --teal-pale: #172d29;
+  }
+  .clay {
+    --stage: #e9e2d8; --bg: #f6f0e7; --surface: #fffcf6; --soft: #ece3d7;
+    --ink: #261b16; --mid: #4f4036; --muted: #6b5d52;
+    --border: #dacdbd; --border-strong: #c0ae9b;
+    --primary: #9e4730; --primary-pale: #f4e2da; --on-primary: #fffaf4;
+    --secondary: #5e6a46; --secondary-pale: #e9eddf;
+    --blue: #45677c; --blue-pale: #e3ebf0;
+    --red: #a13f2b; --red-pale: #f5e0d9;
+    --teal: #3d6c66; --teal-pale: #dfeeea;
+  }
+  .clay .stage-dark {
+    --stage: #0b0806; --bg: #14100e; --surface: #1c1714; --soft: #28211c;
+    --ink: #f4ece2; --mid: #d5c8bb; --muted: #b3a397;
+    --border: #3a302a; --border-strong: #51443b;
+    --primary: #e19075; --primary-pale: #34231d; --on-primary: #1a110e;
+    --secondary: #b5c397; --secondary-pale: #252a1e;
+    --blue: #9ab8cc; --blue-pale: #1b272e;
+    --red: #e08b76; --red-pale: #34221c;
+    --teal: #8ac8bf; --teal-pale: #172b27;
+  }
+
+  /* Closing note */
+  .closing { margin: 22px 0 54px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: stretch; }
+  .closing-main { position: relative; padding: 29px 31px; border: 1px solid #354039; border-radius: 12px; background: linear-gradient(125deg, rgba(82,108,91,.22), rgba(255,255,255,.018)); overflow: hidden; }
+  .closing-main::after { content: "04"; position: absolute; right: 26px; top: -19px; color: rgba(255,255,255,.06); font: 400 150px/.8 var(--serif); pointer-events: none; }
+  .closing-main h2 { position: relative; margin: 0 0 9px; color: #f0eee6; font: 600 28px/1.05 var(--serif); letter-spacing: -.02em; }
+  .closing-main p { position: relative; max-width: 70ch; margin: 0; color: #afb8b2; font-size: 12.5px; line-height: 1.65; }
+  .closing-main p + p { margin-top: 7px; }
+  .rules { padding: 20px; border: 1px solid var(--page-line); border-radius: 12px; background: rgba(0,0,0,.16); }
+  .rules h3 { margin: 0 0 10px; color: #d8dcd8; font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  .rules ul { margin: 0; padding: 0; list-style: none; }
+  .rules li { position: relative; padding: 7px 0 7px 14px; border-top: 1px solid rgba(255,255,255,.075); color: #9fa7a2; font-size: 10.5px; line-height: 1.5; }
+  .rules li::before { content: ""; position: absolute; left: 0; top: 13px; width: 4px; height: 4px; background: #9caf9f; }
+  footer { display: flex; justify-content: space-between; gap: 20px; padding: 0 0 32px; color: #747d78; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+
+  @media (max-width: 1120px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr) 340px; gap: 34px; }
+    .opt-head { grid-template-columns: 48px minmax(0, 1fr); }
+    .chips { grid-column: 2; margin-top: 1px; max-width: 540px; }
+    .opt-no { font-size: 42px; }
+  }
+  @media (max-width: 860px) {
+    .wrap { width: min(100% - 32px, 720px); }
+    .hero { padding-top: 43px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 25px; }
+    .hero h1 { font-size: clamp(44px, 11vw, 70px); }
+    .current { max-width: 440px; }
+    .option { padding: 18px; }
+    .opt-head { grid-template-columns: 40px minmax(0, 1fr); gap: 15px; }
+    .opt-title h2 { font-size: 32px; }
+    .chips { grid-column: 1 / -1; max-width: none; margin-top: 4px; }
+    .stages { grid-template-columns: 1fr; gap: 13px; }
+    .closing { grid-template-columns: 1fr; }
+    .rules { max-width: none; }
+  }
+  @media (max-width: 520px) {
+    .wrap { width: calc(100% - 24px); }
+    .hero { padding: 34px 0 25px; }
+    .hero h1 { margin: 17px 0 14px; font-size: 42px; }
+    .lede { font-size: 13px; }
+    .current-swatches { grid-template-columns: repeat(2, 1fr); }
+    .option { padding: 14px; border-radius: 11px; }
+    .opt-head { grid-template-columns: 1fr; gap: 9px; }
+    .opt-no { display: none; }
+    .opt-title h2 { font-size: 30px; }
+    .opt-title p { font-size: 11.5px; }
+    .chips { grid-column: auto; gap: 4px; }
+    .chip .tone { height: 24px; }
+    .chip b { font-size: 7px; padding-top: 5px; }
+    .chip code { font-size: 7px; }
+    .stage { padding: 8px; }
+    .stage-label { margin-bottom: 6px; font-size: 7px; }
+    .mini-nav { padding: 0 9px; height: 31px; }
+    .mini-tabs { display: none; }
+    .mini-mode { margin-left: auto; }
+    .mini-head { padding: 14px 11px 11px; }
+    .mini-head h3 { font-size: 17px; }
+    .mini-control { font-size: 6.5px; }
+    .mini-body { padding: 8px; }
+    .mini-grid { grid-template-columns: 1fr; }
+    .mini-bars { height: 58px; }
+    .opt-foot { grid-template-columns: 1fr; gap: 7px; }
+    .closing-main { padding: 22px; }
+    .closing-main h2 { font-size: 24px; }
+    footer { flex-direction: column; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Content Tracker / palette study 01</div>
+        <h1>Four ways<br><em>out of the beige.</em></h1>
+        <p class="lede">The current site pairs warm parchment, forest green and antique gold with four supporting accents. The problem is not that the colours are ugly individually. It is that <strong>too many of them sit at the same weight</strong>, so nothing owns the page.</p>
+      </div>
+      <aside class="current" aria-label="Current palette">
+        <div class="current-head"><b>Current palette</b><span>You are here</span></div>
+        <div class="current-swatches">
+          <span class="cur cur-bg"><b>Canvas</b><code>#F6F2E7</code></span>
+          <span class="cur cur-surface"><b>Panel</b><code>#FDFAF2</code></span>
+          <span class="cur cur-ink"><b>Ink</b><code>#191712</code></span>
+          <span class="cur cur-green"><b>Forest</b><code>#1F4A36</code></span>
+          <span class="cur cur-gold"><b>Gold</b><code>#8F6425</code></span>
+          <span class="cur cur-rust"><b>Rust</b><code>#9A4A2F</code></span>
+        </div>
+        <p class="current-note">Three mid-weight accents and several near-neighbour creams make every section feel equally important. Each direction below gives one colour the job of leading.</p>
+      </aside>
+    </div>
+  </header>
+
+  <main class="options">
+    <section class="option sage" id="fresh-sage">
+      <div class="opt-head">
+        <div class="opt-no">01</div>
+        <div class="opt-title">
+          <p class="kicker">Lowest risk / evolution</p>
+          <h2>Fresh Sage</h2>
+          <p>Same paper-and-ink personality, with the yellow turned down. A cooler canvas, brighter emerald and stronger ink separation. It still feels like Content Tracker, but the hierarchy is finally doing some work.</p>
+        </div>
+        <div class="chips" aria-label="Fresh Sage light palette">
+          <span class="chip"><span class="tone tone-canvas"></span><b>Canvas</b><code>#F4F5EF</code></span>
+          <span class="chip"><span class="tone tone-panel"></span><b>Panel</b><code>#FFFFFF</code></span>
+          <span class="chip"><span class="tone tone-ink"></span><b>Ink</b><code>#17201A</code></span>
+          <span class="chip"><span class="tone tone-primary"></span><b>Primary</b><code>#1F6049</code></span>
+          <span class="chip"><span class="tone tone-accent"></span><b>Accent</b><code>#8A5B18</code></span>
+        </div>
+      </div>
+      <div class="stages">
+        <div class="stage">
+          <div class="stage-label"><span>Light</span><span>The daytime read</span></div>
+          <div class="mini">
+            <div class="mini-nav">
+              <span class="mini-brand"><span class="mini-logo"></span>Content Tracker</span>
+              <span class="mini-tabs"><span class="active">All Time</span><span>Calendar</span><span>Data</span></span>
+              <span class="mini-mode" aria-hidden="true"></span>
+            </div>
+            <div class="mini-head">
+              <div><span class="mini-eyebrow">All time / 2022-2026</span><h3>392 titles.<span>106.9 days watched.</span></h3></div>
+              <span class="mini-control">This year <i>⌄</i></span>
+            </div>
+            <div class="mini-body">
+              <div class="mini-kpis">
+                <div class="mini-kpi"><span>Titles</span><strong>392</strong><em>+18 this year</em></div>
+                <div class="mini-kpi k-secondary"><span>Screentime</span><strong>1,284<small>h</small></strong><em>+9.4% vs 2025</em></div>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-panel"><div class="mini-panel-head"><b>Watch rhythm</b><span>2026</span></div><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-axis"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span></div></div>
+                <div class="mini-panel"><div class="mini-panel-head"><b>Top genres</b><span>hrs</span></div><div class="mini-genre"><i></i><span>Drama</span><b>286</b></div><div class="mini-genre"><i></i><span>Comedy</span><b>194</b></div><div class="mini-genre"><i></i><span>Thriller</span><b>132</b></div></div>
+              </div>
+              <div class="mini-footer"><span class="mini-pill">All time</span><span class="mini-pill">New &amp; notable</span><span class="mini-pill primary">✦ 74 films for you</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="stage stage-dark">
+          <div class="stage-label"><span>Dark</span><span>The evening read</span></div>
+          <div class="mini">
+            <div class="mini-nav">
+              <span class="mini-brand"><span class="mini-logo"></span>Content Tracker</span>
+              <span class="mini-tabs"><span class="active">All Time</span><span>Calendar</span><span>Data</span></span>
+              <span class="mini-mode" aria-hidden="true"></span>
+            </div>
+            <div class="mini-head">
+              <div><span class="mini-eyebrow">All time / 2022-2026</span><h3>392 titles.<span>106.9 days watched.</span></h3></div>
+              <span class="mini-control">This year <i>⌄</i></span>
+            </div>
+            <div class="mini-body">
+              <div class="mini-kpis">
+                <div class="mini-kpi"><span>Titles</span><strong>392</strong><em>+18 this year</em></div>
+                <div class="mini-kpi k-secondary"><span>Screentime</span><strong>1,284<small>h</small></strong><em>+9.4% vs 2025</em></div>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-panel"><div class="mini-panel-head"><b>Watch rhythm</b><span>2026</span></div><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-axis"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span></div></div>
+                <div class="mini-panel"><div class="mini-panel-head"><b>Top genres</b><span>hrs</span></div><div class="mini-genre"><i></i><span>Drama</span><b>286</b></div><div class="mini-genre"><i></i><span>Comedy</span><b>194</b></div><div class="mini-genre"><i></i><span>Thriller</span><b>132</b></div></div>
+              </div>
+              <div class="mini-footer"><span class="mini-pill">All time</span><span class="mini-pill">New &amp; notable</span><span class="mini-pill primary">✦ 74 films for you</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="opt-foot"><p><b>Best for</b> Keeping the brand recognisable while removing the dusty cast.</p><p><b>Watch</b> Keep gold for ratings and highlights; do not let it become a second primary.</p></div>
+    </section>
+
+    <section class="option studio" id="studio-blue">
+      <div class="opt-head">
+        <div class="opt-no">02</div>
+        <div class="opt-title">
+          <p class="kicker">Crisp / analytical</p>
+          <h2>Studio Blue</h2>
+          <p>A software-first direction: white panels on cool grey, cobalt for structure and one burnt-orange accent for attention. Data feels sharper, and the provider marks stop competing with the chrome.</p>
+        </div>
+        <div class="chips" aria-label="Studio Blue light palette">
+          <span class="chip"><span class="tone tone-canvas"></span><b>Canvas</b><code>#F2F4F7</code></span>
+          <span class="chip"><span class="tone tone-panel"></span><b>Panel</b><code>#FFFFFF</code></span>
+          <span class="chip"><span class="tone tone-ink"></span><b>Ink</b><code>#141A22</code></span>
+          <span class="chip"><span class="tone tone-primary"></span><b>Primary</b><code>#2457C5</code></span>
+          <span class="chip"><span class="tone tone-accent"></span><b>Accent</b><code>#B23B0B</code></span>
+        </div>
+      </div>
+      <div class="stages">
+        <div class="stage">
+          <div class="stage-label"><span>Light</span><span>The daytime read</span></div>
+          <div class="mini">
+            <div class="mini-nav">
+              <span class="mini-brand"><span class="mini-logo"></span>Content Tracker</span>
+              <span class="mini-tabs"><span class="active">All Time</span><span>Calendar</span><span>Data</span></span>
+              <span class="mini-mode" aria-hidden="true"></span>
+            </div>
+            <div class="mini-head">
+              <div><span class="mini-eyebrow">All time / 2022-2026</span><h3>392 titles.<span>106.9 days watched.</span></h3></div>
+              <span class="mini-control">This year <i>⌄</i></span>
+            </div>
+            <div class="mini-body">
+              <div class="mini-kpis">
+                <div class="mini-kpi"><span>Titles</span><strong>392</strong><em>+18 this year</em></div>
+                <div class="mini-kpi k-secondary"><span>Screentime</span><strong>1,284<small>h</small></strong><em>+9.4% vs 2025</em></div>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-panel"><div class="mini-panel-head"><b>Watch rhythm</b><span>2026</span></div><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-axis"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span></div></div>
+                <div class="mini-panel"><div class="mini-panel-head"><b>Top genres</b><span>hrs</span></div><div class="mini-genre"><i></i><span>Drama</span><b>286</b></div><div class="mini-genre"><i></i><span>Comedy</span><b>194</b></div><div class="mini-genre"><i></i><span>Thriller</span><b>132</b></div></div>
+              </div>
+              <div class="mini-footer"><span class="mini-pill">All time</span><span class="mini-pill">New &amp; notable</span><span class="mini-pill primary">✦ 74 films for you</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="stage stage-dark">
+          <div class="stage-label"><span>Dark</span><span>The evening read</span></div>
+          <div class="mini">
+            <div class="mini-nav">
+              <span class="mini-brand"><span class="mini-logo"></span>Content Tracker</span>
+              <span class="mini-tabs"><span class="active">All Time</span><span>Calendar</span><span>Data</span></span>
+              <span class="mini-mode" aria-hidden="true"></span>
+            </div>
+            <div class="mini-head">
+              <div><span class="mini-eyebrow">All time / 2022-2026</span><h3>392 titles.<span>106.9 days watched.</span></h3></div>
+              <span class="mini-control">This year <i>⌄</i></span>
+            </div>
+            <div class="mini-body">
+              <div class="mini-kpis">
+                <div class="mini-kpi"><span>Titles</span><strong>392</strong><em>+18 this year</em></div>
+                <div class="mini-kpi k-secondary"><span>Screentime</span><strong>1,284<small>h</small></strong><em>+9.4% vs 2025</em></div>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-panel"><div class="mini-panel-head"><b>Watch rhythm</b><span>2026</span></div><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-axis"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span></div></div>
+                <div class="mini-panel"><div class="mini-panel-head"><b>Top genres</b><span>hrs</span></div><div class="mini-genre"><i></i><span>Drama</span><b>286</b></div><div class="mini-genre"><i></i><span>Comedy</span><b>194</b></div><div class="mini-genre"><i></i><span>Thriller</span><b>132</b></div></div>
+              </div>
+              <div class="mini-footer"><span class="mini-pill">All time</span><span class="mini-pill">New &amp; notable</span><span class="mini-pill primary">✦ 74 films for you</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="opt-foot"><p><b>Best for</b> Making the dashboard read as a precise tool rather than a scrapbook.</p><p><b>Watch</b> Cobalt must stay an accent; flooding card backgrounds with it would be exhausting.</p></div>
+    </section>
+
+    <section class="option cinema" id="cinema-noir">
+      <div class="opt-head">
+        <div class="opt-no">03</div>
+        <div class="opt-title">
+          <p class="kicker">Dark-first / cinematic</p>
+          <h2>Cinema Noir</h2>
+          <p>A film-programme palette: near-black ink, cream type, brass highlights and oxblood warnings. The dark theme is the main event; the light version is the daytime edit of the same identity.</p>
+        </div>
+        <div class="chips" aria-label="Cinema Noir light palette">
+          <span class="chip"><span class="tone tone-canvas"></span><b>Canvas</b><code>#F2EEE5</code></span>
+          <span class="chip"><span class="tone tone-panel"></span><b>Panel</b><code>#FCF9F2</code></span>
+          <span class="chip"><span class="tone tone-ink"></span><b>Ink</b><code>#1A1714</code></span>
+          <span class="chip"><span class="tone tone-primary"></span><b>Primary</b><code>#8F2F2F</code></span>
+          <span class="chip"><span class="tone tone-accent"></span><b>Accent</b><code>#7D5418</code></span>
+        </div>
+      </div>
+      <div class="stages">
+        <div class="stage">
+          <div class="stage-label"><span>Light</span><span>The daytime read</span></div>
+          <div class="mini">
+            <div class="mini-nav">
+              <span class="mini-brand"><span class="mini-logo"></span>Content Tracker</span>
+              <span class="mini-tabs"><span class="active">All Time</span><span>Calendar</span><span>Data</span></span>
+              <span class="mini-mode" aria-hidden="true"></span>
+            </div>
+            <div class="mini-head">
+              <div><span class="mini-eyebrow">All time / 2022-2026</span><h3>392 titles.<span>106.9 days watched.</span></h3></div>
+              <span class="mini-control">This year <i>⌄</i></span>
+            </div>
+            <div class="mini-body">
+              <div class="mini-kpis">
+                <div class="mini-kpi"><span>Titles</span><strong>392</strong><em>+18 this year</em></div>
+                <div class="mini-kpi k-secondary"><span>Screentime</span><strong>1,284<small>h</small></strong><em>+9.4% vs 2025</em></div>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-panel"><div class="mini-panel-head"><b>Watch rhythm</b><span>2026</span></div><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-axis"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span></div></div>
+                <div class="mini-panel"><div class="mini-panel-head"><b>Top genres</b><span>hrs</span></div><div class="mini-genre"><i></i><span>Drama</span><b>286</b></div><div class="mini-genre"><i></i><span>Comedy</span><b>194</b></div><div class="mini-genre"><i></i><span>Thriller</span><b>132</b></div></div>
+              </div>
+              <div class="mini-footer"><span class="mini-pill">All time</span><span class="mini-pill">New &amp; notable</span><span class="mini-pill primary">✦ 74 films for you</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="stage stage-dark">
+          <div class="stage-label"><span>Dark</span><span>The evening read</span></div>
+          <div class="mini">
+            <div class="mini-nav">
+              <span class="mini-brand"><span class="mini-logo"></span>Content Tracker</span>
+              <span class="mini-tabs"><span class="active">All Time</span><span>Calendar</span><span>Data</span></span>
+              <span class="mini-mode" aria-hidden="true"></span>
+            </div>
+            <div class="mini-head">
+              <div><span class="mini-eyebrow">All time / 2022-2026</span><h3>392 titles.<span>106.9 days watched.</span></h3></div>
+              <span class="mini-control">This year <i>⌄</i></span>
+            </div>
+            <div class="mini-body">
+              <div class="mini-kpis">
+                <div class="mini-kpi"><span>Titles</span><strong>392</strong><em>+18 this year</em></div>
+                <div class="mini-kpi k-secondary"><span>Screentime</span><strong>1,284<small>h</small></strong><em>+9.4% vs 2025</em></div>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-panel"><div class="mini-panel-head"><b>Watch rhythm</b><span>2026</span></div><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-axis"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span></div></div>
+                <div class="mini-panel"><div class="mini-panel-head"><b>Top genres</b><span>hrs</span></div><div class="mini-genre"><i></i><span>Drama</span><b>286</b></div><div class="mini-genre"><i></i><span>Comedy</span><b>194</b></div><div class="mini-genre"><i></i><span>Thriller</span><b>132</b></div></div>
+              </div>
+              <div class="mini-footer"><span class="mini-pill">All time</span><span class="mini-pill">New &amp; notable</span><span class="mini-pill primary">✦ 74 films for you</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="opt-foot"><p><b>Best for</b> Late-night browsing and making the calendar feel like a film programme.</p><p><b>Watch</b> Brass needs dark surfaces; do not use it as body text on the light canvas.</p></div>
+    </section>
+
+    <section class="option clay" id="terracotta-ledger">
+      <div class="opt-head">
+        <div class="opt-no">04</div>
+        <div class="opt-title">
+          <p class="kicker">Editorial / warm</p>
+          <h2>Terracotta Ledger</h2>
+          <p>Warm without being beige: clay, olive and slate on a clean off-white page. More magazine spread than wellness dashboard, with colour that carries hierarchy instead of decorating every card.</p>
+        </div>
+        <div class="chips" aria-label="Terracotta Ledger light palette">
+          <span class="chip"><span class="tone tone-canvas"></span><b>Canvas</b><code>#F6F0E7</code></span>
+          <span class="chip"><span class="tone tone-panel"></span><b>Panel</b><code>#FFFCF6</code></span>
+          <span class="chip"><span class="tone tone-ink"></span><b>Ink</b><code>#261B16</code></span>
+          <span class="chip"><span class="tone tone-primary"></span><b>Primary</b><code>#9E4730</code></span>
+          <span class="chip"><span class="tone tone-accent"></span><b>Accent</b><code>#5E6A46</code></span>
+        </div>
+      </div>
+      <div class="stages">
+        <div class="stage">
+          <div class="stage-label"><span>Light</span><span>The daytime read</span></div>
+          <div class="mini">
+            <div class="mini-nav">
+              <span class="mini-brand"><span class="mini-logo"></span>Content Tracker</span>
+              <span class="mini-tabs"><span class="active">All Time</span><span>Calendar</span><span>Data</span></span>
+              <span class="mini-mode" aria-hidden="true"></span>
+            </div>
+            <div class="mini-head">
+              <div><span class="mini-eyebrow">All time / 2022-2026</span><h3>392 titles.<span>106.9 days watched.</span></h3></div>
+              <span class="mini-control">This year <i>⌄</i></span>
+            </div>
+            <div class="mini-body">
+              <div class="mini-kpis">
+                <div class="mini-kpi"><span>Titles</span><strong>392</strong><em>+18 this year</em></div>
+                <div class="mini-kpi k-secondary"><span>Screentime</span><strong>1,284<small>h</small></strong><em>+9.4% vs 2025</em></div>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-panel"><div class="mini-panel-head"><b>Watch rhythm</b><span>2026</span></div><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-axis"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span></div></div>
+                <div class="mini-panel"><div class="mini-panel-head"><b>Top genres</b><span>hrs</span></div><div class="mini-genre"><i></i><span>Drama</span><b>286</b></div><div class="mini-genre"><i></i><span>Comedy</span><b>194</b></div><div class="mini-genre"><i></i><span>Thriller</span><b>132</b></div></div>
+              </div>
+              <div class="mini-footer"><span class="mini-pill">All time</span><span class="mini-pill">New &amp; notable</span><span class="mini-pill primary">✦ 74 films for you</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="stage stage-dark">
+          <div class="stage-label"><span>Dark</span><span>The evening read</span></div>
+          <div class="mini">
+            <div class="mini-nav">
+              <span class="mini-brand"><span class="mini-logo"></span>Content Tracker</span>
+              <span class="mini-tabs"><span class="active">All Time</span><span>Calendar</span><span>Data</span></span>
+              <span class="mini-mode" aria-hidden="true"></span>
+            </div>
+            <div class="mini-head">
+              <div><span class="mini-eyebrow">All time / 2022-2026</span><h3>392 titles.<span>106.9 days watched.</span></h3></div>
+              <span class="mini-control">This year <i>⌄</i></span>
+            </div>
+            <div class="mini-body">
+              <div class="mini-kpis">
+                <div class="mini-kpi"><span>Titles</span><strong>392</strong><em>+18 this year</em></div>
+                <div class="mini-kpi k-secondary"><span>Screentime</span><strong>1,284<small>h</small></strong><em>+9.4% vs 2025</em></div>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-panel"><div class="mini-panel-head"><b>Watch rhythm</b><span>2026</span></div><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-axis"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span></div></div>
+                <div class="mini-panel"><div class="mini-panel-head"><b>Top genres</b><span>hrs</span></div><div class="mini-genre"><i></i><span>Drama</span><b>286</b></div><div class="mini-genre"><i></i><span>Comedy</span><b>194</b></div><div class="mini-genre"><i></i><span>Thriller</span><b>132</b></div></div>
+              </div>
+              <div class="mini-footer"><span class="mini-pill">All time</span><span class="mini-pill">New &amp; notable</span><span class="mini-pill primary">✦ 74 films for you</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="opt-foot"><p><b>Best for</b> A warmer editorial feel when green has become the problem.</p><p><b>Watch</b> Clay and olive need real contrast; avoid washing entire sections in both.</p></div>
+    </section>
+  </main>
+
+  <section class="closing">
+    <div class="closing-main">
+      <h2>Pick a number, not a hex code.</h2>
+      <p>Each direction is a complete role system, not a single accent colour. Choosing one means I can map it to canvas, panels, ink, borders, charts, badges, the calendar, and both themes without inventing something inconsistent halfway through.</p>
+      <p>I have not changed the live site. The current palette is still in place.</p>
+    </div>
+    <aside class="rules">
+      <h3>What stays fixed</h3>
+      <ul>
+        <li>The paper-and-ink layout and serif/sans pairing.</li>
+        <li>Provider marks stay recognisable, with tints retuned to the new surfaces.</li>
+        <li>All four options are shown with the same components at the same size.</li>
+        <li>Key text pairs clear 4.5:1 in both light and dark.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <footer>
+    <span>Content Tracker / colour study</span>
+    <span>Light + dark / 2026</span>
+  </footer>
+</div>
+</body>
+</html>

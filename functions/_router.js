@@ -74,6 +74,20 @@ const ROUTES = {
   "/.netlify/functions/calendar": calendarModule,
 };
 
+// Feed paths
+const FEED_PATHS = new Set(["/feed.xml", "/calendar-feed.json"]);
+// Calendar .ics paths
+const CALENDAR_PATH = "/calendar.ics";
+const OFFICES_CALENDAR_PATH = "/calendar/offices.ics";
+// Legacy redirects
+const LEGACY_REDIRECTS = new Map([
+  ["/readme", "/"],
+  ["/readme/", "/"],
+  ["/current-year", "/#current"],
+  ["/all-time", "/#alltime"],
+  ["/watchlist", "/#data"],
+]);
+
 /** Hand this request's bindings to the code that expects Netlify's shape. */
 function wireBindings(env) {
   if (typeof process !== "undefined" && process.env) {
@@ -232,7 +246,34 @@ async function serveDocument(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const mod = ROUTES[url.pathname];
+    const pathname = url.pathname;
+
+    // Legacy redirects (301 permanent)
+    if (LEGACY_REDIRECTS.has(pathname)) {
+      const target = LEGACY_REDIRECTS.get(pathname);
+      return new Response(null, {
+        status: 301,
+        headers: { Location: target },
+      });
+    }
+
+    // Feed endpoints
+    if (FEED_PATHS.has(pathname) && (request.method === "GET" || request.method === "HEAD")) {
+      const { calendarFeedResponse } = await import("./calendar-feed.js");
+      return calendarFeedResponse(env, request, pathname);
+    }
+
+    // Calendar .ics endpoints
+    if (pathname === CALENDAR_PATH && (request.method === "GET" || request.method === "HEAD")) {
+      const { calendarResponse } = await import("./calendar-ics.js");
+      return calendarResponse(new Date(), request.method === "HEAD");
+    }
+    if (pathname === OFFICES_CALENDAR_PATH && (request.method === "GET" || request.method === "HEAD")) {
+      const { officesCalendarResponse } = await import("./calendar-ics.js");
+      return officesCalendarResponse(env, request);
+    }
+
+    const mod = ROUTES[pathname];
     if (!mod) return serveDocument(request, env, url);
 
     wireBindings(env);
@@ -244,7 +285,7 @@ export default {
         headers: result.headers || {},
       });
     } catch (error) {
-      console.error(`${url.pathname} failed:`, (error && error.stack) || error);
+      console.error(`${pathname} failed:`, (error && error.stack) || error);
       return jsonError(500, String((error && error.message) || error));
     }
   },

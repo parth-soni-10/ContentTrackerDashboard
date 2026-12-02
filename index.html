@@ -17,6 +17,9 @@
        Markdown representation, `describedby` names the map of the whole site. -->
   <link rel="alternate" type="text/markdown" href="/index.md" title="Content Tracker as Markdown">
   <link rel="describedby" href="/llms.txt" type="text/plain" title="How agents should use this site">
+  <link rel="alternate" type="application/rss+xml" title="Upcoming releases RSS" href="/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="Upcoming releases JSON Feed" href="/calendar-feed.json">
+  <link rel="alternate" type="text/calendar" title="Upcoming releases calendar" href="/calendar.ics">
 
   <!-- Icons (SVG first, PNG apple-touch fallback for iOS) -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -118,6 +121,45 @@
           "Release calendar for films and TV episodes on tracked streaming platforms",
           "Searchable, sortable watchlist table with CSV export"
         ]
+      },
+      {
+        "@type": "Dataset",
+        "@id": "https://contenttrackerdashboard.pages.dev/#dataset-watchlist",
+        "name": "Content Tracker Watchlist",
+        "description": "Personal media watchlist with ~380 entries: each entry carries title, season, type (Movie/Series), genre, platform, episode count, screentime in minutes, and watch date.",
+        "url": "https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist",
+        "encodingFormat": "application/json",
+        "isAccessibleForFree": true,
+        "creator": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
+        "license": "https://contenttrackerdashboard.pages.dev/terms",
+        "publisher": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
+        "dateModified": "2026-10-27"
+      },
+      {
+        "@type": "Dataset",
+        "@id": "https://contenttrackerdashboard.pages.dev/#dataset-calendar",
+        "name": "Content Tracker Release Calendar",
+        "description": "Upcoming film releases and TV episodes on tracked streaming platforms, with provider information, ratings, and release dates.",
+        "url": "https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar",
+        "encodingFormat": "application/json",
+        "isAccessibleForFree": true,
+        "creator": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
+        "license": "https://contenttrackerdashboard.pages.dev/terms",
+        "publisher": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
+        "dateModified": "2026-10-27"
+      },
+      {
+        "@type": "Dataset",
+        "@id": "https://contenttrackerdashboard.pages.dev/#dataset-suggestions",
+        "name": "Content Tracker Suggestions",
+        "description": "Titles suggested by visitors for the watchlist, stored separately from the main watchlist.",
+        "url": "https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist?sheet=Suggestions",
+        "encodingFormat": "application/json",
+        "isAccessibleForFree": true,
+        "creator": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
+        "license": "https://contenttrackerdashboard.pages.dev/terms",
+        "publisher": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
+        "dateModified": "2026-10-27"
       }
     ]
   }
@@ -283,6 +325,10 @@
      "Deleting…") while they work: the kit cross-fades it in and travels to
      its width, and the app writes plain text when this never loads. -->
 <script src="dynamic-button.js" defer></script>
+<!-- One explicit state model for the flows this page already had. Both files
+     read what app.js writes; neither can change what the page does. -->
+<script src="state-machine.js" defer></script>
+<script src="app-machines.js" defer></script>
 <script src="app.js?v=data-fresh" defer></script>
 
 </body>

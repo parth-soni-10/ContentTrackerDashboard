@@ -103,3 +103,23 @@ _headers              → the CSP and cache rules; Cloudflare parses it even tho
 
 ## Git
 - Work on `main`; imperative one-line commit messages.  Be careful to stage only intended files - this repo has had unrelated in-progress working-tree edits.
+
+## Explicit state machines
+
+`state-machine.js` names the states this page already moves through and projects
+them onto the DOM; `app-machines.js` declares the machines. Both are observers -
+they read what the app writes and never drive it, so they cannot change
+behaviour.
+
+| machine | host | states | source of truth |
+| --- | --- | --- | --- |
+| app | `<html>` | booting, ready, error | `#loading.hide`, the retry page in `#app` |
+| theme | `.theme-toggle` | light, dark | `html.dark` |
+| page | `#app` | readme, current, alltime, data, timeline, calendar, suggestions, submit, admin | `location.hash` |
+
+Switches, glide-selects and time-undo buttons are adopted automatically and
+report `data-switch-state`, `data-menu-state` and `data-undo-state`.
+`data-<machine>-state` on the host is the inspection view, a bubbling
+`machine:change` event is the runtime view, and `window.StateMachine.snapshot()`
+is the agent view. Add a flow with more than two states here rather than in
+another boolean.
