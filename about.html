@@ -99,12 +99,12 @@
   <div class="doc-card">
     <h2>What it tracks</h2>
     <p>Each entry records a title, its season, whether it is a film or a series, its genre, the streaming platform it was watched on, the episode count, the screentime in minutes and the watch date. Around 380 entries are stored. Seasons are separate rows, so a show watched across four seasons counts as four entries and its total screentime is the sum of those rows.</p>
-    <p>Only viewing data is stored. There are no visitor accounts, no profiles, no advertising and no analytics scripts. The local storage the page uses is listed on the <a href="/privacy">privacy page</a>, along with the third parties that supply media metadata.</p>
+    <p>Only viewing data is stored. There are no visitor accounts, no profiles, no advertising and no cross-site tracking scripts; Cloudflare Web Analytics reports cookieless aggregate page views and performance timings. The local storage the page uses is listed on the <a href="/privacy">privacy page</a>, along with the third parties that supply media metadata.</p>
   </div>
 
   <div class="doc-card">
     <h2>How it is built</h2>
-    <p>The site is a static HTML shell, a vanilla JavaScript application and a stylesheet, served by Cloudflare Pages. A Pages Function under <code>/.netlify/functions/*</code> answers the data reads and the admin writes, backed by a D1 database. Film and episode metadata come from TMDB and TVmaze, streaming arrivals from the Watchmode release feed, and ratings from OMDb; each is fetched server-side and cached. Charts are drawn with Chart.js, which is vendored rather than loaded from a CDN. There is no build step and no tracking script.</p>
+    <p>The site is a static HTML shell, a vanilla JavaScript application and a stylesheet, served by Cloudflare Pages. A Pages Function under <code>/.netlify/functions/*</code> answers the data reads and the admin writes, backed by a D1 database. Film and episode metadata come from TMDB and TVmaze, streaming arrivals from the Watchmode release feed, and ratings from OMDb; each is fetched server-side and cached. Charts are drawn with Chart.js, which is vendored rather than loaded from a CDN. There is no build step, and the only third-party script is Cloudflare's analytics beacon.</p>
     <p>Every page also has a Markdown representation for agents and crawlers, and a public JSON endpoint exposes the watchlist. The <a href="/llms.txt">llms.txt</a> file explains when the site is worth using and how to call it.</p>
   </div>
 

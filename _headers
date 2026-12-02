@@ -13,7 +13,9 @@
 # need the escape hatch — app.js built on* handlers and a style= attribute into
 # its template strings — and those are now data attributes dispatched by the
 # listeners at the end of app.js. Re-adding an inline <script>, an inline handler
-# or an inline style now fails closed, as does a CDN <script> tag.
+# or an inline style now fails closed. The one CDN script allowed is Cloudflare
+# Web Analytics' beacon, which the Pages project injects at deploy time; its host
+# and the endpoint it reports to are named exactly below, not wildcarded.
 #
 # image.tmdb.org is required: the media lookup returns poster URLs on that host
 # and the cards, the Data table and Random Pick all paint them. Without it every
@@ -29,7 +31,7 @@
 # outright would break the no-JS path rather than improve it.
 
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://image.tmdb.org https://static.tvmaze.com; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self' https://dashboards-home-portal.pages.dev
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https://image.tmdb.org https://static.tvmaze.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self' https://dashboards-home-portal.pages.dev
   # frame-ancestors is the one directive a <meta> tag cannot carry. It names the
   # Dashboard Portal alongside 'self': the portal shows this dashboard in a
   # preview frame, and 'none' made every preview refuse to load. The legacy

@@ -2,7 +2,7 @@
 
 > Content Tracker is a personal media watchlist and analytics dashboard at https://contenttrackerdashboard.pages.dev. It records every film and series its author watches - with genre, platform, episode count, screentime and watch date - and turns that history into viewing statistics, filters and year-over-year comparisons.
 
-Content Tracker is one person's viewing history (about 380 entries), not a public catalogue or a ratings database. Browsers get the HTML application; agents can request the Markdown representation of any page, or read the public watchlist JSON. There are no accounts, no advertising and no analytics.
+Content Tracker is one person's viewing history (about 380 entries), not a public catalogue or a ratings database. Browsers get the HTML application; agents can request the Markdown representation of any page, or read the public watchlist JSON. There are no accounts, no advertising and no cross-site tracking; Cloudflare Web Analytics provides cookieless aggregate page views and Core Web Vitals.
 
 ## When to use this
 

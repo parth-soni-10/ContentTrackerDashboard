@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f4f5ef">
   <title>Privacy - what Content Tracker stores and what it does not</title>
-  <meta name="description" content="Content Tracker privacy: the local storage keys it uses, the watchlist and suggestion data it stores in D1, the admin cookie, rate limiting, and the third parties that supply media metadata.">
+  <meta name="description" content="Content Tracker privacy: the local storage keys it uses, the watchlist and suggestion data it stores in D1, the admin cookie, cookieless Cloudflare Web Analytics, rate limiting, and the third parties that supply media metadata.">
   <link rel="canonical" href="https://contenttrackerdashboard.pages.dev/privacy">
   <link rel="alternate" type="text/markdown" href="/privacy.md" title="Content Tracker privacy as Markdown">
   <link rel="describedby" href="/llms.txt" type="text/plain" title="How agents should use this site">
@@ -86,12 +86,12 @@
 <main id="doc" class="doc-main">
   <div class="doc-card">
     <h2>The short version</h2>
-    <p class="doc-lead">Content Tracker is a personal dashboard. It has no visitor accounts, no advertising, no analytics and no third-party tracking scripts. It stores the watchlist itself, the suggestions visitors choose to submit, a small amount of state in your own browser, and standard request data at the hosting layer.</p>
+    <p class="doc-lead">Content Tracker is a personal dashboard. It has no visitor accounts, no advertising and no cross-site tracking scripts. It uses Cloudflare Web Analytics, a cookieless service that reports aggregate page views, referrers and Core Web Vitals without profiling individual visitors. It stores the watchlist itself, the suggestions visitors choose to submit, a small amount of state in your own browser, and standard request data at the hosting layer.</p>
   </div>
 
   <div class="doc-card">
     <h2>What is stored in your browser</h2>
-    <p>The application keeps a little state on your own device so a reload does not lose your place. None of it is sent anywhere as analytics.</p>
+    <p>The application keeps a little state on your own device so a reload does not lose your place. None of this browser state is sent to the site as analytics.</p>
     <ul>
       <li><strong>localStorage:</strong> <code>ct-theme</code> (light or dark preference), <code>ct-media-cache</code> (title metadata and poster lookups, so the same title is not looked up twice), <code>ct-imdb</code> (resolved IMDb ids), <code>ct-cal-filters</code> and <code>ct-cal-region</code> (the release calendar's last filters), and <code>ct-goal</code> / <code>ct-goal-year</code> (a device-local fallback for the yearly watch goal).</li>
       <li><strong>sessionStorage:</strong> <code>ct_admin_session</code> marks an unlocked admin tab. It is cleared when the tab closes.</li>
@@ -118,11 +118,11 @@
   <div class="doc-card">
     <h2>Third parties</h2>
     <ul>
-      <li><strong>Cloudflare</strong> hosts the site and the database.</li>
+      <li><strong>Cloudflare</strong> hosts the site and the database. Its <strong>Web Analytics</strong> product measures aggregate page views, referrers, approximate country, browser and device type, and Core Web Vitals. It is cookieless, does not fingerprint visitors and does not follow them across sites; the beacon is the only third-party script on the page.</li>
       <li><strong>TMDB</strong> supplies film and series metadata and hosts poster images; <strong>TVmaze</strong> supplies episode data and hosts poster images; <strong>Watchmode</strong> supplies streaming-release data; <strong>OMDb</strong> supplies ratings. Those lookups are made by the site's server functions, except poster images, which your browser loads from <code>image.tmdb.org</code> or <code>static.tvmaze.com</code> and which therefore see your IP address as any image request does.</li>
       <li><strong>IMDb</strong> is a link target, not an embedded service. Following a title link takes you to IMDb under IMDb's own privacy policy.</li>
     </ul>
-    <p>There are no advertising networks, no social widgets, no fonts loaded from a third-party CDN and no analytics pixels on any page.</p>
+    <p>There are no advertising networks, no social widgets and no fonts loaded from a third-party CDN. The only third-party script is Cloudflare's Web Analytics beacon described above; there are no advertising or tracking pixels on any page.</p>
   </div>
 
   <div class="doc-card">
@@ -133,7 +133,7 @@
       <li>Because there are no accounts, there is no profile to delete: nothing is tied to your identity unless you chose to put it in a suggestion note.</li>
     </ul>
     <p>The site is a personal media log rather than a service aimed at children, and it collects no information from visitors beyond what is described here. If this policy changes, the date below changes with it; there is no mailing list, so this page is the notice.</p>
-    <p class="doc-meta">Last updated: 21 October 2026. Questions: <a href="/contact">contact page</a>.</p>
+    <p class="doc-meta">Last updated: 2 December 2026. Questions: <a href="/contact">contact page</a>.</p>
   </div>
 </main>
 

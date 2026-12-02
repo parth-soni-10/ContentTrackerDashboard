@@ -175,12 +175,12 @@ Each entry records a title, its season, whether it is a film or a series, its ge
 
 ## How it is built
 
-The site is a static HTML shell, a vanilla JavaScript application and a stylesheet, served by Cloudflare Pages. A Pages Function at \`/.netlify/functions/*\` answers the data reads and the admin writes, backed by a D1 database. Film and episode metadata come from TMDB and TVmaze, streaming arrivals from the Watchmode release feed, and ratings from OMDb; each is fetched server-side and cached. The charts are Chart.js. There is no build step and no tracking script.
+The site is a static HTML shell, a vanilla JavaScript application and a stylesheet, served by Cloudflare Pages. A Pages Function at \`/.netlify/functions/*\` answers the data reads and the admin writes, backed by a D1 database. Film and episode metadata come from TMDB and TVmaze, streaming arrivals from the Watchmode release feed, and ratings from OMDb; each is fetched server-side and cached. The charts are Chart.js. There is no build step, and the only third-party script is Cloudflare's analytics beacon.
 
 ## What it is not
 
 - It is not a public ratings or recommendations service, and it does not try to cover titles its author has not watched.
-- It has no visitor accounts, no advertising, no analytics and no email list.
+- It has no visitor accounts, no advertising and no email list; Cloudflare Web Analytics provides cookieless aggregate page views.
 - The figures are personal viewing data, not industry data. A title missing from the list means it was not watched or not logged, not that it does not exist.
 
 ## The author
@@ -228,7 +228,7 @@ Email is received by the site's author and is not added to a mailing list. The [
 
 export const PRIVACY_MARKDOWN = `# Privacy
 
-Content Tracker is a personal dashboard. It has no visitor accounts, no advertising, no analytics and no third-party tracking scripts. This page lists exactly what the site stores, where, and how to remove it.
+Content Tracker is a personal dashboard. It has no visitor accounts, no advertising and no cross-site tracking scripts. It uses Cloudflare Web Analytics, a cookieless service that reports aggregate page views, referrers and Core Web Vitals without profiling individual visitors. This page lists exactly what the site stores, where, and how to remove it.
 
 ## What is stored in your browser
 
@@ -238,7 +238,7 @@ The application keeps a small amount of state on your own device so that a reloa
 - **sessionStorage**: \`ct_admin_session\` marks an unlocked admin tab. It is cleared when the tab closes.
 - **Cookie**: \`ct_admin\` is set only after a successful admin sign-in. It is HttpOnly, Secure, SameSite=Strict and expires when the browser session ends. Visitors who never sign in never receive it.
 
-None of this is sent to the site as analytics. Clearing site data in your browser removes all of it.
+None of this browser state is sent to the site as analytics. Clearing site data in your browser removes all of it.
 
 ## What the server stores
 
@@ -253,11 +253,11 @@ Submissions are rate-limited so the suggestion list cannot be flooded. The limit
 
 ## Third parties
 
-- **Cloudflare** hosts the site and the database.
+- **Cloudflare** hosts the site and the database. Its **Web Analytics** product measures aggregate page views, referrers, approximate country, browser and device type, and Core Web Vitals. It is cookieless, does not fingerprint visitors and does not follow them across sites; the beacon is the only third-party script on the page.
 - **TMDB** supplies film and series metadata and hosts poster images; **TVmaze** supplies episode data and hosts poster images; **Watchmode** supplies streaming-release data; **OMDb** supplies ratings. Those requests are made by the site's server functions, except poster images, which your browser loads from \`image.tmdb.org\` or \`static.tvmaze.com\` and which therefore see your IP address as any image request does.
 - **IMDb** is a link target, not an embedded service. Following a title link takes you to IMDb under IMDb's own privacy policy.
 
-There are no advertising networks, no social widgets, no fonts loaded from a third-party CDN and no analytics pixels on any page.
+There are no advertising networks, no social widgets and no fonts loaded from a third-party CDN. The only third-party script is Cloudflare's Web Analytics beacon described above; there are no advertising or tracking pixels on any page.
 
 ## Your choices
 
@@ -273,7 +273,7 @@ The site is a personal media log rather than a service aimed at children, and it
 
 If this policy changes, the date below changes with it. The site has no mailing list, so the page itself is the notice.
 
-Last updated: 21 October 2026.
+Last updated: 2 December 2026.
 
 ## Contact
 
@@ -318,7 +318,7 @@ They are public ratings from TMDB and OMDb, not personal scores. A rating is fet
 
 ## Does the site track visitors?
 
-There are no accounts, advertising pixels or third-party tracking scripts. The page keeps a small amount of state in local storage for the theme, media cache, calendar filters and watch goal, and the server stores the watchlist and public suggestions. The [privacy page](${SITE_URL}/privacy) lists every key.
+There are no accounts and no advertising pixels. The page keeps a small amount of state in local storage for the theme, media cache, calendar filters and watch goal, and the server stores the watchlist and public suggestions. Cloudflare Web Analytics measures aggregate page views and Core Web Vitals without cookies or cross-site tracking. The [privacy page](${SITE_URL}/privacy) lists every key.
 
 ## How do I report a correction?
 
@@ -331,7 +331,7 @@ export const PRESS_MARKDOWN = `# Press & Citation - Content Tracker
 
 Content Tracker is a personal media watchlist and analytics dashboard, built and maintained by ${AUTHOR.name}, a data analyst in Dublin. It records every film and series its author watches - with genre, platform, episode count, screentime and watch date - and turns that history into viewing statistics, filters and year-over-year comparisons.
 
-It is one person's viewing history, not a catalogue, a ratings database or a survey of an audience. The site has no accounts, no advertising and no third-party tracking scripts.
+It is one person's viewing history, not a catalogue, a ratings database or a survey of an audience. The site has no accounts, no advertising and no cross-site tracking; Cloudflare Web Analytics provides cookieless aggregate page views.
 
 ## Key figures
 

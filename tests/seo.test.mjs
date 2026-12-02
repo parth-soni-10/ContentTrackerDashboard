@@ -387,6 +387,17 @@ test("the homepage and the header policy both preconnect to the image hosts", as
   assert.match(headers, /<https:\/\/static\.tvmaze\.com>; rel=preconnect/);
 });
 
+test("the CSP allows the Web Analytics beacon and the privacy page discloses it", async () => {
+  const headers = await read("_headers");
+  assert.match(headers, /script-src 'self' https:\/\/static\.cloudflareinsights\.com;/);
+  assert.match(headers, /connect-src 'self' https:\/\/cloudflareinsights\.com;/);
+  const privacy = await read("privacy.html");
+  assert.match(privacy, /Cloudflare Web Analytics/);
+  assert.doesNotMatch(privacy, /no analytics/i);
+  const documents = await read("functions/_documents.js");
+  assert.match(documents, /Cloudflare Web Analytics/);
+});
+
 test("the router sends the preconnect hint with an HTML document", async () => {
   const response = await get("/about");
   const link = response.headers.get("link") || "";

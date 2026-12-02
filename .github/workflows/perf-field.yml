@@ -12,10 +12,10 @@ name: Field Core Web Vitals
 #   CLOUDFLARE_API_TOKEN   Account -> Account Analytics -> Read
 #   CLOUDFLARE_ACCOUNT_ID  the 32-character account id
 #
-# Web Analytics must also be enabled once on the site (Cloudflare dashboard ->
-# Speed -> Web Analytics -> Add a site, host contenttrackerdashboard.pages.dev).
-# Without credentials the job says so and skips; a scheduled job that fails
-# every week because nobody added a secret is noise, not a gate.
+# Web Analytics is enabled on the Pages project (Workers & Pages -> project ->
+# Metrics -> Web Analytics), and its cookieless beacon is injected at deploy
+# time. Without credentials the job says so and skips; a scheduled job that
+# fails every week because nobody added a secret is noise, not a gate.
 
 on:
   schedule:
