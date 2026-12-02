@@ -215,7 +215,8 @@ test("the release feeds route through the calendar handler", async () => {
     assert.ok(!netflixBody.includes("Prime Only"), "the platform feed filters by service");
 
     const offices = await get("/calendar/offices.ics");
-    assert.equal(offices.status, 404, "the visa-era offices path is not a route here");
+    assert.equal(offices.status, 301, "the visa-era offices path stays a working URL");
+    assert.equal(offices.headers.get("location"), "/calendar.ics");
   } finally {
     calendarModule.handler = original;
   }

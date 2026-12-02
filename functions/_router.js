@@ -93,6 +93,7 @@ const LEGACY_REDIRECTS = new Map([
   ["/faq", "/help"],
   ["/faq/", "/help"],
   ["/media-kit", "/press"],
+  ["/calendar/offices.ics", "/calendar.ics"],
   ["/media-kit/", "/press"],
 ]);
 
