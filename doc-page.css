@@ -1,7 +1,7 @@
 /* The static shell and the written pages.
  *
- * index.html, about.html, contact.html, privacy.html and 404.html all load this
- * sheet after styles.css. It is deliberately separate from styles.css: that
+ * index.html, about.html, contact.html, privacy.html, help.html, press.html and
+ * 404.html all load this sheet after styles.css. It is deliberately separate from styles.css: that
  * file is the application's, and these pages exist whether or not the
  * application runs.
  *

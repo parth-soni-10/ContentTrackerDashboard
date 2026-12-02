@@ -23,7 +23,7 @@ The release calendar's data comes from three public sources - **TMDB** for films
 
 ## For agents and crawlers
 
-The pages are readable without JavaScript, and every page also has a Markdown representation: send `Accept: text/markdown` to the same URL (or read `/index.md`, `/about.md`, `/contact.md`, `/privacy.md`). The public watchlist is a JSON read at `/.netlify/functions/watchlist`. [`llms.txt`](https://contenttrackerdashboard.pages.dev/llms.txt) explains when the site is worth using and how to call it; `/about`, `/contact` and `/privacy` cover who runs it and what it stores.
+The pages are readable without JavaScript, and every page also has a Markdown representation: send `Accept: text/markdown` to the same URL (or read `/index.md`, `/about.md`, `/contact.md`, `/privacy.md`, `/help.md`, `/press.md`). Release feeds are at `/feed.xml`, `/calendar-feed.json` and `/calendar.ics` (per service: `/calendar/netflix.ics`). The public watchlist is a JSON read at `/.netlify/functions/watchlist`. [`llms.txt`](https://contenttrackerdashboard.pages.dev/llms.txt) explains when the site is worth using and how to call it; `/about`, `/contact` and `/privacy` cover who runs it and what it stores; `/help` answers the figure and calendar questions, and `/press` carries the citable figures and reuse terms.
 
 ## Built with
 

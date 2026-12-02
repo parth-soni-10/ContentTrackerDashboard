@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TARGET = join(ROOT, "functions", "_build-meta.js");
+const SITEMAP = join(ROOT, "sitemap.xml");
 
 /** The sources that decide each indexable page's content. */
 export const PAGE_SOURCES = {
@@ -65,6 +66,30 @@ export function buildMeta() {
   return { builtAt, pages };
 }
 
+/** The canonical page a sitemap URL belongs to. */
+function canonicalOf(loc) {
+  const pathname = new URL(loc).pathname.replace(/\/$/, "") || "/";
+  return pathname;
+}
+
+/**
+ * Rewrite the `<lastmod>` of every URL from the same page stamps. A feed or a
+ * data endpoint has no page of its own, so it takes the newest stamp - the
+ * deploy that last changed anything it reflects.
+ */
+export function renderSitemap(xml, meta) {
+  return xml.replace(/<url>([\s\S]*?)<\/url>/g, (block) => {
+    const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
+    if (!loc) return block;
+    const stamp = meta.pages[canonicalOf(loc)] || meta.builtAt;
+    const day = stamp.slice(0, 10);
+    if (/<lastmod>[^<]*<\/lastmod>/.test(block)) {
+      return block.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${day}</lastmod>`);
+    }
+    return block.replace(/(<loc>[^<]+<\/loc>)/, `$1\n    <lastmod>${day}</lastmod>`);
+  });
+}
+
 function render(meta) {
   const rows = Object.entries(meta.pages)
     .map(([page, stamp]) => `    ${JSON.stringify(page)}: ${JSON.stringify(stamp)},`)
@@ -106,13 +131,21 @@ const current = (() => {
   try { return readFileSync(TARGET, "utf8"); } catch { return ""; }
 })();
 
+const sitemapBefore = readFileSync(SITEMAP, "utf8");
+const sitemapNext = renderSitemap(sitemapBefore, meta);
+
 if (check) {
   if (current !== next) {
     console.error("build-meta: functions/_build-meta.js is stale. Run: node tools/build-meta.mjs");
     process.exit(1);
   }
+  if (sitemapBefore !== sitemapNext) {
+    console.error("build-meta: sitemap.xml lastmod is stale. Run: node tools/build-meta.mjs");
+    process.exit(1);
+  }
   console.log(`build-meta: current (${Object.keys(meta.pages).length} pages).`);
 } else {
   writeFileSync(TARGET, next);
+  if (sitemapBefore !== sitemapNext) writeFileSync(SITEMAP, sitemapNext);
   console.log(`build-meta: wrote ${Object.keys(meta.pages).length} page stamps.`);
 }
