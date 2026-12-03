@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The dashboard, the written pages and the feeds an agent or a reader checks
-     before trusting the site. A page URL's `<lastmod>` is the last commit that
-     touched its source, produced by `node tools/build-meta.mjs`; it is not the
-     build clock. Dynamic feeds and data endpoints carry no lastmod because
-     their contents change without a page commit. /#admin is deliberately
-     absent: it is a password-gated write surface, not a page to index. -->
+<!-- The dashboard, the written pages and the release feeds. A page URL's
+     `<lastmod>` is the last commit that touched its source, produced by
+     `node tools/build-meta.mjs`; it is not the build clock. Feeds carry no
+     lastmod because their contents change without a page commit. Fragment
+     views, JSON APIs, robots.txt and llms.txt are deliberately absent: a
+     fragment is not a separate URL, and machine endpoints create coverage
+     noise without adding a page to index. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://contenttrackerdashboard.pages.dev/</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/about</loc><lastmod>2026-12-02</lastmod></url>
@@ -15,8 +16,4 @@
   <url><loc>https://contenttrackerdashboard.pages.dev/feed.xml</loc></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/calendar-feed.json</loc></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/calendar.ics</loc></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist</loc></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar</loc></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/llms.txt</loc></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/robots.txt</loc></url>
 </urlset>

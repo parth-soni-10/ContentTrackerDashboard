@@ -26,7 +26,7 @@ about.html, contact.html, privacy.html, help.html, press.html → the written pa
 404.html             → the branded error page (Pages serves it with a 404 status)
 doc-page.css         → the static shell and written pages: prose, footer, and the no-JS loader rule
 llms.txt             → the agent index, with a When to use this section and the public endpoints
-sitemap.xml          → the homepage, the written pages and the feeds, each with a git-stamped <lastmod>
+sitemap.xml          → the homepage, the written pages and the release feeds; pages carry a git-stamped <lastmod>, feeds do not
 wrangler.toml         → the site's one config: its Pages project - name, output directory, compatibility, the D1 binding
 migrations/           → the D1 schema (0001_init.sql: entries, suggestions, settings; 0002_watchmode.sql: wm_cache, wm_lookups)
 netlify/functions/    → the API listed above - the only netlify-named directory left, and the one the Worker imports at /.netlify/functions/*

@@ -365,10 +365,10 @@ test("the Data page injects an ItemList for the rows it shows", async () => {
 
 /* ── DISCOVERY FILES ─────────────────────────────────────────────────────── */
 
-test("the sitemap lists help, press and the feeds, stamping only real pages", async () => {
+test("the sitemap lists only the real pages and release feeds", async () => {
   const xml = await read("sitemap.xml");
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
-  assert.ok(urls.length >= 13);
+  assert.equal(urls.length, 9, "six pages and three feeds, nothing else");
   const pagePaths = new Set(["/", "/about", "/help", "/press", "/contact", "/privacy"]);
   for (const block of urls) {
     const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
@@ -377,14 +377,19 @@ test("the sitemap lists help, press and the feeds, stamping only real pages", as
     if (pagePaths.has(path)) {
       assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, `${path} carries its page stamp`);
     } else {
-      assert.doesNotMatch(block, /<lastmod>/, `${path} is dynamic and must not claim a page date`);
+      assert.doesNotMatch(block, /<lastmod>/, `${path} is a feed and must not claim a page date`);
     }
-    assert.ok(!block.includes("/#"), "a fragment is not a separate sitemap URL");
   }
-  for (const path of ["/help", "/press", "/feed.xml", "/calendar.ics", "/calendar-feed.json"]) {
+  for (const path of [
+    "/", "/about", "/help", "/press", "/contact", "/privacy",
+    "/feed.xml", "/calendar-feed.json", "/calendar.ics",
+  ]) {
     assert.ok(xml.includes(`<loc>${SITE_URL}${path}</loc>`), `the sitemap lists ${path}`);
   }
-  assert.ok(!xml.includes(`<loc>${SITE_URL}/#admin</loc>`), "the admin view is not in the sitemap");
+  assert.ok(!/<loc>[^<]*#/.test(xml), "fragment views are not separate sitemap URLs");
+  assert.ok(!xml.includes("/.netlify/functions/"), "JSON API endpoints are not indexable pages");
+  assert.ok(!xml.includes(`<loc>${SITE_URL}/llms.txt</loc>`), "llms.txt is not a page URL");
+  assert.ok(!xml.includes(`<loc>${SITE_URL}/robots.txt</loc>`), "robots.txt is not a page URL");
 });
 
 test("the homepage Markdown advertises every prose twin", () => {
