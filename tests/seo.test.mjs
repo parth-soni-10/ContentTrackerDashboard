@@ -345,6 +345,10 @@ test("the Press page carries the figures, citation and licence it promises", asy
   }
   assert.match(html, /role="img"/, "the chart has an accessible role");
   assert.match(html, /<table class="press-table">/, "the chart has a data-table fallback");
+  assert.match(html, /href="\/press-chart\.svg" download/, "the chart is downloadable");
+  const svg = await read("press-chart.svg");
+  assert.match(svg, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, "the standalone chart is a complete SVG");
+  assert.match(svg, /viewBox="0 0 640 96"/);
 });
 
 test("the Data page injects an ItemList for the rows it shows", async () => {

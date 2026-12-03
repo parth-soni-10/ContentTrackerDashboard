@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 96" width="640" height="96" role="img" aria-labelledby="press-chart-title press-chart-desc">
+  <title id="press-chart-title">Share of all-time viewing hours by service, as of 2 December 2026</title>
+  <desc id="press-chart-desc">Netflix accounts for 44.3 percent of viewing hours; all other services together account for 55.7 percent.</desc>
+  <rect x="0" y="24" width="640" height="26" rx="6" fill="#e6e7e0"></rect>
+  <rect x="0" y="24" width="283" height="26" rx="6" fill="#3f6b52"></rect>
+  <text x="12" y="42" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Netflix 44.3%</text>
+  <text x="296" y="42" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#3a3f38">All other services 55.7%</text>
+  <text x="0" y="76" font-family="system-ui, sans-serif" font-size="12" fill="#6b7067">Content Tracker, all-time screentime, 2 December 2026</text>
+</svg>

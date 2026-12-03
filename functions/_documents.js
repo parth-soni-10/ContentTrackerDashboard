@@ -346,7 +346,7 @@ Totals are the sum of stored screentime, rounded down to the nearest ten hours. 
 
 ## Share of viewing hours
 
-Netflix accounts for 44.3% of all-time viewing hours; every other tracked service together accounts for 55.7%. The HTML page carries this as a static SVG plus a table of the same numbers.
+Netflix accounts for 44.3% of all-time viewing hours; every other tracked service together accounts for 55.7%. The HTML page carries this as a static SVG plus a table of the same numbers. [Download the chart as an SVG](${SITE_URL}/press-chart.svg) (640×96, no script).
 
 ## Citation
 
