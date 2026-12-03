@@ -6,7 +6,7 @@
      their contents change without a page commit. /#admin is deliberately
      absent: it is a password-gated write surface, not a page to index. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://contenttrackerdashboard.pages.dev/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/about</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/help</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/press</loc><lastmod>2026-12-02</lastmod></url>
