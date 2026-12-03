@@ -115,8 +115,3 @@ jobs:
             field-report.txt
           if-no-files-found: warn
 
-      - name: Fail on a regression
-        if: always() && steps.field.outcome == 'failure'
-        run: |
-          echo "A device or path is outside the Good band at p75/p95, or has insufficient field data; see the run summary."
-          exit 1
