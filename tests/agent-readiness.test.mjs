@@ -254,6 +254,40 @@ test("a stylesheet is passed through untouched", async () => {
   assert.equal(header(response, "vary"), "", "resources that do not vary are not tagged");
 });
 
+// Regression: reading an asset body before pass-through leaves a disturbed stream,
+// which the runtime reports as a 500 - sitemap.xml, llms.txt, robots.txt and the
+// IndexNow key all broke this way after a router rewrite.
+test("discovery assets are returned as the asset response, with their bodies unconsumed", async () => {
+  const cases = [
+    { path: "/sitemap.xml", file: "sitemap.xml", type: "application/xml" },
+    { path: "/llms.txt", file: "llms.txt", type: "text/plain; charset=utf-8" },
+    { path: "/robots.txt", file: "robots.txt", type: "text/plain; charset=utf-8" },
+    { path: "/5ba7cee4d0b7816bb7950443892c3b7d.txt", file: "5ba7cee4d0b7816bb7950443892c3b7d.txt", type: "text/plain; charset=utf-8" },
+  ];
+  for (const { path, file, type } of cases) {
+    const body = await read(file);
+    let upstream;
+    const assetEnv = {
+      ASSETS: {
+        async fetch() {
+          upstream = new Response(body, {
+            status: 200,
+            headers: { "Content-Type": type },
+          });
+          return upstream;
+        },
+      },
+    };
+    const response = await router.fetch(request(path, "text/markdown"), assetEnv);
+    assert.equal(response, upstream, `${path} is returned, not rebuilt`);
+    assert.equal(response.status, 200, `${path} keeps its 200`);
+    assert.equal(header(response, "content-type"), type, `${path} keeps its content type`);
+    assert.equal(header(response, "vary"), "", `${path} is not marked as negotiated`);
+    assert.equal(response.bodyUsed, false, `${path} body is not read before pass-through`);
+    assert.equal(await response.text(), body, `${path} body is byte-for-byte the asset`);
+  }
+});
+
 // ── THE HTML THE CRAWLER READS ────────────────────────────────────────────
 
 const entities = {
