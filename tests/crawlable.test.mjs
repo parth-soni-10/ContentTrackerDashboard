@@ -399,6 +399,11 @@ test("the staged page loads one stylesheet and content-addressed scripts", async
     assert.ok(!html.includes('src="app.js"'), "the unbundled name is gone");
 
     const headers = readFileSync(join(temp, "_headers"), "utf8");
+    // Pages merges matching rules, so a blanket block would give the bundle two
+    // Cache-Control values. Exactly one rule per asset is the contract.
+    assert.doesNotMatch(headers, /^\/\*\.css$/m, "the blanket css rule is removed from the staged copy");
+    assert.doesNotMatch(headers, /^\/\*\.js$/m, "the blanket js rule is removed from the staged copy");
+    assert.match(headers, /^\/doc-page\.css$/m, "a fixed-name asset keeps a rule of its own");
     assert.match(headers, new RegExp(`/${result.css.replace(/\./g, "\\.")}\\s*\\n\\s*Cache-Control: public, max-age=31536000, immutable`));
   } finally {
     rmSync(temp, { recursive: true, force: true });
