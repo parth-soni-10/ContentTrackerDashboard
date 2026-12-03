@@ -114,12 +114,25 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
 
   if (next !== html) writeFileSync(indexPath, next);
 
-  /* ── Cache headers for the hashed names only ──────────────────────────── */
+  /* ── Cache headers, one rule per asset ─────────────────────────────────
+     Pages *merges* every matching rule, so a `/*.css` block plus a per-file
+     block produced one response with two Cache-Control values
+     (`max-age=300, …, max-age=31536000, immutable`), which is not a valid
+     header. The blanket css/js blocks therefore come out of the staged copy and
+     each file that the pages actually request gets exactly one rule: the
+     hashed names for a year, the hand-written ones for five minutes. */
   const headersPath = join(dir, "_headers");
-  if (addedHeaders.length && existsSync(headersPath)) {
-    const rules = addedHeaders.map(name =>
-      `\n# Content-addressed: the name changes whenever the bytes do.\n/${name}\n  Cache-Control: public, max-age=31536000, immutable\n`).join("");
-    writeFileSync(headersPath, readFileSync(headersPath, "utf8") + rules);
+  if (existsSync(headersPath)) {
+    let rules = readFileSync(headersPath, "utf8").replace(/^\/\*\.(?:css|js)\r?\n(?:[ \t]+[^\r\n]*\r?\n?)*/gm, "");
+    const plain = ["doc-page.css", "styles.css", "theme-init.js", "vendor/chart.umd.js"]
+      .filter(name => existsSync(join(dir, name)));
+    const blocks = [
+      "# Content-addressed: the name changes whenever the bytes do.",
+      ...addedHeaders.map(name => `/${name}\n  Cache-Control: public, max-age=31536000, immutable`),
+      "# Fixed names: revalidate, and still serve a stale copy while doing it.",
+      ...plain.map(name => `/${name}\n  Cache-Control: public, max-age=300, stale-while-revalidate=86400`),
+    ];
+    writeFileSync(headersPath, rules.replace(/\s*$/, "\n\n") + blocks.join("\n\n") + "\n");
   }
 
   /* ── Self-check: nothing the page references may be missing ───────────── */
