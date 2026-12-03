@@ -21,6 +21,28 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TARGET = join(ROOT, "functions", "_build-meta.js");
 const SITEMAP = join(ROOT, "sitemap.xml");
 
+/**
+ * A shallow clone has only HEAD, so `git log -1 -- file` reports HEAD for every
+ * file and a deploy would restamp every page as changed. The committed stamps
+ * are the full history's answer; keep them instead.
+ */
+function shallowClone() {
+  try {
+    return execFileSync("git", ["rev-parse", "--is-shallow-repository"], {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim() === "true";
+  } catch {
+    return true;
+  }
+}
+
+if (shallowClone()) {
+  console.warn("build-meta: shallow git history; keeping the committed stamps.");
+  process.exit(0);
+}
+
 /** The sources that decide each indexable page's content. */
 export const PAGE_SOURCES = {
   "/": ["index.html", "app.js"],
@@ -29,15 +51,6 @@ export const PAGE_SOURCES = {
   "/privacy": ["privacy.html"],
   "/help": ["help.html"],
   "/press": ["press.html"],
-  // The hash views are painted by app.js from the same shell, so a change to
-  // either is a change to every one of them.
-  "/current": ["index.html", "app.js"],
-  "/alltime": ["index.html", "app.js"],
-  "/data": ["index.html", "app.js"],
-  "/timeline": ["index.html", "app.js"],
-  "/calendar": ["index.html", "app.js"],
-  "/suggestions": ["index.html", "app.js"],
-  "/submit": ["index.html", "app.js"],
 };
 
 function gitDate(file) {
