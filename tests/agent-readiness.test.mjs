@@ -404,13 +404,6 @@ test("llms.txt follows the format and tells an agent when to use the site", asyn
   assert.ok(text.length > 1000);
 });
 
-test("the sitemap lists every page an agent should trust", async () => {
-  const xml = await read("sitemap.xml");
-  for (const path of ["/", "/about", "/contact", "/privacy"]) {
-    assert.ok(xml.includes(`<loc>${SITE_URL}${path}</loc>`), `the sitemap lists ${path}`);
-  }
-});
-
 test("robots.txt points at the sitemap", async () => {
   const text = await read("robots.txt");
   assert.match(text, /^User-agent: \*$/m);

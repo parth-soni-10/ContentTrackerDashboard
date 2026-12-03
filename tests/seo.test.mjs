@@ -405,6 +405,8 @@ test("llms.txt names the new pages and every feed", async () => {
   }
   assert.match(text, /ETag/);
   assert.match(text, /FAQPage/);
+  assert.match(text, /six indexable pages and the three canonical release feeds/);
+  assert.match(text, /Per-service `\.ics` files are subscription variants/);
 });
 
 test("the homepage and the header policy both preconnect to the image hosts", async () => {

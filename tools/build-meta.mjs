@@ -93,9 +93,9 @@ function canonicalOf(loc) {
 }
 
 /**
- * Rewrite the `<lastmod>` of page URLs from the page stamps. Feeds, data
- * endpoints and static policy files have no page of their own and change
- * without a page commit, so they carry no lastmod rather than a misleading one.
+ * Rewrite the `<lastmod>` of page URLs from the page stamps. A feed has no
+ * page of its own and changes without a page commit, so it carries no lastmod
+ * rather than a misleading one.
  */
 export function renderSitemap(xml, meta) {
   return xml.replace(/<url>([\s\S]*?)<\/url>/g, (block) => {
