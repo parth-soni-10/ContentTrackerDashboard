@@ -540,6 +540,10 @@ Upcoming film releases and TV episodes on the streaming services the watchlist f
 - **Filters** - Everything, Films & TV, Episode releases; platform, region, search
 - **Quick add** - ＋ button on listings (admin only) adds to watchlist
 
+## Month archives
+
+Every month has a fixed page at /calendar/YYYY-MM - for example /calendar/2026-12 - listing that month's releases by day, with the previous and next month linked. The archives cover the twenty-four months before the current one and the month after it. A month with fewer than three releases is served with a noindex robots meta tag, because a thin month is not worth a search result; the page is still reachable from the neighbouring months.
+
 ## Data sources
 
 - **Films**: TMDB /discover/movie with release date window + with_watch_providers per platform

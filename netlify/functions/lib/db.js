@@ -476,9 +476,48 @@ async function writeWmLookup(entry) {
   }
 }
 
+/**
+ * When the data behind the site last changed, per source, as ISO strings.
+ *
+ * The sitemap and the HTTP Last-Modified header on a data view both need one
+ * question answered: when did this page's content move? A source commit is the
+ * wrong answer, because the rows change without one. These are the columns that
+ * record it - entries.updated_at for the watchlist, suggestions.created_at for
+ * the suggestion box, wm_cache.updated_at for the release calendar's cache.
+ *
+ * An empty string means "unknown", not "now": a page that cannot say when it
+ * changed omits the header rather than guessing, and a caller that reads a
+ * missing timestamp must not turn it into today's date.
+ */
+async function readDataStamps() {
+  const stamps = { entries: '', suggestions: '', calendar: '' };
+  try {
+    const result = await rows(
+      'SELECT (SELECT MAX(updated_at) FROM entries) AS entries_at,' +
+      ' (SELECT MAX(created_at) FROM suggestions) AS suggestions_at'
+    );
+    if (result.length) {
+      stamps.entries = String(result[0].entries_at || '');
+      stamps.suggestions = String(result[0].suggestions_at || '');
+    }
+  } catch (error) {
+    // A missing column or table is not a reason to fail a page.
+  }
+  if (await wmReady()) {
+    try {
+      const result = await rows('SELECT MAX(updated_at) AS at FROM wm_cache');
+      stamps.calendar = result.length ? String(result[0].at || '') : '';
+    } catch (error) {
+      stamps.calendar = '';
+    }
+  }
+  return stamps;
+}
+
 module.exports = {
   setDatabase,
   dbEnabled,
+  readDataStamps,
   listEntries,
   listSuggestions,
   listInvalidEntries,

@@ -64,6 +64,14 @@ import {
 } from "./_documents.js";
 import { BUILD } from "./_build-meta.js";
 import { PLATFORM_SLUGS } from "./_feeds.js";
+import { snapshotFor } from "./_snapshot.js";
+import {
+  isSubstantive,
+  loadArchive,
+  parseArchivePath,
+  renderArchiveBody,
+} from "./_calendar-archive.js";
+import { sitemapResponse } from "./_sitemap.js";
 
 const ROUTES = {
   "/.netlify/functions/watchlist": watchlistModule,
@@ -104,6 +112,11 @@ const LEGACY_REDIRECTS = new Map([
   ["/calendar/offices.ics", "/calendar.ics"],
   ["/media-kit/", "/press"],
 ]);
+
+// A month archive with a trailing slash: `/calendar/2026-12/` is the same page
+// as `/calendar/2026-12`, so it redirects rather than 404s. It is a pattern
+// rather than a list because the months are generated.
+const ARCHIVE_SLASH = /^\/calendar\/(\d{4}-\d{2})\/$/;
 
 /** Hand this request's bindings to the code that expects Netlify's shape. */
 function wireBindings(env) {
@@ -173,11 +186,22 @@ function addVary(headers) {
   else if (!/(^|,)\s*accept\s*(,|$)/i.test(current)) headers.set("Vary", current + ", Accept");
 }
 
-/** The date this page's source last changed, as an HTTP date. */
-function lastModifiedFor(canonical) {
-  const stamp = (canonical && BUILD.pages[canonical]) || BUILD.builtAt;
+/** An ISO timestamp as an HTTP date, or "" when it cannot be one. */
+function httpDate(stamp) {
   const date = new Date(stamp);
   return Number.isNaN(date.getTime()) ? "" : date.toUTCString();
+}
+
+/**
+ * The date this page's *source* last changed, as an HTTP date.
+ *
+ * A data view does not use this: its content is the data, so its modification
+ * time is the data's own (see `stampFor` in `_snapshot.js`), and where that is
+ * unknown the header is omitted rather than filled with a commit date that
+ * would let a false 304 hide a changed page.
+ */
+function lastModifiedFor(canonical) {
+  return httpDate((canonical && BUILD.pages[canonical]) || BUILD.builtAt);
 }
 
 /**
@@ -186,7 +210,9 @@ function lastModifiedFor(canonical) {
  * The hash is taken over the body this function is about to send, not over the
  * asset on disk, because negotiation and the Link header make two different
  * responses for the same URL. A client that sends the tag back gets 304 from
- * the same bytes it already has.
+ * the same bytes it already has - which is also why a data view needs no
+ * Last-Modified to be revalidated safely: its body, and therefore its tag,
+ * moves when the data does.
  */
 async function etagFor(body) {
   const bytes = new TextEncoder().encode(body);
@@ -241,6 +267,13 @@ function documentLinks(canonical) {
   ].join(", ");
 }
 
+/** The hints a generated page (an archive) sends, which has no Markdown twin. */
+const GENERATED_LINKS = [
+  `</llms.txt>; rel="describedby"`,
+  `<https://image.tmdb.org>; rel=preconnect`,
+  `<https://static.tvmaze.com>; rel=preconnect`,
+].join(", ");
+
 /** A body this function produced, with the cache validators every page needs. */
 async function documentResponse(request, body, {
   status = 200,
@@ -248,10 +281,14 @@ async function documentResponse(request, body, {
   canonical = null,
   seed = {},
   extra = {},
+  // undefined: the page's source stamp. null: knowingly unknown, so no header.
+  lastModified,
 } = {}) {
   const headers = new Headers(seed);
   headers.set("Content-Type", type);
-  headers.set("Last-Modified", lastModifiedFor(canonical));
+  const stamp = lastModified === undefined ? lastModifiedFor(canonical) : lastModified;
+  if (stamp) headers.set("Last-Modified", stamp);
+  else headers.delete("Last-Modified");
   headers.set("ETag", await etagFor(body));
   for (const [name, value] of Object.entries(extra)) headers.set(name, value);
   addVary(headers);
@@ -285,55 +322,280 @@ function escapeHead(value) {
 }
 
 /**
- * The seven SPA views share one HTML shell, but each has its own address. A
- * direct request must not keep the home page's title, description or canonical
- * URL: that is what makes /current and /data index as the same page. Rewrite
- * only the head tags, leaving the app shell and its scripts untouched.
+ * The page-specific graph for a view or an archive.
+ *
+ * The shell carries the homepage's graph: Organization, Person, WebSite, a
+ * Home-only BreadcrumbList, SoftwareApplication and the three Datasets. A view
+ * that shipped that graph unchanged told a crawler it *was* the homepage, one
+ * breadcrumb step deep. So this keeps the site identity nodes (they are true of
+ * every page), replaces the breadcrumb with Home > this page, and adds the page
+ * node with the canonical URL and - when the data gives one - a real
+ * dateModified.
+ *
+ * Returns null when the shell's JSON-LD cannot be parsed; the caller then
+ * leaves the shell's graph alone rather than shipping a broken block.
  */
-function applyViewHead(body, canonical) {
-  const meta = viewMetaFor(canonical);
-  if (!meta) return body;
+function pageGraph(shell, { canonical, title, description, breadcrumb, collection = false, stamp = "", extraNodes = [] }) {
+  const block = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(shell);
+  if (!block) return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(block[1]);
+  } catch {
+    return null;
+  }
+  const nodes = Array.isArray(parsed["@graph"]) ? parsed["@graph"] : [parsed];
   const url = SITE_ORIGIN + canonical;
-  const markdown = meta.markdown || canonical + ".md";
-  // The shared shell carries the Readme's static introduction. Replace it for
-  // a view so a crawler or a no-JS visitor gets the page the title and
-  // canonical URL promise, not a second copy of the homepage. app.js replaces
-  // this main element when it paints the live dashboard.
-  const staticMain = `<main id="app" tabindex="-1">` +
+  const breadcrumbId = `${url}#breadcrumb`;
+  const identity = nodes.filter(node =>
+    !["BreadcrumbList", "WebPage", "CollectionPage", "ItemList"].includes(node["@type"]));
+
+  const itemListElement = [{ "@type": "ListItem", position: 1, name: "Home", item: SITE_ORIGIN + "/" }];
+  if (canonical !== "/") {
+    itemListElement.push({ "@type": "ListItem", position: 2, name: breadcrumb || title, item: url });
+  }
+
+  const page = {
+    "@type": collection ? "CollectionPage" : "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: title,
+    description,
+    inLanguage: "en",
+    isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+    about: { "@id": `${SITE_ORIGIN}/#application` },
+    breadcrumb: { "@id": breadcrumbId },
+    publisher: { "@id": `${SITE_ORIGIN}/#organization` },
+  };
+  const day = stamp ? String(stamp).slice(0, 10) : "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(day)) page.dateModified = day;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...identity,
+      page,
+      { "@type": "BreadcrumbList", "@id": breadcrumbId, itemListElement },
+      ...extraNodes,
+    ],
+  };
+}
+
+/** An ItemList of the releases an archive page shows. */
+function releasesNode(items, canonical) {
+  return {
+    "@type": "ItemList",
+    "@id": `${SITE_ORIGIN}${canonical}#releases`,
+    name: "Releases this month",
+    numberOfItems: items.length,
+    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    itemListElement: items.slice(0, 100).map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.title,
+      url: item.url,
+    })),
+  };
+}
+
+/**
+ * Rewrite a page's head and main element for one address.
+ *
+ * The seven SPA views share one HTML shell, and an archive borrows it too. A
+ * direct request must not keep the home page's title, description or canonical
+ * URL: that is what makes /current and /data index as the same page. Only the
+ * head tags, the static main element and the structured data change; the
+ * application's scripts are untouched.
+ */
+function renderPage(body, {
+  canonical,
+  title,
+  description,
+  mainHtml,
+  markdown,
+  nav,
+  noindex = false,
+  structured = null,
+}) {
+  const url = SITE_ORIGIN + canonical;
+  // `markdown: false` means the page has no Markdown twin (a month archive):
+  // advertising one that 404s would be worse than advertising none.
+  const md = markdown === false ? "" : (markdown || canonical + ".md");
+  const replacements = [
+    [/<title>[\s\S]*?<\/title>/, `<title>${escapeHead(title)}</title>`],
+    [/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHead(description)}">`],
+    [/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`],
+    [/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escapeHead(title)}">`],
+    [/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeHead(description)}">`],
+    [/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`],
+    [/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${escapeHead(title)}">`],
+    [/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escapeHead(description)}">`],
+  ];
+  let rendered = body.replace(/<main id="app"[^>]*>[\s\S]*?<\/main>/, `<main id="app" tabindex="-1">${mainHtml}</main>`);
+  for (const [pattern, replacement] of replacements) rendered = rendered.replace(pattern, replacement);
+
+  if (md) {
+    rendered = rendered.replace(
+      /<link rel="alternate" type="text\/markdown" href="[^"]*"[^>]*>/,
+      `<link rel="alternate" type="text/markdown" href="${md}" title="${escapeHead(title)} as Markdown">`,
+    );
+  } else {
+    rendered = rendered.replace(/<link rel="alternate" type="text\/markdown" href="[^"]*"[^>]*>\s*/, "");
+  }
+
+  if (nav) {
+    // The static nav is part of the shell. Point its active tab at this page so
+    // a no-JS reader does not see the Readme tab active on another view.
+    rendered = rendered.replace(
+      '<a class="nav-tab active" href="/" data-page="readme">',
+      '<a class="nav-tab" href="/" data-page="readme">',
+    );
+    rendered = rendered.replace(
+      `<a class="nav-tab" href="${nav.href}" data-page="${nav.page}">`,
+      `<a class="nav-tab active" href="${nav.href}" data-page="${nav.page}" aria-current="page">`,
+    );
+  }
+
+  if (noindex) rendered = rendered.replace(/<\/title>/, '</title>\n<meta name="robots" content="noindex">');
+  if (structured) {
+    rendered = rendered.replace(
+      /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+      `<script type="application/ld+json">\n${JSON.stringify(structured, null, 2)}\n  </script>`,
+    );
+  }
+  return rendered;
+}
+
+/**
+ * The static main element for a view: the snapshot the data supports, or - when
+ * the read failed or the view has none - the honest paragraph that says so.
+ */
+function viewMain(meta, markdown, snapshotHtml) {
+  const hero =
     `<div class="readme-hero"><div class="readme-top"><div>` +
     `<h1>${escapeHead(meta.heading)}</h1>` +
     `<p class="readme-desc">${escapeHead(meta.description)}</p>` +
-    `</div></div></div>` +
+    `</div></div></div>`;
+  if (snapshotHtml) {
+    return hero +
+      `<div class="readme-main static-doc"><div>${snapshotHtml}` +
+      `<p class="static-note"><a href="${markdown}">Read this view as Markdown</a>` +
+      ` · <a href="/">Every view on one page</a> · <a href="/llms.txt">llms.txt</a></p>` +
+      `</div></div>`;
+  }
+  return hero +
     `<div class="readme-main static-doc"><div>` +
     `<h2>About this view</h2>` +
     `<p>${escapeHead(meta.detail || meta.description)}</p>` +
-    `<p>The live dashboard fills in the figures in your browser. ` +
-    `<a href="${markdown}">Read this view as Markdown</a>.</p>` +
-    `</div></div></main>`;
-  const replacements = [
-    [/<title>[\s\S]*?<\/title>/, `<title>${escapeHead(meta.title)}</title>`],
-    [/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHead(meta.description)}">`],
-    [/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`],
-    [/<link rel="alternate" type="text\/markdown" href="[^"]*"[^>]*>/, `<link rel="alternate" type="text/markdown" href="${markdown}" title="${escapeHead(meta.title)} as Markdown">`],
-    [/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escapeHead(meta.title)}">`],
-    [/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeHead(meta.description)}">`],
-    [/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`],
-    [/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${escapeHead(meta.title)}">`],
-    [/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escapeHead(meta.description)}">`],
-  ];
-  let rendered = body.replace(/<main id="app"[^>]*>[\s\S]*?<\/main>/, staticMain);
-  for (const [pattern, replacement] of replacements) rendered = rendered.replace(pattern, replacement);
-  // The static nav is part of the shell. Point its active tab at this view so a
-  // no-JS reader does not see Current Year content under an active Readme tab.
-  const page = canonical.replace(/^\//, "");
-  const nav = `<a class="nav-tab" href="${canonical}" data-page="${page}">`;
-  rendered = rendered.replace(
-    '<a class="nav-tab active" href="/" data-page="readme">',
-    '<a class="nav-tab" href="/" data-page="readme">',
-  );
-  rendered = rendered.replace(nav, `<a class="nav-tab active" href="${canonical}" data-page="${page}" aria-current="page">`);
-  if (meta.noindex) rendered = rendered.replace(/<\/title>/, '</title>\n<meta name="robots" content="noindex">');
-  return rendered;
+    `<p>The live dashboard fills in the figures in your browser, and a summary of them is ` +
+    `published here too. <a href="${markdown}">Read this view as Markdown</a>.</p>` +
+    `</div></div>`;
+}
+
+/** The seven views: their head, their static body and their place in the graph. */
+function applyViewHead(body, canonical, snapshot) {
+  const meta = viewMetaFor(canonical);
+  if (!meta) return body;
+  const markdown = meta.markdown || canonical + ".md";
+  const structured = pageGraph(body, {
+    canonical,
+    title: meta.title,
+    description: meta.description,
+    breadcrumb: meta.heading,
+    collection: canonical !== "/submit",
+    stamp: snapshot ? snapshot.stamp : "",
+  });
+  return renderPage(body, {
+    canonical,
+    title: meta.title,
+    description: meta.description,
+    mainHtml: viewMain(meta, markdown, snapshot ? snapshot.html : ""),
+    markdown,
+    nav: { href: canonical, page: canonical.replace(/^\//, "") },
+    noindex: Boolean(meta.noindex),
+    structured,
+  });
+}
+
+/** A month archive: its own head, its own body, no Markdown twin. */
+function applyArchiveHead(shell, month, html, items, canonical) {
+  const title = `${month.label} releases - Content Tracker`;
+  const description =
+    `Films and TV episodes releasing in ${month.label} on the streaming services this ` +
+    `watchlist follows, day by day.`;
+  return renderPage(shell, {
+    canonical,
+    title,
+    description,
+    mainHtml:
+      `<div class="readme-hero"><div class="readme-top"><div>` +
+      `<h1>${escapeHead(month.label)} releases</h1>` +
+      `<p class="readme-desc">${escapeHead(description)}</p>` +
+      `</div></div></div>` +
+      `<div class="readme-main static-doc"><div>${html}</div></div>`,
+    markdown: false,
+    nav: { href: "/calendar", page: "calendar" },
+    // A month with too few releases is a thin page: it stays reachable and
+    // useful, but it must not enter an index as content.
+    noindex: !isSubstantive(items),
+    structured: pageGraph(shell, {
+      canonical,
+      title,
+      description,
+      breadcrumb: month.label,
+      collection: true,
+      extraNodes: [releasesNode(items, canonical)],
+    }),
+  });
+}
+
+/** `/calendar/YYYY-MM` - one month of releases, from the calendar handler. */
+async function serveArchive(request, env, month) {
+  const shellResponse = await assetAt(request, env, "/index.html");
+  const shell = await shellResponse.text();
+  const canonical = `/calendar/${month.key}`;
+  const now = new Date();
+
+  try {
+    const { items } = await loadArchive(month);
+    const html = applyArchiveHead(shell, month, renderArchiveBody(month, items, now), items, canonical);
+    return documentResponse(request, html, {
+      canonical,
+      // A fixed month does not change, but a source that failed earlier may
+      // fill it in later, so an hour rather than immutable.
+      seed: {
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        "CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      },
+      extra: { Link: GENERATED_LINKS },
+      // The site does not record when the sources last answered for this month,
+      // so there is no honest date to send. The strong ETag does the revalidating.
+      lastModified: null,
+    });
+  } catch (error) {
+    console.error(`Calendar archive ${month.key} failed:`, (error && error.stack) || error);
+    const html = renderPage(shell, {
+      canonical,
+      title: `Releases temporarily unavailable - Content Tracker`,
+      description: `The release sources for ${month.label} could not be read just now.`,
+      mainHtml:
+        `<div class="readme-main static-doc"><div><h1>${escapeHead(month.label)} releases</h1>` +
+        `<p>The release sources could not be read when this page was requested. This is a ` +
+        `failure at the source, not an empty month: the page will be rebuilt on the next request.</p>` +
+        `<p><a href="/calendar">Release Calendar</a> · <a href="/feed.xml">RSS</a> · ` +
+        `<a href="/llms.txt">llms.txt</a></p></div></div>`,
+      markdown: false,
+      nav: { href: "/calendar", page: "calendar" },
+      noindex: true,
+    });
+    return documentResponse(request, html, {
+      status: 503,
+      canonical: null,
+      seed: { "Cache-Control": "no-store" },
+      extra: { Link: GENERATED_LINKS, "Retry-After": "900" },
+      lastModified: null,
+    });
+  }
 }
 
 async function serveDocument(request, env, url) {
@@ -406,9 +668,24 @@ async function serveDocument(request, env, url) {
   // every other asset (CSS, JS, images, robots.txt) is served untouched.
   if (!htmlAsset) return response;
 
-  const rendered = applyViewHead(body, canonical);
+  // The data a view is about, rendered server-side. A failed read is null and
+  // the shell's honest paragraph is served instead of a page of zeroes.
+  let snapshot = null;
+  if (viewMetaFor(canonical)) {
+    // A document request never went through wireBindings(), and the snapshot
+    // cannot read anything until the D1 binding is attached.
+    if (env.DB) db.setDatabase(env.DB);
+    try {
+      snapshot = await snapshotFor(canonical);
+    } catch (error) {
+      console.error(`Snapshot for ${canonical} failed:`, (error && error.stack) || error);
+      snapshot = null;
+    }
+  }
+
+  const rendered = applyViewHead(body, canonical, snapshot);
   const headers = new Headers(response.headers);
-  // The rewritten head and view intro are not the asset the length or encoding
+  // The rewritten head and body are not the asset the length or encoding
   // described. Drop both rather than sending a Content-Length that truncates
   // the body (or a Content-Encoding the bytes no longer use).
   if (rendered !== body) {
@@ -419,6 +696,9 @@ async function serveDocument(request, env, url) {
     canonical,
     seed: headers,
     extra: { Link: documentLinks(canonical) },
+    // A rendered snapshot dates the page from its data; the shell's own source
+    // stamp is the honest date only when there is no snapshot to date.
+    lastModified: snapshot ? httpDate(snapshot.stamp) || null : undefined,
   });
 }
 
@@ -438,10 +718,23 @@ export default {
       });
     }
 
-    // Feeds and the calendar answer from the same handler the page uses, so
-    // their bindings have to be in place before the handler runs.
+    // `/calendar/2026-12/` is `/calendar/2026-12`; the months are generated, so
+    // this is a pattern rather than an entry in the map above.
+    const archiveSlash = ARCHIVE_SLASH.exec(pathname);
+    if (archiveSlash) {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: `/calendar/${archiveSlash[1]}` + url.search,
+          "Cache-Control": "public, max-age=86400",
+        },
+      });
+    }
+
     const head = request.method === "HEAD";
     if (request.method === "GET" || head) {
+      // Feeds and the calendar answer from the same handler the page uses, so
+      // their bindings have to be in place before the handler runs.
       if (FEED_PATHS.has(pathname)) {
         wireBindings(env);
         const { calendarFeedResponse } = await import("./calendar-feed.js");
@@ -457,6 +750,21 @@ export default {
         wireBindings(env);
         const { calendarResponse } = await import("./calendar-ics.js");
         return calendarResponse(env, { platform: platform[1], head });
+      }
+
+      // The sitemap is generated rather than static, because the seven data
+      // views have to carry the date their *data* changed, not the date their
+      // source file was committed. It still reads the static file as its base.
+      if (pathname === "/sitemap.xml") {
+        wireBindings(env);
+        return sitemapResponse(env, request);
+      }
+
+      // One month of releases as a real page: `/calendar/YYYY-MM`.
+      const month = parseArchivePath(pathname);
+      if (month) {
+        wireBindings(env);
+        return serveArchive(request, env, month);
       }
     }
 

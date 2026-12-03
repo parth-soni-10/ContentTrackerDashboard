@@ -21,6 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bundleAssets } from './bundle-assets.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
@@ -90,6 +91,18 @@ try {
 
 rmSync(out, { recursive: true, force: true });
 copyTree(assets, out);
+
+// Merge the stylesheets, content-address the scripts and add their cache rules.
+// This rewrites the staged copy only: the repository keeps its readable
+// index.html, the tests read that one, and the local dev server still serves
+// the unbundled files. A failure here fails the deploy rather than uploading a
+// page whose stylesheet or script is missing.
+try {
+  bundleAssets(out, { log: (message) => console.log(message) });
+} catch (error) {
+  console.error(`Asset bundling failed: ${error.message}`);
+  process.exit(1);
+}
 
 const count = (dir) => readdirSync(dir, { withFileTypes: true })
   .reduce((n, entry) => n + (entry.isDirectory() ? count(join(dir, entry.name)) : 1), 0);

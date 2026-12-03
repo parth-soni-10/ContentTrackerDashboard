@@ -143,9 +143,8 @@
         "encodingFormat": "application/json",
         "isAccessibleForFree": true,
         "creator": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
-        "license": "https://contenttrackerdashboard.pages.dev/terms",
-        "publisher": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
-        "dateModified": "2026-10-27"
+        "license": "https://contenttrackerdashboard.pages.dev/press",
+        "publisher": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" }
       },
       {
         "@type": "Dataset",
@@ -156,9 +155,8 @@
         "encodingFormat": "application/json",
         "isAccessibleForFree": true,
         "creator": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
-        "license": "https://contenttrackerdashboard.pages.dev/terms",
-        "publisher": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
-        "dateModified": "2026-10-27"
+        "license": "https://contenttrackerdashboard.pages.dev/press",
+        "publisher": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" }
       },
       {
         "@type": "Dataset",
@@ -169,9 +167,8 @@
         "encodingFormat": "application/json",
         "isAccessibleForFree": true,
         "creator": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
-        "license": "https://contenttrackerdashboard.pages.dev/terms",
-        "publisher": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
-        "dateModified": "2026-10-27"
+        "license": "https://contenttrackerdashboard.pages.dev/press",
+        "publisher": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" }
       }
     ]
   }
@@ -311,11 +308,11 @@
   </div>
 </main>
 
-<!-- Vendored, not from a CDN: a compromised third-party response would run as
-     first-party script on a page whose admin panel can then be driven with the
-     visitor's own session. Same Chart.js 4.4.1 the CDN served - the copy
-     RBI-Weekly-Data-Dashboard already vendors, which carries the MIT banner. -->
-<script src="vendor/chart.umd.js" defer></script>
+<!-- Chart.js is deliberately not in this list. It is 205 KB and only Current
+     Year and All Time draw with it, so app.js fetches vendor/chart.umd.js the
+     first time a chart is drawn. It is still vendored rather than loaded from a
+     CDN: a compromised third-party response would run as first-party script on
+     a page whose admin panel can then be driven with the visitor's session. -->
 <script src="glide-select.js" defer></script>
 <script src="jelly-radio.js" defer></script>
 <script src="slide-commit.js" defer></script>

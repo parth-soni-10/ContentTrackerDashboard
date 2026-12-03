@@ -367,8 +367,23 @@ async function loadPoster(title, imgEl) {
 function applyPoster(el, url) {
   if (!el) return;
   el.textContent = '';
-  if (url) { el.onerror = () => posterFallback(el); el.src = url; }
-  else posterFallback(el);
+  if (!url) { posterFallback(el); return; }
+  el.onerror = () => { el.removeAttribute('srcset'); posterFallback(el); };
+  // TMDB serves the same poster at several widths. The slots this page paints
+  // are 26-54 CSS pixels wide, so a 185 px file was 3-7x the pixels needed on
+  // the thumbnails. srcset lets a 1x screen take the 92 px file and a 2x screen
+  // keep the 185 px one, and sizes tells the browser the truth about the box.
+  const small = url.replace('/t/p/w185/', '/t/p/w92/');
+  if (small !== url) {
+    const slot = el.classList.contains('cal-thumb') ? 34
+      : el.classList.contains('rw-poster') ? 54 : 42;
+    el.srcset = small + ' 92w, ' + url + ' 185w';
+    el.sizes = slot + 'px';
+  } else {
+    el.removeAttribute('srcset');
+    el.removeAttribute('sizes');
+  }
+  el.src = url;
 }
 // Loads the visible posters with a small concurrency pool - a full page
 // (~25 titles) resolves in a few waves instead of one long serial chain,
@@ -4132,7 +4147,7 @@ function calPosters(scope) {
   });
 }
 function calThumbHTML(item) {
-  if (item.poster) return '<img class="cal-thumb" alt="" loading="lazy" data-src="' + escapeHTML(item.poster) + '">';
+  if (item.poster) return '<img class="cal-thumb" alt="" loading="lazy" width="26" height="38" data-src="' + escapeHTML(item.poster) + '">';
   return '<span class="cal-thumb placeholder" aria-hidden="true">' + (item.media === 'movie' ? ic('film') : ic('tv')) + '</span>';
 }
 // A tile is a release: its poster, its title and its badges. **The title is the
@@ -5230,6 +5245,35 @@ function addRipple(btn, e) {
   rp.addEventListener('animationend', () => rp.remove());
 }
 
+// ── CHART.JS, ON DEMAND ───────────────────────────────────────────────────
+// The vendored library is 205 KB raw (~71 KB Brotli) and only Current Year and
+// All Time draw with it. Loading it in the shell made Data, Timeline, Calendar,
+// Random Pick, Submit and the Admin page download it for nothing, so it is
+// fetched the first time a chart is about to be drawn. The view's figures
+// appear immediately; the canvas fills in a moment later. A failure leaves the
+// canvas empty rather than breaking the page - the numbers are already text.
+let chartLoading = null;
+function ensureChartJS() {
+  if (window.Chart) return Promise.resolve(window.Chart);
+  if (!chartLoading) {
+    chartLoading = new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = 'vendor/chart.umd.js';
+      el.defer = true;
+      el.onload = () => (window.Chart
+        ? resolve(window.Chart)
+        : reject(new Error('Chart.js loaded without defining Chart')));
+      el.onerror = () => reject(new Error('Chart.js could not be loaded'));
+      document.head.appendChild(el);
+    }).catch(error => {
+      // A later render may try again; a failed load is not cached as permanent.
+      chartLoading = null;
+      throw error;
+    });
+  }
+  return chartLoading;
+}
+
 // ── LINE CHART ────────────────────────────────────────────────────────────
 // Chart.js can't read CSS variables, so resolve the design tokens here instead
 // of hard-coding light-theme colours. initLineChart runs on every render (and
@@ -5248,7 +5292,13 @@ function hexToRgba(hex, alpha) {
 function initLineChart(canvasId, labels, data, colorVar) {
   const el = document.getElementById(canvasId);
   if (!el) return;
-  if (charts[canvasId]) { try { charts[canvasId].destroy(); } catch (e) {} }
+  if (charts[canvasId]) { try { charts[canvasId].destroy(); } catch (e) {} delete charts[canvasId]; }
+  ensureChartJS()
+    .then(() => { if (el.isConnected) drawLineChart(el, canvasId, labels, data, colorVar); })
+    .catch(() => {});
+}
+
+function drawLineChart(el, canvasId, labels, data, colorVar) {
   const lineColor = cssVar(colorVar || '--green', '#1f6049');
   const gridColor = cssVar('--border', '#d6ddd2');
   const tickColor = cssVar('--text-soft', '#5c675d');
@@ -5316,7 +5366,13 @@ function goToDataTitle(name) {
 function initTasteMap(canvasId, rows) {
   const el = document.getElementById(canvasId);
   if (!el || !rows.length) return;
-  if (charts[canvasId]) { try { charts[canvasId].destroy(); } catch (e) {} }
+  if (charts[canvasId]) { try { charts[canvasId].destroy(); } catch (e) {} delete charts[canvasId]; }
+  ensureChartJS()
+    .then(() => { if (el.isConnected) drawTasteMap(el, canvasId, rows); })
+    .catch(() => {});
+}
+
+function drawTasteMap(el, canvasId, rows) {
 
   const genreCounts = countBy(rows, 'genre').filter(entry => entry[0] && entry[0] !== '-');
   const topGenres = genreCounts.slice(0, 8).map(entry => entry[0]);

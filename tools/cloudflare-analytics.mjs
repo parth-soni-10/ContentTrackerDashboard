@@ -17,9 +17,23 @@
  * sessions are read from `rumPageloadEventsAdaptiveGroups.sum.visits`.
  *
  * A percentile over fewer than MIN_SESSIONS sessions is set by one visitor, so
- * it is not a measurement of the site. `--gate` treats that as a failure, not
- * as a pass: "insufficient data" and "Good" are different answers, and a gate
- * that cannot tell them apart is not a gate.
+ * it is not a measurement of the site. `--gate` therefore has two modes, and
+ * they answer different questions:
+ *
+ *   readiness (the default)  Fail only on a measured row that is outside
+ *                            Google's Good band. A row under the session
+ *                            minimum is reported as unmeasured and does not
+ *                            fail: on a site with one session a week, a gate
+ *                            that calls that a failure is red forever, and a
+ *                            permanently red check hides the regression it was
+ *                            meant to catch.
+ *   enforce (--enforce)      A row that is unmeasured is a failure too. This is
+ *                            for a site that does have field traffic: there, a
+ *                            missing measurement means the instrumentation is
+ *                            broken. The 50-session minimum is unchanged.
+ *
+ * Neither mode treats "insufficient" as "Good". They differ in whether missing
+ * evidence is an error or a gap to report.
  *
  * Web Analytics is enabled on the Pages project. `--check` verifies the token
  * and, when the token can read account settings, whether the site is
@@ -64,12 +78,23 @@ export function metricKey(metric, percentile) {
   return `${metric.replace(/_ms$/, "")}_${percentile}_ms`;
 }
 
+/** The two gate policies. See the header for what each one answers. */
+export const GATE_MODES = ["readiness", "enforce"];
+
+/** A status that is a measurement outside Google's Good band. */
+const isOutOfBand = status => status === "needs-improvement" || status === "poor";
+
 /**
  * Every device row and every device × path row is judged at p75 and p95.
- * A row under MIN_SESSIONS sessions is a failure with status "insufficient".
- * Pageviews are reported alongside but do not satisfy the session minimum.
+ *
+ * In `enforce` mode a row that cannot be measured - under MIN_SESSIONS, or with
+ * no vitals sample - is a failure. In `readiness` mode (the default) it is not:
+ * only a measurement outside the Good band fails the gate. Pageviews are
+ * reported alongside but do not satisfy the session minimum in either mode.
  */
-export function gateFailures(deviceRows = [], pathRows = []) {
+export function gateFailures(deviceRows = [], pathRows = [], { mode = "readiness" } = {}) {
+  if (!GATE_MODES.includes(mode)) throw new Error(`Unknown gate mode: ${mode}`);
+  const enforce = mode === "enforce";
   const failures = [];
   const check = (row, scope) => {
     const sessions = Number(row && row.sessions) || 0;
@@ -79,6 +104,7 @@ export function gateFailures(deviceRows = [], pathRows = []) {
         const value = row ? row[metricKey(metric, percentile)] : undefined;
         const status = metricStatus(metric, value, sessions);
         if (status === "good") continue;
+        if (!enforce && !isOutOfBand(status)) continue;
         failures.push({
           scope,
           ...(scope === "path"
@@ -95,35 +121,74 @@ export function gateFailures(deviceRows = [], pathRows = []) {
     }
   };
   if (!deviceRows.length) {
-    failures.push({
-      scope: "device",
-      device: "(no field data)",
-      metric: "*",
-      percentile: "p95",
-      status: "insufficient",
-      value: null,
-      sessions: 0,
-      pageviews: 0,
-    });
+    if (enforce) {
+      failures.push({
+        scope: "device",
+        device: "(no field data)",
+        metric: "*",
+        percentile: "p95",
+        status: "insufficient",
+        value: null,
+        sessions: 0,
+        pageviews: 0,
+      });
+    }
     return failures;
   }
   for (const row of deviceRows) check(row, "device");
   if (!pathRows.length) {
-    failures.push({
-      scope: "path",
-      path: "(no path field data)",
-      device: "(unknown)",
-      metric: "*",
-      percentile: "p95",
-      status: "insufficient",
-      value: null,
-      sessions: 0,
-      pageviews: 0,
-    });
+    if (enforce) {
+      failures.push({
+        scope: "path",
+        path: "(no path field data)",
+        device: "(unknown)",
+        metric: "*",
+        percentile: "p95",
+        status: "insufficient",
+        value: null,
+        sessions: 0,
+        pageviews: 0,
+      });
+    }
     return failures;
   }
   for (const row of pathRows) check(row, "path");
   return failures;
+}
+
+/**
+ * The rows no measurement came from, so readiness can print them instead of
+ * pretending they passed. One entry per row is enough: if the row is under the
+ * session minimum, every metric on it is unmeasured for the same reason.
+ */
+export function unmeasuredRows(deviceRows = [], pathRows = []) {
+  const notes = [];
+  const collect = (row, scope) => {
+    const sessions = Number(row && row.sessions) || 0;
+    for (const metric of GATED_METRICS) {
+      const status = metricStatus(metric, row ? row[metricKey(metric, "p75")] : undefined, sessions);
+      if (status !== "insufficient" && status !== "unknown") continue;
+      notes.push({
+        scope,
+        ...(scope === "path" ? { path: row.path } : {}),
+        device: row ? row.device : "(none)",
+        metric,
+        status,
+        sessions,
+        pageviews: Number(row && row.pageviews) || 0,
+      });
+      return;
+    }
+  };
+  if (!deviceRows.length) {
+    notes.push({ scope: "device", device: "(no field data)", metric: "*", status: "insufficient", sessions: 0, pageviews: 0 });
+  }
+  for (const row of deviceRows) collect(row, "device");
+  if (!pathRows.length) {
+    notes.push({ scope: "path", path: "(no path field data)", device: "(unknown)", metric: "*", status: "insufficient", sessions: 0, pageviews: 0 });
+  }
+  for (const row of pathRows) collect(row, "path");
+  return notes;
 }
 
 function readArgument(args, name, fallback) {
@@ -386,7 +451,7 @@ async function main() {
   const args = process.argv.slice(2);
   const { token, account } = credentials();
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("Usage: node tools/cloudflare-analytics.mjs [--check] [--days=7] [--since=YYYY-MM-DD] [--until=YYYY-MM-DD] [--gate] [--json] [--markdown] [--write-field]");
+    console.log("Usage: node tools/cloudflare-analytics.mjs [--check] [--days=7] [--since=YYYY-MM-DD] [--until=YYYY-MM-DD] [--gate] [--enforce] [--json] [--markdown] [--write-field]");
     return 0;
   }
   if (!token || !account) {
@@ -447,13 +512,28 @@ async function main() {
     }
   }
 
-  if (!args.includes("--gate")) return 0;
-  const failures = gateFailures(deviceRows, pathRows);
+  // --enforce implies the gate; it is the same check with missing evidence
+  // counted as a failure instead of a gap.
+  const enforce = args.includes("--enforce");
+  if (!args.includes("--gate") && !enforce) return 0;
+  const mode = enforce ? "enforce" : "readiness";
+  const failures = gateFailures(deviceRows, pathRows, { mode });
+  const unmeasured = unmeasuredRows(deviceRows, pathRows);
+  if (unmeasured.length) {
+    console.log(`\nUnmeasured rows (${mode} mode: ` +
+      (enforce ? "a failure, because field data is expected" : "reported, not a failure") + "):");
+    for (const note of unmeasured.slice(0, 20)) {
+      const where = note.scope === "path" ? `${note.path} (${note.device})` : note.device;
+      console.log(`  ${where} · ${note.metric} · ${note.status} · ${note.sessions} sessions, ${note.pageviews} pageviews`);
+    }
+    if (unmeasured.length > 20) console.log(`  ...and ${unmeasured.length - 20} more.`);
+  }
   if (!failures.length) {
-    console.log("\nField gate: every device and path is Good at p75 and p95.");
+    console.log(`\nField gate (${mode}): measured rows are Good at p75 and p95.` +
+      (unmeasured.length ? ` ${unmeasured.length} row(s) unmeasured.` : ""));
     return 0;
   }
-  console.error(`\nField gate: ${failures.length} failure(s).`);
+  console.error(`\nField gate (${mode}): ${failures.length} failure(s).`);
   for (const failure of failures.slice(0, 40)) {
     const where = failure.scope === "path" ? `${failure.path} (${failure.device})` : failure.device;
     console.error(`  ${where} · ${failure.metric} ${failure.percentile} = ${failure.value} (${failure.status}, ${failure.sessions} sessions, ${failure.pageviews} pageviews)`);

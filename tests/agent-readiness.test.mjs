@@ -336,11 +336,12 @@ test("a stylesheet is passed through untouched", async () => {
 });
 
 // Regression: reading an asset body before pass-through leaves a disturbed stream,
-// which the runtime reports as a 500 - sitemap.xml, llms.txt, robots.txt and the
-// IndexNow key all broke this way after a router rewrite.
+// which the runtime reports as a 500 - llms.txt, robots.txt and the IndexNow key
+// all broke this way after a router rewrite. sitemap.xml is no longer a
+// pass-through: the router generates it (see tests/crawlable.test.mjs), so it is
+// covered there instead of here.
 test("discovery assets are returned as the asset response, with their bodies unconsumed", async () => {
   const cases = [
-    { path: "/sitemap.xml", file: "sitemap.xml", type: "application/xml" },
     { path: "/llms.txt", file: "llms.txt", type: "text/plain; charset=utf-8" },
     { path: "/robots.txt", file: "robots.txt", type: "text/plain; charset=utf-8" },
     { path: "/5ba7cee4d0b7816bb7950443892c3b7d.txt", file: "5ba7cee4d0b7816bb7950443892c3b7d.txt", type: "text/plain; charset=utf-8" },

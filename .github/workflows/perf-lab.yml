@@ -1,0 +1,61 @@
+name: Lab Core Web Vitals
+
+# Field data needs traffic before it exists: Cloudflare RUM cannot report a p75
+# for a page that has had one session. A field gate alone therefore cannot catch
+# a regression on a quiet site - it has nothing to measure.
+#
+# This job measures the same budgets in a deterministic lab run instead: mobile
+# form factor, simulated throttling, three runs, and Lighthouse CI asserts on the
+# median. It budgets LCP <= 2.5s and CLS <= 0.1 directly, and uses Total
+# Blocking Time <= 200ms as the INP proxy, because a lab run has no real
+# interaction to measure INP from.
+#
+# It is a budget, not field data. Both jobs stay: this one catches a regression
+# before a visitor does, the weekly field job confirms the real distribution once
+# there is one. The config lives in lighthouserc.json.
+
+on:
+  schedule:
+    # Mondays 06:43 UTC, after the field job.
+    - cron: '43 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: perf-lab
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lab:
+    name: Mobile lab budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20.x'
+
+      - name: Install Lighthouse CI
+        run: npm install --no-save --no-audit --no-fund @lhci/cli@0.14.x
+
+      - name: Measure the deployed pages
+        run: |
+          set -o pipefail
+          npx lhci autorun --config=./lighthouserc.json 2>&1 | tee lab-report.txt
+
+      - name: Write the run summary
+        if: always()
+        run: |
+          {
+            echo "### Lab Core Web Vitals (mobile, median of 3)"
+            echo ""
+            echo '```'
+            tail -n 60 lab-report.txt 2>/dev/null || echo 'No report was produced.'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

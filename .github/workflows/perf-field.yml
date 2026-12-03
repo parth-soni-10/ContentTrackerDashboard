@@ -1,12 +1,22 @@
 name: Field Core Web Vitals
 
 # Lab budgets cannot see INP or real devices. This job reads Cloudflare Web
-# Analytics RUM for the deployed origin and fails when a device or a
-# device x path row is outside Google's Good band at p75 *or* p95.
+# Analytics RUM for the deployed origin and reports the p75 and p95 of LCP, INP
+# and CLS, per device and per device x path.
 #
-# A row with fewer than 50 sessions is "insufficient data" and fails the gate.
-# It is not evidence of a fast page, and a gate that treats it as a pass is a
-# gate that goes green on one visitor.
+# The policy has two modes, because "we measured nothing" and "we measured a
+# slow page" are different answers:
+#
+#   readiness (default)  Fail only on a measured row outside Google's Good band.
+#                        A row under 50 sessions is printed as unmeasured and
+#                        does not fail. On a site with a handful of sessions a
+#                        week, a gate that calls that a failure is red forever,
+#                        and a permanently red check hides the regression it was
+#                        meant to catch.
+#   enforcement          Also fail when a row cannot be measured. Use it once the
+#                        site has enough field traffic that a missing measurement
+#                        means the instrumentation broke. The 50-session minimum
+#                        is unchanged; "insufficient" is never a silent pass.
 #
 # It needs two repository secrets:
 #   CLOUDFLARE_API_TOKEN   Account -> Account Analytics -> Read
@@ -27,6 +37,10 @@ on:
         description: 'Window start (YYYY-MM-DD). Empty = 7 days.'
         required: false
         default: ''
+      enforce:
+        description: 'Fail when a row cannot be measured (use once field traffic exists)'
+        type: boolean
+        default: false
 
 concurrency:
   group: perf-field
@@ -85,12 +99,15 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SINCE: ${{ inputs.since }}
+          ENFORCE: ${{ inputs.enforce }}
         run: |
           set -o pipefail
+          GATE="--gate"
+          if [ "$ENFORCE" = "true" ]; then GATE="--enforce"; fi
           if [ -n "$SINCE" ]; then
-            node tools/cloudflare-analytics.mjs --since="$SINCE" --gate --markdown --write-field | tee field-report.txt
+            node tools/cloudflare-analytics.mjs --since="$SINCE" "$GATE" --markdown --write-field | tee field-report.txt
           else
-            node tools/cloudflare-analytics.mjs --days=7 --gate --markdown --write-field | tee field-report.txt
+            node tools/cloudflare-analytics.mjs --days=7 "$GATE" --markdown --write-field | tee field-report.txt
           fi
 
       - name: Write the run summary
@@ -116,4 +133,3 @@ jobs:
             perf/field-*.json
             field-report.txt
           if-no-files-found: warn
-

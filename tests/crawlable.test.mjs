@@ -1,0 +1,415 @@
+// The crawlable surface: the server-rendered snapshots, the structured data a
+// view carries, the freshness contract that keeps a 304 from hiding new data,
+// the month archives and the deploy-time asset bundle.
+//
+// The router is driven directly with a stubbed asset layer and a stubbed D1
+// binding, so nothing here needs a network, a real database or a browser.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import router from "../functions/_router.js";
+import calendarModule from "../netlify/functions/calendar.js";
+import db from "../netlify/functions/lib/db.js";
+import { clearSnapshotCache } from "../functions/_snapshot.js";
+import { clearSitemapCache } from "../functions/_sitemap.js";
+import { SITE_URL } from "../functions/_documents.js";
+import { bundleAssets } from "../tools/bundle-assets.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = name => readFile(join(root, name), "utf8");
+
+/* ── THE STORE, AS D1 WOULD ANSWER ───────────────────────────────────────── */
+
+const ENTRIES = [
+  { id: 1, name: "Arrival", season: "", type: "Movie", genre: "Science Fiction", platform: "Netflix", episodes: 0, screentime: 6960, watch_date: "2026-02-14" },
+  { id: 2, name: "The Bear", season: "S2", type: "Series", genre: "Drama", platform: "Disney+", episodes: 10, screentime: 300, watch_date: "2026-03-02" },
+  { id: 3, name: "Dune", season: "", type: "Movie", genre: "Science Fiction", platform: "Prime Video", episodes: 0, screentime: 9300, watch_date: "2025-11-20" },
+];
+
+const SUGGESTIONS = [
+  { id: 1, title: "Severance", type: "Series", genre: "Drama", platform: "Apple TV+", note: "private note", submitted_date: "2026-11-01" },
+];
+
+const STAMPS = { entries_at: "2026-12-02T09:15:00.000Z", suggestions_at: "2026-11-30T12:00:00.000Z" };
+const CALENDAR_STAMP = "2026-12-01T08:00:00.000Z";
+
+/** A D1 binding that answers the four reads this site makes, and nothing else. */
+function fakeDatabase({
+  entries = ENTRIES,
+  suggestions = SUGGESTIONS,
+  stamps = STAMPS,
+  calendarStamp = CALENDAR_STAMP,
+} = {}) {
+  return {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            async all() {
+              // The aggregate first: its SQL also names both tables.
+              if (/MAX\(updated_at\) FROM wm_cache/.test(sql)) return { results: [{ at: calendarStamp }] };
+              if (/FROM wm_cache/.test(sql)) return { results: [{ present: 1 }] };
+              if (/MAX\(updated_at\) FROM entries/.test(sql)) return { results: [stamps] };
+              if (/FROM suggestions/.test(sql)) return { results: suggestions };
+              if (/FROM entries/.test(sql)) return { results: entries };
+              return { results: [] };
+            },
+          };
+        },
+      };
+    },
+  };
+}
+
+const PAGES = {
+  "/index.html": "index.html",
+  "/about.html": "about.html",
+  "/contact.html": "contact.html",
+  "/privacy.html": "privacy.html",
+  "/help.html": "help.html",
+  "/press.html": "press.html",
+  "/404.html": "404.html",
+};
+
+async function harness(database = fakeDatabase()) {
+  const files = {};
+  for (const [pathname, name] of Object.entries(PAGES)) {
+    files[pathname] = { body: await read(name), type: "text/html; charset=utf-8" };
+  }
+  files["/sitemap.xml"] = { body: await read("sitemap.xml"), type: "application/xml" };
+  return {
+    DB: database,
+    ASSETS: {
+      async fetch(request) {
+        const { pathname } = new URL(request.url);
+        const file = files[pathname];
+        if (!file) {
+          return new Response(files["/404.html"].body, {
+            status: 404,
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+          });
+        }
+        return new Response(file.body, { status: 200, headers: { "Content-Type": file.type } });
+      },
+    },
+  };
+}
+
+const get = (env, path, headers = {}) =>
+  router.fetch(new Request(SITE_URL + path, { headers }), env);
+
+const graphOf = html => {
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  return JSON.parse(blocks[blocks.length - 1][1])["@graph"];
+};
+
+/* ── SERVER-RENDERED SNAPSHOTS ───────────────────────────────────────────── */
+
+test("each view is served with its own data, not the shared paragraph", async () => {
+  const env = await harness();
+  clearSnapshotCache();
+  const cases = [
+    ["/current", "The year in numbers", "Arrival"],
+    ["/alltime", "Year by year", "Science Fiction"],
+    ["/data", "The twenty most recent entries", "The Bear"],
+    ["/timeline", "The last twelve months", "Arrival"],
+    ["/suggestions", "Genres in the pool", "Science Fiction"],
+    ["/submit", "How it works", "Severance"],
+  ];
+  for (const [path, heading, value] of cases) {
+    const response = await get(env, path, { Accept: "text/html" });
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    assert.ok(html.includes(heading), `${path} renders "${heading}"`);
+    assert.ok(html.includes(value), `${path} mentions ${value}`);
+    assert.doesNotMatch(html, /About this view/, `${path} is no longer the generic paragraph`);
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}${path}">`), `${path} stays canonical`);
+  }
+});
+
+test("the snapshot reads rows and never publishes a suggestion note", async () => {
+  const env = await harness();
+  clearSnapshotCache();
+  const html = await (await get(env, "/submit", { Accept: "text/html" })).text();
+  assert.ok(html.includes("Severance"), "the suggested title is listed");
+  assert.ok(!html.includes("private note"), "a note is not republished from the table");
+});
+
+test("a store that cannot be read falls back to the static shell, not to zeroes", async () => {
+  const env = await harness({
+    prepare() {
+      throw new Error("D1 is unavailable");
+    },
+  });
+  clearSnapshotCache();
+  const response = await get(env, "/alltime", { Accept: "text/html" });
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /About this view/);
+  assert.ok(!html.includes("Every logged watch"), "a failed read is not rendered as an empty history");
+});
+
+/* ── STRUCTURED DATA ─────────────────────────────────────────────────────── */
+
+test("a view carries its own page and a Home > view breadcrumb", async () => {
+  const env = await harness();
+  clearSnapshotCache();
+  const html = await (await get(env, "/current", { Accept: "text/html" })).text();
+  const graph = graphOf(html);
+
+  const breadcrumb = graph.find(node => node["@type"] === "BreadcrumbList");
+  assert.ok(breadcrumb, "one breadcrumb");
+  assert.equal(breadcrumb.itemListElement.length, 2, "Home + the view, not Home alone");
+  assert.equal(breadcrumb.itemListElement[1].item, SITE_URL + "/current");
+  assert.equal(breadcrumb.itemListElement[1].name, "Current Year");
+
+  const page = graph.find(node => node["@type"] === "CollectionPage");
+  assert.ok(page, "the view has a CollectionPage");
+  assert.equal(page.url, SITE_URL + "/current");
+  assert.equal(page["@id"], SITE_URL + "/current#webpage");
+  assert.equal(page.isPartOf["@id"], SITE_URL + "/#website");
+  assert.equal(page.breadcrumb["@id"], SITE_URL + "/current#breadcrumb");
+  assert.equal(page.dateModified, "2026-12-02", "the data's own date, not a fixed one");
+  assert.equal(page.dateModified, STAMPS.entries_at.slice(0, 10));
+
+  // The site identity nodes survive; a crawler still learns what the site is.
+  for (const type of ["Organization", "Person", "WebSite", "SoftwareApplication"]) {
+    assert.ok(graph.some(node => node["@type"] === type), `${type} is still on the page`);
+  }
+});
+
+test("the Dataset nodes point at a licence that exists and claim no stale date", async () => {
+  const env = await harness();
+  clearSnapshotCache();
+  const html = await (await get(env, "/data", { Accept: "text/html" })).text();
+  const datasets = graphOf(html).filter(node => node["@type"] === "Dataset");
+  assert.equal(datasets.length, 3);
+  for (const dataset of datasets) {
+    assert.equal(dataset.license, SITE_URL + "/press", "the licence URL is a page that exists");
+    assert.equal(dataset.dateModified, undefined, "no fixed modification date");
+  }
+  const press = await read("press.html");
+  assert.match(press, /<h2 id="reuse">Reuse terms<\/h2>/, "/press#reuse is a real anchor");
+});
+
+/* ── FRESHNESS ───────────────────────────────────────────────────────────── */
+
+test("a data view dates itself from its data, and its tag follows the data", async () => {
+  const env = await harness();
+  clearSnapshotCache();
+  const first = await get(env, "/current", { Accept: "text/html" });
+  assert.equal(first.headers.get("last-modified"), "Wed, 02 Dec 2026 09:15:00 GMT");
+  const etag = first.headers.get("etag");
+  assert.match(etag, /^"[a-f0-9]{32}"$/);
+
+  // A client revalidating with the header alone is answered 304 - the bytes are
+  // the same bytes it already has.
+  const conditional = await get(env, "/current", {
+    Accept: "text/html",
+    "If-Modified-Since": first.headers.get("last-modified"),
+  });
+  assert.equal(conditional.status, 304);
+
+  // Once a row moves, the date, the body and the tag all move with it, so an
+  // If-None-Match from before the write cannot return a stale 304.
+  const moved = await harness(fakeDatabase({
+    entries: [...ENTRIES, {
+      id: 4, name: "Severance", season: "S1", type: "Series", genre: "Drama",
+      platform: "Apple TV+", episodes: 9, screentime: 540, watch_date: "2026-12-01",
+    }],
+    stamps: { ...STAMPS, entries_at: "2026-12-03T07:00:00.000Z" },
+  }));
+  clearSnapshotCache();
+  const after = await get(moved, "/current", { Accept: "text/html", "If-None-Match": etag });
+  assert.equal(after.status, 200, "the old tag no longer matches");
+  assert.notEqual(after.headers.get("etag"), etag);
+  assert.equal(after.headers.get("last-modified"), "Thu, 03 Dec 2026 07:00:00 GMT");
+  assert.ok((await after.text()).includes("Severance"));
+});
+
+test("a view with no data date omits Last-Modified rather than inventing one", async () => {
+  const env = await harness(fakeDatabase({
+    stamps: { entries_at: "", suggestions_at: "" },
+    calendarStamp: "",
+  }));
+  clearSnapshotCache();
+  const response = await get(env, "/alltime", { Accept: "text/html" });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("last-modified"), null);
+  assert.match(response.headers.get("etag"), /^"[a-f0-9]{32}"$/, "the ETag still revalidates");
+});
+
+/* ── THE SITEMAP ─────────────────────────────────────────────────────────── */
+
+test("the sitemap dates a data view from its data and lists the month archives", async () => {
+  const env = await harness();
+  clearSitemapCache();
+  const response = await get(env, "/sitemap.xml");
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /^application\/xml/);
+  const xml = await response.text();
+
+  const current = /<loc>https:\/\/contenttrackerdashboard\.pages\.dev\/current<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/.exec(xml);
+  assert.ok(current, "/current carries a lastmod");
+  assert.equal(current[1], "2026-12-02", "the data's date, not the source commit");
+
+  const about = /<loc>https:\/\/contenttrackerdashboard\.pages\.dev\/about<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/.exec(xml);
+  assert.ok(about, "a written page keeps its source stamp");
+
+  assert.ok(!/<loc>https:\/\/contenttrackerdashboard\.pages\.dev\/feed\.xml<\/loc>\s*<lastmod>/.test(xml),
+    "a feed claims no page date");
+
+  const now = new Date();
+  const monthKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+  assert.ok(xml.includes(`${SITE_URL}/calendar/${monthKey}`), `the current month ${monthKey} is listed`);
+  const archives = [...xml.matchAll(/<loc>[^<]*\/calendar\/\d{4}-\d{2}<\/loc>/g)];
+  assert.ok(archives.length >= 24, `${archives.length} archive URLs`);
+  assert.match(xml, /<\/urlset>\s*$/, "the document still closes");
+
+  // The same request with the tag revalidates to nothing.
+  const cached = await get(env, "/sitemap.xml", { "If-None-Match": response.headers.get("etag") });
+  assert.equal(cached.status, 304);
+});
+
+/* ── MONTH ARCHIVES ──────────────────────────────────────────────────────── */
+
+const NOVEMBER_FILMS = [
+  { tmdbId: 1, title: "A November Film", date: "2026-11-04", providers: ["Netflix"], rating: 7.4, genres: ["Drama"] },
+  { tmdbId: 2, title: "Another November Film", date: "2026-11-11", providers: ["Prime Video"], rating: 6.1, genres: ["Comedy"] },
+  { tmdbId: 3, title: "A Third November Film", date: "2026-11-20", providers: ["Disney+"], rating: 0, genres: [] },
+];
+
+test("a month archive is a real page with its own head and structured data", async () => {
+  const env = await harness();
+  const original = calendarModule.handler;
+  calendarModule.handler = async () => ({
+    statusCode: 200,
+    body: JSON.stringify({ movies: NOVEMBER_FILMS, episodes: [] }),
+  });
+  try {
+    const response = await get(env, "/calendar/2026-11", { Accept: "text/html" });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /<h1>November 2026 releases<\/h1>/);
+    assert.ok(html.includes("A November Film"));
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}/calendar/2026-11">`));
+    assert.ok(html.includes(`<a class="nav-tab active" href="/calendar" data-page="calendar"`));
+    assert.doesNotMatch(html, /<meta name="robots" content="noindex">/, "three releases is enough to index");
+    assert.doesNotMatch(html, /rel="alternate" type="text\/markdown"/, "no Markdown twin is advertised");
+
+    const graph = graphOf(html);
+    const list = graph.find(node => node["@type"] === "ItemList");
+    assert.ok(list, "the releases are an ItemList");
+    assert.equal(list.numberOfItems, 3);
+    assert.equal(list.itemListElement[0].name, "A November Film");
+    const page = graph.find(node => node["@type"] === "CollectionPage");
+    assert.equal(page.url, SITE_URL + "/calendar/2026-11");
+    assert.equal(page.breadcrumb["@id"], SITE_URL + "/calendar/2026-11#breadcrumb");
+  } finally {
+    calendarModule.handler = original;
+  }
+});
+
+test("a thin month is served, but not as indexable content", async () => {
+  const env = await harness();
+  const original = calendarModule.handler;
+  calendarModule.handler = async () => ({
+    statusCode: 200,
+    body: JSON.stringify({ movies: [NOVEMBER_FILMS[0]], episodes: [] }),
+  });
+  try {
+    const response = await get(env, "/calendar/2026-10", { Accept: "text/html" });
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /<meta name="robots" content="noindex">/);
+  } finally {
+    calendarModule.handler = original;
+  }
+});
+
+test("a failing source is a retryable error, not an empty month", async () => {
+  const env = await harness();
+  const original = calendarModule.handler;
+  calendarModule.handler = async () => ({ statusCode: 502, body: '{"error":"down"}' });
+  try {
+    const response = await get(env, "/calendar/2026-09", { Accept: "text/html" });
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("retry-after"), "900");
+    assert.match(await response.text(), /could not be read/);
+  } finally {
+    calendarModule.handler = original;
+  }
+});
+
+test("an archive month outside the published window is not a page", async () => {
+  const env = await harness();
+  const response = await get(env, "/calendar/2019-04", { Accept: "text/html" });
+  assert.equal(response.status, 404, "old months are not generated on demand");
+});
+
+test("a trailing slash on a month redirects to the month", async () => {
+  const env = await harness();
+  const response = await get(env, "/calendar/2026-11/", { Accept: "text/html" });
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get("location"), "/calendar/2026-11");
+});
+
+/* ── THE DEPLOY-TIME BUNDLE ──────────────────────────────────────────────── */
+
+test("the staged page loads one stylesheet and content-addressed scripts", async () => {
+  const temp = mkdtempSync(join(tmpdir(), "ct-bundle-"));
+  try {
+    const excluded = /(^|[\\/])(\.git|\.pages-dist|\.wrangler|\.freebuff|node_modules|tests|functions|netlify|tools|migrations|perf|audit|brag-output|hairline)([\\/]|$)/;
+    cpSync(root, temp, {
+      recursive: true,
+      filter: source => !excluded.test(source.replace(root, "")),
+    });
+
+    const before = readFileSync(join(temp, "index.html"), "utf8");
+    assert.ok((before.match(/rel="stylesheet"/g) || []).length > 1, "the source page has many stylesheets");
+
+    const result = bundleAssets(temp);
+    const html = readFileSync(join(temp, "index.html"), "utf8");
+
+    assert.equal((html.match(/rel="stylesheet"/g) || []).length, 1, "one stylesheet request");
+    assert.match(result.css, /^bundle\.[a-f0-9]{10}\.css$/);
+    assert.ok(html.includes(`href="${result.css}"`), "the page links the bundle");
+    assert.ok(existsSync(join(temp, result.css)), "the bundle exists");
+
+    const bundle = readFileSync(join(temp, result.css), "utf8");
+    assert.ok(bundle.includes(".doc-foot"), "a rule from doc-page.css survived");
+    assert.ok(bundle.includes(".nav-tab"), "a rule from styles.css survived");
+    assert.ok(!bundle.includes("/*"), "comments are stripped");
+    assert.ok(
+      statSync(join(temp, result.css)).size < statSync(join(temp, "styles.css")).size * 20,
+      "the bundle is a stylesheet, not an accident",
+    );
+
+    const scripts = [...html.matchAll(/<script src="([^"]+)"[^>]*><\/script>/g)].map(match => match[1]);
+    assert.ok(scripts.length > 5, `${scripts.length} scripts`);
+    for (const src of scripts) {
+      assert.match(src, /^[a-z-]+\.[a-f0-9]{10}\.js$/, `${src} is content-addressed`);
+      assert.ok(existsSync(join(temp, src)), `${src} was written`);
+    }
+    assert.ok(!html.includes('src="app.js"'), "the unbundled name is gone");
+
+    const headers = readFileSync(join(temp, "_headers"), "utf8");
+    assert.match(headers, new RegExp(`/${result.css.replace(/\./g, "\\.")}\\s*\\n\\s*Cache-Control: public, max-age=31536000, immutable`));
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
+test("the source tree is left alone by the bundler", async () => {
+  const html = await read("index.html");
+  assert.ok(html.includes('href="styles.css?v=fresh-sage"'), "the repository keeps its readable links");
+  assert.ok(html.includes('src="app.js?v=view-routes"'));
+  assert.ok(!html.includes("bundle."), "no bundle reference is committed");
+  assert.ok(!html.includes('src="vendor/chart.umd.js"'), "Chart.js is no longer in the shell");
+  assert.match(await read("app.js"), /function ensureChartJS\(\)/, "app.js loads it on demand");
+});

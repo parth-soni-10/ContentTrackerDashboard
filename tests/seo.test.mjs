@@ -13,7 +13,7 @@ import calendarModule from "../netlify/functions/calendar.js";
 import { buildICS, escapeICSText } from "../functions/calendar-ics.js";
 import { buildRSS, buildJSONFeed } from "../functions/calendar-feed.js";
 import { HOME_MARKDOWN, SITE_URL } from "../functions/_documents.js";
-import { gateFailures, mergePathSessions, metricStatus, toRow } from "../tools/cloudflare-analytics.mjs";
+import { gateFailures, mergePathSessions, metricStatus, toRow, unmeasuredRows } from "../tools/cloudflare-analytics.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = name => readFile(join(root, name), "utf8");
@@ -409,7 +409,8 @@ test("llms.txt names the new pages and every feed", async () => {
   }
   assert.match(text, /ETag/);
   assert.match(text, /FAQPage/);
-  assert.match(text, /thirteen indexable pages and the three canonical release feeds/);
+  assert.match(text, /the written pages, the seven dashboard views and the three canonical release feeds/);
+  assert.match(text, /\/calendar\/2026-12/, "llms.txt names the month-archive address shape");
   assert.match(text, /Per-service `\.ics` files are subscription variants/);
 });
 
@@ -477,12 +478,25 @@ test("Cloudflare's microsecond quantiles become milliseconds", () => {
   assert.equal(row.sessions, 0, "sessions are attached from the pageload dataset");
 });
 
-test("pageviews do not satisfy the session minimum", () => {
-  const failures = gateFailures([{ ...good, pageviews: 500, sessions: 1 }], []);
-  assert.ok(failures.length > 0);
+test("readiness reports a row under 50 sessions as unmeasured, not as a failure", () => {
+  const thin = { ...good, pageviews: 500, sessions: 1 };
+  assert.deepEqual(gateFailures([thin], [{ ...good, path: "/" }]), []);
+  const notes = unmeasuredRows([thin], [{ ...good, path: "/", sessions: 120 }]);
+  assert.equal(notes.length, 1, "one note per unmeasured row");
+  assert.equal(notes[0].status, "insufficient");
+  assert.equal(notes[0].sessions, 1);
+  assert.equal(notes[0].pageviews, 500);
+});
+
+test("enforcement treats a row under 50 sessions as a failure", () => {
+  const thin = { ...good, sessions: 49 };
+  const failures = gateFailures(
+    [thin],
+    [{ ...good, path: "/", sessions: 120 }],
+    { mode: "enforce" },
+  );
+  assert.equal(failures.length, 6, "three metrics at p75 and p95");
   assert.ok(failures.every(failure => failure.status === "insufficient"));
-  assert.equal(failures[0].sessions, 1);
-  assert.equal(failures[0].pageviews, 500);
 });
 
 test("the field gate passes only rows that are Good at p75 and p95", () => {
@@ -492,47 +506,57 @@ test("the field gate passes only rows that are Good at p75 and p95", () => {
   assert.equal(metricStatus("lcp_ms", 5000, 120), "poor");
 });
 
-test("a tail metric outside Good fails the gate even when p75 passes", () => {
-  const failures = gateFailures([{ ...good, lcp_p95_ms: 5000 }], [{ ...good, path: "/" }]);
-  assert.equal(failures.length, 1);
-  assert.equal(failures[0].percentile, "p95");
-  assert.equal(failures[0].metric, "lcp_ms");
-  assert.equal(failures[0].status, "poor");
+test("a measured metric outside the Good band fails in either mode", () => {
+  for (const mode of ["readiness", "enforce"]) {
+    const failures = gateFailures([{ ...good, lcp_p95_ms: 5000 }], [{ ...good, path: "/" }], { mode });
+    assert.equal(failures.length, 1, mode);
+    assert.equal(failures[0].percentile, "p95");
+    assert.equal(failures[0].metric, "lcp_ms");
+    assert.equal(failures[0].status, "poor");
+  }
+  const soft = gateFailures([{ ...good, inp_ms: 300 }], [{ ...good, path: "/" }]);
+  assert.equal(soft[0].status, "needs-improvement", "needs-improvement is outside Good, so it fails");
 });
 
-test("under 50 sessions is insufficient data, and insufficient fails", () => {
-  assert.equal(metricStatus("lcp_ms", 1000, 49), "insufficient");
-  const failures = gateFailures(
-    [{ ...good, sessions: 49 }],
-    [{ ...good, path: "/", sessions: 120 }],
-  );
-  assert.equal(failures.length, 6);
-  assert.ok(failures.every(failure => failure.status === "insufficient"));
-  assert.equal(gateFailures([], []).length, 1, "no field data is a failure, not a pass");
+test("no field data fails enforcement and is only reported in readiness", () => {
+  assert.deepEqual(gateFailures([], []), []);
+  assert.equal(gateFailures([], [], { mode: "enforce" }).length, 1);
+  const notes = unmeasuredRows([], []);
+  assert.equal(notes.length, 2, "device and path are both unmeasured");
 });
 
-test("missing path coverage is a failure, not a green gate", () => {
-  const failures = gateFailures([good], []);
-  assert.equal(failures.length, 1);
-  assert.equal(failures[0].scope, "path");
-  assert.equal(failures[0].status, "insufficient");
+test("missing path coverage is reported, and fails only under enforcement", () => {
+  assert.deepEqual(gateFailures([good], []), []);
+  const enforced = gateFailures([good], [], { mode: "enforce" });
+  assert.equal(enforced.length, 1);
+  assert.equal(enforced[0].scope, "path");
+  assert.equal(enforced[0].status, "insufficient");
 });
 
-test("a path with sessions but no vitals sample still gets gated", () => {
+test("a path with sessions but no vitals sample is unmeasured, not a pass", () => {
   const merged = mergePathSessions([], [
     { device: "desktop", path: "/help", sessions: 80, pageviews: 120 },
   ]);
   assert.equal(merged.length, 1);
   assert.equal(merged[0].sessions, 80);
-  const failures = gateFailures([good], merged);
-  assert.equal(failures.length, 6);
-  assert.ok(failures.every(failure => failure.scope === "path" && failure.path === "/help"));
+  assert.deepEqual(gateFailures([good], merged), [], "readiness reports it instead of failing");
+  const notes = unmeasuredRows([good], merged);
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0].path, "/help");
+  assert.equal(notes[0].status, "unknown");
+  assert.equal(gateFailures([good], merged, { mode: "enforce" }).length, 6);
 });
 
-test("every device x path row is gated", () => {
+test("every device x path row above the session minimum is gated", () => {
   const failures = gateFailures([good], [
     { ...good, path: "/", sessions: 80 },
-    { ...good, path: "/help", sessions: 12, device: "mobile" },
+    { ...good, path: "/help", sessions: 120, device: "mobile", lcp_ms: 5200 },
   ]);
-  assert.ok(failures.some(failure => failure.scope === "path" && failure.path === "/help"));
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0].path, "/help");
+  assert.equal(failures[0].device, "mobile");
+});
+
+test("an unknown gate mode is refused rather than guessed", () => {
+  assert.throws(() => gateFailures([good], [{ ...good, path: "/" }], { mode: "yolo" }), /Unknown gate mode/);
 });

@@ -24,6 +24,7 @@ How an agent should call it:
 3. For releases, read `GET https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies`. Sources are best-effort and the response reports gaps in `warnings`.
 4. Treat the site as read-only: never call the admin endpoints, and never attempt writes. The only public write is the suggestion form, and it is rate-limited.
 5. Cache JSON reads for a few minutes: the watchlist endpoint is served with a five-minute cache, so a read can be that old.
+6. For a summary, read the view's HTML directly - `/current`, `/alltime`, `/data`, `/timeline`, `/calendar`, `/suggestions`, `/submit` and `/calendar/YYYY-MM` each carry real figures and tables before any script runs. Revalidate with the `ETag` rather than polling.
 
 ## Pages
 
@@ -40,7 +41,8 @@ How an agent should call it:
 - [All Time](https://contenttrackerdashboard.pages.dev/alltime): complete history across every year, filterable by year, platform, genre and type.
 - [Data](https://contenttrackerdashboard.pages.dev/data): the full watchlist as a searchable, sortable table with CSV export.
 - [Timeline](https://contenttrackerdashboard.pages.dev/timeline): the history month by month, grouped by year.
-- [Calendar](https://contenttrackerdashboard.pages.dev/calendar): upcoming film releases and TV episodes on tracked streaming services, with a day-by-day drawer.
+- [Calendar](https://contenttrackerdashboard.pages.dev/calendar): upcoming film releases and TV episodes on tracked streaming services, with a day-by-day drawer, plus a server-rendered summary of the next two weeks.
+- [Calendar archive](https://contenttrackerdashboard.pages.dev/calendar/2026-12): one month of releases at a fixed address, `/calendar/YYYY-MM`, from the twenty-four months before the current one to the month after. A month with fewer than three releases is served `noindex` - it is still reachable, but it is not offered as content.
 - [Random Pick](https://contenttrackerdashboard.pages.dev/suggestions): a random title from the watchlist, filterable by genre and type.
 - [Submit](https://contenttrackerdashboard.pages.dev/submit): a suggestion box for titles not in the watchlist yet.
 - [Admin](https://contenttrackerdashboard.pages.dev/admin): protected admin panel for direct watchlist writes (requires password).
@@ -54,7 +56,7 @@ How an agent should call it:
 - [Release calendar (.ics)](https://contenttrackerdashboard.pages.dev/calendar.ics): the same releases as iCalendar, subscribable in Google Calendar, Apple Calendar or Outlook. Each service has its own feed, for example https://contenttrackerdashboard.pages.dev/calendar/netflix.ics; the slugs are netflix, prime-video, disney-plus, hbo-max, hulu, apple-tv-plus, paramount-plus, peacock, jiohotstar, sonyliv, zee5, cbs and other.
 - [Release calendar JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies): films and TV episodes releasing on the tracked platforms in a window. `from` defaults to today, `to` to 61 days later, and `region` to `US`. Add `include=episodes` for TV episodes, `include=search&title=...` for by-name lookup.
 - [Watchlist with goal](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist?goal=1): includes the yearly watch goal.
-- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): the thirteen indexable pages and the three canonical release feeds (`/feed.xml`, `/calendar-feed.json`, `/calendar.ics`). Page URLs carry a `<lastmod>` taken from the page's own last commit; feeds omit it because their contents change without a page commit. Per-service `.ics` files are subscription variants of the same calendar and are deliberately not separate sitemap entries.
+- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): the written pages, the seven dashboard views and the three canonical release feeds (`/feed.xml`, `/calendar-feed.json`, `/calendar.ics`), plus one page per month archive. The written pages carry a `<lastmod>` from their source commit; the data views carry the date their data changed, and a view that cannot date itself omits the element rather than guessing. Archives and feeds omit it because their contents change without a page commit. Per-service `.ics` files are subscription variants of the same calendar and are deliberately not separate sitemap entries.
 - [Robots](https://contenttrackerdashboard.pages.dev/robots.txt): everything published is crawlable.
 - [Agent guide](https://contenttrackerdashboard.pages.dev/llms.txt): this file.
 
@@ -66,7 +68,8 @@ How an agent should call it:
 - Year-over-year figures compare the same months on both sides, and leave out a month that is still running.
 - The release calendar only covers the streaming platforms the watchlist itself uses; a service outside that list is deliberately excluded.
 - The homepage HTML carries JSON-LD for the site, its author and the application, plus a BreadcrumbList. The Organization has a contact point and a locality, not a street address. The written pages carry their own BreadcrumbList, the Help page carries FAQPage, and the Data view injects an ItemList of the rows it is showing.
-- HTML and Markdown responses carry a strong `ETag` and a `Last-Modified` date; send `If-None-Match` back to receive a bodyless 304. The date is the last commit that touched the page, not the deploy time.
+- The seven view URLs return a server-rendered snapshot of their figures in the HTML, so a plain fetch gets the numbers without running the application. The figures are a summary; the JSON endpoints are the complete data.
+- HTML and Markdown responses carry a strong `ETag`; send `If-None-Match` back to receive a bodyless 304. A written page also carries a `Last-Modified` from its last source commit; a data view carries the date its data changed, or no date at all when none is known. Neither is the deploy time.
 - An unknown path returns HTTP 404, and with `Accept: text/markdown` its body is Markdown that links the sitemap and this file.
 
 ## Page state

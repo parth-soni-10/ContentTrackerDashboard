@@ -1,0 +1,130 @@
+/**
+ * The sitemap, with the one thing a static file cannot know: when the data
+ * behind a dynamic view actually changed.
+ *
+ * `<lastmod>` is a hint a crawler is allowed to discount. A page that says it
+ * changed because its *source file* was committed, while its numbers moved
+ * yesterday, teaches the crawler that the hint is noise. The static
+ * `sitemap.xml` still carries the honest source-commit stamps for the written
+ * pages; for the seven data views and the month archives this module replaces
+ * those stamps with the data's own timestamps and drops the element entirely
+ * when the data has no timestamp to give.
+ *
+ * It reads the same `stamps` the router's `Last-Modified` uses, so the two
+ * cannot disagree about when /current changed.
+ *
+ * Cost: one small aggregate query per cache miss, cached for five minutes in
+ * the isolate. If the read fails the static sitemap is served unchanged - a
+ * stale hint is better than a broken sitemap.
+ */
+
+import db from "../netlify/functions/lib/db.js";
+import { archiveHref, archiveMonths } from "./_calendar-archive.js";
+import { stampFor } from "./_snapshot.js";
+
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const cache = new Map();
+
+/** The seven view URLs whose date comes from the data, not from git. */
+const DATA_VIEWS = new Set([
+  "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit",
+]);
+
+export function clearSitemapCache() {
+  cache.clear();
+}
+
+/** The one element a URL block describes. */
+function locOf(block) {
+  const match = /<loc>([^<]+)<\/loc>/.exec(block);
+  return match ? match[1].trim() : "";
+}
+
+const dayOf = stamp => (stamp ? String(stamp).slice(0, 10) : "");
+
+/**
+ * Rewrite the sitemap XML: data-aware `<lastmod>` for the dynamic views, an
+ * entry per month archive, and no `<lastmod>` where the date is unknown.
+ */
+export function renderSitemap(xml, stamps, now = new Date()) {
+  const withDataStamps = xml.replace(/<url>([\s\S]*?)<\/url>/g, block => {
+    const loc = locOf(block);
+    if (!loc) return block;
+    let pathname = "/";
+    try {
+      pathname = new URL(loc).pathname.replace(/\/$/, "") || "/";
+    } catch {
+      return block;
+    }
+    if (!DATA_VIEWS.has(pathname)) return block;
+    const day = dayOf(stampFor(pathname, stamps, now));
+    if (!day) {
+      // Unknown is not "today": drop the element rather than guess.
+      return block.replace(/\s*<lastmod>[^<]*<\/lastmod>/, "");
+    }
+    if (/<lastmod>/.test(block)) return block.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${day}</lastmod>`);
+    return block.replace(/(<loc>[^<]+<\/loc>)/, `$1\n    <lastmod>${day}</lastmod>`);
+  });
+
+  // Month archives are generated, so they are listed here rather than in the
+  // static file. They carry no <lastmod>: a month's releases are fixed but the
+  // site does not store when they were last read, and inventing a date is worse
+  // than omitting the hint.
+  const listed = new Set([...withDataStamps.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].trim()));
+  const archives = archiveMonths(now)
+    .map(month => `https://contenttrackerdashboard.pages.dev${archiveHref(month.key)}`)
+    .filter(url => !listed.has(url))
+    .map(url => `  <url><loc>${url}</loc></url>`)
+    .join("\n");
+  if (!archives) return withDataStamps;
+  return withDataStamps.replace(/\s*<\/urlset>\s*$/, `\n${archives}\n</urlset>\n`);
+}
+
+/**
+ * The sitemap as a response. Falls back to the static asset on any failure, and
+ * answers HEAD and a conditional request like every other document.
+ */
+export async function sitemapResponse(env, request, now = new Date()) {
+  const asset = await env.ASSETS.fetch(new Request(new URL("/sitemap.xml", request.url), {
+    method: "GET",
+    headers: request.headers,
+    redirect: "follow",
+  }));
+  if (asset.status !== 200) return asset;
+  const xml = await asset.text();
+
+  const cacheKey = `sitemap|${now.toISOString().slice(0, 10)}`;
+  const cached = cache.get(cacheKey);
+  let body;
+  if (cached && cached.expires > now.getTime()) {
+    body = cached.body;
+  } else {
+    let stamps = { entries: "", suggestions: "", calendar: "" };
+    if (db.dbEnabled()) {
+      try {
+        stamps = await db.readDataStamps();
+      } catch (error) {
+        stamps = { entries: "", suggestions: "", calendar: "" };
+      }
+    }
+    body = renderSitemap(xml, stamps, now);
+    cache.set(cacheKey, { body, expires: now.getTime() + CACHE_TTL_MS });
+  }
+
+  const headers = new Headers({
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=0, must-revalidate",
+    "CDN-Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+    "X-Content-Type-Options": "nosniff",
+  });
+  const bytes = new TextEncoder().encode(body);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const etag = `"${Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("").slice(0, 32)}"`;
+  headers.set("ETag", etag);
+  const ifNoneMatch = request.headers.get("if-none-match");
+  if (ifNoneMatch && ifNoneMatch.split(",").some(tag => tag.trim() === etag)) {
+    headers.delete("Content-Type");
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
+}

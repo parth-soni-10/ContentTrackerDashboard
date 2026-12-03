@@ -4,6 +4,8 @@ A personal dashboard that turns a watchlist into pictures and numbers - what I w
 
 **Live:** https://contenttrackerdashboard.pages.dev
 
+**Views:** [Current Year](https://contenttrackerdashboard.pages.dev/current) · [All Time](https://contenttrackerdashboard.pages.dev/alltime) · [Data](https://contenttrackerdashboard.pages.dev/data) · [Timeline](https://contenttrackerdashboard.pages.dev/timeline) · [Calendar](https://contenttrackerdashboard.pages.dev/calendar) · [Random Pick](https://contenttrackerdashboard.pages.dev/suggestions) · [Submit](https://contenttrackerdashboard.pages.dev/submit)
+
 ## What you can see
 
 - **Home** - headline stats at a glance, plus what was watched most recently
