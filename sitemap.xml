@@ -2,9 +2,9 @@
 <!-- The dashboard, the seven public SPA views, the written pages and the release feeds.
 
      This file is the base of the served sitemap, not the whole of it: the
-     router (functions/_sitemap.js) parses it and rewrites the `<lastmod>` of the
+     router (functions/_sitemap.js) parses it and rewrites the lastmod element of the
      seven data views from the data's own timestamps, then appends the month
-     archives (`/calendar/YYYY-MM`). The written pages keep the stamps below,
+     archives (one page per month). The written pages keep the stamps below,
      which `node tools/build-meta.mjs` derives from their source commits.
 
      A dynamic view therefore reports when its data changed, not when its source

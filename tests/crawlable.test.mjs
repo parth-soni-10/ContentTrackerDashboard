@@ -270,6 +270,17 @@ test("the sitemap dates a data view from its data and lists the month archives",
   const archives = [...xml.matchAll(/<loc>[^<]*\/calendar\/\d{4}-\d{2}<\/loc>/g)];
   assert.ok(archives.length >= 24, `${archives.length} archive URLs`);
   assert.match(xml, /<\/urlset>\s*$/, "the document still closes");
+  // A stray tag name in a comment is legal XML but reads as an unclosed element
+  // to anything counting tags, so the served markup - comments aside - has to
+  // balance, and no comment may contain the double hyphen XML forbids.
+  const markup = xml.replace(/<!--[\s\S]*?-->/g, "");
+  assert.equal((markup.match(/<lastmod>/g) || []).length, (markup.match(/<\/lastmod>/g) || []).length,
+    "every lastmod element is closed");
+  assert.equal((markup.match(/<url>/g) || []).length, (markup.match(/<\/url>/g) || []).length,
+    "every url element is closed");
+  for (const comment of xml.matchAll(/<!--([\s\S]*?)-->/g)) {
+    assert.doesNotMatch(comment[1], /--/, "an XML comment cannot contain a double hyphen");
+  }
 
   // The same request with the tag revalidates to nothing.
   const cached = await get(env, "/sitemap.xml", { "If-None-Match": response.headers.get("etag") });
