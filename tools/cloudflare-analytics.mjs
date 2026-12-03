@@ -12,15 +12,18 @@
  * Account -> Account Analytics -> Read. It is read from CLOUDFLARE_API_TOKEN or
  * from `.dev.vars`/`.env` and is never printed.
  *
+ * Cloudflare returns LCP, INP, FCP and TTFB quantiles in microseconds, and CLS
+ * unitless. RUM's group `count` is a pageview count, not a session count, so
+ * sessions are read from `rumPageloadEventsAdaptiveGroups.sum.visits`.
+ *
  * A percentile over fewer than MIN_SESSIONS sessions is set by one visitor, so
  * it is not a measurement of the site. `--gate` treats that as a failure, not
  * as a pass: "insufficient data" and "Good" are different answers, and a gate
  * that cannot tell them apart is not a gate.
  *
- * Web Analytics also has to be enabled on the site once, in the Cloudflare
- * dashboard (Speed -> Web Analytics -> Add a site). This script can read the
- * RUM dataset but cannot turn collection on; `--check` reports whether a site
- * is registered.
+ * Web Analytics is enabled on the Pages project. `--check` verifies the token
+ * and, when the token can read account settings, whether the site is
+ * registered; otherwise it says that registration was not checked.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -45,8 +48,8 @@ export const GATED_METRICS = ["lcp_ms", "inp_ms", "cls"];
 export const GATED_PERCENTILES = ["p75", "p95"];
 
 /** good | needs-improvement | poor | insufficient | unknown */
-export function metricStatus(metric, value, samples) {
-  if (typeof samples !== "number" || samples < MIN_SESSIONS) return "insufficient";
+export function metricStatus(metric, value, sessions) {
+  if (typeof sessions !== "number" || sessions < MIN_SESSIONS) return "insufficient";
   if (typeof value !== "number" || !Number.isFinite(value)) return "unknown";
   const band = THRESHOLDS[metric];
   if (!band) return "unknown";
@@ -63,16 +66,18 @@ export function metricKey(metric, percentile) {
 
 /**
  * Every device row and every device × path row is judged at p75 and p95.
- * A row under MIN_SESSIONS is a failure with status "insufficient".
+ * A row under MIN_SESSIONS sessions is a failure with status "insufficient".
+ * Pageviews are reported alongside but do not satisfy the session minimum.
  */
 export function gateFailures(deviceRows = [], pathRows = []) {
   const failures = [];
   const check = (row, scope) => {
-    const samples = Number(row && row.samples) || 0;
+    const sessions = Number(row && row.sessions) || 0;
+    const pageviews = Number(row && row.pageviews) || 0;
     for (const percentile of GATED_PERCENTILES) {
       for (const metric of GATED_METRICS) {
         const value = row ? row[metricKey(metric, percentile)] : undefined;
-        const status = metricStatus(metric, value, samples);
+        const status = metricStatus(metric, value, sessions);
         if (status === "good") continue;
         failures.push({
           scope,
@@ -83,7 +88,8 @@ export function gateFailures(deviceRows = [], pathRows = []) {
           percentile,
           status,
           value: value ?? null,
-          samples,
+          sessions,
+          pageviews,
         });
       }
     }
@@ -96,7 +102,8 @@ export function gateFailures(deviceRows = [], pathRows = []) {
       percentile: "p95",
       status: "insufficient",
       value: null,
-      samples: 0,
+      sessions: 0,
+      pageviews: 0,
     });
     return failures;
   }
@@ -160,10 +167,10 @@ async function request(url, token, init = {}) {
   return body;
 }
 
-function groupsOf(body) {
+function groupsOf(body, dataset = "rumWebVitalsEventsAdaptiveGroups") {
   const accounts = body && body.data && body.data.viewer ? body.data.viewer.accounts : null;
   const account = Array.isArray(accounts) ? accounts[0] : null;
-  return (account && account.rumWebVitalsEventsAdaptiveGroups) || [];
+  return (account && account[dataset]) || [];
 }
 
 const quantiles = `
@@ -173,7 +180,7 @@ const quantiles = `
   firstContentfulPaintP75 firstContentfulPaintP95
   timeToFirstByteP75 timeToFirstByteP95`;
 
-function query(byPath) {
+function vitalsQuery(byPath) {
   return `query Vitals($account: String!, $host: String!, $since: Time!, $until: Time!) {
   viewer {
     accounts(filter: { accountTag: $account }) {
@@ -191,24 +198,79 @@ function query(byPath) {
 }`;
 }
 
-function toRow(group) {
+function pageloadQuery(byPath) {
+  return `query Sessions($account: String!, $host: String!, $since: Time!, $until: Time!) {
+  viewer {
+    accounts(filter: { accountTag: $account }) {
+      rumPageloadEventsAdaptiveGroups(
+        limit: ${byPath ? 200 : 10}
+        filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host, bot: 0 }
+      ) {
+        count
+        sum { visits }
+        dimensions { ${byPath ? "requestPath deviceType" : "deviceType"} }
+      }
+    }
+  }
+}`;
+}
+
+/** Cloudflare RUM durations are microseconds; -1 means no sample. */
+function microsToMs(value) {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value / 1000 : null;
+}
+
+function unitless(value) {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+export function toRow(group) {
   const q = group.quantiles || {};
   const dimensions = group.dimensions || {};
   return {
     device: String(dimensions.deviceType || "unknown").toLowerCase(),
     ...(dimensions.requestPath ? { path: dimensions.requestPath } : {}),
-    samples: Number(group.count) || 0,
-    lcp_ms: q.largestContentfulPaintP75,
-    lcp_p95_ms: q.largestContentfulPaintP95,
-    inp_ms: q.interactionToNextPaintP75,
-    inp_p95_ms: q.interactionToNextPaintP95,
-    cls: q.cumulativeLayoutShiftP75,
-    cls_p95: q.cumulativeLayoutShiftP95,
-    fcp_ms: q.firstContentfulPaintP75,
-    fcp_p95_ms: q.firstContentfulPaintP95,
-    ttfb_ms: q.timeToFirstByteP75,
-    ttfb_p95_ms: q.timeToFirstByteP95,
+    pageviews: Number(group.count) || 0,
+    sessions: 0,
+    lcp_ms: microsToMs(q.largestContentfulPaintP75),
+    lcp_p95_ms: microsToMs(q.largestContentfulPaintP95),
+    inp_ms: microsToMs(q.interactionToNextPaintP75),
+    inp_p95_ms: microsToMs(q.interactionToNextPaintP95),
+    cls: unitless(q.cumulativeLayoutShiftP75),
+    cls_p95: unitless(q.cumulativeLayoutShiftP95),
+    fcp_ms: microsToMs(q.firstContentfulPaintP75),
+    fcp_p95_ms: microsToMs(q.firstContentfulPaintP95),
+    ttfb_ms: microsToMs(q.timeToFirstByteP75),
+    ttfb_p95_ms: microsToMs(q.timeToFirstByteP95),
   };
+}
+
+function sessionRows(body, byPath) {
+  return groupsOf(body, "rumPageloadEventsAdaptiveGroups").map(group => {
+    const dimensions = group.dimensions || {};
+    return {
+      device: String(dimensions.deviceType || "unknown").toLowerCase(),
+      ...(byPath && dimensions.requestPath ? { path: dimensions.requestPath } : {}),
+      sessions: Number(group.sum && group.sum.visits) || 0,
+      pageviews: Number(group.count) || 0,
+    };
+  });
+}
+
+function rowKey(row) {
+  return `${row.device}\u0000${row.path || ""}`;
+}
+
+function attachSessions(rows, visits) {
+  const byKey = new Map(visits.map(row => [rowKey(row), row]));
+  return rows.map(row => {
+    const visit = byKey.get(rowKey(row));
+    return {
+      ...row,
+      sessions: visit ? visit.sessions : 0,
+      pageviews: Math.max(row.pageviews || 0, visit ? visit.pageviews : 0),
+    };
+  });
 }
 
 function fixed(value, digits = 0) {
@@ -216,16 +278,18 @@ function fixed(value, digits = 0) {
 }
 
 function printTable(rows) {
-  console.log("\ndevice       sessions   LCP p75/p95   INP p75/p95   CLS p75/p95   status");
-  console.log("-".repeat(82));
+  console.log("\ndevice       sessions pageviews   LCP p75/p95   INP p75/p95   CLS p75/p95   status");
+  console.log("-".repeat(90));
   for (const row of rows) {
+    const sessions = Number(row.sessions) || 0;
+    const pageviews = Number(row.pageviews) || 0;
     const statuses = GATED_PERCENTILES.flatMap(percentile =>
-      GATED_METRICS.map(metric => metricStatus(metric, row[metricKey(metric, percentile)], row.samples)));
-    const overall = row.samples < MIN_SESSIONS
+      GATED_METRICS.map(metric => metricStatus(metric, row[metricKey(metric, percentile)], sessions)));
+    const overall = sessions < MIN_SESSIONS
       ? "insufficient data"
       : statuses.every(status => status === "good") ? "good" : statuses.includes("poor") ? "poor" : "needs work";
     console.log(
-      `${row.device.padEnd(12)} ${String(row.samples).padStart(8)}   ` +
+      `${row.device.padEnd(12)} ${String(sessions).padStart(8)} ${String(pageviews).padStart(9)}   ` +
       `${fixed(row.lcp_ms).padStart(5)}/${fixed(row.lcp_p95_ms).padEnd(6)}   ` +
       `${fixed(row.inp_ms).padStart(5)}/${fixed(row.inp_p95_ms).padEnd(6)}   ` +
       `${fixed(row.cls, 3).padStart(5)}/${fixed(row.cls_p95, 3).padEnd(6)}   ${overall}`
@@ -296,16 +360,29 @@ async function main() {
   const since = readArgument(args, "since", new Date(Date.parse(`${until}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10));
   const filters = { account, host: SITE_HOST, since: `${since}T00:00:00Z`, until: `${until}T00:00:00Z` };
 
-  const deviceBody = await request(GRAPHQL, token, {
-    method: "POST",
-    body: JSON.stringify({ query: query(false), variables: filters }),
-  });
-  const pathBody = await request(GRAPHQL, token, {
-    method: "POST",
-    body: JSON.stringify({ query: query(true), variables: filters }),
-  });
-  const deviceRows = groupsOf(deviceBody).map(toRow);
-  const pathRows = groupsOf(pathBody).map(toRow).filter(row => row.path);
+  const [deviceBody, pathBody, deviceSessionsBody, pathSessionsBody] = await Promise.all([
+    request(GRAPHQL, token, {
+      method: "POST",
+      body: JSON.stringify({ query: vitalsQuery(false), variables: filters }),
+    }),
+    request(GRAPHQL, token, {
+      method: "POST",
+      body: JSON.stringify({ query: vitalsQuery(true), variables: filters }),
+    }),
+    request(GRAPHQL, token, {
+      method: "POST",
+      body: JSON.stringify({ query: pageloadQuery(false), variables: filters }),
+    }),
+    request(GRAPHQL, token, {
+      method: "POST",
+      body: JSON.stringify({ query: pageloadQuery(true), variables: filters }),
+    }),
+  ]);
+  const deviceRows = attachSessions(groupsOf(deviceBody).map(toRow), sessionRows(deviceSessionsBody, false));
+  const pathRows = attachSessions(
+    groupsOf(pathBody).map(toRow).filter(row => row.path),
+    sessionRows(pathSessionsBody, true),
+  );
 
   const report = { site: SITE_HOST, since, until, minSessions: MIN_SESSIONS, devices: deviceRows, paths: pathRows };
   if (args.includes("--json")) console.log(JSON.stringify(report, null, 2));
@@ -323,7 +400,7 @@ async function main() {
     console.log("\n| device | sessions | LCP p75 | LCP p95 | INP p75 | INP p95 | CLS p75 | CLS p95 |");
     console.log("| --- | --- | --- | --- | --- | --- | --- | --- |");
     for (const row of deviceRows) {
-      console.log(`| ${row.device} | ${row.samples} | ${fixed(row.lcp_ms)} | ${fixed(row.lcp_p95_ms)} | ${fixed(row.inp_ms)} | ${fixed(row.inp_p95_ms)} | ${fixed(row.cls, 3)} | ${fixed(row.cls_p95, 3)} |`);
+      console.log(`| ${row.device} | ${row.sessions} | ${fixed(row.lcp_ms)} | ${fixed(row.lcp_p95_ms)} | ${fixed(row.inp_ms)} | ${fixed(row.inp_p95_ms)} | ${fixed(row.cls, 3)} | ${fixed(row.cls_p95, 3)} |`);
     }
   }
 
@@ -336,7 +413,7 @@ async function main() {
   console.error(`\nField gate: ${failures.length} failure(s).`);
   for (const failure of failures.slice(0, 40)) {
     const where = failure.scope === "path" ? `${failure.path} (${failure.device})` : failure.device;
-    console.error(`  ${where} · ${failure.metric} ${failure.percentile} = ${failure.value} (${failure.status}, ${failure.samples} sessions)`);
+    console.error(`  ${where} · ${failure.metric} ${failure.percentile} = ${failure.value} (${failure.status}, ${failure.sessions} sessions, ${failure.pageviews} pageviews)`);
   }
   if (failures.length > 40) console.error(`  ...and ${failures.length - 40} more.`);
   return 1;

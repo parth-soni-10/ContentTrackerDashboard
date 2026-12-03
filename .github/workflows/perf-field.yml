@@ -49,6 +49,15 @@ jobs:
         with:
           node-version: '20.x'
 
+      - name: Validate the window
+        env:
+          SINCE: ${{ inputs.since }}
+        run: |
+          if [ -n "$SINCE" ] && ! [[ "$SINCE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::since must be YYYY-MM-DD"
+            exit 1
+          fi
+
       - name: Check Cloudflare credentials
         id: creds
         env:
@@ -73,19 +82,23 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SINCE: ${{ inputs.since }}
         run: |
           set -o pipefail
-          if [ -n "${{ inputs.since }}" ]; then
-            node tools/cloudflare-analytics.mjs --since="${{ inputs.since }}" --gate --markdown --write-field | tee field-report.txt
+          if [ -n "$SINCE" ]; then
+            node tools/cloudflare-analytics.mjs --since="$SINCE" --gate --markdown --write-field | tee field-report.txt
           else
             node tools/cloudflare-analytics.mjs --days=7 --gate --markdown --write-field | tee field-report.txt
           fi
 
       - name: Write the run summary
         if: always() && steps.creds.outputs.available == 'true'
+        env:
+          SINCE: ${{ inputs.since }}
         run: |
+          if [ -n "$SINCE" ]; then WINDOW="since $SINCE"; else WINDOW="7-day"; fi
           {
-            echo "### Field Core Web Vitals (7-day p75 + p95)"
+            echo "### Field Core Web Vitals ($WINDOW p75 + p95)"
             echo ""
             echo '```'
             cat field-report.txt 2>/dev/null || echo 'No report was produced.'
@@ -103,7 +116,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Fail on a regression
-        if: steps.field.outcome == 'failure'
+        if: always() && steps.field.outcome == 'failure'
         run: |
           echo "A device or path is outside the Good band at p75/p95, or has insufficient field data; see the run summary."
           exit 1

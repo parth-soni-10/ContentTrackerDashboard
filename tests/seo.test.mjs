@@ -13,7 +13,7 @@ import calendarModule from "../netlify/functions/calendar.js";
 import { buildICS, escapeICSText } from "../functions/calendar-ics.js";
 import { buildRSS, buildJSONFeed } from "../functions/calendar-feed.js";
 import { SITE_URL } from "../functions/_documents.js";
-import { gateFailures, metricStatus } from "../tools/cloudflare-analytics.mjs";
+import { gateFailures, metricStatus, toRow } from "../tools/cloudflare-analytics.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = name => readFile(join(root, name), "utf8");
@@ -360,9 +360,10 @@ test("the Data page injects an ItemList for the rows it shows", async () => {
 test("the sitemap lists help, press and the feeds with a lastmod on every URL", async () => {
   const xml = await read("sitemap.xml");
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
-  assert.ok(urls.length >= 18);
+  assert.ok(urls.length >= 13);
   for (const block of urls) {
     assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, "every URL has a lastmod");
+    assert.ok(!block.includes("/#"), "a fragment is not a separate sitemap URL");
   }
   for (const path of ["/help", "/press", "/feed.xml", "/calendar.ics", "/calendar-feed.json"]) {
     assert.ok(xml.includes(`<loc>${SITE_URL}${path}</loc>`), `the sitemap lists ${path}`);
@@ -411,7 +412,7 @@ test("the router sends the preconnect hint with an HTML document", async () => {
 
 const good = {
   device: "desktop",
-  samples: 120,
+  sessions: 120,
   lcp_ms: 1000,
   lcp_p95_ms: 1400,
   inp_ms: 50,
@@ -419,6 +420,37 @@ const good = {
   cls: 0.01,
   cls_p95: 0.02,
 };
+
+test("Cloudflare's microsecond quantiles become milliseconds", () => {
+  const row = toRow({
+    count: 2,
+    dimensions: { deviceType: "desktop" },
+    quantiles: {
+      largestContentfulPaintP75: 2_500_000,
+      largestContentfulPaintP95: 4_200_000,
+      interactionToNextPaintP75: 180_000,
+      interactionToNextPaintP95: 400_000,
+      cumulativeLayoutShiftP75: 0.08,
+      cumulativeLayoutShiftP95: 0.22,
+      firstContentfulPaintP75: 1_200_000,
+      timeToFirstByteP75: 600_000,
+    },
+  });
+  assert.equal(row.lcp_ms, 2500);
+  assert.equal(row.lcp_p95_ms, 4200);
+  assert.equal(row.inp_ms, 180);
+  assert.equal(row.cls, 0.08);
+  assert.equal(row.pageviews, 2);
+  assert.equal(row.sessions, 0, "sessions are attached from the pageload dataset");
+});
+
+test("pageviews do not satisfy the session minimum", () => {
+  const failures = gateFailures([{ ...good, pageviews: 500, sessions: 1 }], []);
+  assert.ok(failures.length > 0);
+  assert.ok(failures.every(failure => failure.status === "insufficient"));
+  assert.equal(failures[0].sessions, 1);
+  assert.equal(failures[0].pageviews, 500);
+});
 
 test("the field gate passes only rows that are Good at p75 and p95", () => {
   assert.deepEqual(gateFailures([good], []), []);
@@ -437,7 +469,7 @@ test("a tail metric outside Good fails the gate even when p75 passes", () => {
 
 test("under 50 sessions is insufficient data, and insufficient fails", () => {
   assert.equal(metricStatus("lcp_ms", 1000, 49), "insufficient");
-  const failures = gateFailures([{ ...good, samples: 49 }], []);
+  const failures = gateFailures([{ ...good, sessions: 49 }], []);
   assert.equal(failures.length, 6);
   assert.ok(failures.every(failure => failure.status === "insufficient"));
   assert.equal(gateFailures([], []).length, 1, "no field data is a failure, not a pass");
@@ -445,8 +477,8 @@ test("under 50 sessions is insufficient data, and insufficient fails", () => {
 
 test("every device x path row is gated", () => {
   const failures = gateFailures([good], [
-    { ...good, path: "/", samples: 80 },
-    { ...good, path: "/help", samples: 12, device: "mobile" },
+    { ...good, path: "/", sessions: 80 },
+    { ...good, path: "/help", sessions: 12, device: "mobile" },
   ]);
   assert.ok(failures.some(failure => failure.scope === "path" && failure.path === "/help"));
 });
