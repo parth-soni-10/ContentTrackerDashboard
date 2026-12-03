@@ -343,7 +343,7 @@ test("the Press page carries the figures, citation and licence it promises", asy
   for (const expected of ["380+", "3,090+", "44.3%", "MIT licence", "Soni, Parth Shirish"]) {
     assert.ok(text.includes(expected), `the press page says ${expected}`);
   }
-  assert.match(html, /role="img"/, "the chart has an accessible role");
+  assert.match(html, /<img src="\/press-chart\.svg"[^>]*alt="[^"]+"/, "the chart is an image with alt text");
   assert.match(html, /<table class="press-table">/, "the chart has a data-table fallback");
   assert.match(html, /href="\/press-chart\.svg" download/, "the chart is downloadable");
   const svg = await read("press-chart.svg");

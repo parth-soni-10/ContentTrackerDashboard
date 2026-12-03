@@ -54,6 +54,7 @@
 .press-stat strong { font-family: var(--serif); font-size: 26px; font-weight: 600; color: var(--green); line-height: 1; }
 .press-stat span { font-size: 12px; line-height: 1.45; color: var(--text-soft); }
 .press-figure { margin: 14px 0 10px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); }
+.press-figure img { display: block; width: 100%; height: auto; }
 .press-figure figcaption { margin-top: 8px; }
 .press-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
 .press-table th, .press-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
