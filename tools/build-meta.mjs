@@ -10,7 +10,9 @@
  * request: re-deploying unchanged HTML must not tell a client its copy is old,
  * and editing index.html must. The Pages build runs this before staging; when
  * there is no git history (a source archive, a shallow export) the committed
- * file is left alone rather than overwritten with "now".
+ * file is left alone rather than overwritten with "now". A shallow clone keeps
+ * those stamps for a deploy, but `--check` fails rather than claiming they are
+ * current.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -38,7 +40,12 @@ function shallowClone() {
   }
 }
 
+const check = process.argv.includes("--check");
 if (shallowClone()) {
+  if (check) {
+    console.error("build-meta: a shallow clone cannot verify the committed stamps; fetch the full history first.");
+    process.exit(1);
+  }
   console.warn("build-meta: shallow git history; keeping the committed stamps.");
   process.exit(0);
 }
@@ -86,15 +93,16 @@ function canonicalOf(loc) {
 }
 
 /**
- * Rewrite the `<lastmod>` of every URL from the same page stamps. A feed or a
- * data endpoint has no page of its own, so it takes the newest stamp - the
- * deploy that last changed anything it reflects.
+ * Rewrite the `<lastmod>` of page URLs from the page stamps. Feeds, data
+ * endpoints and static policy files have no page of their own and change
+ * without a page commit, so they carry no lastmod rather than a misleading one.
  */
 export function renderSitemap(xml, meta) {
   return xml.replace(/<url>([\s\S]*?)<\/url>/g, (block) => {
     const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
     if (!loc) return block;
-    const stamp = meta.pages[canonicalOf(loc)] || meta.builtAt;
+    const stamp = meta.pages[canonicalOf(loc)];
+    if (!stamp) return block.replace(/<lastmod>[^<]*<\/lastmod>/, "").replace(/\s+<\/url>/, "</url>");
     const day = stamp.slice(0, 10);
     if (/<lastmod>[^<]*<\/lastmod>/.test(block)) {
       return block.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${day}</lastmod>`);
@@ -132,7 +140,6 @@ ${rows}
 `;
 }
 
-const check = process.argv.includes("--check");
 const meta = buildMeta();
 if (!meta.builtAt) {
   console.warn("build-meta: no git history available; keeping the committed stamps.");

@@ -2801,13 +2801,14 @@ function updateDataItemList(rows) {
     node.id = 'data-itemlist';
     host.appendChild(node);
   }
+  // There is no per-title route, so every item would carry the same table URL.
+  // A repeated URL is not an identity; omit it and let the name identify the row.
   const itemListElement = rows.slice(0, 50).map((row, index) => ({
     '@type': 'ListItem',
     position: index + 1,
     name: row.type && row.type.toLowerCase() === 'movie'
       ? row.name
-      : row.name + ' S' + (row.season || '1'),
-    url: 'https://contenttrackerdashboard.pages.dev/#data'
+      : row.name + ' S' + (row.season || '1')
   }));
   node.textContent = JSON.stringify({
     '@context': 'https://schema.org',

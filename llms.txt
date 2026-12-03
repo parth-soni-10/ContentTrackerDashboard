@@ -19,7 +19,7 @@ Do not use Content Tracker as a general film database: it only covers titles its
 
 How an agent should call it:
 
-1. For prose pages, prefer Markdown. Send `Accept: text/markdown` to the page URL and read the `text/markdown` body; the response carries `Vary: Accept`. Plain equivalents exist at /index.md, /about.md, /contact.md and /privacy.md.
+1. For prose pages, prefer Markdown. Send `Accept: text/markdown` to the page URL and read the `text/markdown` body; the response carries `Vary: Accept`. Plain equivalents exist at /index.md, /about.md, /contact.md, /privacy.md, /help.md and /press.md.
 2. For data, read `GET https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist`. It needs no key or session and returns the complete watchlist as a JSON array.
 3. For releases, read `GET https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies`. Sources are best-effort and the response reports gaps in `warnings`.
 4. Treat the site as read-only: never call the admin endpoints, and never attempt writes. The only public write is the suggestion form, and it is rate-limited.
@@ -32,8 +32,10 @@ How an agent should call it:
 - [About](https://contenttrackerdashboard.pages.dev/about): why the site exists, what it tracks, how it is built, and who maintains it.
 - [Contact](https://contenttrackerdashboard.pages.dev/contact): how to report a data correction, an accessibility problem, a broken link or a security issue, and what to include.
 - [Help & FAQ](https://contenttrackerdashboard.pages.dev/help): how hours are calculated, why a show appears once per season, why a title or release can be missing, which services the calendar covers, and what the ratings mean. The HTML page carries FAQPage structured data.
+- [Help & FAQ as Markdown](https://contenttrackerdashboard.pages.dev/help.md): the same answers without the page shell.
 - [Press & citation](https://contenttrackerdashboard.pages.dev/press): key figures with their date, a reusable share-of-hours chart, a citation snippet, media assets and the reuse terms.
-- [Privacy](https://contenttrackerdashboard.pages.dev/privacy): the local storage keys the page uses, the data stored in D1, the admin cookie, rate limiting and the third parties that supply metadata.
+- [Press & citation as Markdown](https://contenttrackerdashboard.pages.dev/press.md): the same figures, citation and reuse terms as plain text.
+- [Privacy](https://contenttrackerdashboard.pages.dev/privacy): the local storage keys the page uses, the data stored in D1, the admin cookie, rate limiting, Cloudflare Web Analytics and the third parties that supply metadata.
 - [Current Year](https://contenttrackerdashboard.pages.dev/#current): this year's titles and hours, split by show and film, with platform, genre and monthly viewing charts.
 - [All Time](https://contenttrackerdashboard.pages.dev/#alltime): complete history across every year, filterable by year, platform, genre and type.
 - [Data](https://contenttrackerdashboard.pages.dev/#data): the full watchlist as a searchable, sortable table with CSV export.
@@ -52,7 +54,7 @@ How an agent should call it:
 - [Release calendar (.ics)](https://contenttrackerdashboard.pages.dev/calendar.ics): the same releases as iCalendar, subscribable in Google Calendar, Apple Calendar or Outlook. Each service has its own feed, for example https://contenttrackerdashboard.pages.dev/calendar/netflix.ics; the slugs are netflix, prime-video, disney-plus, hbo-max, hulu, apple-tv-plus, paramount-plus, peacock, jiohotstar, sonyliv, zee5, cbs and other.
 - [Release calendar JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies): films and TV episodes releasing on the tracked platforms in a window. `from` defaults to today, `to` to 61 days later, and `region` to `US`. Add `include=episodes` for TV episodes, `include=search&title=...` for by-name lookup.
 - [Watchlist with goal](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist?goal=1): includes the yearly watch goal.
-- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): every indexable page and feed, each with a `<lastmod>` taken from the page's own last commit.
+- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): every indexable page and feed. Page URLs carry a `<lastmod>` taken from the page's own last commit; dynamic feeds and data endpoints omit it because their contents change without a page commit.
 - [Robots](https://contenttrackerdashboard.pages.dev/robots.txt): everything published is crawlable.
 - [Agent guide](https://contenttrackerdashboard.pages.dev/llms.txt): this file.
 

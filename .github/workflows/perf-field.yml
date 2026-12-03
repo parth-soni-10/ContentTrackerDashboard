@@ -53,9 +53,11 @@ jobs:
         env:
           SINCE: ${{ inputs.since }}
         run: |
-          if [ -n "$SINCE" ] && ! [[ "$SINCE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
-            echo "::error::since must be YYYY-MM-DD"
-            exit 1
+          if [ -n "$SINCE" ]; then
+            if ! [[ "$SINCE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || [ "$(date -d "$SINCE" +%F 2>/dev/null)" != "$SINCE" ]; then
+              echo "::error::since must be a real date in YYYY-MM-DD form"
+              exit 1
+            fi
           fi
 
       - name: Check Cloudflare credentials

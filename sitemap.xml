@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The dashboard, the written pages and the feeds an agent or a reader checks
-     before trusting the site. `<lastmod>` is the last commit that touched the
-     page's source, produced by `node tools/build-meta.mjs`; it is not the build
-     clock, because telling a crawler that unchanged HTML changed is worse than
-     saying nothing. /#admin is deliberately absent: it is a password-gated
-     write surface, not a page to index. -->
+     before trusting the site. A page URL's `<lastmod>` is the last commit that
+     touched its source, produced by `node tools/build-meta.mjs`; it is not the
+     build clock. Dynamic feeds and data endpoints carry no lastmod because
+     their contents change without a page commit. /#admin is deliberately
+     absent: it is a password-gated write surface, not a page to index. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://contenttrackerdashboard.pages.dev/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/about</loc><lastmod>2026-12-02</lastmod></url>
@@ -12,11 +12,11 @@
   <url><loc>https://contenttrackerdashboard.pages.dev/press</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/contact</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/privacy</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/feed.xml</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/calendar-feed.json</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/calendar.ics</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/llms.txt</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/robots.txt</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/feed.xml</loc></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar-feed.json</loc></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar.ics</loc></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist</loc></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar</loc></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/llms.txt</loc></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/robots.txt</loc></url>
 </urlset>

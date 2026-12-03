@@ -353,16 +353,26 @@ test("the Data page injects an ItemList for the rows it shows", async () => {
   assert.match(app, /'@type': 'ItemList'/);
   assert.match(app, /id = 'data-itemlist'/);
   assert.match(app, /updateDataItemList\(d\);/);
+  assert.doesNotMatch(app, /url: 'https:\/\/contenttrackerdashboard\.pages\.dev\/#data'/,
+    "items do not repeat the table URL as their identity");
 });
 
 /* ── DISCOVERY FILES ─────────────────────────────────────────────────────── */
 
-test("the sitemap lists help, press and the feeds with a lastmod on every URL", async () => {
+test("the sitemap lists help, press and the feeds, stamping only real pages", async () => {
   const xml = await read("sitemap.xml");
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
   assert.ok(urls.length >= 13);
+  const pagePaths = new Set(["/", "/about", "/help", "/press", "/contact", "/privacy"]);
   for (const block of urls) {
-    assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, "every URL has a lastmod");
+    const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
+    assert.ok(loc, "every URL has a loc");
+    const path = new URL(loc).pathname.replace(/\/$/, "") || "/";
+    if (pagePaths.has(path)) {
+      assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, `${path} carries its page stamp`);
+    } else {
+      assert.doesNotMatch(block, /<lastmod>/, `${path} is dynamic and must not claim a page date`);
+    }
     assert.ok(!block.includes("/#"), "a fragment is not a separate sitemap URL");
   }
   for (const path of ["/help", "/press", "/feed.xml", "/calendar.ics", "/calendar-feed.json"]) {
@@ -373,7 +383,7 @@ test("the sitemap lists help, press and the feeds with a lastmod on every URL", 
 
 test("llms.txt names the new pages and every feed", async () => {
   const text = await read("llms.txt");
-  for (const path of ["/help", "/press", "/feed.xml", "/calendar-feed.json", "/calendar.ics", "/calendar/netflix.ics"]) {
+  for (const path of ["/help", "/help.md", "/press", "/press.md", "/feed.xml", "/calendar-feed.json", "/calendar.ics", "/calendar/netflix.ics"]) {
     assert.ok(text.includes(SITE_URL + path), `llms.txt names ${path}`);
   }
   assert.match(text, /ETag/);
