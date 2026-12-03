@@ -18,7 +18,7 @@
  * keyed the entry on the URL alone.
  *
  * Markdown is also served at a real URL per page - /index.md, /about.md,
- * /contact.md, /privacy.md - because the llms.txt proposal (v2) asks for the
+ * /contact.md, /privacy.md, /help.md, /press.md - because the llms.txt proposal (v2) asks for the
  * Markdown version to exist at a URL a linker can point at, not only behind a
  * header a simple fetcher may not send:
  *   <link rel="alternate" type="text/markdown" href="/index.md">
@@ -145,7 +145,7 @@ Screentime is stored in minutes per entry. A series entry is one season, so a sh
 
 ## Machine-readable access
 
-- **Markdown**: request any page with \`Accept: text/markdown\` and the response is this document (or the matching About, Contact or Privacy document) with \`Content-Type: text/markdown; charset=utf-8\` and \`Vary: Accept\`. Plain URLs also exist: /index.md, /about.md, /contact.md and /privacy.md.
+- **Markdown**: request any page with \`Accept: text/markdown\` and the response is this document (or the matching About, Contact, Privacy, Help or Press document) with \`Content-Type: text/markdown; charset=utf-8\` and \`Vary: Accept\`. Plain URLs also exist: /index.md, /about.md, /contact.md, /privacy.md, /help.md and /press.md.
 - **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns the whole watchlist as a JSON array. Each row is \`{ "_row", "Name", "Season", "Type", "Details/Genre", "Platform", "Episode Count", "Screentime", "Watch Date", "Month", "Year" }\`; \`_row\` is the entry id, \`Screentime\` is minutes, and dates read as \`D-Mon-YY\` (for example \`1-Jan-24\`). The read needs no key or session. Suggestions are a separate read: \`?sheet=Suggestions\`.
 - **Release calendar JSON**: \`GET ${SITE_URL}/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies\` answers with \`{ movies, episodes, coverage, warnings }\`. Sources are best-effort and need the site's own upstream keys; a missing source is reported in \`warnings\` rather than hidden.
 - **Discovery**: [llms.txt](${SITE_URL}/llms.txt) explains when to use the site and how to call it, [sitemap.xml](${SITE_URL}/sitemap.xml) lists every page, and the homepage HTML carries JSON-LD describing the site, its author and the application.

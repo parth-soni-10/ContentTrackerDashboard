@@ -108,6 +108,20 @@ export function gateFailures(deviceRows = [], pathRows = []) {
     return failures;
   }
   for (const row of deviceRows) check(row, "device");
+  if (!pathRows.length) {
+    failures.push({
+      scope: "path",
+      path: "(no path field data)",
+      device: "(unknown)",
+      metric: "*",
+      percentile: "p95",
+      status: "insufficient",
+      value: null,
+      sessions: 0,
+      pageviews: 0,
+    });
+    return failures;
+  }
   for (const row of pathRows) check(row, "path");
   return failures;
 }
@@ -273,6 +287,35 @@ function attachSessions(rows, visits) {
   });
 }
 
+/**
+ * Rows with a path but no web-vitals sample are still path evidence: the
+ * browser told Cloudflare the page loaded, it just did not send an LCP/INP/CLS
+ * sample. Keep them so the gate can call that path unknown instead of silently
+ * dropping it.
+ */
+export function mergePathSessions(rows, visits) {
+  const seen = new Set(rows.map(rowKey));
+  const missing = visits
+    .filter(visit => visit.path && !seen.has(rowKey(visit)))
+    .map(visit => ({
+      device: visit.device,
+      path: visit.path,
+      sessions: Number(visit.sessions) || 0,
+      pageviews: Number(visit.pageviews) || 0,
+      lcp_ms: null,
+      lcp_p95_ms: null,
+      inp_ms: null,
+      inp_p95_ms: null,
+      cls: null,
+      cls_p95: null,
+      fcp_ms: null,
+      fcp_p95_ms: null,
+      ttfb_ms: null,
+      ttfb_p95_ms: null,
+    }));
+  return attachSessions(rows, visits).concat(missing);
+}
+
 function fixed(value, digits = 0) {
   return typeof value === "number" && Number.isFinite(value) ? value.toFixed(digits) : "-";
 }
@@ -379,7 +422,7 @@ async function main() {
     }),
   ]);
   const deviceRows = attachSessions(groupsOf(deviceBody).map(toRow), sessionRows(deviceSessionsBody, false));
-  const pathRows = attachSessions(
+  const pathRows = mergePathSessions(
     groupsOf(pathBody).map(toRow).filter(row => row.path),
     sessionRows(pathSessionsBody, true),
   );

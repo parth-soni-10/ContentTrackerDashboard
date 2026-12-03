@@ -12,8 +12,8 @@ import router from "../functions/_router.js";
 import calendarModule from "../netlify/functions/calendar.js";
 import { buildICS, escapeICSText } from "../functions/calendar-ics.js";
 import { buildRSS, buildJSONFeed } from "../functions/calendar-feed.js";
-import { SITE_URL } from "../functions/_documents.js";
-import { gateFailures, metricStatus, toRow } from "../tools/cloudflare-analytics.mjs";
+import { HOME_MARKDOWN, SITE_URL } from "../functions/_documents.js";
+import { gateFailures, mergePathSessions, metricStatus, toRow } from "../tools/cloudflare-analytics.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = name => readFile(join(root, name), "utf8");
@@ -357,6 +357,8 @@ test("the Data page injects an ItemList for the rows it shows", async () => {
   assert.match(app, /'@type': 'ItemList'/);
   assert.match(app, /id = 'data-itemlist'/);
   assert.match(app, /updateDataItemList\(d\);/);
+  assert.match(app, /itemListOrder: dataSort\.dir === 'asc'/,
+    "the ItemList order follows the table sort direction");
   assert.doesNotMatch(app, /url: 'https:\/\/contenttrackerdashboard\.pages\.dev\/#data'/,
     "items do not repeat the table URL as their identity");
 });
@@ -383,6 +385,12 @@ test("the sitemap lists help, press and the feeds, stamping only real pages", as
     assert.ok(xml.includes(`<loc>${SITE_URL}${path}</loc>`), `the sitemap lists ${path}`);
   }
   assert.ok(!xml.includes(`<loc>${SITE_URL}/#admin</loc>`), "the admin view is not in the sitemap");
+});
+
+test("the homepage Markdown advertises every prose twin", () => {
+  for (const path of ["/index.md", "/about.md", "/contact.md", "/privacy.md", "/help.md", "/press.md"]) {
+    assert.ok(HOME_MARKDOWN.includes(path), `the homepage Markdown names ${path}`);
+  }
 });
 
 test("llms.txt names the new pages and every feed", async () => {
@@ -467,14 +475,14 @@ test("pageviews do not satisfy the session minimum", () => {
 });
 
 test("the field gate passes only rows that are Good at p75 and p95", () => {
-  assert.deepEqual(gateFailures([good], []), []);
+  assert.deepEqual(gateFailures([good], [{ ...good, path: "/" }]), []);
   assert.equal(metricStatus("lcp_ms", 1000, 120), "good");
   assert.equal(metricStatus("lcp_ms", 3000, 120), "needs-improvement");
   assert.equal(metricStatus("lcp_ms", 5000, 120), "poor");
 });
 
 test("a tail metric outside Good fails the gate even when p75 passes", () => {
-  const failures = gateFailures([{ ...good, lcp_p95_ms: 5000 }], []);
+  const failures = gateFailures([{ ...good, lcp_p95_ms: 5000 }], [{ ...good, path: "/" }]);
   assert.equal(failures.length, 1);
   assert.equal(failures[0].percentile, "p95");
   assert.equal(failures[0].metric, "lcp_ms");
@@ -483,10 +491,31 @@ test("a tail metric outside Good fails the gate even when p75 passes", () => {
 
 test("under 50 sessions is insufficient data, and insufficient fails", () => {
   assert.equal(metricStatus("lcp_ms", 1000, 49), "insufficient");
-  const failures = gateFailures([{ ...good, sessions: 49 }], []);
+  const failures = gateFailures(
+    [{ ...good, sessions: 49 }],
+    [{ ...good, path: "/", sessions: 120 }],
+  );
   assert.equal(failures.length, 6);
   assert.ok(failures.every(failure => failure.status === "insufficient"));
   assert.equal(gateFailures([], []).length, 1, "no field data is a failure, not a pass");
+});
+
+test("missing path coverage is a failure, not a green gate", () => {
+  const failures = gateFailures([good], []);
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0].scope, "path");
+  assert.equal(failures[0].status, "insufficient");
+});
+
+test("a path with sessions but no vitals sample still gets gated", () => {
+  const merged = mergePathSessions([], [
+    { device: "desktop", path: "/help", sessions: 80, pageviews: 120 },
+  ]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].sessions, 80);
+  const failures = gateFailures([good], merged);
+  assert.equal(failures.length, 6);
+  assert.ok(failures.every(failure => failure.scope === "path" && failure.path === "/help"));
 });
 
 test("every device x path row is gated", () => {

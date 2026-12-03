@@ -2816,7 +2816,9 @@ function updateDataItemList(rows) {
     name: 'Content Tracker watchlist',
     description: 'The titles and seasons currently shown in the Content Tracker watchlist table.',
     numberOfItems: rows.length,
-    itemListOrder: 'https://schema.org/ItemListOrderDescending',
+    itemListOrder: dataSort.dir === 'asc'
+      ? 'https://schema.org/ItemListOrderAscending'
+      : 'https://schema.org/ItemListOrderDescending',
     itemListElement
   });
 }
