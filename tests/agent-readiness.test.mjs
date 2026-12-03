@@ -17,6 +17,7 @@ import {
   MARKDOWN_ALIASES,
   MARKDOWN_PAGES,
   SITE_URL,
+  VIEW_META,
   markdownFor,
   negotiateRepresentation,
   notFoundMarkdown,
@@ -191,6 +192,86 @@ test("every written page negotiates both ways", async () => {
     assert.match(header(markdown, "content-type"), /^text\/markdown/);
     assert.equal(await markdown.text(), MARKDOWN_PAGES[path]);
   }
+});
+
+test("every SPA view is a direct HTML address with its own head metadata", async () => {
+  for (const [path, meta] of Object.entries(VIEW_META)) {
+    if (path === "/admin") continue;
+    const html = await fetchPath(path, "text/html");
+    assert.equal(html.status, 200, `${path} HTML`);
+    assert.match(header(html, "content-type"), /^text\/html/);
+    assert.match(header(html, "vary"), /\baccept\b/i);
+    const body = await html.text();
+    assert.ok(body.includes(`<title>${meta.title}</title>`), `${path} has its own title`);
+    assert.ok(body.includes(`<h1>${meta.heading.replace(/&/g, "&amp;")}</h1>`), `${path} has its own static body`);
+    const page = path.slice(1);
+    assert.ok(body.includes(`<a class="nav-tab active" href="${path}" data-page="${page}" aria-current="page">`), `${path} marks its nav tab active without JavaScript`);
+    assert.ok(body.includes('<a class="nav-tab" href="/" data-page="readme">'), `${path} no longer marks Readme active`);
+    assert.ok(body.includes(`<link rel="canonical" href="${SITE_URL}${path}">`), `${path} is canonical`);
+    assert.ok(body.includes(`<meta property="og:url" content="${SITE_URL}${path}">`), `${path} has its own Open Graph URL`);
+    assert.ok(body.includes(`<link rel="alternate" type="text/markdown" href="${path}.md"`), `${path} advertises its Markdown alternate`);
+
+    const markdown = await fetchPath(path, "text/markdown");
+    assert.equal(markdown.status, 200, `${path} Markdown`);
+    assert.match(header(markdown, "content-type"), /^text\/markdown/);
+    assert.equal(await markdown.text(), MARKDOWN_PAGES[path]);
+  }
+});
+
+test("a view request drops the asset's stale length and encoding", async () => {
+  const html = await read("index.html");
+  const response = await router.fetch(request("/current", "text/html"), {
+    ASSETS: {
+      async fetch() {
+        return new Response(html, {
+          status: 200,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Content-Length": "1",
+            "Content-Encoding": "gzip",
+          },
+        });
+      },
+    },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-length"), null, "the rewritten body sets the length");
+  assert.equal(response.headers.get("content-encoding"), null, "the rewritten body is not gzipped");
+  assert.match(await response.text(), /<title>Current Year - Content Tracker<\/title>/);
+});
+
+test("trailing slashes on a view redirect to its canonical path", async () => {
+  for (const path of ["current", "alltime", "data", "timeline", "calendar", "suggestions", "submit"]) {
+    const response = await fetchPath(`/${path}/`, "text/html");
+    assert.equal(response.status, 301, `/${path}/ redirects`);
+    assert.equal(header(response, "location"), `/${path}`, `/${path}/ has one address`);
+  }
+  const filtered = await fetchPath("/data/?year=2026", "text/html");
+  assert.equal(filtered.status, 301);
+  assert.equal(header(filtered, "location"), "/data?year=2026", "a redirect keeps the filter query");
+});
+
+test("old view redirects point at the real paths", async () => {
+  for (const [from, to] of [
+    ["/current-year", "/current"],
+    ["/all-time", "/alltime"],
+    ["/watchlist", "/data"],
+  ]) {
+    const response = await fetchPath(from, "text/html");
+    assert.equal(response.status, 301, `${from} is a permanent redirect`);
+    assert.equal(header(response, "location"), to, `${from} points at ${to}`);
+  }
+});
+
+test("the shell links real paths, not hash views", async () => {
+  const html = await read("index.html");
+  for (const page of ["current", "alltime", "data", "timeline", "calendar", "suggestions", "submit"]) {
+    assert.ok(html.includes(`href="/${page}" data-page="${page}"`), `the nav links /${page}`);
+    assert.ok(!html.includes(`href="#${page}"`), `the nav does not link #${page}`);
+  }
+  const app = await read("app.js");
+  assert.ok(app.includes("history.pushState"), "navigation pushes a path");
+  assert.ok(app.includes("window.addEventListener('popstate'"), "Back/Forward re-renders from the path");
 });
 
 test("a HEAD request gets the headers and no body", async () => {

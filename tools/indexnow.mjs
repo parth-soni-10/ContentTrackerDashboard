@@ -32,8 +32,9 @@ function findKey() {
 function sitemapUrls() {
   const xml = readFileSync(join(ROOT, "sitemap.xml"), "utf8");
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].trim());
-  // IndexNow takes full URLs; a fragment is not a separate address to crawl, so
-  // /#data and / are the same URL to it. Send the path once.
+  // IndexNow takes full URLs; a fragment is not a separate address to crawl.
+  // The sitemap now uses paths, but stripping a fragment keeps an old caller
+  // from publishing /#data and / as two URLs.
   return [...new Set(urls.map(url => url.replace(/#.*$/, "")))];
 }
 

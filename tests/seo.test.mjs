@@ -368,8 +368,11 @@ test("the Data page injects an ItemList for the rows it shows", async () => {
 test("the sitemap lists only the real pages and release feeds", async () => {
   const xml = await read("sitemap.xml");
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
-  assert.equal(urls.length, 9, "six pages and three feeds, nothing else");
-  const pagePaths = new Set(["/", "/about", "/help", "/press", "/contact", "/privacy"]);
+  assert.equal(urls.length, 16, "thirteen pages and three feeds, nothing else");
+  const pagePaths = new Set([
+    "/", "/about", "/help", "/press", "/contact", "/privacy",
+    "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit",
+  ]);
   for (const block of urls) {
     const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
     assert.ok(loc, "every URL has a loc");
@@ -382,11 +385,12 @@ test("the sitemap lists only the real pages and release feeds", async () => {
   }
   for (const path of [
     "/", "/about", "/help", "/press", "/contact", "/privacy",
+    "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit",
     "/feed.xml", "/calendar-feed.json", "/calendar.ics",
   ]) {
     assert.ok(xml.includes(`<loc>${SITE_URL}${path}</loc>`), `the sitemap lists ${path}`);
   }
-  assert.ok(!/<loc>[^<]*#/.test(xml), "fragment views are not separate sitemap URLs");
+  assert.ok(!/<loc>[^<]*#/.test(xml), "view paths, not fragments, are the sitemap URLs");
   assert.ok(!xml.includes("/.netlify/functions/"), "JSON API endpoints are not indexable pages");
   assert.ok(!xml.includes(`<loc>${SITE_URL}/llms.txt</loc>`), "llms.txt is not a page URL");
   assert.ok(!xml.includes(`<loc>${SITE_URL}/robots.txt</loc>`), "robots.txt is not a page URL");
@@ -405,7 +409,7 @@ test("llms.txt names the new pages and every feed", async () => {
   }
   assert.match(text, /ETag/);
   assert.match(text, /FAQPage/);
-  assert.match(text, /six indexable pages and the three canonical release feeds/);
+  assert.match(text, /thirteen indexable pages and the three canonical release feeds/);
   assert.match(text, /Per-service `\.ics` files are subscription variants/);
 });
 

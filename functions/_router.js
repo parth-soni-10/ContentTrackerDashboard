@@ -60,6 +60,7 @@ import {
   negotiateRepresentation,
   notAcceptableBody,
   notFoundMarkdown,
+  viewMetaFor,
 } from "./_documents.js";
 import { BUILD } from "./_build-meta.js";
 import { PLATFORM_SLUGS } from "./_feeds.js";
@@ -81,15 +82,22 @@ const FEED_PATHS = new Set(["/feed.xml", "/calendar-feed.json"]);
 const CALENDAR_PATH = "/calendar.ics";
 const PLATFORM_CALENDAR_PATH = /^\/calendar\/([a-z0-9-]+)\.ics$/;
 
-// Legacy addresses the page or a link may still use. A fragment is part of a
-// URL, never a request, so these point at the real path the router serves and
-// let the app's own hash routing take over after the navigation.
+// Legacy addresses the page or an old link may still use. A fragment is part of
+// a URL, never a request, so these point at the real path the router serves.
 const LEGACY_REDIRECTS = new Map([
   ["/readme", "/"],
   ["/readme/", "/"],
-  ["/current-year", "/#current"],
-  ["/all-time", "/#alltime"],
-  ["/watchlist", "/#data"],
+  ["/current-year", "/current"],
+  ["/all-time", "/alltime"],
+  ["/watchlist", "/data"],
+  ["/current/", "/current"],
+  ["/alltime/", "/alltime"],
+  ["/data/", "/data"],
+  ["/timeline/", "/timeline"],
+  ["/calendar/", "/calendar"],
+  ["/suggestions/", "/suggestions"],
+  ["/submit/", "/submit"],
+  ["/admin/", "/admin"],
   ["/faq", "/help"],
   ["/faq/", "/help"],
   ["/media-kit", "/press"],
@@ -267,6 +275,67 @@ function assetAt(request, env, pathname) {
   );
 }
 
+/** Escape a value written into an HTML attribute. */
+function escapeHead(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * The seven SPA views share one HTML shell, but each has its own address. A
+ * direct request must not keep the home page's title, description or canonical
+ * URL: that is what makes /current and /data index as the same page. Rewrite
+ * only the head tags, leaving the app shell and its scripts untouched.
+ */
+function applyViewHead(body, canonical) {
+  const meta = viewMetaFor(canonical);
+  if (!meta) return body;
+  const url = SITE_ORIGIN + canonical;
+  const markdown = meta.markdown || canonical + ".md";
+  // The shared shell carries the Readme's static introduction. Replace it for
+  // a view so a crawler or a no-JS visitor gets the page the title and
+  // canonical URL promise, not a second copy of the homepage. app.js replaces
+  // this main element when it paints the live dashboard.
+  const staticMain = `<main id="app" tabindex="-1">` +
+    `<div class="readme-hero"><div class="readme-top"><div>` +
+    `<h1>${escapeHead(meta.heading)}</h1>` +
+    `<p class="readme-desc">${escapeHead(meta.description)}</p>` +
+    `</div></div></div>` +
+    `<div class="readme-main static-doc"><div>` +
+    `<h2>About this view</h2>` +
+    `<p>${escapeHead(meta.detail || meta.description)}</p>` +
+    `<p>The live dashboard fills in the figures in your browser. ` +
+    `<a href="${markdown}">Read this view as Markdown</a>.</p>` +
+    `</div></div></main>`;
+  const replacements = [
+    [/<title>[\s\S]*?<\/title>/, `<title>${escapeHead(meta.title)}</title>`],
+    [/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHead(meta.description)}">`],
+    [/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`],
+    [/<link rel="alternate" type="text\/markdown" href="[^"]*"[^>]*>/, `<link rel="alternate" type="text/markdown" href="${markdown}" title="${escapeHead(meta.title)} as Markdown">`],
+    [/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escapeHead(meta.title)}">`],
+    [/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeHead(meta.description)}">`],
+    [/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`],
+    [/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${escapeHead(meta.title)}">`],
+    [/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escapeHead(meta.description)}">`],
+  ];
+  let rendered = body.replace(/<main id="app"[^>]*>[\s\S]*?<\/main>/, staticMain);
+  for (const [pattern, replacement] of replacements) rendered = rendered.replace(pattern, replacement);
+  // The static nav is part of the shell. Point its active tab at this view so a
+  // no-JS reader does not see Current Year content under an active Readme tab.
+  const page = canonical.replace(/^\//, "");
+  const nav = `<a class="nav-tab" href="${canonical}" data-page="${page}">`;
+  rendered = rendered.replace(
+    '<a class="nav-tab active" href="/" data-page="readme">',
+    '<a class="nav-tab" href="/" data-page="readme">',
+  );
+  rendered = rendered.replace(nav, `<a class="nav-tab active" href="${canonical}" data-page="${page}" aria-current="page">`);
+  if (meta.noindex) rendered = rendered.replace(/<\/title>/, '</title>\n<meta name="robots" content="noindex">');
+  return rendered;
+}
+
 async function serveDocument(request, env, url) {
   if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
 
@@ -337,8 +406,16 @@ async function serveDocument(request, env, url) {
   // every other asset (CSS, JS, images, robots.txt) is served untouched.
   if (!htmlAsset) return response;
 
+  const rendered = applyViewHead(body, canonical);
   const headers = new Headers(response.headers);
-  return documentResponse(request, body, {
+  // The rewritten head and view intro are not the asset the length or encoding
+  // described. Drop both rather than sending a Content-Length that truncates
+  // the body (or a Content-Encoding the bytes no longer use).
+  if (rendered !== body) {
+    headers.delete("Content-Length");
+    headers.delete("Content-Encoding");
+  }
+  return documentResponse(request, rendered, {
     canonical,
     seed: headers,
     extra: { Link: documentLinks(canonical) },
@@ -355,7 +432,9 @@ export default {
       const target = LEGACY_REDIRECTS.get(pathname);
       return new Response(null, {
         status: 301,
-        headers: { Location: target, "Cache-Control": "public, max-age=86400" },
+        // A view's query is its filter state; keep it across a trailing-slash
+        // or old-address redirect instead of silently resetting the table.
+        headers: { Location: target + url.search, "Cache-Control": "public, max-age=86400" },
       });
     }
 

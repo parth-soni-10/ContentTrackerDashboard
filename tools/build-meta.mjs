@@ -52,12 +52,19 @@ if (shallowClone()) {
 
 /** The sources that decide each indexable page's content. */
 export const PAGE_SOURCES = {
-  "/": ["index.html", "app.js"],
+  "/": ["index.html", "app.js", "view-routes.js"],
   "/about": ["about.html"],
   "/contact": ["contact.html"],
   "/privacy": ["privacy.html"],
   "/help": ["help.html"],
   "/press": ["press.html"],
+  "/current": ["index.html", "app.js", "view-routes.js"],
+  "/alltime": ["index.html", "app.js", "view-routes.js"],
+  "/data": ["index.html", "app.js", "view-routes.js"],
+  "/timeline": ["index.html", "app.js", "view-routes.js"],
+  "/calendar": ["index.html", "app.js", "view-routes.js"],
+  "/suggestions": ["index.html", "app.js", "view-routes.js"],
+  "/submit": ["index.html", "app.js", "view-routes.js"],
 };
 
 function gitDate(file) {

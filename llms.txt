@@ -36,14 +36,14 @@ How an agent should call it:
 - [Press & citation](https://contenttrackerdashboard.pages.dev/press): key figures with their date, a reusable share-of-hours chart, a citation snippet, media assets and the reuse terms.
 - [Press & citation as Markdown](https://contenttrackerdashboard.pages.dev/press.md): the same figures, citation and reuse terms as plain text.
 - [Privacy](https://contenttrackerdashboard.pages.dev/privacy): the local storage keys the page uses, the data stored in D1, the admin cookie, rate limiting, Cloudflare Web Analytics and the third parties that supply metadata.
-- [Current Year](https://contenttrackerdashboard.pages.dev/#current): this year's titles and hours, split by show and film, with platform, genre and monthly viewing charts.
-- [All Time](https://contenttrackerdashboard.pages.dev/#alltime): complete history across every year, filterable by year, platform, genre and type.
-- [Data](https://contenttrackerdashboard.pages.dev/#data): the full watchlist as a searchable, sortable table with CSV export.
-- [Timeline](https://contenttrackerdashboard.pages.dev/#timeline): the history month by month, grouped by year.
-- [Calendar](https://contenttrackerdashboard.pages.dev/#calendar): upcoming film releases and TV episodes on tracked streaming services, with a day-by-day drawer.
-- [Random Pick](https://contenttrackerdashboard.pages.dev/#suggestions): a random title from the watchlist, filterable by genre and type.
-- [Submit](https://contenttrackerdashboard.pages.dev/#submit): a suggestion box for titles not in the watchlist yet.
-- [Admin](https://contenttrackerdashboard.pages.dev/#admin): protected admin panel for direct watchlist writes (requires password).
+- [Current Year](https://contenttrackerdashboard.pages.dev/current): this year's titles and hours, split by show and film, with platform, genre and monthly viewing charts.
+- [All Time](https://contenttrackerdashboard.pages.dev/alltime): complete history across every year, filterable by year, platform, genre and type.
+- [Data](https://contenttrackerdashboard.pages.dev/data): the full watchlist as a searchable, sortable table with CSV export.
+- [Timeline](https://contenttrackerdashboard.pages.dev/timeline): the history month by month, grouped by year.
+- [Calendar](https://contenttrackerdashboard.pages.dev/calendar): upcoming film releases and TV episodes on tracked streaming services, with a day-by-day drawer.
+- [Random Pick](https://contenttrackerdashboard.pages.dev/suggestions): a random title from the watchlist, filterable by genre and type.
+- [Submit](https://contenttrackerdashboard.pages.dev/submit): a suggestion box for titles not in the watchlist yet.
+- [Admin](https://contenttrackerdashboard.pages.dev/admin): protected admin panel for direct watchlist writes (requires password).
 
 ## Machine-readable
 
@@ -54,7 +54,7 @@ How an agent should call it:
 - [Release calendar (.ics)](https://contenttrackerdashboard.pages.dev/calendar.ics): the same releases as iCalendar, subscribable in Google Calendar, Apple Calendar or Outlook. Each service has its own feed, for example https://contenttrackerdashboard.pages.dev/calendar/netflix.ics; the slugs are netflix, prime-video, disney-plus, hbo-max, hulu, apple-tv-plus, paramount-plus, peacock, jiohotstar, sonyliv, zee5, cbs and other.
 - [Release calendar JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies): films and TV episodes releasing on the tracked platforms in a window. `from` defaults to today, `to` to 61 days later, and `region` to `US`. Add `include=episodes` for TV episodes, `include=search&title=...` for by-name lookup.
 - [Watchlist with goal](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist?goal=1): includes the yearly watch goal.
-- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): the six indexable pages and the three canonical release feeds (`/feed.xml`, `/calendar-feed.json`, `/calendar.ics`). Page URLs carry a `<lastmod>` taken from the page's own last commit; feeds omit it because their contents change without a page commit. Per-service `.ics` files are subscription variants of the same calendar and are deliberately not separate sitemap entries.
+- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): the thirteen indexable pages and the three canonical release feeds (`/feed.xml`, `/calendar-feed.json`, `/calendar.ics`). Page URLs carry a `<lastmod>` taken from the page's own last commit; feeds omit it because their contents change without a page commit. Per-service `.ics` files are subscription variants of the same calendar and are deliberately not separate sitemap entries.
 - [Robots](https://contenttrackerdashboard.pages.dev/robots.txt): everything published is crawlable.
 - [Agent guide](https://contenttrackerdashboard.pages.dev/llms.txt): this file.
 

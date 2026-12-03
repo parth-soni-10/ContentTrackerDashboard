@@ -59,7 +59,7 @@ ${categories}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeXml(FEED_TITLE)}</title>
-    <link>${SITE_URL}/#calendar</link>
+    <link>${SITE_URL}/calendar</link>
     <description>${escapeXml(FEED_DESCRIPTION)}</description>
     <language>${FEED_LANGUAGE}</language>
     <lastBuildDate>${now.toUTCString()}</lastBuildDate>
@@ -77,7 +77,7 @@ export function buildJSONFeed(items, { self = `${SITE_URL}/calendar-feed.json` }
   return {
     version: "https://jsonfeed.org/version/1.1",
     title: FEED_TITLE,
-    home_page_url: `${SITE_URL}/#calendar`,
+    home_page_url: `${SITE_URL}/calendar`,
     feed_url: self,
     description: FEED_DESCRIPTION,
     language: FEED_LANGUAGE,

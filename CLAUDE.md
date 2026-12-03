@@ -22,11 +22,12 @@ functions/[[path]].js → the catch-all Pages Function: hands every request to t
 functions/_router.js  → the router: routes /.netlify/functions/*, wires the D1 binding, copies vars/secrets onto process.env, negotiates HTML/Markdown for documents
 functions/_documents.js → the agent-facing Markdown of the pages, the Accept parser, and the 404/406 bodies
 index.html           → also carries the static introduction, JSON-LD and the Markdown alternate links
+view-routes.js       → the client's one view path/hash mapping (UMD: browser + node:test)
 about.html, contact.html, privacy.html, help.html, press.html → the written pages behind /about, /contact, /privacy, /help and /press
 404.html             → the branded error page (Pages serves it with a 404 status)
 doc-page.css         → the static shell and written pages: prose, footer, and the no-JS loader rule
 llms.txt             → the agent index, with a When to use this section and the public endpoints
-sitemap.xml          → the homepage, the written pages and the release feeds; pages carry a git-stamped <lastmod>, feeds do not
+sitemap.xml          → the homepage, the seven SPA views, the written pages and the release feeds; pages carry a git-stamped <lastmod>, feeds do not
 wrangler.toml         → the site's one config: its Pages project - name, output directory, compatibility, the D1 binding
 migrations/           → the D1 schema (0001_init.sql: entries, suggestions, settings; 0002_watchmode.sql: wm_cache, wm_lookups)
 netlify/functions/    → the API listed above - the only netlify-named directory left, and the one the Worker imports at /.netlify/functions/*
@@ -47,7 +48,7 @@ _headers              → the CSP and cache rules; Cloudflare parses it even tho
 - `ct-media-cache` stores `{ items, miss }`. A title the media API answers **without a rating** is recorded in `miss` (7-day TTL, `MEDIA_MISS_TTL`), because such a title never gains an `imdbId` and would otherwise be re-queried - TMDB *and* OMDb - on every single re-render. `ratingCoverage().dead` counts those as "unavailable" so the coverage readout and the "Load all ratings" button can actually finish; a later success clears the marker.
 - The Data table's `<th>`s are keyboard-sortable (`tabindex`/`aria-sort`/`title`); sort state lives in `sortDataBy()`, which also restores focus to the same header (the re-render throws the element away). `dataVal()` must return `''` for a missing value - `compareData()` sinks empty values to the bottom, but a numeric `0` is not empty, so returning 0 for a missing episode count / rating buried the 92 movies (or every unrated row) at the top of an ascending sort. `buildDataCSV()` follows the same rule - a legitimate 0 exports as `0`, not a blank cell - and prefixes a formula-leading cell (`= + - @`, tab, CR) with `'`, because these values are typed by hand or arrived from an import and a spreadsheet executes them on open.
 - `#dat-table` owns the horizontal scrollport up to 1000px: the 9-column table is ~910px wide, so it needs its own scrollport up to that point; without one the body's `overflow-x: hidden` clips the Rating / Watch Date columns with no way to reach them. The sticky header therefore only sticks where the table fits without scrolling (≥1001px).
-- Every `history.replaceState` writes `location.pathname` before the query. A **fragment-only** URL (`'#data'`) keeps the *current* query string, which left cleared filters in the address bar and let `applyDataFilters()` resurrect them on the next render - and left a one-shot `?fresh=` marker behind. `applyDataFilters()` applies the URL to a **fresh default object**, not on top of what is already in memory: a shared `?year=2026#data` link opened in a tab that had filtered to Netflix otherwise gave Netflix∩2026 while the address bar said only `year`.
+- Views are paths (`/current`, `/data`, `/calendar`, ...), not fragments. `goToPage()` owns `history.pushState`/`replaceState`; a legacy `#data` link is converted once at boot or on `hashchange`. Every `history.replaceState` must write its own path before the query - a fragment-only URL keeps the *current* query string, which left cleared filters in the address bar and let `applyDataFilters()` resurrect them on the next render, and left a one-shot `?fresh=` marker behind. `applyDataFilters()` applies the URL to a **fresh default object**, not on top of what is already in memory: a shared `/data?year=2026` link opened in a tab that had filtered to Netflix otherwise gave Netflix∩2026 while the address bar said only `year`.
 - **Never put `overflow: hidden` back on `table`** - it traps the sticky header/name cells in a box that never scrolls. The rounded corners are painted per-cell instead (thead th first/last, last row's first/last td).
 - Timeline: `bindTimelineNav()` wires the year jump bar and the per-month expanders; long months render collapsed after 5 items.
 - The database layer (`lib/db.js`) is the only place that knows the schema, and it keeps the **wire shape the page already consumes**: a row goes out as `{ _row, Name, Season, Type, 'Details/Genre', Platform, 'Episode Count', Screentime, 'Watch Date', Month, Year }`, so the frontend needed no change for either move. `_row` is a row's `id` rather than its sheet row number - the page only ever hands it back, and an id does not shift when a row above it is deleted, which is strictly better than what it replaced. Dates are stored as `'YYYY-MM-DD'` text and read back as ISO; the display date ("3-Sep-26") and the Month/Year pair are derived in `toWireRow()`. Sorting undated rows last is `ORDER BY (watch_date IS NULL) ASC, watch_date ASC` - SQLite's spelling of Postgres's `NULLS LAST`.
@@ -116,7 +117,7 @@ behaviour.
 | --- | --- | --- | --- |
 | app | `<html>` | booting, ready, error | `#loading.hide`, the retry page in `#app` |
 | theme | `.theme-toggle` | light, dark | `html.dark` |
-| page | `#app` | readme, current, alltime, data, timeline, calendar, suggestions, submit, admin | `location.hash` |
+| page | `#app` | readme, current, alltime, data, timeline, calendar, suggestions, submit, admin | `location.pathname` |
 
 Switches, glide-selects and time-undo buttons are adopted automatically and
 report `data-switch-state`, `data-menu-state` and `data-undo-state`.

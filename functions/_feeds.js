@@ -118,7 +118,7 @@ export function itemsFromCalendar(data, { platform = "" } = {}) {
       platform: platforms[0] || "Other",
       rating: Number(film.rating) || 0,
       genres: (film.genres || []).filter(Boolean).slice(0, 3),
-      url: imdbUrlOf(film.imdb) || `${SITE_URL}/#calendar`,
+      url: imdbUrlOf(film.imdb) || `${SITE_URL}/calendar`,
       description:
         `${title} releases ${film.date}` +
         (platforms.length ? ` on ${platforms.join(", ")}` : "") +
@@ -144,7 +144,7 @@ export function itemsFromCalendar(data, { platform = "" } = {}) {
       platform: episode.platform || "Other",
       rating: Number(episode.rating) || 0,
       genres: (episode.genres || []).filter(Boolean).slice(0, 3),
-      url: imdbUrlOf(episode.imdb) || `${SITE_URL}/#calendar`,
+      url: imdbUrlOf(episode.imdb) || `${SITE_URL}/calendar`,
       description:
         `${show} ${code} airs ${episode.date}` +
         (episode.platform ? ` on ${episode.platform}` : "") +

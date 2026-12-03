@@ -1,6 +1,22 @@
 // ── CONFIG ────────────────────────────────────────────────────────────────
 const WATCHLIST_URL = '/.netlify/functions/watchlist';
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ViewRoutes = window.ViewRoutes;
+const VIEW_PAGES = new Set(ViewRoutes.PAGES);
+// Kept in step with VIEW_META in functions/_documents.js. The server writes
+// these values into a direct load; this copy updates them when the reader
+// navigates between views without a page request.
+const PAGE_META = {
+  readme: { title: 'Content Tracker - media watchlist & analytics dashboard', description: 'Content Tracker is a personal media watchlist and analytics dashboard: films and series tracked by genre, platform, screentime and watch date, with year-over-year viewing trends.' },
+  current: { title: 'Current Year - Content Tracker', description: "This year's viewing at a glance: titles, hours, platforms, genres and the monthly trend." },
+  alltime: { title: 'All Time - Content Tracker', description: 'The complete viewing history: hours, titles, platforms and genres across every year.' },
+  data: { title: 'Data - Content Tracker', description: 'The full watchlist as a searchable, sortable table with filters and CSV export.' },
+  timeline: { title: 'Timeline - Content Tracker', description: 'The watchlist month by month, grouped by year, with each title and its watch date.' },
+  calendar: { title: 'Release Calendar - Content Tracker', description: 'Upcoming film releases and TV episodes on tracked streaming services, day by day.' },
+  suggestions: { title: 'Random Pick - Content Tracker', description: 'A random title from the watchlist, filterable by genre and type.' },
+  submit: { title: 'Submit a Title - Content Tracker', description: 'Suggest a film or series that is not on the watchlist yet.' },
+  admin: { title: 'Admin - Content Tracker', description: 'Protected admin panel for direct watchlist writes.' },
+};
 const PEMOJI = {
 
 
@@ -189,7 +205,7 @@ function initTheme() {
     // Charts resolve their colours from the theme at init and Chart.js can't
     // re-read CSS variables, so rebuild the two pages that own a chart. Form
     // pages are left alone so nothing typed is lost to a surprise re-render.
-    const page = window.location.hash.slice(1) || 'readme';
+    const page = currentPage();
     if (page === 'current' || page === 'alltime') navigateTo(page);
   });
   apply();
@@ -372,18 +388,71 @@ async function loadVisiblePosters(container) {
   updateRatingStatus();
 }
 
+// Old links used /#data and /#current. They are still readable, but the page
+// they name now has an address of its own, so convert the fragment once at
+// boot or on a late hashchange rather than keeping two routing schemes.
+function legacyHashPage() {
+  return ViewRoutes.hashPage(window.location.hash);
+}
+
+function currentPage() {
+  return ViewRoutes.pageFor(window.location.pathname, window.location.hash);
+}
+
+function adoptLegacyHash() {
+  const page = legacyHashPage();
+  if (!page) return null;
+  const here = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (here !== '/' && here !== '/index.html') return null;
+  const target = ViewRoutes.pagePath(page) + window.location.search;
+  try { history.replaceState(null, '', target); } catch (e) {}
+  return page;
+}
+
+function syncViewHead(page) {
+  const meta = PAGE_META[page] || PAGE_META.readme;
+  const path = ViewRoutes.pagePath(page);
+  const url = window.location.origin + path;
+  document.title = meta.title;
+  const set = (selector, attribute, value) => {
+    const el = document.querySelector(selector);
+    if (el) el.setAttribute(attribute, value);
+  };
+  set('meta[name="description"]', 'content', meta.description);
+  set('link[rel="canonical"]', 'href', url);
+  set('meta[property="og:title"]', 'content', meta.title);
+  set('meta[property="og:description"]', 'content', meta.description);
+  set('meta[property="og:url"]', 'content', url);
+  set('meta[name="twitter:title"]', 'content', meta.title);
+  set('meta[name="twitter:description"]', 'content', meta.description);
+  set('link[rel="alternate"][type="text/markdown"]', 'href', page === 'readme' ? '/index.md' : path + '.md');
+  set('link[rel="alternate"][type="text/markdown"]', 'title', page === 'readme' ? 'Content Tracker as Markdown' : meta.title + ' as Markdown');
+}
+
+function goToPage(page) {
+  const path = ViewRoutes.pagePath(page);
+  const here = window.location.pathname.replace(/\/+$/, '') || '/';
+  const search = here === path && page === 'data' ? window.location.search : '';
+  const target = path + search;
+  try {
+    if (window.location.pathname + window.location.search + window.location.hash !== target) {
+      history.pushState(null, '', target);
+    }
+  } catch (e) {}
+  navigateTo(page);
+}
+
 function bindNavigation() {
-  document.querySelectorAll('.nav-tab, .nav-brand').forEach(link => {
-    link.addEventListener('click', event => {
-      event.preventDefault();
-      const page = link.dataset.page || 'readme';
-      // Changing the hash lets the single hashchange listener do the render,
-      // so a navigation renders exactly once (setting the hash here used to
-      // fire hashchange as well and render a second time). Clicking the tab
-      // you're already on never fires that event, so render directly.
-      if (window.location.hash.slice(1) === page) navigateTo(page);
-      else window.location.hash = page;
-    });
+  // Delegated so links rendered later (the Readme's "What's inside" cards)
+  // navigate in place too. Modified clicks are left to the browser: every tab
+  // now has a real href, so opening one in a new tab lands on the same view.
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-page]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const page = link.dataset.page;
+    if (!VIEW_PAGES.has(page)) return;
+    event.preventDefault();
+    goToPage(page);
   });
 }
 
@@ -589,7 +658,7 @@ async function bootData() {
   const beforeSig = dataSignature(before, goalState);
   loadFailed = false;
   document.getElementById('loading').classList.add('hide');
-  const page = () => window.location.hash.slice(1) || 'readme';
+  const page = () => currentPage();
   const repaintIfChanged = () => {
     if (!loadFailed && dataSignature(rawData) !== beforeSig && page() !== 'admin' && page() !== 'submit') {
       navigateTo(page());
@@ -638,7 +707,7 @@ async function loadData(skipRerender, bust) {
         qs.delete('fresh');
         // location.pathname keeps the marker from lingering when it was the
         // only query param (a fragment-only URL keeps the old query string).
-        history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs.toString() : '') + location.hash);
+        history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs.toString() : ''));
       } catch (e) {}
     }
     if (!res.ok) throw new Error('Data service returned ' + res.status);
@@ -668,7 +737,7 @@ async function loadData(skipRerender, bust) {
     }
     return;
   }
-  navigateTo(window.location.hash.slice(1) || 'readme');
+  navigateTo(currentPage());
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────────────
@@ -780,7 +849,7 @@ function destroyCharts() {
   charts = {};
 }
 
-/* The phone nav is a horizontal scroller: a deep link (#calendar) or a reload
+/* The phone nav is a horizontal scroller: a deep link (/calendar) or a reload
    can leave the active tab past the right edge, half under the fade - the page
    is open but the tab that says so is cut off. Only a tab that is actually cut
    is moved (switching between two visible tabs should not shift the strip). */
@@ -803,7 +872,14 @@ function navigateTo(page) {
   // <body>, and its auto-update timers would otherwise keep polling from a page
   // nobody is looking at.
   if (page !== 'calendar') { calDropDrawer(); calStopAuto(); }
-  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.page === page));
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    const active = t.dataset.page === page;
+    t.classList.toggle('active', active);
+    if (active) t.setAttribute('aria-current', 'page');
+    else t.removeAttribute('aria-current');
+  });
+  syncViewHead(page);
+  window.dispatchEvent(new CustomEvent('ct:navigate', { detail: { page } }));
   centerActiveTab();
   document.getElementById('app').innerHTML = '';
   const pages = { readme: renderReadme, current: renderCurrentYear, alltime: renderAllTime, data: renderData, timeline: renderTimeline, calendar: renderCalendar, suggestions: renderSuggestions, submit: renderSubmit, admin: renderAdmin };
@@ -1223,7 +1299,7 @@ function reloadFresh() {
   try {
     const qs = new URLSearchParams(location.search);
     qs.set('fresh', String(Date.now()));
-    history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs.toString() : '') + location.hash);
+    history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs.toString() : ''));
   } catch (e) {}
   window.location.reload();
 }
@@ -2084,10 +2160,10 @@ function renderReadme() {
       <div>
         <div class="cards-label">What's inside</div>
         <div class="cards-grid slim">
-          <a class="info-card slim" href="#current" title="This year's stats - shows vs movies, platform breakdown, genre split and monthly viewing trend."><div class="ic-icon">${ic('calendar')}</div><div class="ic-body"><h2>Current Year</h2></div></a>
-          <a class="info-card slim" href="#alltime" title="Complete viewing history across all years. Filter by year, platform or genre to spot long-term patterns."><div class="ic-icon">${ic('trend')}</div><div class="ic-body"><h2>All Time</h2></div></a>
-          <a class="info-card slim" href="#data" title="Full list of every title logged. Search by name, filter by type, genre, platform or month."><div class="ic-icon">${ic('table')}</div><div class="ic-body"><h2>Data</h2></div></a>
-          <a class="info-card slim" href="#suggestions" title="Can't decide what to watch? Spin for a random pick from your own list, filtered by genre or type."><div class="ic-icon">${ic('dice')}</div><div class="ic-body"><h2>Random Pick</h2></div></a>
+          <a class="info-card slim" href="/current" data-page="current" title="This year's stats - shows vs movies, platform breakdown, genre split and monthly viewing trend."><div class="ic-icon">${ic('calendar')}</div><div class="ic-body"><h2>Current Year</h2></div></a>
+          <a class="info-card slim" href="/alltime" data-page="alltime" title="Complete viewing history across all years. Filter by year, platform or genre to spot long-term patterns."><div class="ic-icon">${ic('trend')}</div><div class="ic-body"><h2>All Time</h2></div></a>
+          <a class="info-card slim" href="/data" data-page="data" title="Full list of every title logged. Search by name, filter by type, genre, platform or month."><div class="ic-icon">${ic('table')}</div><div class="ic-body"><h2>Data</h2></div></a>
+          <a class="info-card slim" href="/suggestions" data-page="suggestions" title="Can't decide what to watch? Spin for a random pick from your own list, filtered by genre or type."><div class="ic-icon">${ic('dice')}</div><div class="ic-body"><h2>Random Pick</h2></div></a>
         </div>
         <div class="rw-section">
           <div class="cards-label">Recently Watched</div>
@@ -2748,7 +2824,7 @@ function applyDataFilters() {
   const qs = new URLSearchParams(location.search);
   // The URL describes the whole filter state, so apply it to the defaults rather
   // than on top of whatever this tab already had. Applying it on top meant that
-  // pasting a shared `?year=2026#data` link into a tab already filtered to
+  // pasting a shared `/data?year=2026` link into a tab already filtered to
   // platform=Netflix gave Netflix∩2026 while the address bar said only `year` -
   // an empty table that reads as missing data, which is the failure this
   // function's own value check exists to prevent.
@@ -2770,15 +2846,15 @@ function applyDataFilters() {
   const s = document.getElementById('df-search'); if (s) s.value = datFilters.search;
 }
 function syncDataURL() {
-  if (!location.hash.startsWith('#data')) return;
+  if (currentPage() !== 'data') return;
   const p = new URLSearchParams();
   ['year','platform','type','genre','month'].forEach(k => { if (datFilters[k] && datFilters[k] !== 'all') p.set(k, datFilters[k]); });
   if (datFilters.search) p.set('search', datFilters.search);
   const qs = p.toString();
-  // A fragment-only URL keeps the CURRENT query string, so a cleared filter
-  // stayed in the address bar and came straight back the next time the page
-  // read it (applyDataFilters runs on every render) - write the path out.
-  try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + '#data'); } catch (e) {}
+  // The Data path owns the whole filter state. Writing the path (not a
+  // fragment) also drops a stale query that would otherwise come back the next
+  // time the page read it (applyDataFilters runs on every render).
+  try { history.replaceState(null, '', '/data' + (qs ? '?' + qs : '')); } catch (e) {}
 }
 
 // The Data page is the one view whose contents are the dataset, so it carries
@@ -5228,7 +5304,7 @@ function initLineChart(canvasId, labels, data, colorVar) {
 function goToDataTitle(name) {
   const title = String(name || '').trim();
   if (!title) return;
-  try { history.replaceState(null, '', location.pathname + '?search=' + encodeURIComponent(title) + '#data'); } catch (e) {}
+  try { history.replaceState(null, '', '/data?search=' + encodeURIComponent(title)); } catch (e) {}
   dataPageNum = 1;
   navigateTo('data');
 }
@@ -5710,7 +5786,12 @@ new MutationObserver(records => {
   }
 }).observe(document.body, { childList: true, subtree: true });
 
+adoptLegacyHash();
 bindNavigation();
 initTheme();
-window.addEventListener('hashchange', () => navigateTo(window.location.hash.slice(1) || 'readme'));
+window.addEventListener('popstate', () => navigateTo(adoptLegacyHash() || currentPage()));
+window.addEventListener('hashchange', () => {
+  const page = adoptLegacyHash();
+  if (page) navigateTo(page);
+});
 bootData();

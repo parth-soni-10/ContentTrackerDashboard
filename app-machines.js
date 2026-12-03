@@ -6,7 +6,7 @@
  *
  *   app    booting -> ready | error    the first watchlist read
  *   theme  light <-> dark              theme-init.js + the toggle
- *   page   readme | current | ...      the active nav tab (hash)
+ *   page   readme | current | ...      the active nav tab (pathname)
  *   plus the kit's own controls, adopted by state-machine.js
  */
 (function () {
@@ -54,13 +54,13 @@
     watch: { el: root, options: { attributes: true, attributeFilter: ['class'] } }
   }, document.querySelector('.theme-toggle') || document.body);
 
-  /* 3. Page. The hash is the address of the page and app.js renders it; a
-        closed set of states keeps a typo in the hash from inventing one. */
-  var PAGES = ['readme', 'current', 'alltime', 'data', 'timeline', 'calendar', 'suggestions', 'submit', 'admin'];
+  /* 3. Page. The pathname is the address of the page and app.js renders it; a
+        closed set of states keeps an unknown path from inventing one. */
+  var routes = window.ViewRoutes;
+  var PAGES = routes ? routes.PAGES : ['readme', 'current', 'alltime', 'data', 'timeline', 'calendar', 'suggestions', 'submit', 'admin'];
 
   function pageName() {
-    var raw = String(window.location.hash || '').replace(/^#/, '').split('?')[0];
-    return PAGES.indexOf(raw) === -1 ? 'readme' : raw;
+    return (routes && routes.pageFromPath(window.location.pathname)) || 'readme';
   }
 
   var pageStates = {};
@@ -73,6 +73,8 @@
     states: pageStates,
     read: pageName,
     listen: function (sync) {
+      window.addEventListener('ct:navigate', sync);
+      window.addEventListener('popstate', sync);
       window.addEventListener('hashchange', sync);
     }
   }, document.getElementById('app') || document.body);

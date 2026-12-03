@@ -75,6 +75,63 @@ export const HTML_ASSETS = {
   "/admin": "/index.html",
 };
 
+/** Head metadata for the SPA views, so a direct request indexes its own page. */
+export const VIEW_META = {
+  "/current": {
+    title: "Current Year - Content Tracker",
+    heading: "Current Year",
+    description: "This year's viewing at a glance: titles, hours, platforms, genres and the monthly trend.",
+    detail: "The year's titles and hours, split by shows and films, with platform, genre and month breakdowns.",
+  },
+  "/alltime": {
+    title: "All Time - Content Tracker",
+    heading: "All Time",
+    description: "The complete viewing history: hours, titles, platforms and genres across every year.",
+    detail: "Every year of viewing in one place, with totals by year, platform, genre and type.",
+  },
+  "/data": {
+    title: "Data - Content Tracker",
+    heading: "All Shows & Movies",
+    description: "The full watchlist as a searchable, sortable table with filters and CSV export.",
+    detail: "Search, filter and sort every logged title, then export the result as CSV.",
+  },
+  "/timeline": {
+    title: "Timeline - Content Tracker",
+    heading: "Timeline",
+    description: "The watchlist month by month, grouped by year, with each title and its watch date.",
+    detail: "Each month's entries in watch order, grouped by year and expandable.",
+  },
+  "/calendar": {
+    title: "Release Calendar - Content Tracker",
+    heading: "Release Calendar",
+    description: "Upcoming film releases and TV episodes on tracked streaming services, day by day.",
+    detail: "Upcoming film releases and episodes, day by day, with per-service calendar feeds.",
+  },
+  "/suggestions": {
+    title: "Random Pick - Content Tracker",
+    heading: "What Should I Watch?",
+    description: "A random title from the watchlist, filterable by genre and type.",
+    detail: "Filter by genre or type and draw a random title from the watchlist.",
+  },
+  "/submit": {
+    title: "Submit a Title - Content Tracker",
+    heading: "Submit a Suggestion",
+    description: "Suggest a film or series that is not on the watchlist yet.",
+    detail: "Suggest a film or series that is missing; suggestions are stored separately from the watchlist.",
+  },
+  "/admin": {
+    title: "Admin - Content Tracker",
+    heading: "Admin",
+    description: "Protected admin panel for direct watchlist writes.",
+    markdown: "/index.md",
+    noindex: true,
+  },
+};
+
+export function viewMetaFor(canonical) {
+  return VIEW_META[canonical] || null;
+}
+
 /** The canonical page each address belongs to. */
 const CANONICAL = {
   "/": "/",
@@ -294,7 +351,7 @@ Because a series entry is one season, not one series. Season 1 and Season 2 are 
 
 ## Why is a film or series missing from the watchlist?
 
-The watchlist only contains titles that were actually watched and logged. It is not a catalogue, so a missing title means it was not watched or not recorded - not that it does not exist. A title can be suggested through the Submit page (${SITE_URL}/#submit), which stores suggestions separately.
+The watchlist only contains titles that were actually watched and logged. It is not a catalogue, so a missing title means it was not watched or not recorded - not that it does not exist. A title can be suggested through the Submit page (${SITE_URL}/submit), which stores suggestions separately.
 
 ## How does the year-over-year comparison work?
 
