@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import router from "../functions/_router.js";
 import calendarModule from "../netlify/functions/calendar.js";
 import db from "../netlify/functions/lib/db.js";
+import { clearCalendarSnapshotCache } from "../functions/_calendar-store.js";
 import { clearSnapshotCache } from "../functions/_snapshot.js";
 import { clearSitemapCache } from "../functions/_sitemap.js";
 import { SITE_URL } from "../functions/_documents.js";
@@ -76,12 +77,13 @@ const PAGES = {
   "/404.html": "404.html",
 };
 
-async function harness(database = fakeDatabase()) {
+async function harness(database = fakeDatabase(), extra = {}) {
   const files = {};
   for (const [pathname, name] of Object.entries(PAGES)) {
     files[pathname] = { body: await read(name), type: "text/html; charset=utf-8" };
   }
   files["/sitemap.xml"] = { body: await read("sitemap.xml"), type: "application/xml" };
+  Object.assign(files, extra);
   return {
     DB: database,
     ASSETS: {
@@ -261,8 +263,7 @@ test("the sitemap dates a data view from its data and lists the month archives",
   const about = /<loc>https:\/\/contenttrackerdashboard\.pages\.dev\/about<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/.exec(xml);
   assert.ok(about, "a written page keeps its source stamp");
 
-  assert.ok(!/<loc>https:\/\/contenttrackerdashboard\.pages\.dev\/feed\.xml<\/loc>\s*<lastmod>/.test(xml),
-    "a feed claims no page date");
+  assert.ok(!xml.includes(`${SITE_URL}/feed.xml`), "a feed is not a sitemap page");
 
   const now = new Date();
   const monthKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
@@ -339,6 +340,29 @@ test("a thin month is served, but not as indexable content", async () => {
     assert.match(await response.text(), /<meta name="robots" content="noindex">/);
   } finally {
     calendarModule.handler = original;
+  }
+});
+
+test("a committed month snapshot answers without the live calendar", async () => {
+  const snapshot = await read("data/calendar/2026-11.json");
+  const env = await harness(fakeDatabase(), {
+    "/data/calendar/2026-11.json": { body: snapshot, type: "application/json" },
+  });
+  clearCalendarSnapshotCache();
+  const original = calendarModule.handler;
+  calendarModule.handler = async () => {
+    throw new Error("the live calendar must not be called when a snapshot exists");
+  };
+  try {
+    const response = await get(env, "/calendar/2026-11", { Accept: "text/html" });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes("Barbie in the Nutcracker"), "a snapshot release is rendered");
+    assert.ok(html.includes("Sunday, 1 November 2026"), "the snapshot's own date groups the list");
+    assert.ok(html.includes("Netflix"), "the snapshot keeps the platform");
+  } finally {
+    calendarModule.handler = original;
+    clearCalendarSnapshotCache();
   }
 });
 

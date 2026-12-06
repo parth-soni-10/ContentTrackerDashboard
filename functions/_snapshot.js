@@ -409,7 +409,7 @@ export function stampFor(canonical, stamps, now = new Date()) {
  * static shell, which is honest about having no figures rather than showing
  * zeroes it could not verify.
  */
-export async function snapshotFor(canonical, { now = new Date() } = {}) {
+export async function snapshotFor(canonical, { now = new Date(), env = null } = {}) {
   if (!SNAPSHOT_VIEWS.includes(canonical)) return null;
   if (!db.dbEnabled()) return null;
 
@@ -441,7 +441,7 @@ export async function snapshotFor(canonical, { now = new Date() } = {}) {
   let calendarFailure = false;
   if (canonical === "/calendar") {
     try {
-      const { items } = await loadFeedItems(null, { days: 14, now });
+      const { items } = await loadFeedItems(env, { days: 14, now });
       calendar = items;
     } catch (error) {
       calendarFailure = true;

@@ -43,6 +43,7 @@
   # this allowance names it and nothing else: the netlify.app origin it began on
   # and the workers.dev host it moved to are both gone.
   X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   Referrer-Policy: strict-origin-when-cross-origin
   # Nothing here uses a device API.
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=()
@@ -85,3 +86,27 @@
 # Markdown alternates: revalidate on every visit
 /*.md
   Cache-Control: no-cache, must-revalidate, max-age=0
+
+# Machine endpoints are for scripts and monitors, not search results. The
+# router sets the same header on a function response, because `_headers` is
+# applied by the asset layer and a Function is not an asset.
+/.netlify/functions/*
+  X-Robots-Tag: noindex
+
+/data/*.json
+  X-Robots-Tag: noindex
+
+/status.json
+  X-Robots-Tag: noindex
+
+/calendar-feed.json
+  X-Robots-Tag: noindex
+
+/feed.xml
+  X-Robots-Tag: noindex
+
+/calendar.ics
+  X-Robots-Tag: noindex
+
+/calendar/*.ics
+  X-Robots-Tag: noindex

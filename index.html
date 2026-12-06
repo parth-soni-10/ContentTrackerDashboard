@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#f4f5ef">
   <meta name="google-site-verification" content="rMJwu8nMy93VQ4XmpsnjZ4ssIM8n52YLyu6-655mA6s" />
   <title>Content Tracker - media watchlist &amp; analytics dashboard</title>
-  <meta name="description" content="Content Tracker is a personal media watchlist and analytics dashboard: films and series tracked by genre, platform, screentime and watch date, with year-over-year viewing trends.">
+  <meta name="description" content="Content Tracker is a personal media watchlist and analytics dashboard: films and series by genre, platform, screentime and watch date, with yearly trends.">
   <link rel="canonical" href="https://contenttrackerdashboard.pages.dev/">
   <!-- The two image hosts the cards, the Data table and the calendar paint
        posters from. Preconnect starts DNS + TLS before a poster is needed;
@@ -138,9 +138,14 @@
         "@type": "Dataset",
         "@id": "https://contenttrackerdashboard.pages.dev/#dataset-watchlist",
         "name": "Content Tracker Watchlist",
-        "description": "Personal media watchlist with ~380 entries: each entry carries title, season, type (Movie/Series), genre, platform, episode count, screentime in minutes, and watch date.",
-        "url": "https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist",
+        "description": "Personal media watchlist with about 400 entries: each entry carries title, season, type (Movie/Series), genre, platform, episode count, screentime in minutes, and watch date.",
+        "url": "https://contenttrackerdashboard.pages.dev/data/watchlist.json",
         "encodingFormat": "application/json",
+        "distribution": {
+          "@type": "DataDownload",
+          "contentUrl": "https://contenttrackerdashboard.pages.dev/data/watchlist.json",
+          "encodingFormat": "application/json"
+        },
         "isAccessibleForFree": true,
         "creator": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
         "license": "https://contenttrackerdashboard.pages.dev/press",
@@ -151,8 +156,13 @@
         "@id": "https://contenttrackerdashboard.pages.dev/#dataset-calendar",
         "name": "Content Tracker Release Calendar",
         "description": "Upcoming film releases and TV episodes on tracked streaming platforms, with provider information, ratings, and release dates.",
-        "url": "https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar",
+        "url": "https://contenttrackerdashboard.pages.dev/data/calendar.json",
         "encodingFormat": "application/json",
+        "distribution": {
+          "@type": "DataDownload",
+          "contentUrl": "https://contenttrackerdashboard.pages.dev/data/calendar.json",
+          "encodingFormat": "application/json"
+        },
         "isAccessibleForFree": true,
         "creator": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
         "license": "https://contenttrackerdashboard.pages.dev/press",
@@ -163,8 +173,13 @@
         "@id": "https://contenttrackerdashboard.pages.dev/#dataset-suggestions",
         "name": "Content Tracker Suggestions",
         "description": "Titles suggested by visitors for the watchlist, stored separately from the main watchlist.",
-        "url": "https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist?sheet=Suggestions",
+        "url": "https://contenttrackerdashboard.pages.dev/data/watchlist.json?sheet=Suggestions",
         "encodingFormat": "application/json",
+        "distribution": {
+          "@type": "DataDownload",
+          "contentUrl": "https://contenttrackerdashboard.pages.dev/data/watchlist.json?sheet=Suggestions",
+          "encodingFormat": "application/json"
+        },
         "isAccessibleForFree": true,
         "creator": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
         "license": "https://contenttrackerdashboard.pages.dev/press",
@@ -269,7 +284,7 @@
   <div class="readme-main static-doc">
     <div>
       <h2>Every film and series I watch, measured</h2>
-      <p>The watchlist holds roughly 380 entries, one per film or per season of television. Nothing is estimated: an entry exists because it was watched, and its screentime is the minutes spent on it. From those rows the site answers the questions a list cannot.</p>
+      <p>The watchlist holds about 400 entries, one per film or per season of television. Nothing is estimated: an entry exists because it was watched, and its screentime is the minutes spent on it. From those rows the site answers the questions a list cannot.</p>
 
       <h3>What each entry records</h3>
       <p>A title, its season, whether it is a film or a series, its genre, the platform it was watched on, the episode count, the screentime in minutes and the watch date. Future-dated rows are planned watches; they appear in the Data page and the calendar but are kept out of the &ldquo;recently watched&rdquo; figures.</p>
@@ -298,7 +313,7 @@
         <div class="fact-title">At a glance</div>
         <div class="fact-row"><div class="fact-l">Owner</div><div class="fact-r">Parth Shirish Soni</div></div>
         <div class="fact-row"><div class="fact-l">Built with</div><div class="fact-r">Cloudflare Pages + D1</div></div>
-        <div class="fact-row"><div class="fact-l">Data</div><div class="fact-r">~380 watch entries</div></div>
+        <div class="fact-row"><div class="fact-l">Data</div><div class="fact-r">~400 watch entries</div></div>
         <div class="fact-row"><div class="fact-l">Cost</div><div class="fact-r">Free, no accounts</div></div>
         <div class="fact-row"><div class="fact-l">Markdown</div><div class="fact-r"><a href="/index.md">/index.md</a></div></div>
         <div class="fact-row"><div class="fact-l">Agent guide</div><div class="fact-r"><a href="/llms.txt">/llms.txt</a></div></div>

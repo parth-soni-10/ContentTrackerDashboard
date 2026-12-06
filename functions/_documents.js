@@ -126,7 +126,7 @@ export const VIEW_META = {
     title: "Admin - Content Tracker",
     heading: "Admin",
     description: "Protected admin panel for direct watchlist writes.",
-    markdown: "/index.md",
+    markdown: "/admin.md",
     noindex: true,
   },
 };
@@ -190,7 +190,7 @@ export const HOME_MARKDOWN = `# Content Tracker - media watchlist and analytics 
 
 Content Tracker is a personal media analytics dashboard at ${SITE_URL}. It records every film and series its author watches, then turns that history into statistics: the genres and streaming platforms that dominate, the hours watched each month, and how the current year compares with the same months of the previous one.
 
-The watchlist is one personal collection of about 380 titles, not a catalogue and not a public ratings database. Each entry carries a title, season, type (Movie or Series/Show), genre, platform, episode count, screentime in minutes, and watch date.
+The watchlist is one personal collection of about 400 titles, not a catalogue and not a public ratings database. Each entry carries a title, season, type (Movie or Series/Show), genre, platform, episode count, screentime in minutes, and watch date.
 
 ## What the dashboard shows
 
@@ -236,7 +236,7 @@ Keeping the history has a second use. Because every entry has a date, the site c
 
 ## What it tracks
 
-Each entry records a title, its season, whether it is a film or a series, its genre, the platform it was watched on, the episode count, the screentime in minutes and the watch date. Around 380 entries are stored. Nothing about a viewer is stored: there are no accounts, no profiles and no per-visitor tracking.
+Each entry records a title, its season, whether it is a film or a series, its genre, the platform it was watched on, the episode count, the screentime in minutes and the watch date. Around 400 entries are stored. Nothing about a viewer is stored: there are no accounts, no profiles and no per-visitor tracking.
 
 ## How it is built
 
@@ -402,7 +402,7 @@ It is one person's viewing history, not a catalogue, a ratings database or a sur
 
 As of 2 December 2026:
 
-- **380+** titles and seasons logged
+- **395** titles and seasons logged
 - **3,090+** hours watched
 - **44%** of hours on Netflix
 - **29%** of hours in Drama

@@ -346,7 +346,7 @@ test("the Help, Press and Terms pages are real content under one H1", async () =
 test("the Press page carries the figures, citation and licence it promises", async () => {
   const html = await read("press.html");
   const text = visibleText(html);
-  for (const expected of ["380+", "3,090+", "44.3%", "MIT licence", "Soni, Parth Shirish"]) {
+  for (const expected of ["395", "3,090+", "44.3%", "MIT licence", "Soni, Parth Shirish"]) {
     assert.ok(text.includes(expected), `the press page says ${expected}`);
   }
   assert.match(html, /<img src="\/press-chart\.svg"[^>]*alt="[^"]+"/, "the chart is an image with alt text");
@@ -371,30 +371,23 @@ test("the Data page injects an ItemList for the rows it shows", async () => {
 
 /* ── DISCOVERY FILES ─────────────────────────────────────────────────────── */
 
-test("the sitemap lists only the real pages and release feeds", async () => {
+test("the sitemap lists only the real pages, not feeds or machine endpoints", async () => {
   const xml = await read("sitemap.xml");
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
-  assert.equal(urls.length, 18, "fifteen pages and three feeds, nothing else");
-  const pagePaths = new Set([
-    "/", "/about", "/help", "/press", "/contact", "/privacy", "/terms", "/status",
-    "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit",
-  ]);
+  assert.equal(urls.length, 15, "fifteen pages, nothing else");
   for (const block of urls) {
     const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
     assert.ok(loc, "every URL has a loc");
-    const path = new URL(loc).pathname.replace(/\/$/, "") || "/";
-    if (pagePaths.has(path)) {
-      assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, `${path} carries its page stamp`);
-    } else {
-      assert.doesNotMatch(block, /<lastmod>/, `${path} is a feed and must not claim a page date`);
-    }
+    assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, `${loc} carries its page stamp`);
   }
   for (const path of [
     "/", "/about", "/help", "/press", "/contact", "/privacy", "/terms", "/status",
     "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit",
-    "/feed.xml", "/calendar-feed.json", "/calendar.ics",
   ]) {
     assert.ok(xml.includes(`<loc>${SITE_URL}${path}</loc>`), `the sitemap lists ${path}`);
+  }
+  for (const path of ["/feed.xml", "/calendar-feed.json", "/calendar.ics"]) {
+    assert.ok(!xml.includes(`<loc>${SITE_URL}${path}</loc>`), `${path} is a feed, not a sitemap page`);
   }
   assert.ok(!/<loc>[^<]*#/.test(xml), "view paths, not fragments, are the sitemap URLs");
   assert.ok(!xml.includes("/.netlify/functions/"), "JSON API endpoints are not indexable pages");
@@ -415,9 +408,9 @@ test("llms.txt names the new pages and every feed", async () => {
   }
   assert.match(text, /ETag/);
   assert.match(text, /FAQPage/);
-  assert.match(text, /the written pages, the seven dashboard views, the data status page and the three canonical release feeds/);
+  assert.match(text, /the written pages, the seven dashboard views and the data status page/);
   assert.match(text, /\/calendar\/2026-12/, "llms.txt names the month-archive address shape");
-  assert.match(text, /Per-service `\.ics` files are subscription variants/);
+  assert.match(text, /Feeds, JSON endpoints and per-service `\.ics` files are deliberately not sitemap entries/);
 });
 
 test("the shell's footer links every written page", async () => {

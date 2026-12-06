@@ -25,6 +25,7 @@
  */
 
 import calendarModule from "../netlify/functions/calendar.js";
+import { readUpcomingSnapshot } from "./_calendar-store.js";
 
 export const SITE_URL = "https://contenttrackerdashboard.pages.dev";
 export const FEED_WINDOW_DAYS = 60;
@@ -166,6 +167,28 @@ export function itemsFromCalendar(data, { platform = "" } = {}) {
 export async function loadFeedItems(env, { days = FEED_WINDOW_DAYS, platform = "", now = new Date() } = {}) {
   const from = isoDay(now);
   const to = isoDay(addDays(now, days));
+
+  // The committed snapshot covers the feed window without the live handler's
+  // schedule download. It may be a few days old; a feed with a short tail is
+  // better than a 502, so an item range that still starts inside the snapshot
+  // is used even when its end has moved past the snapshot's own range.
+  const snapshot = await readUpcomingSnapshot(env, now);
+  if (snapshot && from <= snapshot.range.to) {
+    const wanted = platform ? platformSlug(platform) : "";
+    const items = snapshot.items
+      .filter(item => item && isDay(item.date) && item.date >= from && item.date <= to)
+      .filter(item => !wanted || (Array.isArray(item.platforms) &&
+        item.platforms.some(name => platformSlug(name) === wanted)))
+      .sort((a, b) => a.date.localeCompare(b.date) || String(a.title).localeCompare(String(b.title)));
+    return {
+      items,
+      range: { from, to },
+      warnings: [],
+      snapshot: true,
+      stale: to > snapshot.range.to,
+    };
+  }
+
   const result = await calendarModule.handler({
     httpMethod: "GET",
     headers: {},

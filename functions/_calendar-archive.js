@@ -23,6 +23,7 @@
  */
 
 import calendarModule from "../netlify/functions/calendar.js";
+import { readArchiveSnapshot } from "./_calendar-store.js";
 import { itemsFromCalendar } from "./_feeds.js";
 
 /** A month needs at least this many releases to be worth indexing. */
@@ -103,9 +104,33 @@ export function parseArchivePath(pathname, now = new Date()) {
 }
 
 /** The month's releases, newest source data first by date. Throws when a source fails. */
-export async function loadArchive(month) {
+export async function loadArchive(month, env = null) {
   const from = `${month.key}-01`;
   const to = `${month.key}-${pad(lastDayOf(month.year, month.month))}`;
+
+  // A committed snapshot is the fast, CPU-cheap path. It is also the one a
+  // crawler gets: the live handler's month window is over the free plan's CPU
+  // budget, which is what made these pages answer 503. A missing snapshot (a
+  // fresh clone, a month the builder could not reach) falls through to the
+  // handler rather than turning into a 404.
+  const snapshot = await readArchiveSnapshot(env, month.key);
+  if (snapshot) {
+    return {
+      items: snapshot.items
+        .map(item => ({
+          title: String(item.title || ""),
+          date: String(item.date || ""),
+          platforms: Array.isArray(item.platforms) ? item.platforms.filter(Boolean) : [],
+          rating: Number(item.rating) || 0,
+          url: String(item.url || ""),
+        }))
+        .filter(item => item.title && item.date),
+      range: { from, to },
+      warnings: [],
+      snapshot: true,
+    };
+  }
+
   const result = await calendarModule.handler({
     httpMethod: "GET",
     headers: {},

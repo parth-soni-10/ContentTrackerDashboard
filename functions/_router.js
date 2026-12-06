@@ -110,6 +110,8 @@ const DATA_ALIASES = new Map([
 // Legacy addresses the page or an old link may still use. A fragment is part of
 // a URL, never a request, so these point at the real path the router serves.
 const LEGACY_REDIRECTS = new Map([
+  ["/index.html", "/"],
+  ["/index/", "/"],
   ["/readme", "/"],
   ["/readme/", "/"],
   ["/current-year", "/current"],
@@ -127,6 +129,16 @@ const LEGACY_REDIRECTS = new Map([
   ["/status.html", "/status"],
   ["/terms/", "/terms"],
   ["/terms.html", "/terms"],
+  ["/about/", "/about"],
+  ["/about.html", "/about"],
+  ["/contact/", "/contact"],
+  ["/contact.html", "/contact"],
+  ["/privacy/", "/privacy"],
+  ["/privacy.html", "/privacy"],
+  ["/help/", "/help"],
+  ["/help.html", "/help"],
+  ["/press/", "/press"],
+  ["/press.html", "/press"],
   ["/faq", "/help"],
   ["/faq/", "/help"],
   ["/media-kit", "/press"],
@@ -178,6 +190,28 @@ const jsonError = (status, message) =>
     status,
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
+
+/** The paths that are data for a script, not a page for an index. */
+function isMachinePath(pathname) {
+  return pathname.startsWith("/.netlify/functions/") ||
+    /^\/data\/.+\.json$/.test(pathname) ||
+    pathname === "/status.json" ||
+    pathname === "/calendar-feed.json" ||
+    pathname === "/feed.xml" ||
+    pathname === "/calendar.ics" ||
+    /^\/calendar\/[a-z0-9-]+\.ics$/.test(pathname);
+}
+
+/** Add `X-Robots-Tag: noindex` without disturbing the body or the other headers. */
+function noindex(response) {
+  const headers = new Headers(response.headers);
+  headers.set("X-Robots-Tag", "noindex");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 /* ── DOCUMENT NEGOTIATION ────────────────────────────────────────────────────
  * The pages of this site are HTML files painted by app.js, and the text an
@@ -584,7 +618,7 @@ async function serveArchive(request, env, month) {
   shellHeaders.delete("Content-Encoding");
 
   try {
-    const { items } = await loadArchive(month);
+    const { items } = await loadArchive(month, env);
     const html = applyArchiveHead(shell, month, renderArchiveBody(month, items, now), items, canonical);
     const seed = new Headers(shellHeaders);
     // A fixed month does not change, but a source that failed earlier may
@@ -772,7 +806,7 @@ async function serveDocument(request, env, url) {
     // cannot read anything until the D1 binding is attached.
     if (env.DB) db.setDatabase(env.DB);
     try {
-      snapshot = await snapshotFor(canonical);
+      snapshot = await snapshotFor(canonical, { env });
     } catch (error) {
       console.error(`Snapshot for ${canonical} failed:`, (error && error.stack) || error);
       snapshot = null;
@@ -788,10 +822,14 @@ async function serveDocument(request, env, url) {
     headers.delete("Content-Length");
     headers.delete("Content-Encoding");
   }
+  const pageMeta = viewMetaFor(canonical);
   return documentResponse(request, rendered, {
     canonical,
     seed: headers,
-    extra: { Link: documentLinks(canonical) },
+    extra: {
+      Link: documentLinks(canonical),
+      ...(pageMeta && pageMeta.noindex ? { "X-Robots-Tag": "noindex" } : {}),
+    },
     // A rendered snapshot dates the page from its data; the shell's own source
     // stamp is the honest date only when there is no snapshot to date.
     lastModified: snapshot ? httpDate(snapshot.stamp) || null : undefined,
@@ -802,6 +840,19 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const pathname = url.pathname;
+
+    // A `www.` host is a second name for the same site, not a second site.
+    // This only runs when the hostname is attached to the Pages project; a
+    // hostname that is not attached never reaches the Function at all.
+    if (url.hostname.startsWith("www.")) {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: `https://${url.hostname.slice(4)}${pathname}${url.search}`,
+          "Cache-Control": "public, max-age=86400",
+        },
+      });
+    }
 
     // Legacy redirects (301 permanent)
     if (LEGACY_REDIRECTS.has(pathname)) {
@@ -832,7 +883,8 @@ export default {
       // The status page and its two machine twins read the store themselves.
       if (pathname === STATUS_PATH || pathname === STATUS_MARKDOWN_PATH || pathname === STATUS_JSON_PATH) {
         wireBindings(env);
-        return serveStatus(request, env, pathname);
+        const response = await serveStatus(request, env, pathname);
+        return pathname === STATUS_JSON_PATH ? noindex(response) : response;
       }
 
       // Stable data addresses: the same handler the /.netlify/functions/* path
@@ -842,10 +894,10 @@ export default {
         wireBindings(env);
         try {
           const result = await alias.handler(await toEvent(request, url));
-          return new Response(request.method === "HEAD" ? null : result.body, {
+          return noindex(new Response(request.method === "HEAD" ? null : result.body, {
             status: result.statusCode || 200,
             headers: result.headers || {},
-          });
+          }));
         } catch (error) {
           console.error(`${pathname} failed:`, (error && error.stack) || error);
           return jsonError(500, String((error && error.message) || error));
@@ -857,18 +909,18 @@ export default {
       if (FEED_PATHS.has(pathname)) {
         wireBindings(env);
         const { calendarFeedResponse } = await import("./calendar-feed.js");
-        return calendarFeedResponse(env, request, pathname);
+        return noindex(await calendarFeedResponse(env, request, pathname));
       }
       if (pathname === CALENDAR_PATH) {
         wireBindings(env);
         const { calendarResponse } = await import("./calendar-ics.js");
-        return calendarResponse(env, { head });
+        return noindex(await calendarResponse(env, { head }));
       }
       const platform = PLATFORM_CALENDAR_PATH.exec(pathname);
       if (platform && PLATFORM_SLUGS.includes(platform[1])) {
         wireBindings(env);
         const { calendarResponse } = await import("./calendar-ics.js");
-        return calendarResponse(env, { platform: platform[1], head });
+        return noindex(await calendarResponse(env, { platform: platform[1], head }));
       }
 
       // The sitemap is generated rather than static, because the seven data
@@ -894,10 +946,11 @@ export default {
 
     try {
       const result = await mod.handler(await toEvent(request, url));
-      return new Response(result.body, {
+      const response = new Response(result.body, {
         status: result.statusCode || 200,
         headers: result.headers || {},
       });
+      return isMachinePath(pathname) ? noindex(response) : response;
     } catch (error) {
       console.error(`${pathname} failed:`, (error && error.stack) || error);
       return jsonError(500, String((error && error.message) || error));

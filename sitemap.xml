@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The dashboard, the seven public SPA views, the written pages and the release feeds.
+<!-- The dashboard, the seven public SPA views and the written pages.
 
      This file is the base of the served sitemap, not the whole of it: the
      router (functions/_sitemap.js) parses it and rewrites the lastmod element of the
      data views and the status page from the data's own timestamps, then appends the
-     month archives (one page per month). The written pages keep the stamps below,
-     which `node tools/build-meta.mjs` derives from their source commits.
+     month archives (one page per month, when the month has at least three
+     releases). The written pages keep the stamps below, which
+     `node tools/build-meta.mjs` derives from their source commits.
 
      A dynamic view therefore reports when its data changed, not when its source
      file was committed, and omits the element entirely when the data has no
-     timestamp to give. Archives and feeds omit it for the same reason: their
-     contents change without a page commit. JSON APIs, robots.txt and llms.txt
-     are deliberately absent: machine endpoints create coverage noise without
-     adding a page to index. -->
+     timestamp to give. Archives omit it for the same reason: their contents
+     change without a page commit. Feeds, JSON APIs, robots.txt and llms.txt are
+     deliberately absent: machine endpoints create coverage noise without adding
+     a page to index. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://contenttrackerdashboard.pages.dev/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/about</loc><lastmod>2026-12-06</lastmod></url>
@@ -31,7 +32,4 @@
   <url><loc>https://contenttrackerdashboard.pages.dev/calendar</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/suggestions</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/submit</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/feed.xml</loc></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/calendar-feed.json</loc></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/calendar.ics</loc></url>
 </urlset>

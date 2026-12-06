@@ -1,4 +1,4 @@
-# The whole site is one dashboard plus five written pages, and everything published
+# The whole site is one dashboard plus seven written pages, and everything published
 # is meant to be crawled; the job here is to point at the sitemap and at the
 # agent guide. /llms.txt explains when the site is worth using and which public
 # JSON endpoints an agent may read.

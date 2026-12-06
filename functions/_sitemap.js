@@ -19,7 +19,8 @@
  */
 
 import db from "../netlify/functions/lib/db.js";
-import { archiveHref, archiveMonths } from "./_calendar-archive.js";
+import { MIN_RELEASES, archiveHref, archiveMonths } from "./_calendar-archive.js";
+import { readCalendarIndex } from "./_calendar-store.js";
 import { stampFor } from "./_snapshot.js";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -46,7 +47,7 @@ const dayOf = stamp => (stamp ? String(stamp).slice(0, 10) : "");
  * Rewrite the sitemap XML: data-aware `<lastmod>` for the dynamic views, an
  * entry per month archive, and no `<lastmod>` where the date is unknown.
  */
-export function renderSitemap(xml, stamps, now = new Date()) {
+export function renderSitemap(xml, stamps, now = new Date(), monthCounts = null) {
   const withDataStamps = xml.replace(/<url>([\s\S]*?)<\/url>/g, block => {
     const loc = locOf(block);
     if (!loc) return block;
@@ -72,6 +73,9 @@ export function renderSitemap(xml, stamps, now = new Date()) {
   // than omitting the hint.
   const listed = new Set([...withDataStamps.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].trim()));
   const archives = archiveMonths(now)
+    // A month below the quality floor is served `noindex,follow`; listing it
+    // here would ask a crawler to index a page that tells it not to.
+    .filter(month => !monthCounts || Number(monthCounts[month.key] && monthCounts[month.key].count) >= MIN_RELEASES)
     .map(month => `https://contenttrackerdashboard.pages.dev${archiveHref(month.key)}`)
     .filter(url => !listed.has(url))
     .map(url => `  <url><loc>${url}</loc></url>`)
@@ -107,7 +111,8 @@ export async function sitemapResponse(env, request, now = new Date()) {
         stamps = { entries: "", suggestions: "", calendar: "" };
       }
     }
-    body = renderSitemap(xml, stamps, now);
+    const index = await readCalendarIndex(env, now);
+    body = renderSitemap(xml, stamps, now, index ? index.months : null);
     cache.set(cacheKey, { body, expires: now.getTime() + CACHE_TTL_MS });
   }
 
