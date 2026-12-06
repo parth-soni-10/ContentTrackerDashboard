@@ -39,7 +39,9 @@ How an agent should call it:
 - [Press & citation as Markdown](https://contenttrackerdashboard.pages.dev/press.md): the same figures, citation and reuse terms as plain text.
 - [Privacy](https://contenttrackerdashboard.pages.dev/privacy): the local storage keys the page uses, the data stored in D1, the admin cookie, rate limiting, Cloudflare Web Analytics and the third parties that supply metadata.
 - [Terms of use](https://contenttrackerdashboard.pages.dev/terms): what may be reused from the figures, charts and code, the MIT licence, the watchlist data conditions, third-party metadata, and the limits of an unofficial project.
+- [Terms of use as Markdown](https://contenttrackerdashboard.pages.dev/terms.md): the same terms without the page shell.
 - [Data status](https://contenttrackerdashboard.pages.dev/status): how many rows the watchlist holds, the years and watch dates covered, when the store was last written, and a machine-readable status endpoint.
+- [Data status as Markdown](https://contenttrackerdashboard.pages.dev/status.md): the same facts, built from the store when requested.
 - [Current Year](https://contenttrackerdashboard.pages.dev/current): this year's titles and hours, split by show and film, with platform, genre and monthly viewing charts.
 - [All Time](https://contenttrackerdashboard.pages.dev/alltime): complete history across every year, filterable by year, platform, genre and type.
 - [Data](https://contenttrackerdashboard.pages.dev/data): the full watchlist as a searchable, sortable table with CSV export.

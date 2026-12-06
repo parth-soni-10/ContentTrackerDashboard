@@ -36,6 +36,10 @@ async function publishedAssets() {
     "/about.html": "about.html",
     "/contact.html": "contact.html",
     "/privacy.html": "privacy.html",
+    "/help.html": "help.html",
+    "/press.html": "press.html",
+    "/terms.html": "terms.html",
+    "/status.html": "status.html",
     "/404.html": "404.html",
   };
   const files = {};
@@ -515,8 +519,8 @@ test("llms.txt follows the format and tells an agent when to use the site", asyn
   for (const path of ["/about", "/contact", "/privacy", "/index.md"]) {
     assert.ok(text.includes(SITE_URL + path), `it links ${path}`);
   }
-  assert.ok(text.includes(SITE_URL + "/.netlify/functions/watchlist"), "it names the watchlist endpoint");
-  assert.ok(text.includes(SITE_URL + "/.netlify/functions/calendar"), "it names the calendar endpoint");
+  assert.ok(text.includes(SITE_URL + "/data/watchlist.json"), "it names the watchlist endpoint");
+  assert.ok(text.includes(SITE_URL + "/data/calendar.json"), "it names the calendar endpoint");
   assert.ok(text.length > 1000);
 });
 
