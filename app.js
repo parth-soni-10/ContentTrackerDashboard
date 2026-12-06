@@ -2143,7 +2143,7 @@ function renderReadme() {
     <div class="readme-hero">
       <div class="readme-top">
         <div>
-          <h1><em>personal media tracker</em>Content Tracking Dashboard</h1>
+          <h1><em>personal media tracker</em>Every hour, kept honestly.</h1>
           <p class="readme-desc">Track and analyse my media consumption across streaming platforms. See genre trends, platform habits, and how my viewing changes over time.</p>
         </div>
         <div class="readme-updated" title="Newest watch date logged in the watchlist"><strong>${lastWatched}</strong>Last watched</div>

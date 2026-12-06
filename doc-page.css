@@ -119,3 +119,48 @@ html.archive .theme-toggle { display: none; }
   .static-table { font-size: 12.5px; }
   .static-table th, .static-table td { padding: 6px 6px 6px 0; }
 }
+
+/* ============================================================================
+   THE LEDGER - written pages
+   ========================================================================== */
+.doc-main { max-width: 1080px !important; padding: 34px 32px 56px !important; gap: 0 !important; }
+.doc-card {
+  background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important;
+  border-radius: 0 !important; box-shadow: none !important; padding: 24px 0 28px !important;
+}
+.doc-card h2, .static-doc h2 {
+  font-family: var(--ui) !important; font-size: 24px !important; font-weight: 600 !important;
+  letter-spacing: -.03em !important; color: var(--text) !important; margin-bottom: 10px !important;
+}
+.doc-card h2::before, .static-doc h2::before { display: none !important; }
+.doc-card h3, .static-doc h3 { font-family: var(--ui) !important; font-size: 17px !important; font-weight: 600 !important; }
+.doc-card p, .doc-card li, .static-doc p, .static-doc li {
+  font-family: var(--sans) !important; font-size: 16.5px !important; line-height: 1.7 !important; color: var(--text-mid) !important;
+}
+.doc-card p + p, .static-doc p + p { margin-top: 12px !important; }
+.doc-card ul, .static-doc ul { padding-left: 18px !important; gap: 8px !important; }
+.doc-card a, .static-doc a { color: var(--green) !important; text-decoration: underline !important; text-underline-offset: 3px !important; }
+.doc-card code, .static-doc code {
+  font-family: "Bricolage Grotesque", monospace !important; font-size: 12px !important;
+  background: var(--paper-deep) !important; border: 0 !important; border-radius: 0 !important; padding: 1px 5px !important;
+}
+.doc-lead { font-size: 20px !important; line-height: 1.45 !important; color: var(--text) !important; }
+.doc-meta { font-family: var(--ui) !important; font-size: 10.5px !important; color: var(--text-soft) !important; margin-top: 14px !important; }
+.press-stats { gap: 0 !important; margin: 16px 0 12px !important; }
+.press-stat { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; padding: 12px 12px 0 0 !important; }
+.press-stat strong { font-family: var(--ui) !important; font-size: 28px !important; color: var(--text) !important; }
+.press-stat span { font-family: var(--ui) !important; font-size: 10px !important; color: var(--text-soft) !important; }
+.press-figure { border: 0 !important; border-top: 1px solid var(--border) !important; border-radius: 0 !important; background: transparent !important; padding: 14px 0 !important; }
+.press-figure img { border-radius: 0 !important; }
+.press-table { font-family: var(--sans) !important; }
+.press-table th { font-family: var(--ui) !important; font-size: 10px !important; color: var(--text-soft) !important; border-bottom: 1px solid var(--text) !important; }
+.press-table td { border-bottom: 1px solid var(--border) !important; }
+.press-cite { background: var(--paper-deep) !important; border: 0 !important; border-left: 2px solid var(--green) !important; border-radius: 0 !important; }
+.press-cite code { background: transparent !important; border: 0 !important; font-family: "Bricolage Grotesque", monospace !important; }
+.doc-foot { border-top: 1px solid var(--text) !important; padding: 16px 0 28px !important; font-family: var(--ui) !important; font-size: 11px !important; color: var(--text-soft) !important; gap: 10px !important; }
+.doc-foot a { color: var(--text) !important; text-decoration: none !important; }
+.doc-foot a:hover { color: var(--green) !important; }
+.doc-foot-sep { color: var(--border-mid) !important; }
+.doc-error { min-height: calc(100dvh - var(--nav-h)) !important; }
+.doc-error .doc-card { max-width: 560px !important; text-align: left !important; }
+.doc-error .doc-code { font-family: var(--ui) !important; font-size: 64px !important; color: var(--green) !important; }

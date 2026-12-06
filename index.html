@@ -7,7 +7,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f4f5ef">
+  <meta name="theme-color" content="#f1eee6">
   <meta name="google-site-verification" content="rMJwu8nMy93VQ4XmpsnjZ4ssIM8n52YLyu6-655mA6s" />
   <title>Content Tracker - media watchlist &amp; analytics dashboard</title>
   <meta name="description" content="Content Tracker is a personal media watchlist and analytics dashboard: films and series by genre, platform, screentime and watch date, with yearly trends.">
@@ -189,6 +189,8 @@
   }
   </script>
 
+  <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="glide-select.css">
   <link rel="stylesheet" href="jelly-radio.css" />
   <link rel="stylesheet" href="rubber-segment.css" />
@@ -204,7 +206,7 @@
   <link rel="stylesheet" href="inline-menu.css">
   <link rel="stylesheet" href="inline-table.css">
   <link rel="stylesheet" href="dynamic-button.css">
-  <link rel="stylesheet" href="styles.css?v=fresh-sage">
+  <link rel="stylesheet" href="styles.css?v=ledger">
   <link rel="stylesheet" href="doc-page.css">
   <!-- Deliberately not deferred: this has to run before the first paint or a
        dark-mode visitor sees a white flash. An external file rather than an
@@ -276,7 +278,7 @@
   <div class="readme-hero">
     <div class="readme-top">
       <div>
-        <h1><em>Content Tracker</em>Personal media watchlist &amp; analytics dashboard</h1>
+        <h1><em>Content Tracker</em>Every hour, kept honestly.</h1>
         <p class="readme-desc">Content Tracker is a personal media watchlist and analytics dashboard. Every film and series is logged once - with its genre, streaming platform, episode count, screentime and watch date - and the dashboard turns that history into the numbers behind the viewing.</p>
       </div>
     </div>
@@ -373,7 +375,7 @@
 <!-- One owner for the view path/hash mapping, shared with app.js and app-machines.js. -->
 <script src="view-routes.js?v=view-routes" defer></script>
 <script src="app-machines.js?v=view-routes" defer></script>
-<script src="app.js?v=view-routes" defer></script>
+<script src="app.js?v=ledger" defer></script>
 
 </body>
 </html>

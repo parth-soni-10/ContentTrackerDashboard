@@ -473,8 +473,8 @@ test("the staged page loads one stylesheet and content-addressed scripts", async
 
 test("the source tree is left alone by the bundler", async () => {
   const html = await read("index.html");
-  assert.ok(html.includes('href="styles.css?v=fresh-sage"'), "the repository keeps its readable links");
-  assert.ok(html.includes('src="app.js?v=view-routes"'));
+  assert.ok(html.includes('href="styles.css?v=ledger"'), "the repository keeps its readable links");
+  assert.ok(html.includes('src="app.js?v=ledger"'));
   assert.ok(!html.includes("bundle."), "no bundle reference is committed");
   assert.ok(!html.includes('src="vendor/chart.umd.js"'), "Chart.js is no longer in the shell");
   assert.match(await read("app.js"), /function ensureChartJS\(\)/, "app.js loads it on demand");
