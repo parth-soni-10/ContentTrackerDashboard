@@ -181,7 +181,7 @@ test("the Markdown addresses serve Markdown without negotiation", async () => {
 });
 
 test("every written page negotiates both ways", async () => {
-  for (const path of ["/about", "/contact", "/privacy"]) {
+  for (const path of ["/about", "/contact", "/privacy", "/help", "/press", "/terms"]) {
     const html = await fetchPath(path, "text/html");
     assert.equal(html.status, 200, `${path} HTML`);
     assert.match(header(html, "content-type"), /^text\/html/);
@@ -479,7 +479,7 @@ test("the homepage hands over from the static introduction, not from an empty ma
 });
 
 test("every written page has one H1 and at least 500 characters of content", async () => {
-  for (const name of ["about.html", "contact.html", "privacy.html", "404.html"]) {
+  for (const name of ["about.html", "contact.html", "privacy.html", "terms.html", "status.html", "404.html"]) {
     const html = await read(name);
     const headings = headingsOf(html);
     assert.equal(headings.filter(h => h.level === 1).length, 1, `${name}: one H1`);

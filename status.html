@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f5ef">
+  <title>Data status - Content Tracker</title>
+  <meta name="description" content="How current the Content Tracker watchlist is: row count, the years and watch dates covered, when the store was last updated, and the machine-readable status endpoint.">
+  <link rel="canonical" href="https://contenttrackerdashboard.pages.dev/status">
+  <link rel="alternate" type="text/markdown" href="/status.md" title="Data status as Markdown">
+  <link rel="describedby" href="/llms.txt" type="text/plain" title="How agents should use this site">
+  <link rel="alternate" type="application/rss+xml" title="Upcoming releases RSS" href="/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="Upcoming releases JSON Feed" href="/calendar-feed.json">
+  <link rel="alternate" type="text/calendar" title="Upcoming releases calendar" href="/calendar.ics">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://contenttrackerdashboard.pages.dev/status#page",
+        "url": "https://contenttrackerdashboard.pages.dev/status",
+        "name": "Data status - Content Tracker",
+        "description": "Row count, coverage and last-updated dates for the Content Tracker watchlist.",
+        "isPartOf": { "@id": "https://contenttrackerdashboard.pages.dev/#website" },
+        "about": { "@id": "https://contenttrackerdashboard.pages.dev/#organization" },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://contenttrackerdashboard.pages.dev/status#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://contenttrackerdashboard.pages.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Data status", "item": "https://contenttrackerdashboard.pages.dev/status" }
+        ]
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://contenttrackerdashboard.pages.dev/#organization",
+        "name": "Content Tracker",
+        "url": "https://contenttrackerdashboard.pages.dev/",
+        "email": "soni.soni.parth@gmail.com",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "technical support",
+          "email": "soni.soni.parth@gmail.com",
+          "url": "https://contenttrackerdashboard.pages.dev/contact"
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/doc-page.css">
+  <script src="/theme-init.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#doc">Skip to content</a>
+
+<nav>
+  <a class="nav-brand" href="/" aria-label="Content Tracker home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg> Content Tracker</a>
+  <div class="nav-tabs">
+    <a class="nav-tab" href="/">Dashboard</a>
+    <a class="nav-tab" href="/about">About</a>
+    <a class="nav-tab" href="/help">Help</a>
+    <a class="nav-tab" href="/press">Press</a>
+    <a class="nav-tab" href="/contact">Contact</a>
+    <a class="nav-tab" href="/privacy">Privacy</a>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="ph-left">
+    <h1>Data status</h1>
+    <p>How many rows the watchlist holds, what period they cover, and when the store was last written</p>
+  </div>
+</header>
+
+<main id="doc" class="doc-main">
+  <div class="doc-card">
+    <h2>The short version</h2>
+    <p class="doc-lead">The dashboard shows the figures; this page says what produced them. It is the place to check before quoting a total, because a total without its date is a claim about nothing in particular. Every number below is read from the store when the page is requested - nothing is cached into the HTML and nothing is estimated.</p>
+    <p>If the store cannot be read, this page says so and the JSON endpoint answers 503. It never prints zero for a failed read: zero is a fact about an empty watchlist, not an error message.</p>
+  </div>
+
+  <!--status-live:start--><!--status-live:end-->
+
+  <div class="doc-card">
+    <h2>How to read it</h2>
+    <ul>
+      <li><strong>Entries</strong> counts rows, and a row is one film or one season of a series. A show watched across four seasons is four entries, so the count is not a count of distinct titles.</li>
+      <li><strong>Screentime</strong> is the sum of stored minutes. A rewatch on another date is another row and contributes again.</li>
+      <li><strong>Years covered</strong> and <strong>watch dates</strong> come from the rows' own watch dates, not from when they were entered.</li>
+      <li><strong>Last updated</strong> is the newest write timestamp in the store. It moves when a title is added or edited, not when the page is viewed.</li>
+    </ul>
+  </div>
+
+  <div class="doc-card">
+    <h2>What this page cannot promise</h2>
+    <p>A missing title means it was not watched or not logged - not that the title does not exist, and not that a figure is wrong. The watchlist is one person's viewing history, not a catalogue and not a sample of an audience.</p>
+    <p>The release feeds are a separate read. They cover the next 60 days on the streaming services the watchlist follows, are rebuilt from the calendar sources, and report a source failure as an error rather than as a quiet month. Their <code>last updated</code> line above is the release cache's own timestamp.</p>
+    <p>Corrections go to the <a href="/contact">contact page</a>; the <a href="/terms">terms of use</a> say what may be reused and how to cite it.</p>
+  </div>
+
+  <div class="doc-card">
+    <h2>Subscribe or poll</h2>
+    <p>For a monitor, read <a href="/status.json">/status.json</a> and send <code>If-None-Match</code> with the last <code>ETag</code>: an unchanged store answers 304 with no body. The watchlist itself is at <a href="/data/watchlist.json">/data/watchlist.json</a>; the release window is at <a href="/data/calendar.json">/data/calendar.json</a>. All public reads need no key or account.</p>
+    <p class="doc-meta">Related: <a href="/about">About</a> · <a href="/help">Help</a> · <a href="/press">Press &amp; citation</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></p>
+  </div>
+</main>
+
+<footer class="doc-foot">
+  <a href="/">Dashboard</a><span class="doc-foot-sep">·</span>
+  <a href="/about">About</a><span class="doc-foot-sep">·</span>
+  <a href="/help">Help</a><span class="doc-foot-sep">·</span>
+  <a href="/press">Press</a><span class="doc-foot-sep">·</span>
+  <a href="/status">Status</a><span class="doc-foot-sep">·</span>
+  <a href="/contact">Contact</a><span class="doc-foot-sep">·</span>
+  <a href="/privacy">Privacy</a><span class="doc-foot-sep">·</span>
+  <a href="/terms">Terms</a><span class="doc-foot-sep">·</span>
+  <a href="/status.md">Markdown</a><span class="doc-foot-sep">·</span>
+  <a href="/llms.txt">llms.txt</a><span class="doc-foot-sep">·</span>
+  <a href="/sitemap.xml">Sitemap</a>
+</footer>
+</body>
+</html>

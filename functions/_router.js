@@ -72,6 +72,15 @@ import {
   renderArchiveBody,
 } from "./_calendar-archive.js";
 import { sitemapResponse } from "./_sitemap.js";
+import {
+  STATUS_JSON_PATH,
+  STATUS_MARKDOWN_PATH,
+  STATUS_PATH,
+  loadStatus,
+  renderStatusMarkdown,
+  renderStatusSections,
+  statusJson,
+} from "./_status.js";
 
 const ROUTES = {
   "/.netlify/functions/watchlist": watchlistModule,
@@ -90,6 +99,14 @@ const FEED_PATHS = new Set(["/feed.xml", "/calendar-feed.json"]);
 const CALENDAR_PATH = "/calendar.ics";
 const PLATFORM_CALENDAR_PATH = /^\/calendar\/([a-z0-9-]+)\.ics$/;
 
+// Stable, human-readable data addresses. A citation, a script or a monitor can
+// name one URL; the handler behind it is the same one /.netlify/functions/*
+// calls, so the two shapes cannot drift. No redirect: the body is the data.
+const DATA_ALIASES = new Map([
+  ["/data/watchlist.json", watchlistModule],
+  ["/data/calendar.json", calendarModule],
+]);
+
 // Legacy addresses the page or an old link may still use. A fragment is part of
 // a URL, never a request, so these point at the real path the router serves.
 const LEGACY_REDIRECTS = new Map([
@@ -106,6 +123,10 @@ const LEGACY_REDIRECTS = new Map([
   ["/suggestions/", "/suggestions"],
   ["/submit/", "/submit"],
   ["/admin/", "/admin"],
+  ["/status/", "/status"],
+  ["/status.html", "/status"],
+  ["/terms/", "/terms"],
+  ["/terms.html", "/terms"],
   ["/faq", "/help"],
   ["/faq/", "/help"],
   ["/media-kit", "/press"],
@@ -598,6 +619,66 @@ async function serveArchive(request, env, month) {
   }
 }
 
+/**
+ * `/status`, `/status.md` and `/status.json` - one read of the store, three
+ * representations. HTML is the written shell with a live block injected;
+ * Markdown and JSON are built from the same facts, so a count cannot differ
+ * between the page a reader sees and the file a monitor reads.
+ */
+async function serveStatus(request, env, pathname) {
+  const now = new Date();
+  let facts = null;
+  try {
+    facts = await loadStatus(now);
+  } catch (error) {
+    console.error("Status read failed:", (error && error.stack) || error);
+    facts = null;
+  }
+  const stamp = facts && facts.watchlistUpdated ? httpDate(facts.watchlistUpdated) : null;
+
+  if (pathname === STATUS_JSON_PATH) {
+    return documentResponse(request, JSON.stringify(statusJson(facts)), {
+      status: facts ? 200 : 503,
+      type: "application/json; charset=utf-8",
+      canonical: null,
+      seed: { "Cache-Control": facts ? "public, max-age=60, must-revalidate" : "no-store" },
+      lastModified: stamp,
+    });
+  }
+
+  if (pathname === STATUS_MARKDOWN_PATH) {
+    return documentResponse(request, renderStatusMarkdown(facts), {
+      type: MARKDOWN_TYPE,
+      canonical: STATUS_PATH,
+      seed: { "Cache-Control": "public, max-age=0, must-revalidate" },
+      extra: { Link: `</llms.txt>; rel="describedby"` },
+      lastModified: stamp,
+    });
+  }
+
+  const asset = await assetAt(request, env, "/status.html");
+  if (asset.status !== 200) {
+    return documentResponse(request, "The status page is unavailable right now.", {
+      status: 503,
+      type: "text/plain; charset=utf-8",
+      canonical: null,
+      seed: { "Cache-Control": "no-store" },
+      lastModified: null,
+    });
+  }
+  const shell = await asset.text();
+  const body = shell.replace(
+    /<!--status-live:start-->[\s\S]*?<!--status-live:end-->/,
+    `<!--status-live:start-->${renderStatusSections(facts)}<!--status-live:end-->`,
+  );
+  return documentResponse(request, body, {
+    canonical: STATUS_PATH,
+    seed: { "Cache-Control": "public, max-age=0, must-revalidate" },
+    extra: { Link: documentLinks(STATUS_PATH) },
+    lastModified: stamp,
+  });
+}
+
 async function serveDocument(request, env, url) {
   if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
 
@@ -733,6 +814,29 @@ export default {
 
     const head = request.method === "HEAD";
     if (request.method === "GET" || head) {
+      // The status page and its two machine twins read the store themselves.
+      if (pathname === STATUS_PATH || pathname === STATUS_MARKDOWN_PATH || pathname === STATUS_JSON_PATH) {
+        wireBindings(env);
+        return serveStatus(request, env, pathname);
+      }
+
+      // Stable data addresses: the same handler the /.netlify/functions/* path
+      // calls, so a citation can name /data/watchlist.json and get the body.
+      const alias = DATA_ALIASES.get(pathname);
+      if (alias) {
+        wireBindings(env);
+        try {
+          const result = await alias.handler(await toEvent(request, url));
+          return new Response(request.method === "HEAD" ? null : result.body, {
+            status: result.statusCode || 200,
+            headers: result.headers || {},
+          });
+        } catch (error) {
+          console.error(`${pathname} failed:`, (error && error.stack) || error);
+          return jsonError(500, String((error && error.message) || error));
+        }
+      }
+
       // Feeds and the calendar answer from the same handler the page uses, so
       // their bindings have to be in place before the handler runs.
       if (FEED_PATHS.has(pathname)) {

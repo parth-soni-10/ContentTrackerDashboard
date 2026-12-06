@@ -127,6 +127,17 @@ https://contenttrackerdashboard.pages.dev/. Accessed 2 December 2026.</code></pr
   </div>
 
   <div class="doc-card">
+    <h2 id="data">Data &amp; API</h2>
+    <p>The figures behind these pages are published as files a script can read. They need no key and no account, and they are what the dashboard itself reads.</p>
+    <ul>
+      <li><strong>Watchlist:</strong> <a href="/data/watchlist.json">/data/watchlist.json</a> - one JSON array, one object per entry. Fields are <code>_row</code>, <code>Name</code>, <code>Season</code>, <code>Type</code>, <code>Details/Genre</code>, <code>Platform</code>, <code>Episode Count</code>, <code>Screentime</code> (minutes), <code>Watch Date</code> (<code>D-Mon-YY</code>), <code>Month</code> and <code>Year</code>. Add <code>?goal=1</code> for the yearly goal, or <code>?sheet=Suggestions</code> for the public suggestion list.</li>
+      <li><strong>Release calendar:</strong> <a href="/data/calendar.json">/data/calendar.json</a> - the next 60 days by default, with <code>from</code>, <code>to</code>, <code>region</code> and <code>include</code> parameters. The same releases are at <a href="/feed.xml">/feed.xml</a> (RSS), <a href="/calendar-feed.json">/calendar-feed.json</a> (JSON Feed) and <a href="/calendar.ics">/calendar.ics</a> (iCalendar), with one <code>/calendar/&lt;service&gt;.ics</code> subscription per service.</li>
+      <li><strong>Status:</strong> <a href="/status">/status</a> states the row count, the years and watch dates covered and when the store was last written; <a href="/status.json">/status.json</a> is the same as JSON.</li>
+    </ul>
+    <p>Public reads carry a strong <code>ETag</code>: send <code>If-None-Match</code> with the tag you already have and an unchanged response is a bodyless 304. The watchlist is cached at the edge for five minutes; the calendar is rebuilt at most every 20 minutes while a page is open. The <a href="/llms.txt">llms.txt</a> guide has the full calling instructions.</p>
+  </div>
+
+  <div class="doc-card">
     <h2 id="reuse">Reuse terms</h2>
     <ul>
       <li><strong>Code</strong>: released under the MIT licence. The repository is <a href="https://github.com/parth-soni-10/ContentTrackerDashboard">github.com/parth-soni-10/ContentTrackerDashboard</a>.</li>
@@ -134,6 +145,7 @@ https://contenttrackerdashboard.pages.dev/. Accessed 2 December 2026.</code></pr
       <li><strong>Watchlist data</strong>: this is one person's viewing history, published for transparency. Do not present it as audience, industry or box-office data, and do not redistribute the full list as a dataset without asking first.</li>
       <li><strong>Third-party metadata</strong>: posters, ratings and release dates belong to TMDB, TVmaze, Watchmode and OMDb and carry their own terms; this site's licence does not extend to them.</li>
     </ul>
+    <p>The full conditions, including what not to do with the data, are on the <a href="/terms">terms of use</a> page.</p>
     <p class="doc-meta">Last updated: 2 December 2026.</p>
   </div>
 </main>
@@ -145,6 +157,8 @@ https://contenttrackerdashboard.pages.dev/. Accessed 2 December 2026.</code></pr
   <a href="/press">Press</a><span class="doc-foot-sep">·</span>
   <a href="/contact">Contact</a><span class="doc-foot-sep">·</span>
   <a href="/privacy">Privacy</a><span class="doc-foot-sep">·</span>
+  <a href="/status">Status</a><span class="doc-foot-sep">·</span>
+  <a href="/terms">Terms</a><span class="doc-foot-sep">·</span>
   <a href="/press.md">Markdown</a><span class="doc-foot-sep">·</span>
   <a href="/llms.txt">llms.txt</a><span class="doc-foot-sep">·</span>
   <a href="/sitemap.xml">Sitemap</a><span class="doc-foot-sep">·</span>

@@ -10,9 +10,11 @@ import { fileURLToPath } from "node:url";
 
 import router from "../functions/_router.js";
 import calendarModule from "../netlify/functions/calendar.js";
+import watchlistModule from "../netlify/functions/watchlist.js";
 import { buildICS, escapeICSText } from "../functions/calendar-ics.js";
 import { buildRSS, buildJSONFeed } from "../functions/calendar-feed.js";
 import { HOME_MARKDOWN, SITE_URL } from "../functions/_documents.js";
+import { renderStatusMarkdown, renderStatusSections, statusFacts, statusJson } from "../functions/_status.js";
 import { gateFailures, mergePathSessions, metricStatus, toRow, unmeasuredRows } from "../tools/cloudflare-analytics.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -25,6 +27,8 @@ const PAGES = {
   "/privacy.html": "privacy.html",
   "/help.html": "help.html",
   "/press.html": "press.html",
+  "/terms.html": "terms.html",
+  "/status.html": "status.html",
   "/404.html": "404.html",
 };
 
@@ -136,7 +140,7 @@ test("Markdown has its own ETag, distinct from the HTML", async () => {
 });
 
 test("the new pages exist in both representations", async () => {
-  for (const path of ["/help", "/press"]) {
+  for (const path of ["/help", "/press", "/terms", "/status"]) {
     const html = await get(path, { Accept: "text/html" });
     assert.equal(html.status, 200, `${path} HTML`);
     assert.match(await html.text(), /<h1[^>]*>/);
@@ -300,6 +304,8 @@ test("every trust page and the homepage carries a BreadcrumbList", async () => {
     "/privacy": "privacy.html",
     "/help": "help.html",
     "/press": "press.html",
+    "/terms": "terms.html",
+    "/status": "status.html",
   };
   for (const [path, file] of Object.entries(pages)) {
     const html = await read(file);
@@ -328,8 +334,8 @@ test("the Help page carries FAQPage whose questions match the visible headings",
   }
 });
 
-test("the Help and Press pages are real content under one H1", async () => {
-  for (const file of ["help.html", "press.html"]) {
+test("the Help, Press and Terms pages are real content under one H1", async () => {
+  for (const file of ["help.html", "press.html", "terms.html"]) {
     const html = await read(file);
     const all = headings(html);
     assert.equal(all.filter(heading => heading.level === 1).length, 1, `${file}: one H1`);
@@ -368,9 +374,9 @@ test("the Data page injects an ItemList for the rows it shows", async () => {
 test("the sitemap lists only the real pages and release feeds", async () => {
   const xml = await read("sitemap.xml");
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
-  assert.equal(urls.length, 16, "thirteen pages and three feeds, nothing else");
+  assert.equal(urls.length, 18, "fifteen pages and three feeds, nothing else");
   const pagePaths = new Set([
-    "/", "/about", "/help", "/press", "/contact", "/privacy",
+    "/", "/about", "/help", "/press", "/contact", "/privacy", "/terms", "/status",
     "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit",
   ]);
   for (const block of urls) {
@@ -384,7 +390,7 @@ test("the sitemap lists only the real pages and release feeds", async () => {
     }
   }
   for (const path of [
-    "/", "/about", "/help", "/press", "/contact", "/privacy",
+    "/", "/about", "/help", "/press", "/contact", "/privacy", "/terms", "/status",
     "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit",
     "/feed.xml", "/calendar-feed.json", "/calendar.ics",
   ]) {
@@ -397,19 +403,19 @@ test("the sitemap lists only the real pages and release feeds", async () => {
 });
 
 test("the homepage Markdown advertises every prose twin", () => {
-  for (const path of ["/index.md", "/about.md", "/contact.md", "/privacy.md", "/help.md", "/press.md"]) {
+  for (const path of ["/index.md", "/about.md", "/contact.md", "/privacy.md", "/terms.md", "/help.md", "/press.md", "/status.md"]) {
     assert.ok(HOME_MARKDOWN.includes(path), `the homepage Markdown names ${path}`);
   }
 });
 
 test("llms.txt names the new pages and every feed", async () => {
   const text = await read("llms.txt");
-  for (const path of ["/help", "/help.md", "/press", "/press.md", "/feed.xml", "/calendar-feed.json", "/calendar.ics", "/calendar/netflix.ics"]) {
+  for (const path of ["/help", "/help.md", "/press", "/press.md", "/terms", "/terms.md", "/status", "/status.md", "/status.json", "/data/watchlist.json", "/data/calendar.json", "/feed.xml", "/calendar-feed.json", "/calendar.ics", "/calendar/netflix.ics"]) {
     assert.ok(text.includes(SITE_URL + path), `llms.txt names ${path}`);
   }
   assert.match(text, /ETag/);
   assert.match(text, /FAQPage/);
-  assert.match(text, /the written pages, the seven dashboard views and the three canonical release feeds/);
+  assert.match(text, /the written pages, the seven dashboard views, the data status page and the three canonical release feeds/);
   assert.match(text, /\/calendar\/2026-12/, "llms.txt names the month-archive address shape");
   assert.match(text, /Per-service `\.ics` files are subscription variants/);
 });
@@ -440,6 +446,82 @@ test("the router sends the preconnect hint with an HTML document", async () => {
   assert.match(link, /<https:\/\/image\.tmdb\.org>; rel=preconnect/);
   assert.match(link, /<https:\/\/static\.tvmaze\.com>; rel=preconnect/);
   assert.match(link, /rel="alternate"; type="text\/markdown"/);
+});
+
+/* ── STATUS AND THE CLEAN DATA ADDRESSES ─────────────────────────────────── */
+
+const STATUS_ROWS = [
+  { Name: "Film A", Type: "Movie", Screentime: "100", "Watch Date": "1-Jan-24", Year: "2024" },
+  { Name: "Show B", Type: "Series/Show", Screentime: "200", "Watch Date": "5-Mar-26", Year: "2026" },
+  { Name: "Undated", Type: "Movie", Screentime: "50", "Watch Date": "", Year: "" },
+];
+
+test("status facts are summed from the rows, never estimated", () => {
+  const facts = statusFacts(
+    STATUS_ROWS,
+    { entries: "2026-12-03T10:00:00Z", suggestions: "", calendar: "2026-12-02T09:00:00Z" },
+    new Date("2026-12-06T12:00:00Z"),
+  );
+  assert.equal(facts.rows, 3);
+  assert.equal(facts.films, 2);
+  assert.equal(facts.series, 1);
+  assert.equal(facts.minutes, 350);
+  assert.equal(facts.hours, 5.8);
+  assert.deepEqual(facts.years, [2024, 2026]);
+  assert.equal(facts.firstDay, "2024-01-01");
+  assert.equal(facts.lastDay, "2026-03-05");
+  assert.equal(facts.watchlistUpdated, "2026-12-03T10:00:00Z");
+});
+
+test("status renders the same facts as HTML, Markdown and JSON", () => {
+  const facts = statusFacts(STATUS_ROWS, {}, new Date("2026-12-06T12:00:00Z"));
+  const html = renderStatusSections(facts);
+  assert.match(html, /Watchlist status/);
+  assert.match(html, /350 minutes/);
+  assert.match(html, /status\.json/);
+  const markdown = renderStatusMarkdown(facts);
+  assert.match(markdown, /^# Data status/);
+  assert.match(markdown, /\| Entries \| 3 \|/);
+  const json = statusJson(facts);
+  assert.equal(json.ok, true);
+  assert.equal(json.watchlist.rows, 3);
+  assert.equal(json.watchlist.minutes, 350);
+  assert.equal(json.endpoints.status, SITE_URL + "/status.json");
+});
+
+test("a failed status read says so instead of printing zero", () => {
+  const html = renderStatusSections(null);
+  assert.match(html, /Status unavailable/);
+  assert.doesNotMatch(html, /<th scope="row">Entries<\/th>/);
+  assert.equal(statusJson(null).ok, false);
+});
+
+test("the clean data addresses serve the same handler as the function route", async () => {
+  const original = watchlistModule.handler;
+  watchlistModule.handler = async () => ({
+    statusCode: 200,
+    headers: { "Content-Type": "application/json" },
+    body: '[{"Name":"Alias"}]',
+  });
+  try {
+    const response = await get("/data/watchlist.json");
+    assert.equal(response.status, 200);
+    assert.deepEqual(JSON.parse(await response.text()), [{ Name: "Alias" }]);
+  } finally {
+    watchlistModule.handler = original;
+  }
+});
+
+test("the status addresses answer HTML, Markdown and JSON without a database", async () => {
+  for (const [path, type] of [
+    ["/status", /^text\/html/],
+    ["/status.md", /^text\/markdown/],
+    ["/status.json", /^application\/json/],
+  ]) {
+    const response = await get(path);
+    assert.equal(response.status, path === "/status.json" ? 503 : 200, path);
+    assert.match(response.headers.get("content-type"), type, path);
+  }
 });
 
 /* ── THE FIELD GATE ──────────────────────────────────────────────────────── */

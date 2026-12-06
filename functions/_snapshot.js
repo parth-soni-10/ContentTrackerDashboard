@@ -397,6 +397,7 @@ export function stampFor(canonical, stamps, now = new Date()) {
     case "/calendar": return later(stamps.calendar, startOfDay(now));
     case "/suggestions":
     case "/submit": return later(stamps.suggestions, startOfYear(now));
+    case "/status": return stamps.entries || "";
     default: return "";
   }
 }

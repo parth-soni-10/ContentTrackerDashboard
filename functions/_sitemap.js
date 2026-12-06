@@ -25,9 +25,9 @@ import { stampFor } from "./_snapshot.js";
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const cache = new Map();
 
-/** The seven view URLs whose date comes from the data, not from git. */
+/** The view URLs whose date comes from the data, not from git. */
 const DATA_VIEWS = new Set([
-  "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit",
+  "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit", "/status",
 ]);
 
 export function clearSitemapCache() {

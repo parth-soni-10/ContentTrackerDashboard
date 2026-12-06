@@ -58,6 +58,8 @@ export const PAGE_SOURCES = {
   "/privacy": ["privacy.html"],
   "/help": ["help.html"],
   "/press": ["press.html"],
+  "/terms": ["terms.html"],
+  "/status": ["status.html", "_status.js"],
   "/current": ["index.html", "app.js", "view-routes.js"],
   "/alltime": ["index.html", "app.js", "view-routes.js"],
   "/data": ["index.html", "app.js", "view-routes.js"],

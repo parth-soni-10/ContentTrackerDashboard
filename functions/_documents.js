@@ -59,6 +59,9 @@ export const HTML_ASSETS = {
   "/privacy": "/privacy.html",
   "/privacy/": "/privacy.html",
   "/privacy.html": "/privacy.html",
+  "/terms": "/terms.html",
+  "/terms/": "/terms.html",
+  "/terms.html": "/terms.html",
   "/help": "/help.html",
   "/help/": "/help.html",
   "/help.html": "/help.html",
@@ -145,6 +148,9 @@ const CANONICAL = {
   "/privacy": "/privacy",
   "/privacy/": "/privacy",
   "/privacy.html": "/privacy",
+  "/terms": "/terms",
+  "/terms/": "/terms",
+  "/terms.html": "/terms",
   "/help": "/help",
   "/help/": "/help",
   "/help.html": "/help",
@@ -167,6 +173,7 @@ export const MARKDOWN_ALIASES = {
   "/about.md": "/about",
   "/contact.md": "/contact",
   "/privacy.md": "/privacy",
+  "/terms.md": "/terms",
   "/help.md": "/help",
   "/press.md": "/press",
   "/current.md": "/current",
@@ -202,9 +209,10 @@ Screentime is stored in minutes per entry. A series entry is one season, so a sh
 
 ## Machine-readable access
 
-- **Markdown**: request any page with \`Accept: text/markdown\` and the response is this document (or the matching About, Contact, Privacy, Help or Press document) with \`Content-Type: text/markdown; charset=utf-8\` and \`Vary: Accept\`. Plain URLs also exist: /index.md, /about.md, /contact.md, /privacy.md, /help.md and /press.md.
-- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns the whole watchlist as a JSON array. Each row is \`{ "_row", "Name", "Season", "Type", "Details/Genre", "Platform", "Episode Count", "Screentime", "Watch Date", "Month", "Year" }\`; \`_row\` is the entry id, \`Screentime\` is minutes, and dates read as \`D-Mon-YY\` (for example \`1-Jan-24\`). The read needs no key or session. Suggestions are a separate read: \`?sheet=Suggestions\`.
-- **Release calendar JSON**: \`GET ${SITE_URL}/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies\` answers with \`{ movies, episodes, coverage, warnings }\`. Sources are best-effort and need the site's own upstream keys; a missing source is reported in \`warnings\` rather than hidden.
+- **Markdown**: request any page with \`Accept: text/markdown\` and the response is this document (or the matching About, Contact, Privacy, Terms, Help or Press document) with \`Content-Type: text/markdown; charset=utf-8\` and \`Vary: Accept\`. Plain URLs also exist: /index.md, /about.md, /contact.md, /privacy.md, /terms.md, /help.md, /press.md and the live /status.md.
+- **Watchlist JSON**: \`GET ${SITE_URL}/data/watchlist.json\` (alias of \`${SITE_URL}/.netlify/functions/watchlist\`) returns the whole watchlist as a JSON array. Each row is \`{ "_row", "Name", "Season", "Type", "Details/Genre", "Platform", "Episode Count", "Screentime", "Watch Date", "Month", "Year" }\`; \`_row\` is the entry id, \`Screentime\` is minutes, and dates read as \`D-Mon-YY\` (for example \`1-Jan-24\`). The read needs no key or session. Suggestions are a separate read: \`?sheet=Suggestions\`.
+- **Release calendar JSON**: \`GET ${SITE_URL}/data/calendar.json\` (alias of \`${SITE_URL}/.netlify/functions/calendar\`) answers with \`{ movies, episodes, coverage, warnings }\`. Pass the same \`from\`, \`to\`, \`region\` and \`include\` parameters. Sources are best-effort and need the site's own upstream keys; a missing source is reported in \`warnings\` rather than hidden.
+- **Status JSON**: \`GET ${SITE_URL}/status.json\` gives the row count, coverage and last-updated dates, for a monitor. The readable page is \`${SITE_URL}/status\`, and every response carries a strong \`ETag\` for a 304.
 - **Discovery**: [llms.txt](${SITE_URL}/llms.txt) explains when to use the site and how to call it, [sitemap.xml](${SITE_URL}/sitemap.xml) lists every page, and the homepage HTML carries JSON-LD describing the site, its author and the application.
 
 ## Who runs it
@@ -420,6 +428,16 @@ For a figure, name the page it came from as well - Current Year, All Time, Data 
 - Square mark: ${SITE_URL}/icon-180.png (180 x 180)
 - Live dashboard for a screenshot: ${SITE_URL}/
 
+## Data and API
+
+The figures behind these pages are published as files a script can read. They need no key and no account.
+
+- **Watchlist**: ${SITE_URL}/data/watchlist.json - one JSON array, one object per entry. Fields: \`_row\`, \`Name\`, \`Season\`, \`Type\`, \`Details/Genre\`, \`Platform\`, \`Episode Count\`, \`Screentime\` (minutes), \`Watch Date\` (D-Mon-YY), \`Month\` and \`Year\`. \`?goal=1\` includes the yearly goal; \`?sheet=Suggestions\` reads the public suggestion list instead.
+- **Release calendar**: ${SITE_URL}/data/calendar.json - the next 60 days by default, with \`from\`, \`to\`, \`region\` and \`include\` parameters. The same releases are at ${SITE_URL}/feed.xml (RSS), ${SITE_URL}/calendar-feed.json (JSON Feed) and ${SITE_URL}/calendar.ics (iCalendar), with one \`/calendar/<service>.ics\` subscription per service.
+- **Status**: ${SITE_URL}/status states the row count, coverage and last-updated dates; ${SITE_URL}/status.json is the same as JSON.
+
+Public reads carry a strong \`ETag\`; send \`If-None-Match\` and an unchanged response is a bodyless 304. The watchlist is cached at the edge for five minutes; the calendar is rebuilt at most every 20 minutes while a page is open.
+
 ## Reuse terms
 
 - **Code**: MIT licence, at ${AUTHOR.repository}.
@@ -432,6 +450,45 @@ Last updated: 2 December 2026.
 ## Contact
 
 ${AUTHOR.email} - the [contact page](${SITE_URL}/contact) says what to include.
+`;
+
+export const TERMS_MARKDOWN = `# Terms of use - Content Tracker
+
+Content Tracker is a personal, non-commercial project. Its code is open under the MIT licence, its text and charts may be quoted with attribution and a link, and its watchlist data may be cited - but not republished as a dataset or presented as audience, industry or box-office data. By using the site you accept these terms; if you do not, please do not use it.
+
+## What you may reuse
+
+- **Code:** the repository is released under the [MIT licence](${AUTHOR.repository}/blob/main/LICENSE). Take it, change it and ship it under the same notice.
+- **Text and charts:** quote or reproduce them with attribution to Content Tracker and a link to the page they came from. The [press and citation page](${SITE_URL}/press) has a ready-made citation and a downloadable chart.
+- **Figures:** cite them with the date you read them. Totals change as titles are logged, and a total without its date is not a figure anyone can check.
+- **The watchlist data:** read it for research, verification or a quotation. Cite the source and the date. Do not republish the full list as a standalone dataset without asking first, and do not present it as a survey or a sample of an audience.
+
+## What not to do
+
+- Do not describe the watchlist as audience data, market research, box-office figures or a representative sample. It is one person's viewing history.
+- Do not imply that Content Tracker endorses a product, a service or an argument. It does not.
+- Do not attempt to write to the admin surface, bypass the sign-in, or use the public suggestion form to store content you do not own.
+- Do not strip attribution from a quoted chart or an excerpt and present it as your own.
+
+## Third-party metadata
+
+Posters, ratings, release dates and episode data belong to TMDB, TVmaze, Watchmode and OMDb and carry their own terms. This site's licence does not extend to them, and a reuse of a poster or a rating must follow the source's rules. IMDb is a link target: following a title link takes you to IMDb under IMDb's own terms.
+
+## An unofficial project, with no warranty
+
+The site is provided as it is. Its author is not a data vendor and does not warrant that a figure is complete, current or suitable for a particular purpose. A missing title means it was not watched or not logged, not that it does not exist. Sources can fail; the calendar reports a failure rather than inventing a quiet month, and the [data status page](${SITE_URL}/status) says when a read could not be completed.
+
+Nothing here is legal, financial or professional advice. If a decision matters, check the primary source.
+
+## Corrections and removal
+
+To correct a watchlist entry, ask for a suggestion you submitted to be removed, or query a figure, email ${AUTHOR.email} with the page, the title and the date so the row can be found. The [contact page](${SITE_URL}/contact) lists what to include; the [privacy page](${SITE_URL}/privacy) explains what the site stores.
+
+## Changes
+
+If these terms change, this page changes with them. The site has no mailing list, so the page itself is the notice.
+
+Last updated: 6 December 2026. Related: [About](${SITE_URL}/about) · [Press & citation](${SITE_URL}/press) · [Privacy](${SITE_URL}/privacy) · [llms.txt](${SITE_URL}/llms.txt) · [Sitemap](${SITE_URL}/sitemap.xml)
 `;
 
 export const CURRENT_MARKDOWN = `# Current Year - Content Tracker
@@ -631,6 +688,7 @@ export const MARKDOWN_PAGES = {
   "/about": ABOUT_MARKDOWN,
   "/contact": CONTACT_MARKDOWN,
   "/privacy": PRIVACY_MARKDOWN,
+  "/terms": TERMS_MARKDOWN,
   "/help": HELP_MARKDOWN,
   "/press": PRESS_MARKDOWN,
   "/current": CURRENT_MARKDOWN,

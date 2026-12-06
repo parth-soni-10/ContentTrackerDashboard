@@ -1,0 +1,56 @@
+name: IndexNow
+
+# Tell IndexNow (Bing, Yandex and the other participants) about the sitemap's
+# URLs. Google ignores IndexNow, so this complements the sitemap and Search
+# Console rather than replacing them.
+#
+# A deploy is served by Cloudflare Pages' Git integration, so there is no deploy
+# job to chain after. A daily run is enough for a site whose written pages
+# change rarely; dispatch it by hand after a large content change. The key file
+# is committed at the repository root and must be served at the same path - the
+# tool refuses to submit when it is not, which is what makes a key rotation fail
+# loudly instead of silently.
+#
+# It needs no secrets. The endpoint's answer is printed in the job log; a
+# rejected submission fails the run rather than being retried in a loop.
+
+on:
+  schedule:
+    # 05:23 UTC daily: after the overnight data work, before the European day.
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    name: Submit the sitemap's URLs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20.x'
+
+      - name: Submit new or changed URLs
+        id: submit
+        run: node tools/indexnow.mjs --send
+
+      - name: Write the run summary
+        if: always()
+        run: |
+          {
+            echo "### IndexNow"
+            echo ""
+            echo "The submitted URL count and the endpoint's answer are in the step log above."
+            echo "A key file that is missing or served with the wrong body fails the run instead of submitting."
+          } >> "$GITHUB_STEP_SUMMARY"

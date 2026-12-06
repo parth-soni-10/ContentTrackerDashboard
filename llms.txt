@@ -19,12 +19,13 @@ Do not use Content Tracker as a general film database: it only covers titles its
 
 How an agent should call it:
 
-1. For prose pages, prefer Markdown. Send `Accept: text/markdown` to the page URL and read the `text/markdown` body; the response carries `Vary: Accept`. Plain equivalents exist at /index.md, /about.md, /contact.md, /privacy.md, /help.md and /press.md.
-2. For data, read `GET https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist`. It needs no key or session and returns the complete watchlist as a JSON array.
-3. For releases, read `GET https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies`. Sources are best-effort and the response reports gaps in `warnings`.
-4. Treat the site as read-only: never call the admin endpoints, and never attempt writes. The only public write is the suggestion form, and it is rate-limited.
-5. Cache JSON reads for a few minutes: the watchlist endpoint is served with a five-minute cache, so a read can be that old.
-6. For a summary, read the view's HTML directly - `/current`, `/alltime`, `/data`, `/timeline`, `/calendar`, `/suggestions`, `/submit` and `/calendar/YYYY-MM` each carry real figures and tables before any script runs. Revalidate with the `ETag` rather than polling.
+1. For prose pages, prefer Markdown. Send `Accept: text/markdown` to the page URL and read the `text/markdown` body; the response carries `Vary: Accept`. Plain equivalents exist at /index.md, /about.md, /contact.md, /privacy.md, /terms.md, /help.md, /press.md and the live /status.md.
+2. For data, read `GET https://contenttrackerdashboard.pages.dev/data/watchlist.json`. It needs no key or session and returns the complete watchlist as a JSON array. (`/.netlify/functions/watchlist` serves the same body.)
+3. For releases, read `GET https://contenttrackerdashboard.pages.dev/data/calendar.json?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies`. Sources are best-effort and the response reports gaps in `warnings`.
+4. For "is the data current?", read `GET https://contenttrackerdashboard.pages.dev/status.json` - row count, coverage and the last-updated timestamps.
+5. Treat the site as read-only: never call the admin endpoints, and never attempt writes. The only public write is the suggestion form, and it is rate-limited.
+6. Cache JSON reads for a few minutes: the watchlist endpoint is served with a five-minute cache, so a read can be that old. Revalidate with the `ETag` rather than polling.
+7. For a summary, read the view's HTML directly - `/current`, `/alltime`, `/data`, `/timeline`, `/calendar`, `/suggestions`, `/submit` and `/calendar/YYYY-MM` each carry real figures and tables before any script runs.
 
 ## Pages
 
@@ -37,6 +38,8 @@ How an agent should call it:
 - [Press & citation](https://contenttrackerdashboard.pages.dev/press): key figures with their date, a reusable share-of-hours chart, a citation snippet, media assets and the reuse terms.
 - [Press & citation as Markdown](https://contenttrackerdashboard.pages.dev/press.md): the same figures, citation and reuse terms as plain text.
 - [Privacy](https://contenttrackerdashboard.pages.dev/privacy): the local storage keys the page uses, the data stored in D1, the admin cookie, rate limiting, Cloudflare Web Analytics and the third parties that supply metadata.
+- [Terms of use](https://contenttrackerdashboard.pages.dev/terms): what may be reused from the figures, charts and code, the MIT licence, the watchlist data conditions, third-party metadata, and the limits of an unofficial project.
+- [Data status](https://contenttrackerdashboard.pages.dev/status): how many rows the watchlist holds, the years and watch dates covered, when the store was last written, and a machine-readable status endpoint.
 - [Current Year](https://contenttrackerdashboard.pages.dev/current): this year's titles and hours, split by show and film, with platform, genre and monthly viewing charts.
 - [All Time](https://contenttrackerdashboard.pages.dev/alltime): complete history across every year, filterable by year, platform, genre and type.
 - [Data](https://contenttrackerdashboard.pages.dev/data): the full watchlist as a searchable, sortable table with CSV export.
@@ -49,14 +52,15 @@ How an agent should call it:
 
 ## Machine-readable
 
-- [Watchlist JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist): a JSON array of every entry. Fields are `_row` (entry id), `Name`, `Season`, `Type`, `Details/Genre`, `Platform`, `Episode Count`, `Screentime`, `Watch Date`, `Month` and `Year`.
-- [Suggestions JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist?sheet=Suggestions): titles visitors have suggested, stored separately from the watchlist.
+- [Watchlist JSON](https://contenttrackerdashboard.pages.dev/data/watchlist.json): a JSON array of every entry. Fields are `_row` (entry id), `Name`, `Season`, `Type`, `Details/Genre`, `Platform`, `Episode Count`, `Screentime`, `Watch Date`, `Month` and `Year`. The same body is at `/.netlify/functions/watchlist`; the `/data/` address is the one to cite.
+- [Suggestions JSON](https://contenttrackerdashboard.pages.dev/data/watchlist.json?sheet=Suggestions): titles visitors have suggested, stored separately from the watchlist.
+- [Data status JSON](https://contenttrackerdashboard.pages.dev/status.json): row count, coverage, last-updated dates and the public endpoints, for a monitor. The readable page is `/status`.
 - [Release RSS](https://contenttrackerdashboard.pages.dev/feed.xml): the next 60 days of film and episode releases as RSS 2.0.
 - [Release JSON Feed](https://contenttrackerdashboard.pages.dev/calendar-feed.json): the same releases as JSON Feed 1.1, with platform, release date and rating per item.
 - [Release calendar (.ics)](https://contenttrackerdashboard.pages.dev/calendar.ics): the same releases as iCalendar, subscribable in Google Calendar, Apple Calendar or Outlook. Each service has its own feed, for example https://contenttrackerdashboard.pages.dev/calendar/netflix.ics; the slugs are netflix, prime-video, disney-plus, hbo-max, hulu, apple-tv-plus, paramount-plus, peacock, jiohotstar, sonyliv, zee5, cbs and other.
-- [Release calendar JSON](https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&region=US&include=movies): films and TV episodes releasing on the tracked platforms in a window. `from` defaults to today, `to` to 61 days later, and `region` to `US`. Add `include=episodes` for TV episodes, `include=search&title=...` for by-name lookup.
-- [Watchlist with goal](https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist?goal=1): includes the yearly watch goal.
-- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): the written pages, the seven dashboard views and the three canonical release feeds (`/feed.xml`, `/calendar-feed.json`, `/calendar.ics`), plus one page per month archive. The written pages carry a `<lastmod>` from their source commit; the data views carry the date their data changed, and a view that cannot date itself omits the element rather than guessing. Archives and feeds omit it because their contents change without a page commit. Per-service `.ics` files are subscription variants of the same calendar and are deliberately not separate sitemap entries.
+- [Release calendar JSON](https://contenttrackerdashboard.pages.dev/data/calendar.json): films and TV episodes releasing on the tracked platforms in a window. `from` defaults to today, `to` to 61 days later, and `region` to `US`. Add `include=episodes` for TV episodes, `include=search&title=...` for by-name lookup. The same body is at `/.netlify/functions/calendar`; the `/data/` address is the one to cite.
+- [Watchlist with goal](https://contenttrackerdashboard.pages.dev/data/watchlist.json?goal=1): includes the yearly watch goal.
+- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): the written pages, the seven dashboard views, the data status page and the three canonical release feeds (`/feed.xml`, `/calendar-feed.json`, `/calendar.ics`), plus one page per month archive. The written pages carry a `<lastmod>` from their source commit; the data views and the status page carry the date their data changed, and a page that cannot date itself omits the element rather than guessing. Archives and feeds omit it because their contents change without a page commit. Per-service `.ics` files are subscription variants of the same calendar and are deliberately not separate sitemap entries.
 - [Robots](https://contenttrackerdashboard.pages.dev/robots.txt): everything published is crawlable.
 - [Agent guide](https://contenttrackerdashboard.pages.dev/llms.txt): this file.
 
