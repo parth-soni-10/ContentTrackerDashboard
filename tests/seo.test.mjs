@@ -13,7 +13,7 @@ import calendarModule from "../netlify/functions/calendar.js";
 import watchlistModule from "../netlify/functions/watchlist.js";
 import { buildICS, escapeICSText } from "../functions/calendar-ics.js";
 import { buildRSS, buildJSONFeed } from "../functions/calendar-feed.js";
-import { HOME_MARKDOWN, SITE_URL } from "../functions/_documents.js";
+import { HOME_MARKDOWN, SITE_URL, VIEW_META } from "../functions/_documents.js";
 import { renderStatusMarkdown, renderStatusSections, statusFacts, statusJson } from "../functions/_status.js";
 import { gateFailures, mergePathSessions, metricStatus, toRow, unmeasuredRows } from "../tools/cloudflare-analytics.mjs";
 
@@ -418,6 +418,20 @@ test("llms.txt names the new pages and every feed", async () => {
   assert.match(text, /the written pages, the seven dashboard views, the data status page and the three canonical release feeds/);
   assert.match(text, /\/calendar\/2026-12/, "llms.txt names the month-archive address shape");
   assert.match(text, /Per-service `\.ics` files are subscription variants/);
+});
+
+test("the shell's footer links every written page", async () => {
+  const html = await read("index.html");
+  for (const path of ["/about", "/help", "/press", "/status", "/terms", "/privacy", "/contact"]) {
+    assert.ok(html.includes(`href="${path}"`), `the footer links ${path}`);
+  }
+});
+
+test("every SPA view has a description long enough to be useful", () => {
+  for (const [path, meta] of Object.entries(VIEW_META)) {
+    if (path === "/admin") continue;
+    assert.ok(meta.description.length >= 100, `${path} description is ${meta.description.length} characters`);
+  }
 });
 
 test("the homepage and the header policy both preconnect to the image hosts", async () => {
