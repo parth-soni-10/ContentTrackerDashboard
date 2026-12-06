@@ -14,6 +14,12 @@
    the class is present the static introduction inside #app is the page. */
 .no-js #loading { display: none; }
 
+/* A month archive borrows the app shell but is a document: it loads only
+   theme-init.js, so the loader would never be hidden and the theme toggle has
+   no handler. Both are hidden here rather than removed from the markup. */
+html.archive #loading { display: none; }
+html.archive .theme-toggle { display: none; }
+
 /* ── THE STATIC README ─────────────────────────────────────────────────────
    The same boxes the application paints, so the hand-over from the static
    introduction to the live dashboard does not change the layout. */

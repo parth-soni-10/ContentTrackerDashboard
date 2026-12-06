@@ -313,6 +313,10 @@ test("a month archive is a real page with its own head and structured data", asy
     assert.ok(html.includes(`<a class="nav-tab active" href="/calendar" data-page="calendar"`));
     assert.doesNotMatch(html, /<meta name="robots" content="noindex">/, "three releases is enough to index");
     assert.doesNotMatch(html, /rel="alternate" type="text\/markdown"/, "no Markdown twin is advertised");
+    assert.match(html, /<html lang="en" class="no-js archive">/, "the shell is marked as a document");
+    assert.match(html, /<script src="\/theme-init\.js"><\/script>/, "the theme init is the only script kept");
+    assert.doesNotMatch(html, /<script src="[^"]*app\.js/, "the SPA does not boot over the archive");
+    assert.doesNotMatch(html, /(?:src|href)="(?!\/|#|https?:|mailto:|tel:)[^"]+"/, "every asset URL is root-absolute");
 
     const graph = graphOf(html);
     const list = graph.find(node => node["@type"] === "ItemList");
@@ -322,6 +326,28 @@ test("a month archive is a real page with its own head and structured data", asy
     const page = graph.find(node => node["@type"] === "CollectionPage");
     assert.equal(page.url, SITE_URL + "/calendar/2026-11");
     assert.equal(page.breadcrumb["@id"], SITE_URL + "/calendar/2026-11#breadcrumb");
+  } finally {
+    calendarModule.handler = original;
+  }
+});
+
+test("a bundled shell keeps the hashed theme init and drops the hashed app", async () => {
+  const shell = (await read("index.html"))
+    .replace('src="theme-init.js"', 'src="theme-init.121128c718.js"')
+    .replace('src="app.js?v=view-routes"', 'src="app.abcdef1234.js"');
+  const env = await harness(fakeDatabase(), {
+    "/index.html": { body: shell, type: "text/html; charset=utf-8" },
+  });
+  const original = calendarModule.handler;
+  calendarModule.handler = async () => ({
+    statusCode: 200,
+    body: JSON.stringify({ movies: NOVEMBER_FILMS, episodes: [] }),
+  });
+  try {
+    const html = await (await get(env, "/calendar/2026-11", { Accept: "text/html" })).text();
+    assert.match(html, /<script src="\/theme-init\.121128c718\.js"><\/script>/, "the hashed theme init is kept");
+    assert.doesNotMatch(html, /app\.abcdef1234\.js/, "the hashed app bundle is removed");
+    assert.match(html, /href="\/styles\.css/, "a relative asset is rooted");
   } finally {
     calendarModule.handler = original;
   }

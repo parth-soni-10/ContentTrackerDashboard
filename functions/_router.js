@@ -456,11 +456,12 @@ function releasesNode(items, canonical) {
 /**
  * Rewrite a page's head and main element for one address.
  *
- * The seven SPA views share one HTML shell, and an archive borrows it too. A
- * direct request must not keep the home page's title, description or canonical
- * URL: that is what makes /current and /data index as the same page. Only the
- * head tags, the static main element and the structured data change; the
- * application's scripts are untouched.
+ * The seven SPA views share one HTML shell, and an archive borrows it too -
+ * after archiveShell() has turned it into a document. A direct request must not
+ * keep the home page's title, description or canonical URL: that is what makes
+ * /current and /data index as the same page. Only the head tags, the static
+ * main element and the structured data change here; the caller decides whether
+ * the application's scripts belong.
  */
 function renderPage(body, {
   canonical,
@@ -572,6 +573,25 @@ function applyViewHead(body, canonical, snapshot) {
   });
 }
 
+/**
+ * Turn the app shell into a document shell for a month archive.
+ *
+ * `/calendar/YYYY-MM` borrows index.html's head, nav and footer, but it is not
+ * a view: app.js would boot, fail to match the path and repaint the homepage
+ * over the archive. The shell's asset URLs are also relative, and this page is
+ * one directory deep, so every one of them would 404 under `/calendar/`. Keep
+ * the theme init - the one script a document needs - make the rest absolute,
+ * and let doc-page.css hide the loader and the theme toggle, which has no
+ * script left to drive it.
+ */
+function archiveShell(shell) {
+  return shell
+    .replace('<html lang="en" class="no-js">', '<html lang="en" class="no-js archive">')
+    .replace(/<script src="([^"]*)"[^>]*><\/script>\s*/g, (tag, src) =>
+      /(?:^|\/)theme-init(?:\.[^/"]*)?\.js(?:\?[^"]*)?$/.test(src) ? tag : "")
+    .replace(/(src|href)="(?![/#]|[a-z][a-z0-9+.-]*:)([^"]+)"/gi, '$1="/$2"');
+}
+
 /** A month archive: its own head, its own body, no Markdown twin. */
 function applyArchiveHead(shell, month, html, items, canonical) {
   const title = `${month.label} releases - Content Tracker`;
@@ -607,7 +627,7 @@ function applyArchiveHead(shell, month, html, items, canonical) {
 /** `/calendar/YYYY-MM` - one month of releases, from the calendar handler. */
 async function serveArchive(request, env, month) {
   const shellResponse = await assetAt(request, env, "/index.html");
-  const shell = await shellResponse.text();
+  const shell = archiveShell(await shellResponse.text());
   const canonical = `/calendar/${month.key}`;
   const now = new Date();
   // The shell is an asset, so it carries the site's CSP and the other `_headers`
