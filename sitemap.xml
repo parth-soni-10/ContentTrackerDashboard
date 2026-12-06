@@ -14,7 +14,7 @@
      are deliberately absent: machine endpoints create coverage noise without
      adding a page to index. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://contenttrackerdashboard.pages.dev/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/about</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/help</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/press</loc><lastmod>2026-12-06</lastmod></url>
@@ -24,13 +24,13 @@
     <lastmod>2026-12-06</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/contact</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/privacy</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/current</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/alltime</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/data</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/timeline</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/calendar</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/suggestions</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://contenttrackerdashboard.pages.dev/submit</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/current</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/alltime</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/data</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/timeline</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/suggestions</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/submit</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/feed.xml</loc></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/calendar-feed.json</loc></url>
   <url><loc>https://contenttrackerdashboard.pages.dev/calendar.ics</loc></url>
