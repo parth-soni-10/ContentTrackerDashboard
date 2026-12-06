@@ -234,6 +234,6 @@ export function statusJson(facts) {
       jsonFeed: "https://contenttrackerdashboard.pages.dev/calendar-feed.json",
       ics: "https://contenttrackerdashboard.pages.dev/calendar.ics",
     },
-    interpretation: "One row is one film or one season of a series. Screentime is minutes. A missing title means it was not watched or not logged, not that it does not exist.",
+    interpretation: "One row is one film or one season of a series. Screentime is minutes. A future-dated row is a planned watch. A missing title means it was not watched or not logged, not that it does not exist.",
   };
 }
