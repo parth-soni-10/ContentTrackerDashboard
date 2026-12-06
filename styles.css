@@ -1120,9 +1120,16 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   .cal-month-tabs { flex-wrap: nowrap; width: 100%; }
   .cal-month-tab { padding: 7px 12px; font-size: 12.5px; }
   .cal-month-sum { font-size: 12px; }
+  /* The shell paints the month bar before the counts land, so reserve the
+     summary's two phone lines; otherwise the whole calendar jumps down when
+     they arrive (0.39 CLS on a 412px viewport). */
+  #cal-summary:empty { min-height: 40px; }
   .cal-year { grid-template-columns: 1fr; }
   .cal-item .cal-thumb { width: 30px; height: 44px; }
-  .cal-item-title { font-size: 13px; -webkit-line-clamp: 3; }
+  /* WCAG 2.5.8: a title link one line tall is a 16px tap target. The 44px
+     poster beside it already sets the row height, so the extra 8px costs no
+     layout - it only gives the link the 24px box the audit asks for. */
+  .cal-item-title { font-size: 13px; -webkit-line-clamp: 3; min-height: 24px; min-width: 24px; }
   .cal-drawer-panel { width: 100%; border-left: 0; }
   .cal-drawer-top { padding: 14px 16px 12px; }
   .cal-drawer-note { padding: 9px 16px; }

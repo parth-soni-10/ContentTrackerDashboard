@@ -4531,18 +4531,22 @@ function calScopeBarHTML() {
 }
 // Month tabs are bare month names: they are all inside the year named by the
 // scope tab above them, and twelve "October 2026"s do not fit a strip.
-function calMonthBarHTML(days) {
+function calMonthBarHTML(days, shell) {
   const months = calYearMonths();
   const tabs = months.map((month, index) => {
     const active = index === calState.month;
+    // The accessible name has to contain the visible word: "Dec" is not a word
+    // in "December 2026", so a screen reader would hear a name the eye cannot
+    // see (and Lighthouse flags the mismatch). "Dec 2026" is the same month in
+    // the same words the tab actually shows.
     return '<button class="cal-month-tab' + (active ? ' active' : '') + '" type="button" role="tab" aria-selected="' + String(active) + '"' +
-      ' aria-label="' + escapeHTML(month.label) + '" data-act="calendarAction" data-cal="month" data-index="' + index + '">' +
+      ' aria-label="' + escapeHTML(month.short + ' ' + month.year) + '" data-act="calendarAction" data-cal="month" data-index="' + index + '">' +
       escapeHTML(month.short) + '</button>';
   }).join('');
   const month = months[Math.min(calState.month, months.length - 1)] || months[0];
   const monthDays = Object.keys(days).filter(date => date >= month.first && date <= month.last);
   const counts = calDayCounts(monthDays.flatMap(date => days[date]));
-  const summary = calState.status === 'ready'
+  const summary = !shell && calState.status === 'ready'
     ? calSummaryHTML([calFilterFlagHTML()].concat(calCountParts(counts, true), ['in ' + escapeHTML(month.label)], [calCoverageHTML()])) + calUpdatedHTML()
     : '';
   return '<div class="cal-month-bar"><div class="cal-month-tabs" role="tablist" aria-label="Month"' +
@@ -4550,10 +4554,10 @@ function calMonthBarHTML(days) {
     ' data-jelly-swell="0.12" data-jelly-barge="3" data-jelly-shrink="0.04" data-jelly-stagger="14">' + tabs + '</div>' +
     '<div class="cal-month-sum" id="cal-summary">' + summary + '</div></div>';
 }
-function calYearSummaryHTML(days) {
+function calYearSummaryHTML(days, shell) {
   const win = calNextYearWindow();
   const counts = calDayCounts(Object.keys(days).filter(date => date >= win.from && date <= win.to).flatMap(date => days[date]));
-  const summary = calState.status === 'ready'
+  const summary = !shell && calState.status === 'ready'
     ? calSummaryHTML([calFilterFlagHTML()].concat(calCountParts(counts, true), ['dated so far in ' + win.year], [calCoverageHTML()], [calFeedWindowHTML()])) + calUpdatedHTML()
     : '';
   return '<div class="cal-month-bar"><div class="cal-month-sum" id="cal-summary">' + summary + '</div></div>';
@@ -4960,7 +4964,12 @@ function calShellHTML() {
       '<button class="tool-btn cal-fy' + (calFilters.forYou ? ' active' : '') + '" id="cal-fy" type="button" data-act="calendarAction" data-cal="foryou" aria-pressed="' + String(Boolean(calFilters.forYou)) + '" title="Rank this month by the genres you watch most">✦ For you</button>' +
       '<button class="tool-btn" type="button" data-act="calendarAction" data-cal="refresh" title="Fetch the calendar again, bypassing the cache">↻ Refresh</button>' +
     '</div>' +
-    '<div id="cal-months"></div>' +
+    // Paint the scopes and month strip with the shell, before the data arrives.
+    // They are the same markup updateCalendar() writes, so the bar occupies its
+    // final height from the first frame; inserting it after the fetch moved the
+    // whole calendar down and cost 0.39 CLS on a phone.
+    '<div id="cal-months">' + calScopeBarHTML() +
+      (calState.scope === 'year' ? calMonthBarHTML({}, true) : calYearSummaryHTML({}, true)) + '</div>' +
     '<div class="cal-main" id="cal-main"></div>' +
     '<div class="footer">Release data: <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA) and <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a></div>';
 }
