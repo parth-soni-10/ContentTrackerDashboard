@@ -59,7 +59,7 @@ export const PAGE_SOURCES = {
   "/help": ["help.html"],
   "/press": ["press.html"],
   "/terms": ["terms.html"],
-  "/status": ["status.html", "_status.js"],
+  "/status": ["status.html", "functions/_status.js"],
   "/current": ["index.html", "app.js", "view-routes.js"],
   "/alltime": ["index.html", "app.js", "view-routes.js"],
   "/data": ["index.html", "app.js", "view-routes.js"],
