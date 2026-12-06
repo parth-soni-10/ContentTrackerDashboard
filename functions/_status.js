@@ -69,7 +69,11 @@ export function statusFacts(rows, stamps = {}, now = new Date()) {
     : "";
 
   return {
-    generatedAt: now.toISOString(),
+    // Stable between changes: the store's own last write, not the request
+    // clock. A per-request timestamp would make every response a new ETag and
+    // defeat conditional reads on a page whose whole subject is freshness.
+    generatedAt: String(stamps.entries || "") || `${now.toISOString().slice(0, 10)}T00:00:00.000Z`,
+    checkedOn: now.toISOString().slice(0, 10),
     rows: entries.length,
     films,
     series: entries.length - films,
@@ -119,6 +123,12 @@ function statusPairs(facts) {
   ];
 }
 
+/** An ISO timestamp as a short UTC label for a reader, or "unknown". */
+function displayMoment(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(value || ""));
+  return match ? `${match[1]}-${match[2]}-${match[3]} ${match[4]}:${match[5]} UTC` : "unknown";
+}
+
 /** The live block injected into `/status` between its two markers. */
 export function renderStatusSections(facts) {
   if (!facts) {
@@ -138,7 +148,7 @@ export function renderStatusSections(facts) {
     '<h2>Watchlist status</h2>' +
     '<p class="doc-lead">Read from the store when this page was requested. These are counts, not estimates.</p>' +
     `<table class="press-table"><tbody>${rows}</tbody></table>` +
-    `<p class="doc-meta">Generated ${escapeHTML(facts.generatedAt)}. The JSON below carries the exact timestamps.</p>` +
+    `<p class="doc-meta">As of ${escapeHTML(displayMoment(facts.generatedAt))}. The JSON below carries the exact store timestamps and the day this page was checked.</p>` +
     '</div>' +
     '<div class="doc-card">' +
     '<h2>Machine-readable</h2>' +
@@ -174,7 +184,7 @@ Read the machine-readable sources directly:
 
   return `# Data status - Content Tracker
 
-Generated ${facts.generatedAt}. Counts are read from the store, not estimated.
+As of ${displayMoment(facts.generatedAt)}. Counts are read from the store, not estimated.
 
 | Fact | Value |
 | --- | --- |
@@ -209,6 +219,7 @@ export function statusJson(facts) {
   return {
     ok: true,
     generatedAt: facts.generatedAt,
+    checkedOn: facts.checkedOn || null,
     watchlist: {
       rows: facts.rows,
       films: facts.films,

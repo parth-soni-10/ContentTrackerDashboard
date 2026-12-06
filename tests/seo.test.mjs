@@ -471,6 +471,15 @@ test("status facts are summed from the rows, never estimated", () => {
   assert.equal(facts.firstDay, "2024-01-01");
   assert.equal(facts.lastDay, "2026-03-05");
   assert.equal(facts.watchlistUpdated, "2026-12-03T10:00:00Z");
+  assert.equal(facts.generatedAt, "2026-12-03T10:00:00Z");
+});
+
+test("status facts are stable between requests, so the ETag can match", () => {
+  const stamps = { entries: "2026-12-03T10:00:00Z" };
+  const morning = statusFacts(STATUS_ROWS, stamps, new Date("2026-12-06T08:00:00Z"));
+  const evening = statusFacts(STATUS_ROWS, stamps, new Date("2026-12-06T20:00:00Z"));
+  assert.equal(morning.generatedAt, evening.generatedAt);
+  assert.deepEqual(statusJson(morning).watchlist, statusJson(evening).watchlist);
 });
 
 test("status renders the same facts as HTML, Markdown and JSON", () => {
