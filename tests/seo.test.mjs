@@ -512,6 +512,34 @@ test("the clean data addresses serve the same handler as the function route", as
   }
 });
 
+test("a rebuilt page keeps the shell's security headers", async () => {
+  const html = await read("status.html");
+  const custom = {
+    ASSETS: {
+      async fetch(request) {
+        const { pathname } = new URL(request.url);
+        if (pathname === "/status.html") {
+          return new Response(html, {
+            status: 200,
+            headers: {
+              "Content-Type": "text/html; charset=utf-8",
+              "Content-Security-Policy": "default-src 'none'",
+            },
+          });
+        }
+        return new Response("missing", { status: 404 });
+      },
+    },
+  };
+  const response = await router.fetch(
+    new Request(SITE_URL + "/status", { headers: { Accept: "text/html" } }),
+    custom,
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-security-policy"), "default-src 'none'");
+  assert.match(response.headers.get("etag") || "", /^"[a-f0-9]{32}"$/);
+});
+
 test("the status addresses answer HTML, Markdown and JSON without a database", async () => {
   for (const [path, type] of [
     ["/status", /^text\/html/],

@@ -576,18 +576,24 @@ async function serveArchive(request, env, month) {
   const shell = await shellResponse.text();
   const canonical = `/calendar/${month.key}`;
   const now = new Date();
+  // The shell is an asset, so it carries the site's CSP and the other `_headers`
+  // values. A response rebuilt here is not an asset and would otherwise be sent
+  // without them; seed every branch from the shell's own headers.
+  const shellHeaders = new Headers(shellResponse.headers);
+  shellHeaders.delete("Content-Length");
+  shellHeaders.delete("Content-Encoding");
 
   try {
     const { items } = await loadArchive(month);
     const html = applyArchiveHead(shell, month, renderArchiveBody(month, items, now), items, canonical);
+    const seed = new Headers(shellHeaders);
+    // A fixed month does not change, but a source that failed earlier may
+    // fill it in later, so an hour rather than immutable.
+    seed.set("Cache-Control", "public, max-age=0, must-revalidate");
+    seed.set("CDN-Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
     return documentResponse(request, html, {
       canonical,
-      // A fixed month does not change, but a source that failed earlier may
-      // fill it in later, so an hour rather than immutable.
-      seed: {
-        "Cache-Control": "public, max-age=0, must-revalidate",
-        "CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-      },
+      seed,
       extra: { Link: GENERATED_LINKS },
       // The site does not record when the sources last answered for this month,
       // so there is no honest date to send. The strong ETag does the revalidating.
@@ -609,10 +615,13 @@ async function serveArchive(request, env, month) {
       nav: { href: "/calendar", page: "calendar" },
       noindex: true,
     });
+    const seed = new Headers(shellHeaders);
+    seed.set("Cache-Control", "no-store");
+    seed.delete("CDN-Cache-Control");
     return documentResponse(request, html, {
       status: 503,
       canonical: null,
-      seed: { "Cache-Control": "no-store" },
+      seed,
       extra: { Link: GENERATED_LINKS, "Retry-After": "900" },
       lastModified: null,
     });
@@ -671,9 +680,15 @@ async function serveStatus(request, env, pathname) {
     /<!--status-live:start-->[\s\S]*?<!--status-live:end-->/,
     `<!--status-live:start-->${renderStatusSections(facts)}<!--status-live:end-->`,
   );
+  // The shell is an asset and carries the site's CSP and the other `_headers`;
+  // this response is rebuilt, so those headers have to travel with the seed.
+  const seed = new Headers(asset.headers);
+  seed.set("Cache-Control", "public, max-age=0, must-revalidate");
+  seed.delete("Content-Length");
+  seed.delete("Content-Encoding");
   return documentResponse(request, body, {
     canonical: STATUS_PATH,
-    seed: { "Cache-Control": "public, max-age=0, must-revalidate" },
+    seed,
     extra: { Link: documentLinks(STATUS_PATH) },
     lastModified: stamp,
   });
