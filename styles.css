@@ -2104,3 +2104,40 @@ html.dark { --success: #9bceb1; }
 .cal-row-add.done, .cal-add.done { background: var(--success) !important; border-color: var(--success) !important; color: #fff !important; }
 
 .cal-plat .pm-word { color: var(--text) !important; }
+
+/* ============================================================================
+   THE LEDGER - the stat strip as a ledger row
+   The old card padding survived the restyle, so the first figure sat 21px in
+   from the heading it belongs to and the dividers stopped short of the hero's
+   own rule. The strip is now edge to edge: rules meet the hero's borders, the
+   first label aligns with the H1, the last column with the right margin, and
+   every figure's sub-line sits on one baseline.
+   ========================================================================== */
+.readme-hero { padding-bottom: 0 !important; }
+.readme-stats { padding: 0 !important; align-items: stretch !important; }
+.readme-stat {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 16px 22px 18px !important;
+  min-height: 0 !important;
+}
+.readme-stat:first-child { padding-left: 0 !important; }
+.readme-stat:last-child { padding-right: 0 !important; }
+.readme-stat .rs-label { min-height: 2.6em; }
+.readme-stat .rs-val { margin-top: 2px !important; }
+.readme-stat .rs-sub { margin-top: auto !important; padding-top: 6px !important; }
+.rs-val, .kpi-val, .recap-val, .yoy-val, .press-stat strong { font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) {
+  .readme-hero { padding-bottom: 24px !important; }
+  .readme-stat { padding: 14px 18px 0 !important; }
+  .readme-stat:nth-child(odd) { padding-left: 0 !important; }
+  .readme-stat:nth-child(even) { padding-right: 0 !important; }
+  .readme-stat:nth-child(odd) .rs-sub, .readme-stat:nth-child(even) .rs-sub { margin-top: 2px !important; }
+}
+@media (max-width: 600px) {
+  .readme-stat,
+  .readme-stat:nth-child(3),
+  .readme-stat:nth-child(4) { padding: 12px 0 0 !important; }
+  .readme-stat .rs-label { min-height: 0; }
+  .readme-stat .rs-sub { margin-top: 2px !important; padding-top: 0 !important; }
+}
