@@ -239,3 +239,10 @@ html.archive.no-js .nav-tabs {
 @media (max-width: 600px) {
   .doc-foot { padding: 16px 16px 28px !important; }
 }
+
+/* Six written-page tabs are wider than a 390px strip once the vertical
+   scrollbar takes its 15px: the active last tab sat under the right fade.
+   Ten-pixel gaps let the row fit without a centring script. */
+@media (max-width: 600px) {
+  body:has(#doc) .nav-tabs { gap: 10px !important; }
+}
