@@ -2239,13 +2239,26 @@ body > main { flex: 1 0 auto; }
   .nav-tabs { gap: 14px !important; padding-right: 20px; }
 }
 
-/* The Data page's five filter chips, divider and search are one toolbar. At
-   tablet width the 14px Ledger gap pushed the search onto a line of its own;
-   let it shrink on the same row instead, with a readable floor. The five chips
-   still fit above this range; below it the row is allowed to wrap. */
-@media (min-width: 601px) and (max-width: 900px) {
+/* The Data page's five filter chips, divider and search are one toolbar.
+   Immediately above the tablet rule the 14px gap plus a full search no longer
+   fit, so let the search give up a little width there. On the tablet it shares
+   the row down to 780px; below that it takes a full-width second line rather
+   than sitting alone at 220px. At 601px a 6px gap keeps all five chips on one
+   line until the phone layout stacks them. */
+@media (min-width: 901px) {
+  .df-search { flex: 1 1 200px; min-width: 150px; max-width: 220px; }
+}
+@media (min-width: 780px) and (max-width: 900px) {
   .data-filters { gap: 8px !important; }
-  .df-search { flex: 1 1 170px; min-width: 150px; max-width: 220px; }
+  .df-search { flex: 1 1 150px; min-width: 150px; max-width: 220px; }
+}
+@media (min-width: 601px) and (max-width: 779px) {
+  .data-filters { gap: 8px !important; }
+  .df-divider { display: none; }
+  .df-search { flex: 1 0 100%; min-width: 0; max-width: none; width: 100%; }
+}
+@media (min-width: 601px) and (max-width: 620px) {
+  .data-filters { gap: 6px !important; }
 }
 
 /* The written pages are static - there is no script to centre their active tab.
