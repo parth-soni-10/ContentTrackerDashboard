@@ -2181,6 +2181,27 @@ function renderReadme() {
     '</div>';
   }).join('');
 
+  // The newest watch gets a small poster card in the hero. It gives the page a
+  // face instead of a lone date floating at the end of the title row, and the
+  // strip below repeats it only because it is also the first recent watch.
+  const latest = recent[0] || null;
+  const latestIsMovie = latest ? latest.type.toLowerCase() === 'movie' : false;
+  const latestType = latest ? (latestIsMovie ? 'Movie' : 'Show') : '';
+  const latestSeason = latest && !latestIsMovie ? ' S' + (latest.season || '1') : '';
+  const latestPoster = latest
+    ? '<img class="ru-poster" alt="" loading="lazy" width="56" height="84" data-poster="' + escapeHTML(latest.name || '') + '" data-type="' + (latestIsMovie ? 'movie' : 'tv') + '">'
+    : '';
+  const heroLatest = latest
+    ? `<div class="readme-latest" title="Newest watch logged in the watchlist">
+        ${latestPoster}
+        <div class="ru-copy">
+          <span class="ru-kicker">Last watched · ${lastWatched}</span>
+          <span class="ru-title">${escapeHTML(latest.name)}${escapeHTML(latestSeason)}</span>
+          <span class="ru-meta">${latestType}${latest.genre ? ' · ' + escapeHTML(latest.genre) : ''}</span>
+        </div>
+      </div>`
+    : `<div class="readme-updated" title="Newest watch date logged in the watchlist"><strong>${lastWatched}</strong>Last watched</div>`;
+
   document.getElementById('app').innerHTML = `
     <div class="readme-hero">
       <div class="readme-top">
@@ -2188,7 +2209,7 @@ function renderReadme() {
           <h1><em>personal media tracker</em>Every hour, kept honestly.</h1>
           <p class="readme-desc">Track and analyse my media consumption across streaming platforms. See genre trends, platform habits, and how my viewing changes over time.</p>
         </div>
-        <div class="readme-updated" title="Newest watch date logged in the watchlist"><strong>${lastWatched}</strong>Last watched</div>
+        ${heroLatest}
       </div>
       <div class="readme-stats">
         <div class="readme-stat">
@@ -2223,7 +2244,7 @@ function renderReadme() {
           <a class="info-card slim" href="/suggestions" data-page="suggestions" title="Can't decide what to watch? Spin for a random pick from your own list, filtered by genre or type."><div class="ic-icon">${ic('dice')}</div><div class="ic-body"><h2>Random Pick</h2></div></a>
         </div>
         <div class="rw-section">
-          <div class="cards-label">Recently Watched</div>
+          <div class="cards-label rw-head"><span>Recently Watched</span><a href="/data" data-page="data">View all <span aria-hidden="true">→</span></a></div>
           <div class="rw-strip" id="rw-strip">${recentHTML}</div>
         </div>
         <div class="recap-card">
@@ -2333,9 +2354,12 @@ function renderReadme() {
     });
   }
 
-  // Posters for the strip (same cached TMDB lookup the Data table uses).
+  // Posters for the strip and the newest-watch card (same cached TMDB lookup
+  // the Data table uses).
   const rwStrip = document.getElementById('rw-strip');
   if (rwStrip) loadVisiblePosters(rwStrip);
+  const heroPoster = document.querySelector('.readme-latest');
+  if (heroPoster) loadVisiblePosters(heroPoster);
 }
 
 // ── PLATFORM BARS HELPER ──────────────────────────────────────────────────

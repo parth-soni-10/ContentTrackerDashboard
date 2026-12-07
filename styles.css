@@ -2283,3 +2283,137 @@ body > main { flex: 1 0 auto; }
   -webkit-mask-image: linear-gradient(to right, transparent 0, transparent var(--nav-fade-left, 0px), #000 var(--nav-fade-left, 0px), #000 calc(100% - 16px), transparent);
   mask-image: linear-gradient(to right, transparent 0, transparent var(--nav-fade-left, 0px), #000 var(--nav-fade-left, 0px), #000 calc(100% - 16px), transparent);
 }
+
+/* ── HOME FINISH ──────────────────────────────────────────────────────────
+   The Ledger base treats links as prose, which is right inside an article but
+   wrong for the nav: without this every tab carried the browser underline and
+   the active rule was buried. The brand's full stop is a pseudo-element inside
+   the flex row, so the row's 9px gap became a stray space before the dot. */
+.nav-tab { text-decoration: none !important; }
+.nav-brand::after { margin-left: -8px; }
+
+/* At desktop the body is a 1240px measure, but the hero was still painted at
+   the viewport edge: its title started 90px left of the content it introduced.
+   Pad the full-bleed band to the same measure, while leaving the phone/tablet
+   gutters alone. */
+@media (min-width: 1001px) {
+  .readme-hero {
+    padding-left: max(32px, calc((100% - 1240px) / 2 + 32px)) !important;
+    padding-right: max(32px, calc((100% - 1240px) / 2 + 32px)) !important;
+  }
+}
+
+/* Newest watch: a small poster card anchors the right end of the title row
+   instead of a date floating in the empty half of the hero. */
+.readme-latest {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+  max-width: 300px;
+  border-left: 1px solid var(--border);
+  padding-left: 18px;
+}
+.ru-poster {
+  width: 56px;
+  height: 84px;
+  flex: none;
+  object-fit: cover;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+.ru-copy { min-width: 0; }
+.ru-kicker {
+  display: block;
+  margin-bottom: 5px;
+  font-family: var(--ui);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.ru-title {
+  display: block;
+  max-width: 205px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ui);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text);
+}
+.ru-meta {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text-mid);
+}
+
+/* Recently Watched is a shelf again. The rule-only version was legible but read
+   as a log, not as the six things just watched; the poster is the difference. */
+.rw-head { justify-content: space-between !important; }
+.rw-head a {
+  font-family: var(--ui) !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  color: var(--text-mid) !important;
+  text-decoration: none !important;
+  border-bottom: 1px solid transparent;
+  transition: color .15s, border-color .15s;
+}
+.rw-head a:hover { color: var(--text) !important; border-bottom-color: var(--text); }
+.rw-strip { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; }
+.rw-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  padding: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-width: 0;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.rw-card:hover { border-color: var(--text) !important; background: var(--surface) !important; }
+.rw-poster {
+  display: block !important;
+  width: 48px !important;
+  height: 72px !important;
+  flex: none;
+  object-fit: cover;
+  background: var(--surface-soft);
+  border: 1px solid var(--border) !important;
+}
+.rw-link { min-width: 0; }
+.rw-info { min-width: 0; }
+.rw-name {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal !important;
+  font-size: 13.5px !important;
+  line-height: 1.25 !important;
+}
+.rw-meta { gap: 3px 6px !important; }
+.rw-pill { font-size: 9px !important; }
+
+@media (max-width: 1000px) {
+  .rw-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .readme-latest { border-left: 0 !important; padding-left: 0 !important; max-width: none; }
+}
+
+@media (max-width: 600px) {
+  .rw-strip { grid-template-columns: 1fr !important; }
+  .rw-card { padding: 10px !important; }
+  .rw-poster { width: 46px !important; height: 68px !important; }
+  .readme-latest { margin-top: 4px; }
+  .ru-poster { width: 48px; height: 72px; }
+  .ru-title { max-width: 220px; }
+}
+
