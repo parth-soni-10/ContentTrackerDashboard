@@ -888,8 +888,16 @@ function syncNavFade() {
 
 function centerActiveTab() {
   const strip = document.querySelector('.nav-tabs');
-  const active = strip && strip.querySelector('.nav-tab.active');
-  if (!strip || !active || strip.scrollWidth <= strip.clientWidth + 1) return;
+  if (!strip) return;
+  const active = strip.querySelector('.nav-tab.active');
+  // A route can leave a small scroll offset behind (a focused tab, a font
+  // swap, a click that briefly squeezed the strip). Once the whole strip fits
+  // there is nothing to keep in view, so put the first tab back under the
+  // brand instead of leaving "Readme" clipped to "me".
+  if (!active || strip.scrollWidth <= strip.clientWidth + 1) {
+    if (strip.scrollLeft) strip.scrollTo({ left: 0, behavior: 'auto' });
+    return syncNavFade();
+  }
   const s = strip.getBoundingClientRect();
   const a = active.getBoundingClientRect();
   const fade = 16;
@@ -2260,6 +2268,16 @@ function renderReadme() {
           <div class="recap-bar"><div class="recap-fill" data-w="${stShowsPct}"></div></div>
           <div class="recap-foot"><span class="recap-movies">${100 - stShowsPct}% movies</span><span class="recap-foot-sep">·</span><span class="recap-shows">${stShowsPct}% shows</span><span class="recap-foot-note">(by time)</span></div>
         </div>
+        <div class="yoy-card">
+          <div class="yoy-title">Year on Year</div>
+          <div class="yoy-row">
+            <div><div class="yoy-label">${yoyRange || 'This year'} so far</div><div class="yoy-val">${fmtHrs(yoyCurST)}</div></div>
+            <span class="${diffBadgeClass}" title="${yoyTip}">${diffBadge}</span>
+          </div>
+          <div class="yoy-bar-track"><div class="yoy-bar-fill" data-w="${yoyBarWidth}"></div></div>
+          <div class="yoy-note">vs ${fmtHrs(yoyPrevST)} in the same months of ${cy - 1}</div>
+          <div class="yoy-note">full ${cy - 1}: ${fmtHrs(prevST)}</div>
+        </div>
       </div>
       <div class="readme-sidebar">
         <div class="fact-card">
@@ -2278,16 +2296,6 @@ function renderReadme() {
           ${yoyMonth ? `<div class="ins-row"><div class="ins-l">${escapeHTML(yoyMonth.name)}${yoyMonth.monthRunning ? ' so far' : ' ytd'}</div><div class="ins-r">${yoyMonth.curTitles}<span class="ins-sub"> vs ${yoyMonth.prevTitles} ${yoyMonth.monthRunning ? 'by this day last yr' : 'last yr'}</span></div></div>` : ''}
           <div class="ins-row"><div class="ins-l">Deepest franchise</div><div class="ins-r">${escapeHTML(String(deepFranchise[0]) || '-')}<span class="ins-sub"> ${fmtHrs(deepFranchise[1])} · ${deepCount}×</span></div></div>
           <div class="ins-cta"><a href="/suggestions" data-page="suggestions">Try next - you've watched little ${escapeHTML(String(leastGenre[0]) || 'any genre')}: something on ${escapeHTML(String(leastPlat[0]) || 'any platform')}? <span aria-hidden="true">→</span></a></div>
-        </div>
-        <div class="yoy-card">
-          <div class="yoy-title">Year on Year</div>
-          <div class="yoy-row">
-            <div><div class="yoy-label">${yoyRange || 'This year'} so far</div><div class="yoy-val">${fmtHrs(yoyCurST)}</div></div>
-            <span class="${diffBadgeClass}" title="${yoyTip}">${diffBadge}</span>
-          </div>
-          <div class="yoy-bar-track"><div class="yoy-bar-fill" data-w="${yoyBarWidth}"></div></div>
-          <div class="yoy-note">vs ${fmtHrs(yoyPrevST)} in the same months of ${cy - 1}</div>
-          <div class="yoy-note">full ${cy - 1}: ${fmtHrs(prevST)}</div>
         </div>
         <div class="fact-card">
           <div class="goal-top"><div class="fact-title fact-title-flush">Watch Goal · ${cy}</div><div class="goal-count"><strong>${fmtHrs(cyrST)}</strong> / ${goalHrs} hrs</div></div>

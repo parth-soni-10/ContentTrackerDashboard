@@ -2425,6 +2425,12 @@ body > main { flex: 1 0 auto; }
   .nav-tabs { gap: 12px !important; }
 }
 
+/* Year on Year now sits in the left column, leaving three cards in the two-up
+   tablet sidebar; the goal takes the full second row instead of half of it. */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .readme-sidebar > .fact-card:last-child { grid-column: 1 / -1; }
+}
+
 /* The footer is a document rule, so on the app pages it should share the
    content measure rather than sit in a narrower 900px column of its own. Home
    follows its 1240px body; the other app pages follow the 1440px shell. Docs
@@ -2435,8 +2441,12 @@ body > main { flex: 1 0 auto; }
     padding-left: 32px !important;
     padding-right: 32px !important;
   }
-  body:has(.readme-hero) .doc-foot { max-width: 1240px !important; }
+  body:has(.readme-hero) .doc-foot.doc-foot { max-width: 1240px !important; }
 }
+
+/* Year on Year answers the recap's year line, so it sits under that card on
+   the left rather than stretching the right rail past the journal. */
+.readme-main > div > .yoy-card { margin-top: 18px; }
 
 .ins-cta a {
   color: inherit !important;
