@@ -902,7 +902,10 @@ function centerActiveTab() {
 }
 
 const navStrip = document.querySelector('.nav-tabs');
-if (navStrip) navStrip.addEventListener('scroll', syncNavFade, { passive: true });
+if (navStrip) {
+  navStrip.addEventListener('scroll', syncNavFade, { passive: true });
+  window.addEventListener('resize', centerActiveTab, { passive: true });
+}
 // The strip is measured, not fixed: a scrollbar appearing, a window resize or
 // late-loading content all change its width after the first paint. Re-centre
 // when the page box changes, and once the real font has replaced the fallback.
