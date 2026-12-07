@@ -2484,6 +2484,10 @@ body[data-page="timeline"] .doc-foot {
   padding-left: var(--frame-inner) !important;
   padding-right: var(--frame-inner) !important;
 }
+@media (min-width: 601px) and (max-width: 900px) {
+  body[data-page="suggestions"],
+  body[data-page="admin"]:has(#admin-login-form) { --frame-pad: 20px; }
+}
 @media (max-width: 600px) {
   body[data-page="suggestions"],
   body[data-page="admin"]:has(#admin-login-form) { --frame-pad: 16px; }
