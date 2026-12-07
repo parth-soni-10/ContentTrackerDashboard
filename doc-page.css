@@ -20,6 +20,18 @@
 html.archive #loading { display: none; }
 html.archive .theme-toggle { display: none; }
 
+/* Without scripts the archive cannot scroll its active tab into view, so let
+   the strip wrap and show every tab instead. theme-init removes .no-js as soon
+   as the archive's own centring script can run, so this only catches the
+   scriptless case. */
+html.archive.no-js .nav-tabs {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+  padding-right: 0;
+}
+
 /* ── THE STATIC README ─────────────────────────────────────────────────────
    The same boxes the application paints, so the hand-over from the static
    introduction to the live dashboard does not change the layout. */

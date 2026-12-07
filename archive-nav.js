@@ -10,7 +10,21 @@
   if (!strip || !active) return;
 
   function syncFade() {
-    strip.classList.toggle('scrolled', strip.scrollLeft > 1);
+    var scrolled = strip.scrollLeft > 1;
+    strip.classList.toggle('scrolled', scrolled);
+    if (!scrolled) return strip.style.removeProperty('--nav-fade-left');
+    // End the left mask where the first whole tab starts: everything before it
+    // is the previous tab's tail, everything after is a tab nobody should lose
+    // opacity over. A fixed stop would dim a tab at narrow widths.
+    var s = strip.getBoundingClientRect();
+    var tabs = strip.querySelectorAll('.nav-tab');
+    var first = null;
+    for (var i = 0; i < tabs.length; i++) {
+      if (tabs[i].getBoundingClientRect().left >= s.left - 0.5) { first = tabs[i]; break; }
+    }
+    if (!first) return strip.style.removeProperty('--nav-fade-left');
+    var stop = Math.max(0, Math.min(s.width, first.getBoundingClientRect().left - s.left));
+    strip.style.setProperty('--nav-fade-left', stop.toFixed(1) + 'px');
   }
 
   function center() {

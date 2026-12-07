@@ -2252,11 +2252,11 @@ body > main { flex: 1 0 auto; }
   }
 }
 
-/* Once the app's scrolling nav has moved, fade its left edge too; without it
-   the previous tab's last letter hangs alone at the start of the row. The
-   fade has to outrun that letter (a 12px stop left it fully readable), but
-   stops short of the first tab that is wholly in view. */
+/* Once the app's scrolling nav has moved, hide the previous tab's tail. The
+   stop is written by syncNavFade() to the first wholly visible tab's left
+   edge, so the cut label is masked and that tab keeps full opacity; a fixed
+   stop wide enough for the tail dimmed the first whole tab on a 320px phone. */
 .nav-tabs.scrolled {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 16px), transparent);
-  mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 16px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, transparent var(--nav-fade-left, 0px), #000 var(--nav-fade-left, 0px), #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to right, transparent 0, transparent var(--nav-fade-left, 0px), #000 var(--nav-fade-left, 0px), #000 calc(100% - 16px), transparent);
 }

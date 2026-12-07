@@ -871,7 +871,19 @@ function destroyCharts() {
    should not shift the strip). */
 function syncNavFade() {
   const strip = document.querySelector('.nav-tabs');
-  if (strip) strip.classList.toggle('scrolled', strip.scrollLeft > 1);
+  if (!strip) return;
+  const scrolled = strip.scrollLeft > 1;
+  strip.classList.toggle('scrolled', scrolled);
+  if (!scrolled) return strip.style.removeProperty('--nav-fade-left');
+  // End the left mask where the first whole tab starts: everything before it
+  // is the previous tab's tail, everything after is a tab nobody should lose
+  // opacity over. A fixed stop would dim a tab at narrow widths.
+  const s = strip.getBoundingClientRect();
+  const first = [...strip.querySelectorAll('.nav-tab')].find(tab =>
+    tab.getBoundingClientRect().left >= s.left - 0.5);
+  if (!first) return strip.style.removeProperty('--nav-fade-left');
+  const stop = Math.max(0, Math.min(s.width, first.getBoundingClientRect().left - s.left));
+  strip.style.setProperty('--nav-fade-left', stop.toFixed(1) + 'px');
 }
 
 function centerActiveTab() {
