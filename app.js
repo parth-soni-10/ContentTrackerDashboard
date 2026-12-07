@@ -17,18 +17,7 @@ const PAGE_META = {
   submit: { title: 'Submit a Title - Content Tracker', description: 'Suggest a film or series that is not on the watchlist yet.' },
   admin: { title: 'Admin - Content Tracker', description: 'Protected admin panel for direct watchlist writes.' },
 };
-const PEMOJI = {
 
-
-
-
-
-
-
-
-
-
-};
 
 // ── STATE ─────────────────────────────────────────────────────────────────
 let rawData = [];
