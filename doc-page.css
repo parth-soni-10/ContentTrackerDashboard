@@ -79,7 +79,7 @@ html.archive.no-js .nav-tabs {
 .press-table th { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-soft); }
 .press-table td:last-child, .press-table th:last-child { text-align: right; }
 .press-cite { margin: 12px 0 10px; padding: 14px 16px; border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 8px; background: var(--surface-soft); overflow-x: auto; }
-.press-cite code { background: none; border: 0; padding: 0; font-size: 12.5px; line-height: 1.7; white-space: pre; }
+.press-cite code { background: none; border: 0; padding: 0; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 900px) {
   .press-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

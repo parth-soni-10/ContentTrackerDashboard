@@ -1073,7 +1073,14 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   /* Charts */
   .charts-row { grid-template-columns: 1fr; gap: 12px; }
   .chart-card { padding: 16px 16px; }
-  .plat-name { width: 132px; font-size: 13px; }
+  /* A platform name is not truncated on a phone: the row stacks the name (with
+     its count at the far right) above a full-width bar, so "Universal+ Amazon
+     Channel" reads whole instead of turning into an ellipsis. */
+  .plat-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; }
+  .plat-name { width: auto; font-size: 13px; grid-column: 1; }
+  .plat-count { grid-column: 2; grid-row: 1; }
+  .plat-track { grid-column: 1 / -1; grid-row: 2; }
+  .plat-label { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
   .bottom-row { grid-template-columns: 1fr; gap: 12px; }
   .stat-sidebar { gap: 8px; }
   .treemap { height: 180px; }
@@ -1889,6 +1896,17 @@ nav {
 .recap-fill { background: var(--green) !important; }
 .recap-foot { font-family: var(--ui) !important; font-size: 9.5px !important; color: var(--text-soft) !important; }
 
+/* Current Year and All Time carry the home's ruled rail, not painted cards.
+   Their four figures were the last rounded boxes outside the home page: a
+   coloured left edge and a figure in the same accent as its border. */
+.stat-sidebar { gap: 0 !important; }
+.stat-sidebar .stat-card {
+  background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important;
+  border-radius: 0 !important; box-shadow: none !important; padding: 14px 0 16px !important;
+}
+.stat-sidebar .stat-label { font-family: var(--ui) !important; font-size: 10px !important; font-weight: 500 !important; color: var(--text-soft) !important; letter-spacing: .02em; }
+.stat-sidebar .stat-val { font-family: var(--ui) !important; font-size: 20px !important; font-weight: 600 !important; color: var(--text) !important; margin-top: 4px !important; }
+
 /* Sidebar: ruled lists, no cards. */
 .readme-sidebar { gap: 0 !important; }
 .fact-card, .yoy-card {
@@ -2136,7 +2154,11 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
   .recap-grid { grid-template-columns: 1fr 1fr !important; }
   .readme-sidebar { grid-template-columns: 1fr !important; }
   .page-header { padding: 20px 16px 16px !important; }
+  /* Filter pairs sit in two even columns (a third takes the row below), which
+     used to read as a squeezed pair with an orphan under it, each at its own
+     content width. Only the filters grow: .ph-right's counters stay inline. */
   .ph-right { flex-wrap: wrap; gap: 6px; }
+  .ph-right > .ph-filter { flex: 1 1 calc(50% - 3px); min-width: 0; }
   .dh-pill { border-left: 0 !important; padding: 0 10px 0 0 !important; }
 }
 
