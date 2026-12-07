@@ -2135,11 +2135,10 @@ html.dark { --success: #9bceb1; }
 
 /* ============================================================================
    THE LEDGER - the stat strip as a ledger row
-   The old card padding survived the restyle, so the first figure sat 21px in
-   from the heading it belongs to and the dividers stopped short of the hero's
-   own rule. The strip is now edge to edge: rules meet the hero's borders, the
-   first label aligns with the H1, the last column with the right margin, and
-   every figure's sub-line sits on one baseline.
+   The old card padding survived the restyle, so the first figure sat 21px    in from the heading it belongs to and the dividers stopped short of the hero's
+   own rule. The strip is now edge to edge: rules meet the hero's borders, every
+   cell starts on the same inner gutter, and every figure's sub-line sits on one
+   baseline.
    ========================================================================== */
 .readme-hero { padding-bottom: 0 !important; }
 .readme-stats { padding: 0 !important; align-items: stretch !important; }
@@ -2184,11 +2183,21 @@ html.dark { --success: #9bceb1; }
    3. The recap's named cells ("Drama", "Netflix") are set smaller than its
       numbers, so their labels sat on a different baseline. A shared minimum
       height gives every value the same row before its label.
+   4. The first readme cell (and the odd cells in the two-column tablet strip)
+      had no left gutter while their siblings carried the 22/18px one, so the
+      four figures did not start on one inset. They now share it; the rules
+      still meet the hero's borders.
    ========================================================================== */
 .kpi-val small { line-height: 1 !important; }
 .readme-stats { border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; }
 .rs-sub { background: transparent !important; border-radius: 0 !important; padding-right: 0 !important; padding-left: 0 !important; padding-bottom: 0 !important; }
 .recap-val { min-height: 28px !important; }
+@media (min-width: 901px) {
+  .readme-stat:first-child { padding-left: 22px !important; }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .readme-stat:nth-child(odd) { padding-left: 18px !important; }
+}
 
 /* The app container takes focus after every route render so assistive tech
    announces the new view. It is a programmatic target, not a control, so the
