@@ -1778,7 +1778,10 @@ nav {
 /* Recent shelf. One owner for every .rw-* node: three posters across on a
    desktop, two on a tablet, one on a phone. It lives in the readme's ruled
    column, so the card is a square surface tile rather than a shadowed chip and
-   the meta line is the smallest type on the page. */
+   the meta line is the smallest type on the page. Nothing else declares .rw-*
+   (the shared `.rw-poster .i` icon rule near the top is the only other
+   mention), so a second .rw-* block or an !important in here means the old
+   three-owner duplication is back. */
 .rw-section { margin-top: 22px; }
 .rw-head { justify-content: space-between; }
 .rw-head a {
