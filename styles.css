@@ -2237,3 +2237,17 @@ body > main { flex: 1 0 auto; }
 @media (max-width: 600px) {
   .nav-tabs { gap: 14px !important; padding-right: 20px; }
 }
+
+/* The written pages are static - there is no script to centre their active tab.
+   Under 380px their six links no longer fit on one line, so let only the
+   document nav wrap rather than hide Privacy behind the fade. The app's nav
+   keeps its scroller and its JS centring. */
+@media (max-width: 380px) {
+  body:has(#doc) .nav-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+    padding-right: 0;
+  }
+}
