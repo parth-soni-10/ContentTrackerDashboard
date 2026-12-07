@@ -1,7 +1,8 @@
 // The recently-watched shelf used to be declared three times - a rounded chip
 // block, a ruled readme list and a home-finish override - and only held
-// together because 44 !important declarations beat the two earlier owners. It
-// now has one owner, so its rules never need to force a value. Pin that: a
+// together because dozens of !important declarations beat the two earlier
+// owners. It now has one owner, so its rules never need to force a value.
+// Pin that: a
 // selector naming .rw-* may not carry !important, in any block or breakpoint.
 
 import { test } from "node:test";
