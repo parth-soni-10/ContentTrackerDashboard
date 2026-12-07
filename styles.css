@@ -2214,3 +2214,9 @@ html.dark { --success: #9bceb1; }
   .page-header::before { left: calc(16px + 84px) !important; }
   .page-header::after { left: 16px !important; }
 }
+
+/* A short page (Random Pick) ended above the viewport and left its footer
+   floating in the middle of the screen. The body already fills the viewport;
+   let the page content take that spare height so the footer sits at its foot. */
+body { display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; }
