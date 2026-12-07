@@ -457,7 +457,10 @@
     this.menu.dataset.side = side;
     var align = this.opts && this.opts.align ? this.opts.align : 'auto';
     if (align === 'auto') {
-      align = r.left + this.menu.offsetWidth > window.innerWidth - 8 ? 'right' : 'left';
+      // innerWidth counts the scrollbar, clientWidth does not: a 390px phone has
+      // a 375px content box, and the outer width let the guard pass so the menu
+      // ended a few pixels past the edge, cut by the body's hidden overflow.
+      align = r.left + this.menu.offsetWidth > document.documentElement.clientWidth - 8 ? 'right' : 'left';
     }
     this.menu.dataset.align = align;
   };

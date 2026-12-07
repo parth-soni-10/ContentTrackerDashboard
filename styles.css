@@ -1123,10 +1123,12 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   .cal-row { padding: 9px 16px; }
   .cal-row-head { padding: 12px 16px 5px; }
   /* Two filters to a row: five full-width selects put ~275px of form above the
-     table, and the calendar's four did the same. A right-column menu opens
-     leftwards, because the region list is wider than half the screen. */
+     table, and the calendar's four did the same. Placement stays the menu's
+     own: its edge guard flips a list that would run off the content box. */
   .df-select { flex: 1 1 calc(50% - 7px); min-width: 0; min-height: 36px; }
-  .df-select:nth-child(even) .glide-select__menu { left: auto; right: 0; }
+  /* An odd count leaves one filter alone on its row; it keeps the column width
+     instead of stretching across the pair. */
+  .df-select:has(+ .df-divider):nth-child(odd) { flex-grow: 0; }
   .data-reset { align-self: flex-start; }
   .df-search { flex: 1 0 100%; width: 100%; min-width: unset; }
   .df-divider { display: none; }
@@ -2161,11 +2163,12 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
   .recap-grid { grid-template-columns: 1fr 1fr !important; }
   .readme-sidebar { grid-template-columns: 1fr !important; }
   .page-header { padding: 20px 16px 16px !important; }
-  /* Filter pairs sit in two even columns (a third takes the row below), which
-     used to read as a squeezed pair with an orphan under it, each at its own
-     content width. Only the filters grow: .ph-right's counters stay inline. */
+  /* Filter pairs share the row evenly; only the filters grow, so the counters
+     some headers carry keep their inline layout. A lone last filter keeps its
+     column width rather than stretching across both. */
   .ph-right { flex-wrap: wrap; gap: 6px; }
   .ph-right > .ph-filter { flex: 1 1 calc(50% - 3px); min-width: 0; }
+  .ph-right > .ph-filter:last-child:nth-child(odd) { flex-grow: 0; }
   .dh-pill { border-left: 0 !important; padding: 0 10px 0 0 !important; }
 }
 
