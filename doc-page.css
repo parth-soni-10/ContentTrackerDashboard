@@ -164,3 +164,45 @@ html.archive .theme-toggle { display: none; }
 .doc-error { min-height: calc(100dvh - var(--nav-h)) !important; }
 .doc-error .doc-card { max-width: 560px !important; text-align: left !important; }
 .doc-error .doc-code { font-family: var(--ui) !important; font-size: 64px !important; color: var(--green) !important; }
+
+/* ============================================================================
+   THE LEDGER - written-page tables
+   Each of these three tables has one right edge and one left edge, and the
+   status table reads as label + value rather than as a page of headings.
+   ========================================================================== */
+.press-table th, .press-table td { padding: 8px 10px; }
+/* The first column starts on the card's text edge and the last ends on it. */
+.press-table th:first-child, .press-table td:first-child { padding-left: 0; }
+.press-table th:last-child, .press-table td:last-child { padding-right: 0; }
+.press-table td:last-child, .press-table th:last-child { text-align: right; }
+
+/* The data-status table is a fact list, not a share column: values read left,
+   in the same size as their labels, and a run of digits keeps its widths. */
+/* Both tiers left: the row label and its value are one reading line. The
+   specificity here has to beat .press-table's right-aligned last column. */
+.status-table th, .status-table td,
+.status-table th:last-child, .status-table td:last-child { text-align: left !important; }
+.status-table th {
+  font-family: var(--sans) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--text-mid) !important;
+}
+.status-table td { font-size: 13.5px !important; color: var(--text) !important; font-variant-numeric: tabular-nums; }
+/* The label column hugs its longest label instead of taking half the sheet,
+   so a value starts a short step after the label rather than across a void. */
+.status-table th[scope="row"] { width: 1%; white-space: nowrap; padding-right: 20px; }
+@media (max-width: 600px) {
+  .status-table th[scope="row"] { width: 45%; white-space: normal; padding-right: 10px; }
+}
+
+/* Numbers in a snapshot table keep a column's gap to the next one, and the last
+   one ends on the card's own edge. */
+.static-table .num { padding-right: 10px; }
+.static-table .num:last-child { padding-right: 0; }
+/* A snapshot table keeps its columns on a phone by scrolling in its own port
+   rather than running past the card (the page body hides horizontal overflow). */
+.static-table-wrap { margin-top: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.static-table-wrap .static-table { margin-top: 0; }

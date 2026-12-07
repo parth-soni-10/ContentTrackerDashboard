@@ -1869,13 +1869,41 @@ nav {
 .data-count::before { display: none !important; }
 .data-reset { background: transparent !important; color: var(--text) !important; border: 1px solid var(--border) !important; border-radius: 0 !important; font-family: var(--ui) !important; font-size: 11px !important; }
 .data-reset:hover { background: var(--paper-deep) !important; }
+/* Every table picks up the Ledger's paper ground and its top rule, but the cell
+   typography belongs to the app table alone: an unscoped `tbody td` here used to
+   override the written pages' own padding (press, status, the no-JS snapshots),
+   which is what made their columns drift out of line. */
 table { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; }
 #dat-table table { border-top: 1px solid var(--text) !important; }
-thead th { background: var(--bg) !important; font-family: var(--ui) !important; font-size: 10px !important; font-weight: 500 !important; letter-spacing: .02em !important; color: var(--text-soft) !important; border-bottom: 1px solid var(--text) !important; padding: 9px 10px !important; }
-tbody td { font-family: var(--sans) !important; font-size: 13.5px !important; border-bottom: 1px solid var(--border) !important; padding: 10px !important; }
-tbody tr:hover td { background: var(--paper-deep) !important; }
-tbody tr:nth-child(even) td { background: transparent !important; }
-thead th:first-child, thead th:last-child, tbody tr:last-child td:first-child, tbody tr:last-child td:last-child { border-radius: 0 !important; }
+#dat-table thead th { background: var(--bg) !important; font-family: var(--ui) !important; font-size: 10px !important; font-weight: 500 !important; letter-spacing: .02em !important; color: var(--text-soft) !important; border-bottom: 1px solid var(--text) !important; padding: 9px 10px !important; }
+#dat-table tbody td { font-family: var(--sans) !important; font-size: 13.5px !important; border-bottom: 1px solid var(--border) !important; padding: 10px !important; }
+#dat-table tbody tr:hover td { background: var(--paper-deep) !important; }
+#dat-table tbody tr:nth-child(even) td { background: transparent !important; }
+#dat-table thead th:first-child, #dat-table thead th:last-child, #dat-table tbody tr:last-child td:first-child, #dat-table tbody tr:last-child td:last-child { border-radius: 0 !important; }
+/* The sheet is the page: the first column starts on the page's own left margin
+   and the last one ends on its right margin, so a row reads as one line of the
+   ledger rather than a box floating inside it. */
+#dat-table thead th:first-child, #dat-table tbody td:first-child { padding-left: 0 !important; }
+#dat-table thead th:last-child, #dat-table tbody td:last-child { padding-right: 0 !important; }
+/* Figures sit flush right - Episodes, Screentime, Rating, Watch Date - so a
+   column of numbers has one edge instead of a ragged one. Text columns stay
+   left. The headers follow their own column. */
+#dat-table thead th:nth-child(6),
+#dat-table thead th:nth-child(7),
+#dat-table thead th:nth-child(8),
+#dat-table thead th:nth-child(9) { text-align: right !important; }
+#dat-table .td-mid,
+#dat-table .rating-cell,
+#dat-table .td-soft { text-align: right !important; font-variant-numeric: tabular-nums; }
+/* A fixed slot for the rating's number keeps the five stars in one place and
+   lines the values up under the header. */
+#dat-table .rating-cell .rt-num { display: inline-block; min-width: 2.4em; text-align: right; font-variant-numeric: tabular-nums; }
+/* The cleanup table's Eps and Mins are numbers; its Delete column already sits
+   right. */
+.clean-table th:nth-child(7), .clean-table th:nth-child(8),
+.clean-table td:nth-child(7), .clean-table td:nth-child(8) { text-align: right; font-variant-numeric: tabular-nums; }
+/* The last column is the row's action; its (empty) header follows the button. */
+.clean-table th:last-child { text-align: right; }
 .row-num { font-family: var(--ui) !important; font-size: 10px !important; color: var(--text-soft) !important; }
 .type-pill { border-radius: 0 !important; background: var(--paper-deep) !important; color: var(--text-mid) !important; font-family: var(--ui) !important; font-size: 9.5px !important; }
 .type-pill.movie, .type-pill.show { background: var(--paper-deep) !important; color: var(--text-mid) !important; }

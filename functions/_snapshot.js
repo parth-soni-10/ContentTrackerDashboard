@@ -124,7 +124,9 @@ function table(headers, rows) {
   const body = rows.map(cells =>
     `<tr>${cells.map(([value, numeric]) =>
       `<td${numeric ? ' class="num"' : ""}>${escapeHTML(value)}</td>`).join("")}</tr>`).join("");
-  return `<table class="static-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  /* Wrapped so a six-column table can be swiped instead of clipped on a phone
+     (the wrapper scrolls; the table keeps its own column layout). */
+  return `<div class="static-table-wrap"><table class="static-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 const section = (heading, html) => (html ? `<h2>${escapeHTML(heading)}</h2>\n${html}` : "");

@@ -147,7 +147,7 @@ export function renderStatusSections(facts) {
   return '<div class="doc-card">' +
     '<h2>Watchlist status</h2>' +
     '<p class="doc-lead">Read from the store when this page was requested. These are counts, not estimates.</p>' +
-    `<table class="press-table"><tbody>${rows}</tbody></table>` +
+    `<table class="press-table status-table"><tbody>${rows}</tbody></table>` +
     `<p class="doc-meta">As of ${escapeHTML(displayMoment(facts.generatedAt))}. The JSON below carries the exact store timestamps and the day this page was checked.</p>` +
     '</div>' +
     '<div class="doc-card">' +
@@ -248,3 +248,4 @@ export function statusJson(facts) {
     interpretation: "One row is one film or one season of a series. Screentime is minutes. A future-dated row is a planned watch. A missing title means it was not watched or not logged, not that it does not exist.",
   };
 }
+
