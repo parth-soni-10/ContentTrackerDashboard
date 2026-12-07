@@ -924,6 +924,7 @@ if (navApp && window.ResizeObserver) {
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(centerActiveTab);
 
 function navigateTo(page) {
+  document.body.dataset.page = page;
   destroyCharts();
   // The calendar keeps work outside the page container: its day drawer lives on
   // <body>, and its auto-update timers would otherwise keep polling from a page
@@ -2137,7 +2138,9 @@ function renderReadme() {
   const diffBadge      = diffPct === null ? '-' : diffSign + diffPct + '%';
   const yoyBarWidth    = yoyPrevST ? Math.min((yoyCurST / yoyPrevST) * 100, 100) : 50;
 
-  // Recent watches - last 6 titles with a valid watch date, sorted newest first
+  // Recent watches - the newest seven with a valid watch date, sorted newest
+  // first. The first becomes the hero card; the other six fill the shelf, so
+  // the newest title is not shown twice in the same view.
   const fmtShortDate = s => {
     if (!s) return '';
     var clean = String(s).trim();
@@ -2151,7 +2154,9 @@ function renderReadme() {
   const recent = rawData
     .filter(r => r.watchDate && watchDateTimestamp(r.watchDate) <= Date.now())
     .sort((a, b) => watchDateTimestamp(b.watchDate) - watchDateTimestamp(a.watchDate))
-    .slice(0, 6);
+    .slice(0, 7);
+  const isMovieRow = r => String((r && r.type) || '').toLowerCase() === 'movie';
+  const seasonOf = r => isMovieRow(r) ? '' : ' S' + (r.season || '1');
   // Honest hero stamp: the newest date actually watched (future-dated rows are
   // planned, so they don't count), not whatever today happens to be.
   const lastWatchedTs = rawData.reduce((max, r) => {
@@ -2161,13 +2166,12 @@ function renderReadme() {
   const lastWatched = lastWatchedTs
     ? new Date(lastWatchedTs).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
     : '-';
-  const recentHTML = recent.map(r => {
-    const typeClass  = r.type.toLowerCase() === 'movie' ? 'rw-pill movie' : 'rw-pill show';
-    const typeLabel  = r.type.toLowerCase() === 'movie' ? 'Movie' : 'Show';
+  const recentHTML = recent.slice(1).map(r => {
+    const movie      = isMovieRow(r);
+    const typeClass  = movie ? 'rw-pill movie' : 'rw-pill show';
+    const typeLabel  = movie ? 'Movie' : 'Show';
     const genre      = r.genre ? '<span class="rw-genre">' + escapeHTML(r.genre) + '</span>' : '';
-    const seasonStr  = r.type && r.type.toLowerCase() !== 'movie'
-      ? ' S' + (r.season || '1')
-      : '';
+    const seasonStr  = seasonOf(r);
     const epsBadge   = r.episodes ? '<span class="rw-genre">' + escapeHTML(r.episodes + ' eps') + '</span>' : '';
     const posterTitle = escapeHTML(r.name || '');
     const ratingKey   = String(r.name || '').trim().toLowerCase();
@@ -2175,7 +2179,7 @@ function renderReadme() {
       // Poster + text sit in one span that becomes a link to the exact IMDb
       // page once the media lookup resolves (see applyImdbLink).
       '<span class="rw-link" data-tk="' + escapeHTML(ratingKey) + '">' +
-        '<img class="rw-poster" alt="" loading="lazy" width="54" height="80" data-poster="' + posterTitle + '" data-type="' + (r.type.toLowerCase() === 'movie' ? 'movie' : 'tv') + '">' +
+        '<img class="rw-poster" alt="" loading="lazy" width="54" height="80" data-poster="' + posterTitle + '" data-type="' + (movie ? 'movie' : 'tv') + '">' +
         '<div class="rw-info">' +
           '<div class="rw-name">' + escapeHTML(r.name) + escapeHTML(seasonStr) + '</div>' +
           '<div class="rw-meta">' +
@@ -2190,12 +2194,12 @@ function renderReadme() {
   }).join('');
 
   // The newest watch gets a small poster card in the hero. It gives the page a
-  // face instead of a lone date floating at the end of the title row, and the
-  // strip below repeats it only because it is also the first recent watch.
+  // face instead of a lone date floating at the end of the title row; the shelf
+  // below starts one row earlier, so the same title is never shown twice.
   const latest = recent[0] || null;
-  const latestIsMovie = latest ? latest.type.toLowerCase() === 'movie' : false;
+  const latestIsMovie = latest ? isMovieRow(latest) : false;
   const latestType = latest ? (latestIsMovie ? 'Movie' : 'Show') : '';
-  const latestSeason = latest && !latestIsMovie ? ' S' + (latest.season || '1') : '';
+  const latestSeason = latest ? seasonOf(latest) : '';
   const latestPoster = latest
     ? '<img class="ru-poster" alt="" loading="lazy" width="56" height="84" data-poster="' + escapeHTML(latest.name || '') + '" data-type="' + (latestIsMovie ? 'movie' : 'tv') + '">'
     : '';
@@ -2295,7 +2299,7 @@ function renderReadme() {
           <div class="ins-row"><div class="ins-l">Most time per title</div><div class="ins-r">${escapeHTML(String(bingePlat[0]))}<span class="ins-sub"> ${fmtHrs(bingePlat[1])}/title</span></div></div>
           ${yoyMonth ? `<div class="ins-row"><div class="ins-l">${escapeHTML(yoyMonth.name)}${yoyMonth.monthRunning ? ' so far' : ' ytd'}</div><div class="ins-r">${yoyMonth.curTitles}<span class="ins-sub"> vs ${yoyMonth.prevTitles} ${yoyMonth.monthRunning ? 'by this day last yr' : 'last yr'}</span></div></div>` : ''}
           <div class="ins-row"><div class="ins-l">Deepest franchise</div><div class="ins-r">${escapeHTML(String(deepFranchise[0]) || '-')}<span class="ins-sub"> ${fmtHrs(deepFranchise[1])} · ${deepCount}×</span></div></div>
-          <div class="ins-cta"><a href="/suggestions" data-page="suggestions">Try next - you've watched little ${escapeHTML(String(leastGenre[0]) || 'any genre')}: something on ${escapeHTML(String(leastPlat[0]) || 'any platform')}? <span aria-hidden="true">→</span></a></div>
+          <div class="ins-cta"><a href="/suggestions" data-page="suggestions">Open Random Pick <span aria-hidden="true">→</span></a></div>
         </div>
         <div class="fact-card">
           <div class="goal-top"><div class="fact-title fact-title-flush">Watch Goal · ${cy}</div><div class="goal-count"><strong>${fmtHrs(cyrST)}</strong> / ${goalHrs} hrs</div></div>

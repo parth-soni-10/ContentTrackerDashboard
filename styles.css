@@ -2237,6 +2237,10 @@ body > main { flex: 1 0 auto; }
    inset so the last active tab can clear the fade instead of ending in it. */
 @media (max-width: 600px) {
   .nav-tabs { gap: 14px !important; padding-right: 20px; }
+  /* Fit whole app tabs at a phone width: 13px/14px cuts Calendar to "Cale".
+     The next tab still peeks under the fade, so the strip still reads as one. */
+  body[data-page] .nav-tabs { gap: 7px !important; }
+  body[data-page] .nav-tab { font-size: 12px !important; }
 }
 
 /* The Data page's five filter chips, divider and search are one toolbar.
@@ -2431,17 +2435,23 @@ body > main { flex: 1 0 auto; }
   .readme-sidebar > .fact-card:last-child { grid-column: 1 / -1; }
 }
 
-/* The footer is a document rule, so on the app pages it should share the
-   content measure rather than sit in a narrower 900px column of its own. Home
-   follows its 1240px body; the other app pages follow the 1440px shell. Docs
-   keep their narrower footer. */
-@media (min-width: 1001px) {
-  body:has(.nav-tab[data-page]) .doc-foot {
-    max-width: 1440px !important;
-    padding-left: 32px !important;
-    padding-right: 32px !important;
-  }
-  body:has(.readme-hero) .doc-foot.doc-foot { max-width: 1240px !important; }
+/* Footer ownership: each app view names the measure it is laid out to, and
+   its footer inherits that measure instead of guessing from the nav. The
+   written pages have no data-page and keep their 900px document footer. */
+body[data-page] { --footer-measure: 1440px; --footer-gutter: 32px; }
+body[data-page="readme"] { --footer-measure: 1240px; }
+body[data-page="suggestions"], body[data-page="admin"] { --footer-measure: 680px; --footer-gutter: 0px; }
+body[data-page="timeline"] { --footer-measure: 900px; --footer-gutter: 0px; }
+body[data-page] .doc-foot {
+  max-width: var(--footer-measure) !important;
+  padding-left: var(--footer-gutter) !important;
+  padding-right: var(--footer-gutter) !important;
+}
+@media (max-width: 900px) {
+  body[data-page] { --footer-gutter: 20px; }
+}
+@media (max-width: 600px) {
+  body[data-page] { --footer-gutter: 16px; }
 }
 
 /* Year on Year answers the recap's year line, so it sits under that card on
