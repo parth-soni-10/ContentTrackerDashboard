@@ -932,6 +932,11 @@ function navigateTo(page) {
   document.getElementById('app').innerHTML = '';
   const pages = { readme: renderReadme, current: renderCurrentYear, alltime: renderAllTime, data: renderData, timeline: renderTimeline, calendar: renderCalendar, suggestions: renderSuggestions, submit: renderSubmit, admin: renderAdmin };
   (pages[page] || renderReadme)();
+  // The filter selects are painted with the page, after glide-select's load
+  // pass. Enhance them explicitly so a snapshot repaint cannot leave native
+  // selects behind - their widest option makes the filter row wider than the
+  // designed chips and wraps the search at tablet widths.
+  if (window.GlideSelect && window.GlideSelect.autoInit) window.GlideSelect.autoInit(document.getElementById('app'));
   // Measure the nav after the new page has painted: a page tall enough to
   // bring up the vertical scrollbar narrows the strip, and centring before the
   // paint would leave the active tab under the fade at tablet widths.
