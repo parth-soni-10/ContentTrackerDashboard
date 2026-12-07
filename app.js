@@ -903,6 +903,14 @@ function centerActiveTab() {
 
 const navStrip = document.querySelector('.nav-tabs');
 if (navStrip) navStrip.addEventListener('scroll', syncNavFade, { passive: true });
+// The strip is measured, not fixed: a scrollbar appearing, a window resize or
+// late-loading content all change its width after the first paint. Re-centre
+// when the page box changes, and once the real font has replaced the fallback.
+const navApp = document.getElementById('app');
+if (navApp && window.ResizeObserver) {
+  new ResizeObserver(() => centerActiveTab()).observe(navApp);
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(centerActiveTab);
 
 function navigateTo(page) {
   destroyCharts();
@@ -918,10 +926,13 @@ function navigateTo(page) {
   });
   syncViewHead(page);
   window.dispatchEvent(new CustomEvent('ct:navigate', { detail: { page } }));
-  centerActiveTab();
   document.getElementById('app').innerHTML = '';
   const pages = { readme: renderReadme, current: renderCurrentYear, alltime: renderAllTime, data: renderData, timeline: renderTimeline, calendar: renderCalendar, suggestions: renderSuggestions, submit: renderSubmit, admin: renderAdmin };
   (pages[page] || renderReadme)();
+  // Measure the nav after the new page has painted: a page tall enough to
+  // bring up the vertical scrollbar narrows the strip, and centring before the
+  // paint would leave the active tab under the fade at tablet widths.
+  centerActiveTab();
   document.getElementById('app').focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

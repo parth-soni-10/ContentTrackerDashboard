@@ -988,7 +988,7 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   .nav-tab svg { display: none; }
   .nav-tab { flex-shrink: 0; }
   .nav-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-              padding-right: 16px;
+              padding-right: 24px;
               -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
               mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
   .nav-tabs::-webkit-scrollbar { display: none; }
