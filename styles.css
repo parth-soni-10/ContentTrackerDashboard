@@ -2251,3 +2251,10 @@ body > main { flex: 1 0 auto; }
     padding-right: 0;
   }
 }
+
+/* Once the app's scrolling nav has moved, fade its left edge too; without it
+   the previous tab's last letter hangs alone at the start of the row. */
+.nav-tabs.scrolled {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 16px), transparent);
+}

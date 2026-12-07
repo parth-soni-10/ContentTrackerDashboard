@@ -869,6 +869,11 @@ function destroyCharts() {
    page is open but the tab that says so is cut off. Only a tab that is actually
    cut, by the edge or by the fade, is moved (switching between two visible tabs
    should not shift the strip). */
+function syncNavFade() {
+  const strip = document.querySelector('.nav-tabs');
+  if (strip) strip.classList.toggle('scrolled', strip.scrollLeft > 1);
+}
+
 function centerActiveTab() {
   const strip = document.querySelector('.nav-tabs');
   const active = strip && strip.querySelector('.nav-tab.active');
@@ -876,12 +881,16 @@ function centerActiveTab() {
   const s = strip.getBoundingClientRect();
   const a = active.getBoundingClientRect();
   const fade = 16;
-  if (a.left >= s.left - 1 && a.right <= s.right - fade) return;
+  if (a.left >= s.left - 1 && a.right <= s.right - fade) return syncNavFade();
   const target = strip.scrollLeft + (a.left - s.left) - (s.width - a.width) / 2;
   // Instant, not smooth: this is a correction, and a smooth scroll is skipped
   // outright in a background tab, which would leave the tab cut anyway.
   strip.scrollTo({ left: Math.max(0, target), behavior: 'auto' });
+  syncNavFade();
 }
+
+const navStrip = document.querySelector('.nav-tabs');
+if (navStrip) navStrip.addEventListener('scroll', syncNavFade, { passive: true });
 
 function navigateTo(page) {
   destroyCharts();
