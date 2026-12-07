@@ -216,3 +216,14 @@ html.archive .theme-toggle { display: none; }
 @media (max-width: 600px) {
   .doc-main { padding: 20px 16px 32px !important; }
 }
+
+/* The Ledger footer override above zeroes its horizontal padding at every
+   width, which leaves the links flush against a phone's screen edge while the
+   rest of the page keeps its 16/20px gutter. Restore the gutter inside the
+   footer; its top rule can still run edge to edge. */
+@media (max-width: 900px) {
+  .doc-foot { padding: 16px 20px 28px !important; }
+}
+@media (max-width: 600px) {
+  .doc-foot { padding: 16px 16px 28px !important; }
+}

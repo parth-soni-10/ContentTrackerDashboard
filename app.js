@@ -865,16 +865,18 @@ function destroyCharts() {
 }
 
 /* The phone nav is a horizontal scroller: a deep link (/calendar) or a reload
-   can leave the active tab past the right edge, half under the fade - the page
-   is open but the tab that says so is cut off. Only a tab that is actually cut
-   is moved (switching between two visible tabs should not shift the strip). */
+   can leave the active tab past the right edge, half under the 16px fade - the
+   page is open but the tab that says so is cut off. Only a tab that is actually
+   cut, by the edge or by the fade, is moved (switching between two visible tabs
+   should not shift the strip). */
 function centerActiveTab() {
   const strip = document.querySelector('.nav-tabs');
   const active = strip && strip.querySelector('.nav-tab.active');
   if (!strip || !active || strip.scrollWidth <= strip.clientWidth + 1) return;
   const s = strip.getBoundingClientRect();
   const a = active.getBoundingClientRect();
-  if (a.left >= s.left - 1 && a.right <= s.right + 1) return;
+  const fade = 16;
+  if (a.left >= s.left - 1 && a.right <= s.right - fade) return;
   const target = strip.scrollLeft + (a.left - s.left) - (s.width - a.width) / 2;
   // Instant, not smooth: this is a correction, and a smooth scroll is skipped
   // outright in a background tab, which would leave the tab cut anyway.
