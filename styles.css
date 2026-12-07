@@ -998,7 +998,6 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   .readme-hero::before { left: calc(24px + 84px); }
   .readme-hero::after { left: 24px; }
   .admin-page { padding-left: 20px; padding-right: 20px; }
-  .rw-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards-grid { grid-template-columns: 1fr 1fr; }
   .cards-grid.slim { grid-template-columns: 1fr 1fr; }
 }
@@ -1062,9 +1061,6 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   .info-card.slim { padding: 10px 12px; }
   .info-card.slim .ic-body h2 { font-size: 13px; }
   .readme-sidebar { gap: 12px; }
-  .rw-strip { grid-template-columns: 1fr; gap: 8px; }
-  .rw-card { padding: 12px 14px; }
-  .rw-poster { width: 46px; height: 68px; }
 
 
   /* KPI cards */
