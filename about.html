@@ -108,12 +108,12 @@
   <div class="doc-card">
     <h2>Why it exists</h2>
     <p>The tracker began as a Google Sheet: one row per season of television, or per film, filled in after watching. A spreadsheet stores rows well and answers questions badly, so a dashboard grew on top of it. The rows then moved from the sheet to a managed Postgres database, and finally to Cloudflare D1, which is where they live today. The dashboard is the part that was always the point: the same rows, asked different questions.</p>
-    <p>Keeping the history has a second use. Because every entry carries a date, the site can say what a year actually looked like - which months were heavy, which service earned the most hours, whether this year is ahead of or behind the same months of the last one. That needs complete history rather than a snapshot, which is why the older rows were recovered and imported field for field when the database moved.</p>
+    <p>Keeping the history has a second use. Because every title carries a date, the site can say what a year actually looked like - which months were heavy, which service earned the most hours, whether this year is ahead of or behind the same months of the last one. That needs complete history rather than a snapshot, which is why the older rows were recovered and imported field for field when the database moved.</p>
   </div>
 
   <div class="doc-card">
     <h2>What it tracks</h2>
-    <p>Each entry records a title, its season, whether it is a film or a series, its genre, the streaming platform it was watched on, the episode count, the screentime in minutes and the watch date. Around 400 entries are stored. Seasons are separate rows, so a show watched across four seasons counts as four entries and its total screentime is the sum of those rows.</p>
+    <p>Each row records a title, its season, whether it is a film or a series, its genre, the streaming platform it was watched on, the episode count, the screentime in minutes and the watch date. Around 400 titles are stored. Seasons are separate rows, so a show watched across four seasons counts four times and its total screentime is the sum of those rows.</p>
     <p>Only viewing data is stored. There are no visitor accounts, no profiles, no advertising and no cross-site tracking scripts; Cloudflare Web Analytics reports cookieless aggregate page views and performance timings. The local storage the page uses is listed on the <a href="/privacy">privacy page</a>, along with the third parties that supply media metadata.</p>
   </div>
 

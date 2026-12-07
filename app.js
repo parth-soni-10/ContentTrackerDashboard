@@ -969,7 +969,7 @@ function syncAdminCustomField(key) {
 function renderAdminForm() {
   // A fresh form is always create mode: without this, starting an edit,
   // navigating away and coming back would leave adminEditRow set while the
-  // form reads "New Watchlist Entry" - the next submit would silently
+  // form reads "Add a Title" - the next submit would silently
   // overwrite the old row instead of adding an entry.
   adminEditRow = null;
   const genres = [...new Set(rawData.map(row => row.genre).filter(Boolean))].sort();
@@ -980,19 +980,19 @@ function renderAdminForm() {
   document.getElementById('app').innerHTML = `
     <div class="page-header"><div class="ph-left"><h1>Admin</h1><p>Add a title directly to the live watchlist</p></div></div>
     <div class="submit-page"><div class="submit-left"><div class="submit-form-card">
-      <h2 class="submit-heading" id="admin-form-heading">New Watchlist Entry</h2><p class="submit-sub" id="admin-form-sub">Saved through the protected admin service.</p>
+      <h2 class="submit-heading" id="admin-form-heading">Add a Title</h2><p class="submit-sub" id="admin-form-sub">Saved through the protected admin service.</p>
       <form id="admin-entry-form">
         <div class="sf-field"><label class="sf-lbl" for="admin-name">Name <span class="sf-req">*</span></label><div class="admin-name-row"><input id="admin-name" name="name" class="sf-input" maxlength="160" required><button id="admin-check-name" class="try-btn admin-check-btn" type="button">Check watchlist</button><button id="admin-autofill" class="try-btn admin-autofill-btn" type="button">Autofill</button></div><div id="admin-name-result" class="admin-name-result" aria-live="polite"></div></div>
         <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-type">Type <span class="sf-req">*</span></label><select id="admin-type" name="type" class="sf-input" data-glide data-glide-menu-width="200"><option>Movie</option><option>Series/Show</option></select></div><div class="sf-field"><label class="sf-lbl" for="admin-season">Season</label><input id="admin-season" name="season" class="sf-input" maxlength="20"></div></div>
         <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-genre">Genre</label><select id="admin-genre" name="genre" class="sf-input" data-glide data-glide-menu-width="240" data-glide-placeholder="Select genre"><option value="">Select genre</option>${genreOpts}<option value="Other">Other</option></select><input id="admin-genre-custom" class="sf-input sf-custom-value" type="text" maxlength="80" placeholder="Enter a genre" aria-label="Custom genre" hidden></div><div class="sf-field"><label class="sf-lbl" for="admin-platform">Platform</label><select id="admin-platform" name="platform" class="sf-input" data-glide data-glide-menu-width="240" data-glide-placeholder="Select platform"><option value="">Select platform</option>${platOpts}<option value="Other">Other</option></select><input id="admin-platform-custom" class="sf-input sf-custom-value" type="text" maxlength="160" placeholder="Enter a platform" aria-label="Custom platform" hidden></div></div>
         <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-episodes">Episodes</label><input id="admin-episodes" name="episodes" class="sf-input" type="number" min="0" max="9999" inputmode="numeric"></div><div class="sf-field"><label class="sf-lbl" for="admin-screentime">Screentime (mins)</label><input id="admin-screentime" name="screentime" class="sf-input" type="number" min="0" max="100000" inputmode="numeric"></div></div>
         <div class="sf-field"><label class="sf-lbl" for="admin-date">Watch Date <span class="sf-req">*</span></label><input id="admin-date" name="watchDate" class="sf-input" type="date" required></div>
-        <div id="admin-edit-bar" class="admin-edit-bar" hidden><span>Editing entry <strong id="admin-edit-row"></strong></span><button class="try-btn admin-edit-cancel" id="admin-cancel-edit" type="button">Cancel edit</button></div>
+        <div id="admin-edit-bar" class="admin-edit-bar" hidden><span>Editing row <strong id="admin-edit-row"></strong></span><button class="try-btn admin-edit-cancel" id="admin-cancel-edit" type="button">Cancel edit</button></div>
         <div id="admin-entry-msg" aria-live="polite"></div><button class="sf-submit-btn" type="submit" id="admin-submit-btn">Add to Watchlist</button>
       </form>
     </div>
     <div class="submit-form-card">
-      <h2 class="submit-heading">Edit Existing Entry</h2>
+      <h2 class="submit-heading">Edit a Title</h2>
       <p class="submit-sub">Search the tracker, then click <strong>Edit</strong> to load a title into the form above.</p>
       <input id="admin-edit-search" class="sf-input" type="text" aria-label="Search by title" placeholder="Search by title…" autocomplete="off">
       <div id="admin-edit-status" class="admin-edit-status" aria-live="polite"></div>
@@ -1000,7 +1000,7 @@ function renderAdminForm() {
     </div>
     <div class="submit-form-card">
       <h2 class="submit-heading">Duplicate Checker</h2>
-      <p class="submit-sub">Automatically scans the tracker for entries that look like the same thing was logged twice. Runs every time this page opens.</p>
+      <p class="submit-sub">Automatically scans the tracker for titles that look like the same thing was logged twice. Runs every time this page opens.</p>
       <div id="admin-dup-results" class="admin-dup-results" aria-live="polite"></div>
     </div>
     <div class="submit-form-card">
@@ -1012,11 +1012,11 @@ function renderAdminForm() {
     </div>
     <div class="submit-form-card">
       <h2 class="submit-heading">Fill in zeros</h2>
-      <p class="submit-sub">Entries sitting at 0 screentime get their episode count and runtime looked up again - past and upcoming alike. Only empty numbers are filled - anything typed stays.</p>
+      <p class="submit-sub">Titles sitting at 0 screentime get their episode count and runtime looked up again - past and upcoming alike. Only empty numbers are filled - anything typed stays.</p>
       <div id="admin-zero-count" class="admin-zero-count" aria-live="polite"></div>
       <button class="try-btn admin-clean-btn" id="admin-zero-fill" type="button">Fill them in</button>
       <div id="admin-zero-results" class="admin-clean-results" aria-live="polite"></div>
-    </div></div><div class="submit-right"><div class="note-card"><div class="note-icon" aria-hidden="true">${ic('bulb')}</div><div class="note-body"><strong>Protected entry</strong>The password is checked server-side and never leaves this site.</div></div><button class="try-btn" id="admin-lock" type="button">Lock Admin</button></div><div class="submit-form-card submit-wide"><h2 class="submit-heading">Release Calendar</h2><p class="submit-sub">The same releases as the Calendar tab - the + on a listing adds it straight to the watchlist, with its release day as the watch date.</p><div class="cal-embed">${calShellHTML()}</div></div></div>`;
+    </div></div><div class="submit-right"><div class="note-card"><div class="note-icon" aria-hidden="true">${ic('bulb')}</div><div class="note-body"><strong>Protected form</strong>The password is checked server-side and never leaves this site.</div></div><button class="try-btn" id="admin-lock" type="button">Lock Admin</button></div><div class="submit-form-card submit-wide"><h2 class="submit-heading">Release Calendar</h2><p class="submit-sub">The same releases as the Calendar tab - the + on a listing adds it straight to the watchlist, with its release day as the watch date.</p><div class="cal-embed">${calShellHTML()}</div></div></div>`;
   document.getElementById('admin-entry-form').addEventListener('submit', submitAdminEntry);
   ['genre', 'platform'].forEach(key => {
     const select = document.getElementById('admin-' + key);
@@ -1094,7 +1094,7 @@ function renderAdminEditResults(query) {
   container.innerHTML = matches.map(item => {
     const meta = [escapeHTML(item.type), item.season ? 'S' + escapeHTML(item.season) : '', item.year].filter(Boolean).join(' · ');
     const name = escapeHTML(item.name);
-    return '<div class="admin-edit-item" data-swipe-row data-swipe-label="Entry actions">' +
+    return '<div class="admin-edit-item" data-swipe-row data-swipe-label="Title actions">' +
       // The title is the one field this row shows, so it is the one field that
       // edits in place (see the attach below). It is written as plain text here
       // and replaced by the kit's trigger, so a page whose inline-table.js did
@@ -1176,7 +1176,7 @@ function saveAdminRename(item, rawName) {
     if (outcome.expired) { expireAdminSession('Your admin session has ended.'); return false; }
     if (!outcome.ok) { setAdminEditStatus(outcome.error, 'error'); return false; }
     if (outcome.duplicate) {
-      setAdminEditStatus('That rename would duplicate entry #' + outcome.rowNumber + ' - nothing was changed.', 'error');
+      setAdminEditStatus('That rename would duplicate row #' + outcome.rowNumber + ' - nothing was changed.', 'error');
       return false;
     }
     // The store now holds the typed title; the list shows it the way the next
@@ -1195,7 +1195,7 @@ function saveAdminRename(item, rawName) {
     }, 30);
     return true;
   }, error => {
-    setAdminEditStatus((error && error.message) || 'Unable to rename that entry.', 'error');
+    setAdminEditStatus((error && error.message) || 'Unable to rename that row.', 'error');
     return false;
   });
 }
@@ -1234,11 +1234,11 @@ function startAdminEdit(rowNumber) {
   document.getElementById('admin-date').value = toISOFromDisplay(item.watchDate);
   resetAdminCustomFields();
 
-  document.getElementById('admin-form-heading').textContent = 'Edit Entry';
-  document.getElementById('admin-form-sub').textContent = 'Editing entry #' + rowNumber + '. Changes are saved to the watchlist.';
+  document.getElementById('admin-form-heading').textContent = 'Edit a Title';
+  document.getElementById('admin-form-sub').textContent = 'Editing row #' + rowNumber + '. Changes are saved to the watchlist.';
   document.getElementById('admin-edit-row').textContent = rowNumber;
   document.getElementById('admin-edit-bar').hidden = false;
-  document.getElementById('admin-submit-btn').textContent = 'Update Entry';
+  document.getElementById('admin-submit-btn').textContent = 'Update Title';
   document.getElementById('admin-entry-msg').textContent = '';
   document.getElementById('admin-entry-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -1247,7 +1247,7 @@ function cancelAdminEdit() {
   adminEditRow = null;
   document.getElementById('admin-entry-form').reset();
   resetAdminCustomFields();
-  document.getElementById('admin-form-heading').textContent = 'New Watchlist Entry';
+  document.getElementById('admin-form-heading').textContent = 'Add a Title';
   document.getElementById('admin-form-sub').textContent = 'Saved through the protected admin service.';
   document.getElementById('admin-edit-bar').hidden = true;
   document.getElementById('admin-submit-btn').textContent = 'Add to Watchlist';
@@ -1256,12 +1256,12 @@ function cancelAdminEdit() {
 
 async function deleteAdminEntry(rowNumber, button) {
   const item = rawData.find(r => r.row === rowNumber);
-  const label = item ? item.name : 'this entry';
+  const label = item ? item.name : 'this title';
   // A slide, not confirm(): deleting a row here also removes its hours from
   // every chart on the dashboard, so the gesture should be worth a moment.
   const ok = await SlideCommit.ask({
     title: 'Delete "' + label + '"?',
-    text: 'The entry leaves the watchlist and every chart behind it. This cannot be undone.',
+    text: 'The title leaves the watchlist and every chart behind it. This cannot be undone.',
     label: 'Slide to delete',
     busy: 'Deleting…',
     done: 'Deleted',
@@ -1276,7 +1276,7 @@ async function deleteAdminEntry(rowNumber, button) {
     const result = await requestAdminDelete(rowNumber);
     if (result === null) return; // session expired - the login screen is already up
     // Reload the whole page so the deletion is reflected everywhere.
-    msg().innerHTML = `<div class="sf-success">Entry deleted${result.rowNumber ? ' (#' + escapeHTML(result.rowNumber) + ')' : ''}. Reloading…</div>`;
+    msg().innerHTML = `<div class="sf-success">Title deleted${result.rowNumber ? ' (#' + escapeHTML(result.rowNumber) + ')' : ''}. Reloading…</div>`;
     reloading = true;
     setTimeout(() => reloadFresh(), 900);
   } catch (error) {
@@ -1344,7 +1344,7 @@ function adminDuplicateRow(item) {
   if (item.screentime) bits.push(item.screentime + ' mins');
   if (item.platform) bits.push(item.platform);
   return '<div class="admin-dup-line"><strong>Row ' + escapeHTML(String(item.row)) + '</strong>' +
-    '<span>' + escapeHTML(bits.join(' · ') || 'existing entry') + '</span></div>';
+    '<span>' + escapeHTML(bits.join(' · ') || 'existing title') + '</span></div>';
 }
 
 // The warning that stands in for the save: what already exists, and - only when
@@ -1364,7 +1364,7 @@ function renderAdminDuplicateWarning(payload, found) {
   const sameDate = !found.exact.length && dupDateKey(payload.watchDate) &&
     found.exists.every(item => dupDateKey(item.watchDate) === dupDateKey(payload.watchDate));
   const tail = found.exact.length
-    ? 'This exact entry - same watch date and screentime - is already saved. Find it in the search below to edit or delete it.'
+    ? 'This exact title - same watch date and screentime - is already saved. Find it in the search below to edit or delete it.'
     : (sameDate
       ? 'Already saved on this date with different details, so this may be a second viewing. Add it anyway to log it again.'
       : 'Logged on a different date, so this may be a rewatch. Add it anyway to log it again.');
@@ -1440,7 +1440,7 @@ function renderDuplicateScan() {
     const copyCount = hasCopies ? group.rows.filter(r => r._dupCopy).length : 0;
     const season = group.seasonLabel ? ' · ' + escapeHTML(group.seasonLabel) : '';
     const head = '<div class="dup-group-head"><span class="dup-group-title">' + escapeHTML(group.name) + season + '</span>' +
-      '<span class="dup-group-meta">' + escapeHTML(String(group.rows[0].type)) + ' · ' + group.rows.length + ' entries</span>' +
+      '<span class="dup-group-meta">' + escapeHTML(String(group.rows[0].type)) + ' · ' + group.rows.length + ' copies</span>' +
       (copyCount ? '<button class="try-btn dup-group-btn" type="button" data-group="' + index + '">Remove ' + copyCount + ' duplicate cop' + (copyCount > 1 ? 'ies' : 'y') + '</button>' : '') +
       '</div>';
     const rowHTML = group.rows.map(row => {
@@ -1465,7 +1465,7 @@ function renderDuplicateScan() {
   });
 
   if (!hard.length && !review.length) {
-    container.innerHTML = '<div class="dup-clear">✓ No duplicates found. ' + rawData.length + ' entries scanned.</div>';
+    container.innerHTML = '<div class="dup-clear">✓ No duplicates found. ' + rawData.length + ' titles scanned.</div>';
     return;
   }
 
@@ -1484,7 +1484,7 @@ async function removeDupCopies(groupIndex, button) {
   const copies = group.rows.filter(row => row._dupCopy);
   if (!copies.length) return;
   const label = group.name + (group.seasonLabel ? ' · ' + group.seasonLabel : '');
-  if (!window.confirm('Remove ' + copies.length + ' duplicate cop' + (copies.length > 1 ? 'ies' : 'y') + ' of "' + label + '"? The first entry is kept. This cannot be undone.')) return;
+  if (!window.confirm('Remove ' + copies.length + ' duplicate cop' + (copies.length > 1 ? 'ies' : 'y') + ' of "' + label + '"? The first copy is kept. This cannot be undone.')) return;
   const originalLabel = button ? button.textContent : '';
   if (button) { button.disabled = true; button.textContent = 'Removing…'; }
   // The element disappears if the user navigates mid-request; writing to a
@@ -1548,7 +1548,7 @@ function renderInvalidRows() {
   const container = document.getElementById('admin-clean-results');
   if (!container) return;
   if (!adminCleanupRows.length) {
-    container.innerHTML = '<div class="clean-clear">✓ No unreachable rows found - every stored entry has a usable watch date.</div>';
+    container.innerHTML = '<div class="clean-clear">✓ No unreachable rows found - every stored title has a usable watch date.</div>';
     return;
   }
   const cell = value => escapeHTML(value === '' || value == null ? '-' : String(value));
@@ -1625,7 +1625,7 @@ async function checkAdminName() {
         const type = item.type ? escapeHTML(item.type) : '';
         const year = item.year ? escapeHTML(item.year) : '';
         const meta = [type, season, year].filter(Boolean).join(' · ');
-        return `<div class="admin-match"><strong>Match ${index + 1}</strong><span>${meta || 'Existing entry'}</span></div>`;
+        return `<div class="admin-match"><strong>Match ${index + 1}</strong><span>${meta || 'Existing title'}</span></div>`;
       }).join('');
       result.innerHTML = `<div>Found ${matches.length} matching entr${matches.length === 1 ? 'y' : 'ies'} in the watchlist.</div>${details}`;
     }
@@ -1754,10 +1754,10 @@ function paintZeroCount(fresh) {
   }
   const { zeros, eligible, list } = zeroEntries();
   box.textContent = zeros === 0
-    ? 'Nothing at 0 screentime - every entry has its numbers.'
-    : zeros + (zeros === 1 ? ' entry' : ' entries') + ' at 0 screentime · ' + eligible.length + ' can be tried';
+    ? 'Nothing at 0 screentime - every title has its numbers.'
+    : zeros + (zeros === 1 ? ' title' : ' titles') + ' at 0 screentime · ' + eligible.length + ' can be tried';
   button.disabled = eligible.length === 0;
-  button.textContent = eligible.length === 0 ? 'Fill them in' : 'Fill ' + eligible.length + (eligible.length === 1 ? ' entry' : ' entries');
+  button.textContent = eligible.length === 0 ? 'Fill them in' : 'Fill ' + eligible.length + (eligible.length === 1 ? ' title' : ' titles');
   // The pending list paints on a fresh card only: after a run the results box
   // holds per-row outcomes, and recounting must not paint over them.
   if (fresh) {
@@ -1957,18 +1957,18 @@ async function submitAdminEntry(event) {
       // The server refused the edit on the same rule the check above applies
       // (a concurrent add could have claimed the key first). Stay in edit mode
       // with the form intact so the values can be changed.
-      msg.innerHTML = `<div class="sf-error">This edit would duplicate entry${where} - nothing was changed.</div>`;
+      msg.innerHTML = `<div class="sf-error">This edit would duplicate a saved title${where} - nothing was changed.</div>`;
       return;
     }
     document.getElementById('admin-entry-msg').innerHTML = outcome.duplicate
-      ? `<div class="sf-success">That entry was already saved${where}. Nothing was added again. Reloading…</div>`
-      : `<div class="sf-success">Entry ${isUpdate ? 'updated' : 'added'} successfully${where}. Reloading…</div>`;
+      ? `<div class="sf-success">That title was already saved${where}. Nothing was added again. Reloading…</div>`
+      : `<div class="sf-success">Title ${isUpdate ? 'updated' : 'added'} successfully${where}. Reloading…</div>`;
     adminEditRow = null;
     reloading = true;
     setTimeout(() => reloadFresh(), 900);
   } catch (error) {
     msg.innerHTML = `<div class="sf-error">${escapeHTML(error.message)}</div>`;
-  } finally { if (!reloading) { button.disabled = false; button.textContent = adminEditRow !== null ? 'Update Entry' : 'Add to Watchlist'; } }
+  } finally { if (!reloading) { button.disabled = false; button.textContent = adminEditRow !== null ? 'Update Title' : 'Add to Watchlist'; } }
 }
 
 // ── README ────────────────────────────────────────────────────────────────
@@ -4256,7 +4256,7 @@ async function calQuickAdd(button) {
     // One retry: a single refused POST is usually the edge rather than the
     // store, and the server's duplicate rule makes asking twice harmless.
     if (!calEntrySaved(saved)) saved = await calPostEntry(payload);
-    if (!calEntrySaved(saved)) throw new Error((saved.result && saved.result.error) || 'The entry was not saved');
+    if (!calEntrySaved(saved)) throw new Error((saved.result && saved.result.error) || 'The title was not saved');
     // The server's own duplicate rule is the guard - an "already saved" answer
     // is a done state, not an error.
     calAdded.add(dupNormTitle(item.title));
@@ -4280,7 +4280,7 @@ async function calQuickAdd(button) {
     calState.notice = '';
     updateCalendar();
   } catch (error) {
-    const message = (error && error.message) || 'Unable to save entry';
+    const message = (error && error.message) || 'Unable to save title';
     calState.notice = message;
     button.disabled = false;
     button.textContent = idle;

@@ -410,7 +410,7 @@ test("llms.txt names the new pages and every feed", async () => {
   assert.match(text, /FAQPage/);
   assert.match(text, /the written pages, the seven dashboard views and the data status page/);
   assert.match(text, /\/calendar\/2026-12/, "llms.txt names the month-archive address shape");
-  assert.match(text, /Feeds, JSON endpoints and per-service `\.ics` files are deliberately not sitemap entries/);
+  assert.match(text, /Feeds, JSON endpoints and per-service `\.ics` files are deliberately not sitemap items/);
 });
 
 test("the shell's footer links every written page", async () => {
@@ -497,7 +497,7 @@ test("status renders the same facts as HTML, Markdown and JSON", () => {
   assert.match(html, /status\.json/);
   const markdown = renderStatusMarkdown(facts);
   assert.match(markdown, /^# Data status/);
-  assert.match(markdown, /\| Entries \| 3 \|/);
+  assert.match(markdown, /\| Titles \| 3 \|/);
   const json = statusJson(facts);
   assert.equal(json.ok, true);
   assert.equal(json.watchlist.rows, 3);
@@ -508,7 +508,7 @@ test("status renders the same facts as HTML, Markdown and JSON", () => {
 test("a failed status read says so instead of printing zero", () => {
   const html = renderStatusSections(null);
   assert.match(html, /Status unavailable/);
-  assert.doesNotMatch(html, /<th scope="row">Entries<\/th>/);
+  assert.doesNotMatch(html, /<th scope="row">Titles<\/th>/);
   assert.equal(statusJson(null).ok, false);
 });
 

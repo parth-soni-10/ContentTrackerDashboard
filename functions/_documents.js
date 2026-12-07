@@ -102,7 +102,7 @@ export const VIEW_META = {
     title: "Timeline - Content Tracker",
     heading: "Timeline",
     description: "The watchlist month by month, grouped by year, with each title, its season, its platform and the date it was watched.",
-    detail: "Each month's entries in watch order, grouped by year and expandable.",
+    detail: "Each month's titles in watch order, grouped by year and expandable.",
   },
   "/calendar": {
     title: "Release Calendar - Content Tracker",
@@ -190,7 +190,7 @@ export const HOME_MARKDOWN = `# Content Tracker - media watchlist and analytics 
 
 Content Tracker is a personal media analytics dashboard at ${SITE_URL}. It records every film and series its author watches, then turns that history into statistics: the genres and streaming platforms that dominate, the hours watched each month, and how the current year compares with the same months of the previous one.
 
-The watchlist is one personal collection of about 400 titles, not a catalogue and not a public ratings database. Each entry carries a title, season, type (Movie or Series/Show), genre, platform, episode count, screentime in minutes, and watch date.
+The watchlist is one personal collection of about 400 titles, not a catalogue and not a public ratings database. Each row carries a title, season, type (Movie or Series/Show), genre, platform, episode count, screentime in minutes, and watch date.
 
 ## What the dashboard shows
 
@@ -205,12 +205,12 @@ The watchlist is one personal collection of about 400 titles, not a catalogue an
 
 ## What the numbers mean
 
-Screentime is stored in minutes per entry. A series entry is one season, so a show with several seasons appears once per season and its total is the sum of those rows. Year-over-year figures compare like with like: the same months on both sides, with a month that is still running left out of both. A future-dated row is a planned watch rather than a completed one, so "recently watched" and the last-watched stamp ignore it.
+Screentime is stored in minutes per row. A series is stored one season at a time, so a show with several seasons appears once per season and its total is the sum of those rows. Year-over-year figures compare like with like: the same months on both sides, with a month that is still running left out of both. A future-dated row is a planned watch rather than a completed one, so "recently watched" and the last-watched stamp ignore it.
 
 ## Machine-readable access
 
 - **Markdown**: request any page with \`Accept: text/markdown\` and the response is this document (or the matching About, Contact, Privacy, Terms, Help or Press document) with \`Content-Type: text/markdown; charset=utf-8\` and \`Vary: Accept\`. Plain URLs also exist: /index.md, /about.md, /contact.md, /privacy.md, /terms.md, /help.md, /press.md and the live /status.md.
-- **Watchlist JSON**: \`GET ${SITE_URL}/data/watchlist.json\` (alias of \`${SITE_URL}/.netlify/functions/watchlist\`) returns the whole watchlist as a JSON array. Each row is \`{ "_row", "Name", "Season", "Type", "Details/Genre", "Platform", "Episode Count", "Screentime", "Watch Date", "Month", "Year" }\`; \`_row\` is the entry id, \`Screentime\` is minutes, and dates read as \`D-Mon-YY\` (for example \`1-Jan-24\`). The read needs no key or session. Suggestions are a separate read: \`?sheet=Suggestions\`.
+- **Watchlist JSON**: \`GET ${SITE_URL}/data/watchlist.json\` (alias of \`${SITE_URL}/.netlify/functions/watchlist\`) returns the whole watchlist as a JSON array. Each row is \`{ "_row", "Name", "Season", "Type", "Details/Genre", "Platform", "Episode Count", "Screentime", "Watch Date", "Month", "Year" }\`; \`_row\` is the row id, \`Screentime\` is minutes, and dates read as \`D-Mon-YY\` (for example \`1-Jan-24\`). The read needs no key or session. Suggestions are a separate read: \`?sheet=Suggestions\`.
 - **Release calendar JSON**: \`GET ${SITE_URL}/data/calendar.json\` (alias of \`${SITE_URL}/.netlify/functions/calendar\`) answers with \`{ movies, episodes, coverage, warnings }\`. Pass the same \`from\`, \`to\`, \`region\` and \`include\` parameters. Sources are best-effort and need the site's own upstream keys; a missing source is reported in \`warnings\` rather than hidden.
 - **Status JSON**: \`GET ${SITE_URL}/status.json\` gives the row count, coverage and last-updated dates, for a monitor. The readable page is \`${SITE_URL}/status\`, and every response carries a strong \`ETag\` for a 304.
 - **Discovery**: [llms.txt](${SITE_URL}/llms.txt) explains when to use the site and how to call it, [sitemap.xml](${SITE_URL}/sitemap.xml) lists every page, and the homepage HTML carries JSON-LD describing the site, its author and the application.
@@ -232,11 +232,11 @@ Content Tracker is a personal media watchlist and analytics dashboard built and 
 
 The tracker began as a Google Sheet: one row per season of television or per film, filled in after watching. A spreadsheet is good at storing rows and bad at answering questions, so the sheet grew a dashboard on top of it. The rows then moved from the sheet to a managed Postgres database and finally to Cloudflare D1, which is where they live today. The dashboard is the part that was always the point: the same rows, asked different questions.
 
-Keeping the history has a second use. Because every entry has a date, the site can say what a year actually looked like: which months were heavy, which platform earned the most hours, whether the current year is ahead of or behind the same months of the last one. Those answers need complete history, not a snapshot, which is why the old rows were recovered and imported field for field when the database moved.
+Keeping the history has a second use. Because every title has a date, the site can say what a year actually looked like: which months were heavy, which platform earned the most hours, whether the current year is ahead of or behind the same months of the last one. Those answers need complete history, not a snapshot, which is why the old rows were recovered and imported field for field when the database moved.
 
 ## What it tracks
 
-Each entry records a title, its season, whether it is a film or a series, its genre, the platform it was watched on, the episode count, the screentime in minutes and the watch date. Around 400 entries are stored. Nothing about a viewer is stored: there are no accounts, no profiles and no per-visitor tracking.
+Each row records a title, its season, whether it is a film or a series, its genre, the platform it was watched on, the episode count, the screentime in minutes and the watch date. Around 400 titles are stored. Nothing about a viewer is stored: there are no accounts, no profiles and no per-visitor tracking.
 
 ## How it is built
 
@@ -314,7 +314,7 @@ None of this browser state is sent to the site as analytics. Clearing site data 
 
 ## Rate limiting
 
-Submissions are rate-limited so the suggestion list cannot be flooded. The limiter counts recent writes per connection in memory and does not store IP addresses in the database or associate them with an entry. A successful submission records only the entry fields listed above.
+Submissions are rate-limited so the suggestion list cannot be flooded. The limiter counts recent writes per connection in memory and does not store IP addresses in the database or associate them with a title. A successful submission records only the fields listed above.
 
 ## Third parties
 
@@ -327,7 +327,7 @@ There are no advertising networks, no social widgets and no fonts loaded from a 
 ## Your choices
 
 - Clear the site's storage in your browser to remove the local state listed above.
-- Email ${AUTHOR.email} to ask for a suggestion you submitted to be removed, or to correct a watchlist entry. Include the title and the date so the row can be found.
+- Email ${AUTHOR.email} to ask for a suggestion you submitted to be removed, or to correct a watchlist title. Include the title and the date so the row can be found.
 - Because there are no accounts, there is no profile to delete; there is nothing tied to your identity unless you chose to put it in a suggestion note.
 
 ## Children
@@ -351,11 +351,11 @@ How the watchlist figures are calculated, why a title or a release can be missin
 
 ## How are viewing hours calculated?
 
-Every entry stores its screentime in minutes. A film is one row; a series is one row per season, so a show watched across four seasons is four entries and its total is the sum of those rows. The dashboard adds the rows, so a title that was rewatched on two dates contributes both viewings.
+Every title stores its screentime in minutes. A film is one row; a series is one row per season, so a show watched across four seasons is four rows and its total is the sum of them. The dashboard adds the rows, so a title that was rewatched on two dates contributes both viewings.
 
 ## Why is the same show listed more than once?
 
-Because a series entry is one season, not one series. Season 1 and Season 2 are separate rows with their own episode counts, screentime and watch dates, which is what makes a season-level timeline possible. A rewatch on a different date is also a separate row.
+Because a series is stored one season at a time, not as one series. Season 1 and Season 2 are separate rows with their own episode counts, screentime and watch dates, which is what makes a season-level timeline possible. A rewatch on a different date is also a separate row.
 
 ## Why is a film or series missing from the watchlist?
 
@@ -387,7 +387,7 @@ There are no accounts and no advertising pixels. The page keeps a small amount o
 
 ## How do I report a correction?
 
-Email ${AUTHOR.email} with the page URL, the title and season, and the field that is wrong. A link to a source showing the correct value helps. Corrections are applied to the stored row, so every view of that entry changes together.
+Email ${AUTHOR.email} with the page URL, the title and season, and the field that is wrong. A link to a source showing the correct value helps. Corrections are applied to the stored row, so every view of that title changes together.
 
 Last updated: 2 December 2026.
 `;
@@ -432,7 +432,7 @@ For a figure, name the page it came from as well - Current Year, All Time, Data 
 
 The figures behind these pages are published as files a script can read. They need no key and no account.
 
-- **Watchlist**: ${SITE_URL}/data/watchlist.json - one JSON array, one object per entry. Fields: \`_row\`, \`Name\`, \`Season\`, \`Type\`, \`Details/Genre\`, \`Platform\`, \`Episode Count\`, \`Screentime\` (minutes), \`Watch Date\` (D-Mon-YY), \`Month\` and \`Year\`. \`?goal=1\` includes the yearly goal; \`?sheet=Suggestions\` reads the public suggestion list instead.
+- **Watchlist**: ${SITE_URL}/data/watchlist.json - one JSON array, one object per title. Fields: \`_row\`, \`Name\`, \`Season\`, \`Type\`, \`Details/Genre\`, \`Platform\`, \`Episode Count\`, \`Screentime\` (minutes), \`Watch Date\` (D-Mon-YY), \`Month\` and \`Year\`. \`?goal=1\` includes the yearly goal; \`?sheet=Suggestions\` reads the public suggestion list instead.
 - **Release calendar**: ${SITE_URL}/data/calendar.json - the next 60 days by default, with \`from\`, \`to\`, \`region\` and \`include\` parameters. The same releases are at ${SITE_URL}/feed.xml (RSS), ${SITE_URL}/calendar-feed.json (JSON Feed) and ${SITE_URL}/calendar.ics (iCalendar), with one \`/calendar/<service>.ics\` subscription per service.
 - **Status**: ${SITE_URL}/status states the row count, coverage and last-updated dates; ${SITE_URL}/status.json is the same as JSON.
 
@@ -482,7 +482,7 @@ Nothing here is legal, financial or professional advice. If a decision matters, 
 
 ## Corrections and removal
 
-To correct a watchlist entry, ask for a suggestion you submitted to be removed, or query a figure, email ${AUTHOR.email} with the page, the title and the date so the row can be found. The [contact page](${SITE_URL}/contact) lists what to include; the [privacy page](${SITE_URL}/privacy) explains what the site stores.
+To correct a watchlist title, ask for a suggestion you submitted to be removed, or query a figure, email ${AUTHOR.email} with the page, the title and the date so the row can be found. The [contact page](${SITE_URL}/contact) lists what to include; the [privacy page](${SITE_URL}/privacy) explains what the site stores.
 
 ## Changes
 
@@ -503,17 +503,17 @@ This page shows this year's viewing data: titles and hours split by show and fil
 - **Monthly viewing chart** - hours per month
 - **Platform distribution chart** - hours by streaming service
 - **Genre distribution chart** - hours by genre
-- **Recently watched** - last 5 entries with dates
+- **Recently watched** - last 5 titles with dates
 
 ## Machine-readable access
 
 - **Markdown**: request with \`Accept: text/markdown\` or read /current.md
-- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all entries; filter by \`Year\` for current year data.
+- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all titles; filter by \`Year\` for current year data.
 - **Year-over-year comparison**: same months on both sides, current month excluded.
 
 ## What the numbers mean
 
-Screentime is stored in minutes per entry. A series entry is one season. Year-over-year compares the same months on both sides; a month still running is excluded.
+Screentime is stored in minutes per row. A series is stored one season at a time. Year-over-year compares the same months on both sides; a month still running is excluded.
 
 [Back to dashboard](${SITE_URL}/)
 `;
@@ -528,13 +528,13 @@ This page shows the complete viewing history across every year, filterable by ye
 - **Platform filter** - filter by streaming service
 - **Genre filter** - filter by genre
 - **Type filter** - filter by Movie or Series/Show
-- **Searchable table** - all entries with sorting and CSV export
+- **Searchable table** - all titles with sorting and CSV export
 - **Year-over-year comparison** - same months compared across years
 
 ## Machine-readable access
 
 - **Markdown**: request with \`Accept: text/markdown\` or read /alltime.md
-- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all entries.
+- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all titles.
 
 [Back to dashboard](${SITE_URL}/)
 `;
@@ -555,12 +555,12 @@ The full watchlist as a searchable, sortable table with CSV export.
 ## Machine-readable access
 
 - **Markdown**: request with \`Accept: text/markdown\` or read /data.md
-- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all entries as JSON array.
+- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all titles as JSON array.
 - **CSV export**: use the export button on the page, or build from the JSON.
 
 ## Fields
 
-Each entry: \`_row\` (id), \`Name\`, \`Season\`, \`Type\`, \`Details/Genre\`, \`Platform\`, \`Episode Count\`, \`Screentime\` (minutes), \`Watch Date\`, \`Month\`, \`Year\`.
+Each title: \`_row\` (row id), \`Name\`, \`Season\`, \`Type\`, \`Details/Genre\`, \`Platform\`, \`Episode Count\`, \`Screentime\` (minutes), \`Watch Date\`, \`Month\`, \`Year\`.
 
 [Back to dashboard](${SITE_URL}/)
 `;
@@ -579,7 +579,7 @@ The history month by month, grouped by year.
 ## Machine-readable access
 
 - **Markdown**: request with \`Accept: text/markdown\` or read /timeline.md
-- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all entries; group by Month/Year.
+- **Watchlist JSON**: \`GET ${SITE_URL}/.netlify/functions/watchlist\` returns all titles; group by Month/Year.
 
 [Back to dashboard](${SITE_URL}/)
 `;
@@ -666,11 +666,11 @@ Protected admin panel for direct watchlist writes (requires password).
 
 ## What it shows
 
-- **Add entry form** - title, type, season, genre, platform, episodes, screentime, watch date
+- **Add form** - title, type, season, genre, platform, episodes, screentime, watch date
 - **Duplicate check** - gate before write (same title, kind, season, date, screentime)
-- **Edit existing entry** - search, then edit in place or via form
-- **Database cleanup** - scan for entries with no usable watch date
-- **Fill in zeros** - TMDB lookup for entries at 0 screentime
+- **Edit an existing title** - search, then edit in place or via form
+- **Database cleanup** - scan for titles with no usable watch date
+- **Fill in zeros** - TMDB lookup for titles at 0 screentime
 - **Release calendar embed** - same calendar with ＋ quick-add buttons
 
 ## Machine-readable access

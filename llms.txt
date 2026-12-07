@@ -2,7 +2,7 @@
 
 > Content Tracker is a personal media watchlist and analytics dashboard at https://contenttrackerdashboard.pages.dev. It records every film and series its author watches - with genre, platform, episode count, screentime and watch date - and turns that history into viewing statistics, filters and year-over-year comparisons.
 
-Content Tracker is one person's viewing history (about 400 entries), not a public catalogue or a ratings database. Browsers get the HTML application; agents can request the Markdown representation of any page, or read the public watchlist JSON. There are no accounts, no advertising and no cross-site tracking; Cloudflare Web Analytics provides cookieless aggregate page views and Core Web Vitals.
+Content Tracker is one person's viewing history (about 400 titles), not a public catalogue or a ratings database. Browsers get the HTML application; agents can request the Markdown representation of any page, or read the public watchlist JSON. There are no accounts, no advertising and no cross-site tracking; Cloudflare Web Analytics provides cookieless aggregate page views and Core Web Vitals.
 
 ## When to use this
 
@@ -54,7 +54,7 @@ How an agent should call it:
 
 ## Machine-readable
 
-- [Watchlist JSON](https://contenttrackerdashboard.pages.dev/data/watchlist.json): a JSON array of every entry. Fields are `_row` (entry id), `Name`, `Season`, `Type`, `Details/Genre`, `Platform`, `Episode Count`, `Screentime`, `Watch Date`, `Month` and `Year`. The same body is at `/.netlify/functions/watchlist`; the `/data/` address is the one to cite.
+- [Watchlist JSON](https://contenttrackerdashboard.pages.dev/data/watchlist.json): a JSON array of every title. Fields are `_row` (the row id), `Name`, `Season`, `Type`, `Details/Genre`, `Platform`, `Episode Count`, `Screentime`, `Watch Date`, `Month` and `Year`. The same body is at `/.netlify/functions/watchlist`; the `/data/` address is the one to cite.
 - [Suggestions JSON](https://contenttrackerdashboard.pages.dev/data/watchlist.json?sheet=Suggestions): titles visitors have suggested, stored separately from the watchlist.
 - [Data status JSON](https://contenttrackerdashboard.pages.dev/status.json): row count, coverage, last-updated dates and the public endpoints, for a monitor. The readable page is `/status`.
 - [Release RSS](https://contenttrackerdashboard.pages.dev/feed.xml): the next 60 days of film and episode releases as RSS 2.0.
@@ -62,13 +62,13 @@ How an agent should call it:
 - [Release calendar (.ics)](https://contenttrackerdashboard.pages.dev/calendar.ics): the same releases as iCalendar, subscribable in Google Calendar, Apple Calendar or Outlook. Each service has its own feed, for example https://contenttrackerdashboard.pages.dev/calendar/netflix.ics; the slugs are netflix, prime-video, disney-plus, hbo-max, hulu, apple-tv-plus, paramount-plus, peacock, jiohotstar, sonyliv, zee5, cbs and other.
 - [Release calendar JSON](https://contenttrackerdashboard.pages.dev/data/calendar.json): films and TV episodes releasing on the tracked platforms in a window. `from` defaults to today, `to` to 61 days later, and `region` to `US`. Add `include=episodes` for TV episodes, `include=search&title=...` for by-name lookup. The same body is at `/.netlify/functions/calendar`; the `/data/` address is the one to cite.
 - [Watchlist with goal](https://contenttrackerdashboard.pages.dev/data/watchlist.json?goal=1): includes the yearly watch goal.
-- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): the written pages, the seven dashboard views and the data status page, plus one page per month archive with at least three releases. The written pages carry a `<lastmod>` from their source commit; the data views and the status page carry the date their data changed, and a page that cannot date itself omits the element rather than guessing. Archives omit it because their contents change without a page commit. Feeds, JSON endpoints and per-service `.ics` files are deliberately not sitemap entries: they are machine representations, not separate pages.
+- [Sitemap](https://contenttrackerdashboard.pages.dev/sitemap.xml): the written pages, the seven dashboard views and the data status page, plus one page per month archive with at least three releases. The written pages carry a `<lastmod>` from their source commit; the data views and the status page carry the date their data changed, and a page that cannot date itself omits the element rather than guessing. Archives omit it because their contents change without a page commit. Feeds, JSON endpoints and per-service `.ics` files are deliberately not sitemap items: they are machine representations, not separate pages.
 - [Robots](https://contenttrackerdashboard.pages.dev/robots.txt): everything published is crawlable.
 - [Agent guide](https://contenttrackerdashboard.pages.dev/llms.txt): this file.
 
 ## Facts an answer should get right
 
-- `Screentime` is stored in minutes. A series entry is one season, so a show with several seasons appears once per season.
+- `Screentime` is stored in minutes. A series is stored one season at a time, so a show with several seasons appears once per season.
 - `Watch Date` reads as `D-Mon-YY` (for example `1-Jan-24`); `Month` and `Year` are derived from it.
 - A future-dated row is a planned watch. It appears in the table and calendar but not in "recently watched" figures.
 - Year-over-year figures compare the same months on both sides, and leave out a month that is still running.

@@ -184,13 +184,13 @@
         if (!response.ok) {
           return {
             ok: false, expired: false, status: response.status, result: body,
-            error: (body.error || 'Unable to save entry') + (body.code ? ' [' + body.code + ']' : ''),
+            error: (body.error || 'Unable to save title') + (body.code ? ' [' + body.code + ']' : ''),
           };
         }
         if (!isJson || !result) {
           return {
             ok: false, expired: false, status: response.status, result: null,
-            error: 'The admin service answered with something other than a saved entry, so nothing was saved.',
+            error: 'The admin service answered with something other than a saved title, so nothing was saved.',
           };
         }
         return {
@@ -203,7 +203,7 @@
       ok: false, expired: false, status: 0, result: null,
       error: error && error.name === 'AbortError'
         ? 'Saving took too long - check the connection and try again.'
-        : ((error && error.message) || 'Unable to save entry'),
+        : ((error && error.message) || 'Unable to save title'),
     }));
   }
 

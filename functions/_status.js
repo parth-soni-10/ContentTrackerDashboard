@@ -112,7 +112,7 @@ export async function loadStatus(now = new Date()) {
 function statusPairs(facts) {
   const when = stamp => dayOf(stamp) || "unknown";
   return [
-    ["Entries", number(facts.rows)],
+    ["Titles", number(facts.rows)],
     ["Films / series", `${number(facts.films)} / ${number(facts.series)}`],
     ["Screentime", `${number(facts.minutes)} minutes (${hoursOf(facts.minutes)} hours)`],
     ["Years covered", facts.yearRange || "unknown"],
@@ -154,7 +154,7 @@ export function renderStatusSections(facts) {
     '<h2>Machine-readable</h2>' +
     '<ul>' +
     '<li><a href="/status.json">/status.json</a> - these facts as JSON, for a monitor or a script.</li>' +
-    '<li><a href="/data/watchlist.json">/data/watchlist.json</a> - every entry as a JSON array.</li>' +
+    '<li><a href="/data/watchlist.json">/data/watchlist.json</a> - every title as a JSON array.</li>' +
     '<li><a href="/data/calendar.json">/data/calendar.json</a> - the release window as JSON.</li>' +
     '<li><a href="/feed.xml">/feed.xml</a>, <a href="/calendar-feed.json">/calendar-feed.json</a> and <a href="/calendar.ics">/calendar.ics</a> - the same releases as RSS, JSON Feed and iCalendar.</li>' +
     '</ul>' +
@@ -193,7 +193,7 @@ ${pairs}
 ## Machine-readable
 
 - [status.json](https://contenttrackerdashboard.pages.dev/status.json) - these facts as JSON.
-- [watchlist.json](https://contenttrackerdashboard.pages.dev/data/watchlist.json) - every entry as a JSON array.
+- [watchlist.json](https://contenttrackerdashboard.pages.dev/data/watchlist.json) - every title as a JSON array.
 - [calendar.json](https://contenttrackerdashboard.pages.dev/data/calendar.json) - the release window as JSON.
 - [feed.xml](https://contenttrackerdashboard.pages.dev/feed.xml), [calendar-feed.json](https://contenttrackerdashboard.pages.dev/calendar-feed.json) and [calendar.ics](https://contenttrackerdashboard.pages.dev/calendar.ics) - the same releases as RSS, JSON Feed and iCalendar.
 

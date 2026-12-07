@@ -148,7 +148,7 @@ function currentView(rows, now) {
 
   return [
     `<p class="static-lede">${escapeHTML(year)} so far: <strong>${number(thisYear.length)}</strong> ` +
-    `<span class="static-unit">entries</span> and <strong>${hoursOf(minutes)}</strong> ` +
+    `<span class="static-unit">titles</span> and <strong>${hoursOf(minutes)}</strong> ` +
     `<span class="static-unit">hours</span> across ${number(platforms.length)} platforms.</p>`,
     section("The year in numbers", `<ul>` +
       `<li><strong>${number(films.length)}</strong> films and <strong>${number(series.length)}</strong> series seasons</li>` +
@@ -157,15 +157,15 @@ function currentView(rows, now) {
       (genres[0] ? `<li>Most-watched genre: <strong>${escapeHTML(genres[0].name)}</strong> (${hoursOf(genres[0].minutes)} hours)</li>` : "") +
       `</ul>`),
     section("Month by month", table(
-      [["Month", false], ["#", true], ["Entries", true], ["Hours", true]],
+      [["Month", false], ["#", true], ["Titles", true], ["Hours", true]],
       months.map(([name, index, entries, hours]) => [[name, false], [index, true], [entries, true], [hours, true]]),
     )),
     section("Platforms this year", table(
-      [["Platform", false], ["Entries", true], ["Hours", true]],
+      [["Platform", false], ["Titles", true], ["Hours", true]],
       platforms.map(group => [[group.name, false], [number(group.rows), true], [hoursOf(group.minutes), true]]),
     )),
     section("Genres this year", table(
-      [["Genre", false], ["Entries", true], ["Hours", true]],
+      [["Genre", false], ["Titles", true], ["Hours", true]],
       genres.map(group => [[group.name, false], [number(group.rows), true], [hoursOf(group.minutes), true]]),
     )),
     section("Recently watched this year", table(
@@ -197,26 +197,26 @@ function allTimeView(rows) {
 
   return [
     `<p class="static-lede">Every logged watch: <strong>${number(rows.length)}</strong> ` +
-    `<span class="static-unit">entries</span>, <strong>${number(titles.size)}</strong> ` +
+    `<span class="static-unit">titles</span>, <strong>${number(titles.size)}</strong> ` +
     `<span class="static-unit">distinct titles</span> and <strong>${hoursOf(minutes)}</strong> ` +
     `<span class="static-unit">hours</span>.</p>`,
     section("The whole history", `<ul>` +
-      `<li><strong>${number(films.length)}</strong> film entries and <strong>${number(rows.length - films.length)}</strong> series seasons</li>` +
+      `<li><strong>${number(films.length)}</strong> film titles and <strong>${number(rows.length - films.length)}</strong> series seasons</li>` +
       `<li><strong>${number(byYear.length)}</strong> calendar years, from ${escapeHTML(byYear[byYear.length - 1] ? byYear[byYear.length - 1].year : "-")} to ${escapeHTML(byYear[0] ? byYear[0].year : "-")}</li>` +
       (platforms[0] ? `<li>${escapeHTML(platforms[0].name)} carries ${percent(platforms[0].minutes, minutes)} of all viewing hours</li>` : "") +
       (genres[0] ? `<li>${escapeHTML(genres[0].name)} is ${percent(genres[0].minutes, minutes)} of all viewing hours</li>` : "") +
       `</ul>`),
     section("Year by year", table(
-      [["Year", false], ["Entries", true], ["Hours", true]],
+      [["Year", false], ["Titles", true], ["Hours", true]],
       byYear.map(group => [[group.year, false], [number(group.rows), true], [hoursOf(group.minutes), true]]),
     )),
     section("Every platform", table(
-      [["Platform", false], ["Entries", true], ["Hours", true], ["Share", true]],
+      [["Platform", false], ["Titles", true], ["Hours", true], ["Share", true]],
       platforms.map(group => [[group.name, false], [number(group.rows), true],
         [hoursOf(group.minutes), true], [percent(group.minutes, minutes), true]]),
     )),
     section("Every genre", table(
-      [["Genre", false], ["Entries", true], ["Hours", true]],
+      [["Genre", false], ["Titles", true], ["Hours", true]],
       genres.map(group => [[group.name, false], [number(group.rows), true], [hoursOf(group.minutes), true]]),
     )),
     `<p>The <a href="/alltime">live All Time view</a> draws the same history as charts and ` +
@@ -235,9 +235,9 @@ function dataView(rows) {
     section("What a row records", `<ul>` +
       `<li>Title, season, type (Movie or Series), genre, platform</li>` +
       `<li>Episode count, screentime in minutes, and the watch date</li>` +
-      `<li>Screentime is minutes per entry, and a series entry is one season</li>` +
+      `<li>Screentime is minutes per row, and a series is stored one season at a time</li>` +
       `</ul>`),
-    section("The twenty most recent entries", table(
+    section("The twenty most recent titles", table(
       [["Title", false], ["Season", false], ["Type", false], ["Genre", false], ["Platform", false], ["Watched", false]],
       latest.map(row => [[row.Name, false], [row.Season || "-", false], [row.Type, false],
         [genreOf(row), false], [platformOf(row), false], [row["Watch Date"], false]]),
@@ -273,14 +273,14 @@ function timelineView(rows, now) {
 
   return [
     `<p class="static-lede">The watchlist in date order, most recent first, ` +
-    `with <strong>${number(dated.length)}</strong> dated entries.</p>`,
+    `with <strong>${number(dated.length)}</strong> dated titles.</p>`,
     section("The last twelve months", table(
-      [["Month", false], ["Entries", true], ["Hours", true], ["Titles", false]],
+      [["Month", false], ["Titles", true], ["Hours", true], ["Titles", false]],
       months.map(month => [[month.label, false], [number(month.rows.length), true], [hoursOf(month.minutes), true],
-        [month.rows.slice(0, 3).map(row => row.Name).join(", ") || "No entries", false]]),
+        [month.rows.slice(0, 3).map(row => row.Name).join(", ") || "No titles", false]]),
     )),
-    section("Entries by year", table(
-      [["Year", false], ["Entries", true], ["Hours", true]],
+    section("Titles by year", table(
+      [["Year", false], ["Titles", true], ["Hours", true]],
       [...byYear.values()].sort((a, b) => b.year.localeCompare(a.year))
         .map(group => [[group.year, false], [number(group.rows), true], [hoursOf(group.minutes), true]]),
     )),
@@ -294,14 +294,14 @@ function suggestionsView(rows, suggestions) {
   const latest = suggestions.slice(-5).reverse();
   return [
     `<p class="static-lede">A random pick from <strong>${number(rows.length)}</strong> ` +
-    `<span class="static-unit">watched entries</span>, filterable by genre and type.</p>`,
+    `<span class="static-unit">watched titles</span>, filterable by genre and type.</p>`,
     section("What the pick draws from", `<ul>` +
-      `<li><strong>${number(rows.length)}</strong> entries: ${number(rows.filter(isMovie).length)} films and ${number(rows.length - rows.filter(isMovie).length)} series seasons</li>` +
-      `<li>${number(genres.length)} genres with at least one entry, and ${number(busiest(rows, platformOf).length)} platforms</li>` +
+      `<li><strong>${number(rows.length)}</strong> titles: ${number(rows.filter(isMovie).length)} films and ${number(rows.length - rows.filter(isMovie).length)} series seasons</li>` +
+      `<li>${number(genres.length)} genres with at least one title, and ${number(busiest(rows, platformOf).length)} platforms</li>` +
       `<li>Every title in the pool has already been watched and logged once</li>` +
       `</ul>`),
     section("Genres in the pool", table(
-      [["Genre", false], ["Entries", true]],
+      [["Genre", false], ["Titles", true]],
       genres.map(group => [[group.name, false], [number(group.rows), true]]),
     )),
     latest.length ? section("Recently suggested", table(
@@ -327,8 +327,8 @@ function submitView(rows, suggestions) {
     latest.length ? section(`The ${latest.length} most recent suggestions`, table(
       [["Title", false], ["Type", false], ["Genre", false], ["Suggested", false]],
       latest.map(row => [[row.Title, false], [row.Type || "-", false], [row.Genre || "-", false], [row.Date || "-", false]]),
-    )) : `<h2>No suggestions yet</h2>\n<p>The list is empty, so the first one will be the first entry here.</p>`,
-    `<p>The watchlist itself holds ${number(rows.length)} entries and is not changed by a suggestion; ` +
+    )) : `<h2>No suggestions yet</h2>\n<p>The list is empty, so the first one will be the first title here.</p>`,
+    `<p>The watchlist itself holds ${number(rows.length)} titles and is not changed by a suggestion; ` +
     `the <a href="/submit">live Submit view</a> has the form. Suggestions are also readable as JSON ` +
     `from <code>/.netlify/functions/watchlist?sheet=Suggestions</code>.</p>`,
   ].join("\n");

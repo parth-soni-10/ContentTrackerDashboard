@@ -118,7 +118,7 @@ test("each view is served with its own data, not the shared paragraph", async ()
   const cases = [
     ["/current", "The year in numbers", "Arrival"],
     ["/alltime", "Year by year", "Science Fiction"],
-    ["/data", "The twenty most recent entries", "The Bear"],
+    ["/data", "The twenty most recent titles", "The Bear"],
     ["/timeline", "The last twelve months", "Arrival"],
     ["/suggestions", "Genres in the pool", "Science Fiction"],
     ["/submit", "How it works", "Severance"],
