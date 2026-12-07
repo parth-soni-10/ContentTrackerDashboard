@@ -124,7 +124,7 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
   const headersPath = join(dir, "_headers");
   if (existsSync(headersPath)) {
     let rules = readFileSync(headersPath, "utf8").replace(/^\/\*\.(?:css|js)\r?\n(?:[ \t]+[^\r\n]*\r?\n?)*/gm, "");
-    const plain = ["doc-page.css", "styles.css", "theme-init.js", "vendor/chart.umd.js"]
+    const plain = ["doc-page.css", "styles.css", "theme-init.js", "archive-nav.js", "vendor/chart.umd.js"]
       .filter(name => existsSync(join(dir, name)));
     const blocks = [
       "# Content-addressed: the name changes whenever the bytes do.",

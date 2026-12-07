@@ -589,7 +589,10 @@ function archiveShell(shell) {
     .replace('<html lang="en" class="no-js">', '<html lang="en" class="no-js archive">')
     .replace(/<script src="([^"]*)"[^>]*><\/script>\s*/g, (tag, src) =>
       /(?:^|\/)theme-init(?:\.[^/"]*)?\.js(?:\?[^"]*)?$/.test(src) ? tag : "")
-    .replace(/(src|href)="(?![/#]|[a-z][a-z0-9+.-]*:)([^"]+)"/gi, '$1="/$2"');
+    .replace(/(src|href)="(?![/#]|[a-z][a-z0-9+.-]*:)([^"]+)"/gi, '$1="/$2"')
+    // A document still gets the app's tab strip, so it needs the one function
+    // app.js would otherwise provide: bringing the active tab into view.
+    .replace('</body>', '<script src="/archive-nav.js" defer></script>\n</body>');
 }
 
 /** A month archive: its own head, its own body, no Markdown twin. */
