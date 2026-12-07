@@ -2246,19 +2246,19 @@ body > main { flex: 1 0 auto; }
    than sitting alone at 220px. At 601px a 6px gap keeps all five chips on one
    line until the phone layout stacks them. */
 @media (min-width: 901px) {
-  .df-search { flex: 1 1 200px; min-width: 150px; max-width: 220px; }
+  .data-filters--data .df-search { flex: 1 1 200px; min-width: 150px; max-width: 220px; }
 }
 @media (min-width: 780px) and (max-width: 900px) {
-  .data-filters { gap: 8px !important; }
-  .df-search { flex: 1 1 150px; min-width: 150px; max-width: 220px; }
+  .data-filters--data { gap: 8px !important; }
+  .data-filters--data .df-search { flex: 1 1 150px; min-width: 150px; max-width: 220px; }
 }
 @media (min-width: 601px) and (max-width: 779px) {
-  .data-filters { gap: 8px !important; }
-  .df-divider { display: none; }
-  .df-search { flex: 1 0 100%; min-width: 0; max-width: none; width: 100%; }
+  .data-filters--data { gap: 8px !important; }
+  .data-filters--data .df-divider { display: none; }
+  .data-filters--data .df-search { flex: 1 0 100%; min-width: 0; max-width: none; }
 }
 @media (min-width: 601px) and (max-width: 620px) {
-  .data-filters { gap: 6px !important; }
+  .data-filters--data { gap: 6px !important; }
 }
 
 /* The written pages are static - there is no script to centre their active tab.

@@ -2681,7 +2681,7 @@ function renderData() {
         <div class="dh-pill">Total <strong id="dh-total">-</strong></div>
       </div>
     </div>
-    <div class="data-filters">
+    <div class="data-filters data-filters--data">
       <div class="df-select"><select id="df-year" aria-label="Year" data-glide data-glide-menu-width="150"  data-filter="datFilters.year" data-rebuild="dataTable" data-page-reset>${yearOpts}</select></div>
       <div class="df-select"><select id="df-plat" aria-label="Platform" data-glide data-glide-menu-width="180"  data-filter="datFilters.platform" data-rebuild="dataTable" data-page-reset>${platOpts}</select></div>
       <div class="df-select"><select id="df-type" aria-label="Type" data-glide data-glide-menu-width="150"  data-filter="datFilters.type" data-rebuild="dataTable" data-page-reset>${typeOpts}</select></div>
