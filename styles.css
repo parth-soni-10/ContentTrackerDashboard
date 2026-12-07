@@ -2245,7 +2245,7 @@ body > main { flex: 1 0 auto; }
    still fit above this range; below it the row is allowed to wrap. */
 @media (min-width: 601px) and (max-width: 900px) {
   .data-filters { gap: 8px !important; }
-  .df-search { flex: 0 1 220px; min-width: 150px; }
+  .df-search { flex: 1 1 170px; min-width: 150px; max-width: 220px; }
 }
 
 /* The written pages are static - there is no script to centre their active tab.
