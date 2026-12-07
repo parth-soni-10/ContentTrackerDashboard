@@ -2440,7 +2440,8 @@ body > main { flex: 1 0 auto; }
    written pages have no data-page and keep their 900px document footer. */
 body[data-page] { --footer-measure: 1440px; --footer-gutter: 32px; }
 body[data-page="readme"] { --footer-measure: 1240px; }
-body[data-page="suggestions"], body[data-page="admin"] { --footer-measure: 680px; --footer-gutter: 0px; }
+body[data-page="suggestions"],
+body[data-page="admin"]:has(#admin-login-form) { --footer-measure: 680px; --footer-gutter: 0px; }
 body[data-page="timeline"] { --footer-measure: 900px; --footer-gutter: 0px; }
 body[data-page] .doc-foot {
   max-width: var(--footer-measure) !important;
@@ -2452,6 +2453,33 @@ body[data-page] .doc-foot {
 }
 @media (max-width: 600px) {
   body[data-page] { --footer-gutter: 16px; }
+}
+
+/* The centered views own their header measure too, so the title, body and
+   footer share one column. Suggestions and the admin sign-in are 680px;
+   Timeline is the 900px journal. The authenticated admin form stays wide. */
+@media (min-width: 601px) {
+  body[data-page="suggestions"] .page-header,
+  body[data-page="admin"]:has(#admin-login-form) .page-header {
+    padding-left: max(20px, calc((100% - 680px) / 2)) !important;
+    padding-right: max(20px, calc((100% - 680px) / 2)) !important;
+  }
+  body[data-page="timeline"] .page-header {
+    padding-left: max(20px, calc((100% - 900px) / 2)) !important;
+    padding-right: max(20px, calc((100% - 900px) / 2)) !important;
+  }
+}
+
+/* Between 701px and 1000px the hero title and the newest-watch card share the
+   row again; the 601px stacked hero left the card alone under the text. */
+@media (min-width: 701px) and (max-width: 1000px) {
+  .readme-top {
+    flex-direction: row !important;
+    align-items: flex-end !important;
+    gap: 24px !important;
+  }
+  .readme-top > div:first-child { flex: 1 1 0; min-width: 0; }
+  .readme-latest { flex: 0 0 auto; max-width: 244px; }
 }
 
 /* Year on Year answers the recap's year line, so it sits under that card on

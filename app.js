@@ -2043,9 +2043,6 @@ function renderReadme() {
   const dayList = [...new Set(rawData.map(r => r.watchDate ? watchDateTimestamp(r.watchDate) : 0).filter(t => t > 0))].sort((a, b) => a - b);
   let streak = 0, curStreak = 0, prevDay = 0;
   dayList.forEach(t => { curStreak = (!prevDay || t - prevDay <= 90000000) ? curStreak + 1 : 1; prevDay = t; if (curStreak > streak) streak = curStreak; });
-  const usedItems = key => countBy(rawData, key).filter(x => String(x[0] || '').toLowerCase() !== 'unknown' && String(x[0] || '').trim() !== '');
-  const platList = usedItems('platform'); const leastPlat = platList[platList.length - 1] || ['', 0];
-  const genreList = usedItems('genre'); const leastGenre = genreList[genreList.length - 1] || ['', 0];
   // Shared yearly goal: stored server-side so every device sees the same
   // target and lock state (set once per year, unlocks on 1 January).
   let goalHrs = Number(goalState.hrs) || 0;
@@ -5930,6 +5927,7 @@ new MutationObserver(records => {
 }).observe(document.body, { childList: true, subtree: true });
 
 adoptLegacyHash();
+document.body.dataset.page = currentPage();
 bindNavigation();
 initTheme();
 window.addEventListener('popstate', () => navigateTo(adoptLegacyHash() || currentPage()));
