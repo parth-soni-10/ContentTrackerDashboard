@@ -2417,3 +2417,31 @@ body > main { flex: 1 0 auto; }
   .ru-title { max-width: 220px; }
 }
 
+/* A one-row tablet nav can hold all eight tabs if the gaps are not the desktop
+   24px; without this the first tab and the brand collided while the last tab
+   still ran under the fade. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .nav-brand { margin-right: 14px !important; }
+  .nav-tabs { gap: 12px !important; }
+}
+
+/* The footer is a document rule, so on the app pages it should share the
+   content measure rather than sit in a narrower 900px column of its own. Home
+   follows its 1240px body; the other app pages follow the 1440px shell. Docs
+   keep their narrower footer. */
+@media (min-width: 1001px) {
+  body:has(.nav-tab[data-page]) .doc-foot {
+    max-width: 1440px !important;
+    padding-left: 32px !important;
+    padding-right: 32px !important;
+  }
+  body:has(.readme-hero) .doc-foot { max-width: 1240px !important; }
+}
+
+.ins-cta a {
+  color: inherit !important;
+  text-decoration: none !important;
+  border-bottom: 1px solid var(--border);
+}
+.ins-cta a:hover { color: var(--text) !important; border-bottom-color: var(--text); }
+
