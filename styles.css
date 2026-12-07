@@ -2169,3 +2169,48 @@ html.dark { --success: #9bceb1; }
   .readme-stat .rs-label { min-height: 0; }
   .readme-stat .rs-sub { margin-top: 2px !important; padding-top: 0 !important; }
 }
+
+/* ============================================================================
+   THE LEDGER - alignment of figures
+   Three leftovers from the card-based sheet kept rulers off one another:
+
+   1. An inline <small> unit inside a KPI value ("3,092 hrs") carries its own
+      line box, so the value grew 40px tall and the sub-line beneath it sat
+      6px below the other three. `line-height: 1` keeps the unit on the same
+      baseline without adding a second row.
+   2. The readme stat strip was still drawing the old card's left/right/bottom
+      borders, which inset the first label by 1px and boxed a ruled row. The
+      sub-lines also kept their pale chip ground, one tint per column.
+   3. The recap's named cells ("Drama", "Netflix") are set smaller than its
+      numbers, so their labels sat on a different baseline. A shared minimum
+      height gives every value the same row before its label.
+   ========================================================================== */
+.kpi-val small { line-height: 1 !important; }
+.readme-stats { border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; }
+.rs-sub { background: transparent !important; border-radius: 0 !important; padding-right: 0 !important; padding-left: 0 !important; padding-bottom: 0 !important; }
+.recap-val { min-height: 28px !important; }
+
+/* The app container takes focus after every route render so assistive tech
+   announces the new view. It is a programmatic target, not a control, so the
+   page-wide focus ring has nothing to point at - and at the foot of the page
+   it read as a stray rust rule above the footer. */
+#app:focus,
+#app:focus-visible { outline: none !important; }
+
+/* Between 601px and 900px the masthead stacks its two halves. A later Ledger
+   rule kept the desktop's end alignment, which parked every page title at the
+   right edge while the page itself stayed left-aligned. The same rule had
+   pulled the header gutter in to 16px, so the title and its two accent rules
+   no longer sat on the body's margin either. Put one gutter back at each
+   width: 32 above 900, 20 for tablet, 16 for phones. */
+@media (max-width: 1000px) {
+  .page-header { padding-left: 32px !important; padding-right: 32px !important; }
+}
+@media (max-width: 900px) {
+  .page-header { padding-left: 20px !important; padding-right: 20px !important; align-items: flex-start !important; }
+}
+@media (max-width: 600px) {
+  .page-header { padding-left: 16px !important; padding-right: 16px !important; }
+  .page-header::before { left: calc(16px + 84px) !important; }
+  .page-header::after { left: 16px !important; }
+}

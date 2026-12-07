@@ -206,3 +206,13 @@ html.archive .theme-toggle { display: none; }
    rather than running past the card (the page body hides horizontal overflow). */
 .static-table-wrap { margin-top: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .static-table-wrap .static-table { margin-top: 0; }
+
+/* The Ledger gives .doc-main its desktop measure. At tablet and phone widths
+   the prose should sit on the page header's own margin instead of a 32px
+   desktop inset. */
+@media (max-width: 900px) {
+  .doc-main { padding: 28px 20px 44px !important; }
+}
+@media (max-width: 600px) {
+  .doc-main { padding: 20px 16px 32px !important; }
+}
