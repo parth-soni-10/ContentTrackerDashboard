@@ -543,27 +543,6 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .a5 { animation-delay: .25s }
 .a6 { animation-delay: .3s }
 
-/* ── RECENT WATCHES ── */
-.rw-section { margin-top: 24px; }
-/* minmax(0, 1fr) keeps the three tracks equal even when one title's badges are
-   wide - otherwise a long meta row stretches its own column. */
-.rw-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.rw-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm); transition: box-shadow .2s, transform .2s; animation: fadeUp .5s ease both; }
-.rw-card:hover { border-color: var(--border-mid); }
-/* The poster + text block starts as a span and is swapped for an <a> (class
-   name-link) once the media lookup resolves - both states share this rule. */
-.rw-link, .rw-card .name-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
-.rw-poster { width: 54px; height: 80px; flex-shrink: 0; border-radius: 3px; object-fit: cover; background: var(--surface-soft); border: 1px solid var(--border); box-shadow: none; }
-.rw-poster.placeholder { display: flex; align-items: center; justify-content: center; font-size: 22px; }
-.rw-info { flex: 1; min-width: 0; }
-.rw-name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 5px; }
-.rw-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; }
-.rw-pill { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; }
-.rw-pill.movie { background: var(--gold-pale); color: var(--gold); }
-.rw-pill.show  { background: var(--green-pale); color: var(--green); }
-.rw-date { font-size: 12px; color: var(--text-soft); }
-.rw-genre { font-size: 11.5px; color: var(--blue); background: var(--blue-pale); border: 1px solid transparent; border-radius: 3px; padding: 1px 6px; }
-
 /* ── FOOTER ── */
 .footer { text-align: right; font-size: 13px; color: var(--text-soft); padding: 0 32px 24px; }
 
@@ -1800,21 +1779,102 @@ nav {
 .info-card.slim .ic-body h2, .info-card h2 { font-family: var(--ui) !important; font-size: 13.5px !important; font-weight: 600 !important; white-space: normal !important; }
 .info-card:hover h2 { color: var(--green) !important; }
 
-/* Recent list: rows, no posters in the readme strip. */
-.rw-section { margin-top: 22px !important; }
-.rw-strip { grid-template-columns: 1fr !important; gap: 0 !important; }
-.rw-card {
-  background: transparent !important; border: 0 !important; border-top: 1px solid var(--border) !important;
-  border-radius: 0 !important; padding: 9px 0 !important; box-shadow: none !important;
+/* Recent shelf. One owner for every .rw-* node: three posters across on a
+   desktop, two on a tablet, one on a phone. It lives in the readme's ruled
+   column, so the card is a square surface tile rather than a shadowed chip and
+   the meta line is the smallest type on the page. */
+.rw-section { margin-top: 22px; }
+.rw-head { justify-content: space-between; }
+.rw-head a {
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-mid);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color .15s, border-color .15s;
 }
-.rw-card:hover { border-color: var(--text) !important; background: transparent !important; }
-.rw-poster { display: none !important; }
-.rw-name { font-family: var(--ui) !important; font-size: 14px !important; font-weight: 600 !important; white-space: normal !important; }
-.rw-meta { font-family: var(--ui) !important; font-size: 10px !important; gap: 4px 8px !important; }
-.rw-pill { border-radius: 0 !important; padding: 1px 5px !important; font-size: 9px !important; }
-.rw-pill.movie { background: var(--paper-deep) !important; color: var(--text-mid) !important; }
-.rw-pill.show { background: var(--paper-deep) !important; color: var(--text-mid) !important; }
-.rw-genre, .rw-date { font-size: 10px !important; color: var(--text-soft) !important; background: transparent !important; border: 0 !important; padding: 0 !important; }
+.rw-head a:hover { color: var(--text); border-bottom-color: var(--text); }
+/* minmax(0, 1fr) keeps the three tracks equal even when one title's badges are
+   wide - otherwise a long meta row stretches its own column. */
+.rw-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rw-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+.rw-card:hover { border-color: var(--text); }
+/* The poster + text block starts as a span and is swapped for an <a> (class
+   name-link) once the media lookup resolves - both states share this rule. */
+.rw-link, .rw-card .name-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+.rw-poster {
+  display: block;
+  width: 48px;
+  height: 72px;
+  flex: none;
+  object-fit: cover;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  box-shadow: none;
+}
+/* A failed lookup swaps the <img> for a span that keeps this class and the
+   poster's box, so only the glyph needs a size of its own. */
+.rw-poster.placeholder { font-size: 22px; }
+.rw-info { flex: 1; min-width: 0; }
+.rw-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+  margin-bottom: 5px;
+  font-family: var(--ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+}
+.rw-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  font-family: var(--ui);
+  font-size: 10px;
+}
+.rw-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 0;
+  font-size: 9px;
+  font-weight: 600;
+}
+.rw-pill.movie, .rw-pill.show { background: var(--paper-deep); color: var(--text-mid); }
+.rw-genre, .rw-date { font-size: 10px; color: var(--text-soft); }
+@media (max-width: 1000px) {
+  .rw-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .rw-strip { grid-template-columns: 1fr; }
+  .rw-poster { width: 46px; height: 68px; }
+}
 
 /* The year recap becomes a ruled ledger. */
 .recap-card { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; box-shadow: none !important; padding: 16px 0 0 !important; margin-top: 24px !important; }
@@ -2357,65 +2417,11 @@ body > main { flex: 1 0 auto; }
   color: var(--text-mid);
 }
 
-/* Recently Watched is a shelf again. The rule-only version was legible but read
-   as a log, not as the six things just watched; the poster is the difference. */
-.rw-head { justify-content: space-between !important; }
-.rw-head a {
-  font-family: var(--ui) !important;
-  font-size: 10.5px !important;
-  font-weight: 500 !important;
-  color: var(--text-mid) !important;
-  text-decoration: none !important;
-  border-bottom: 1px solid transparent;
-  transition: color .15s, border-color .15s;
-}
-.rw-head a:hover { color: var(--text) !important; border-bottom-color: var(--text); }
-.rw-strip { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; }
-.rw-card {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 0 !important;
-  padding: 10px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  min-width: 0;
-  box-shadow: none !important;
-  animation: none !important;
-}
-.rw-card:hover { border-color: var(--text) !important; background: var(--surface) !important; }
-.rw-poster {
-  display: block !important;
-  width: 48px !important;
-  height: 72px !important;
-  flex: none;
-  object-fit: cover;
-  background: var(--surface-soft);
-  border: 1px solid var(--border) !important;
-}
-.rw-link { min-width: 0; }
-.rw-info { min-width: 0; }
-.rw-name {
-  display: -webkit-box !important;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  white-space: normal !important;
-  font-size: 13.5px !important;
-  line-height: 1.25 !important;
-}
-.rw-meta { gap: 3px 6px !important; }
-.rw-pill { font-size: 9px !important; }
-
 @media (max-width: 1000px) {
-  .rw-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .readme-latest { border-left: 0 !important; padding-left: 0 !important; max-width: none; }
 }
 
 @media (max-width: 600px) {
-  .rw-strip { grid-template-columns: 1fr !important; }
-  .rw-card { padding: 10px !important; }
-  .rw-poster { width: 46px !important; height: 68px !important; }
   .readme-latest { margin-top: 4px; }
   .ru-poster { width: 48px; height: 72px; }
   .ru-title { max-width: 220px; }
