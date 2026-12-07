@@ -2235,5 +2235,5 @@ body > main { flex: 1 0 auto; }
    those six links sit whole, and give the app's eight scrolling tabs an end
    inset so the last active tab can clear the fade instead of ending in it. */
 @media (max-width: 600px) {
-  .nav-tabs { gap: 16px !important; padding-right: 20px; }
+  .nav-tabs { gap: 14px !important; padding-right: 20px; }
 }
