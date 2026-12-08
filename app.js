@@ -359,11 +359,9 @@ function applyPoster(el, url) {
   if (!url) { posterFallback(el); return; }
   el.onerror = () => { el.removeAttribute('srcset'); posterFallback(el); };
   // TMDB serves the same poster at several widths. The slots this page paints
-  // are 26-48 CSS pixels wide, so a 185 px file was 3-7x the pixels needed on
+  // are 26-84 CSS pixels wide, so a 185 px file was 2-7x the pixels needed on
   // the thumbnails. srcset lets a 1x screen take the 92 px file and a 2x screen
   // keep the 185 px one, and sizes tells the browser the truth about the box.
-  // The numbers here are the CSS boxes' own (.rw-poster is 48px in styles.css),
-  // never a second opinion the stylesheet then has to fight.
   const small = url.replace('/t/p/w185/', '/t/p/w92/');
   if (small !== url) {
     const slot = el.classList.contains('cal-thumb') ? 34
