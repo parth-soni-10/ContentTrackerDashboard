@@ -387,30 +387,42 @@ html.dark .tm-block:hover { filter: brightness(1.12); }
 
 /* ── README BODY ── */
 .readme-main { max-width: 1440px; width: 100%; margin: 0 auto; padding: 30px 32px 48px; display: grid; grid-template-columns: 1fr 320px; gap: 28px; }
-.cards-label { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0; color: var(--text-soft); margin-bottom: 14px; padding-top: 10px; border-top: 1px solid var(--border-mid); display: flex; align-items: center; gap: 7px; }
-.cards-label::before { content: ''; width: 5px; height: 5px; flex: none; background: var(--green); }
+/* The readme's section label. One rule wearing the ledger's final values; the
+   12px card heading, its green dot and the overrides that followed are gone. */
+.cards-label { font-family: var(--ui); font-size: 10.5px; line-height: 16px; font-weight: 500; letter-spacing: .02em; color: var(--text-soft); margin: 0 0 10px; padding-top: 10px; border-top: 1px solid var(--border-mid); display: flex; align-items: center; gap: 7px; }
 .cards-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 /* Slim variant - a one-line row of nav shortcuts instead of four big cards, so
    Recently Watched and the recap sit above the fold. Descriptions move to the
    link's title tooltip. */
 .cards-grid.slim { grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.info-card.slim { padding: 9px 12px; align-items: center; gap: 10px; }
-.info-card.slim .ic-icon { width: 26px; height: 26px; border-radius: 3px; }
-.info-card.slim .ic-body { min-width: 0; }
-.info-card.slim .ic-body h2 { font-size: 14px; margin-bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.info-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; text-decoration: none; color: inherit; display: flex; align-items: flex-start; gap: 13px; box-shadow: none; transition: border-color .15s; cursor: pointer; animation: none; }
-.info-card:nth-child(1) { animation-delay: .05s }
-.info-card:nth-child(2) { animation-delay: .1s }
-.info-card:nth-child(3) { animation-delay: .15s }
-.info-card:nth-child(4) { animation-delay: .2s }
-.info-card:hover { border-color: var(--text-soft); }
-.info-card:active, .spin-btn:active:not(:disabled), .sf-submit-btn:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+/* The four shortcuts: ruled rows, not cards. Each rule owns its values -
+   nothing here needs an !important to beat a rival declaration. */
+.info-card {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 10px 14px 10px 0;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  box-shadow: none;
+  transition: border-color .15s;
+  cursor: pointer;
+  animation: none;
+}
+.info-card + .info-card { padding-left: 14px; }
+.info-card.slim { align-items: center; gap: 10px; }
+.info-card .ic-body { min-width: 0; }
+.info-card .ic-body h2 { font-family: var(--ui); font-size: 13.5px; font-weight: 600; white-space: normal; margin-bottom: 0; overflow: hidden; text-overflow: ellipsis; }
+.info-card:hover { background: transparent; }
+.info-card:hover .ic-body h2 { color: var(--green); }
+.spin-btn:active:not(:disabled), .sf-submit-btn:active:not(:disabled) { transform: translateY(1px) scale(.99); }
 .ic-icon      { width: 30px; height: 30px; border-radius: 4px; background: transparent; border: 1px solid var(--border-mid); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--green); }
 .ic-icon.gold { background: transparent; color: var(--green); }
-.info-card .ic-icon { background: var(--green-pale); border-color: transparent; }
-.info-card:nth-child(2) .ic-icon { background: var(--gold-pale); color: var(--gold); }
-.info-card:nth-child(3) .ic-icon { background: var(--blue-pale); color: var(--blue); }
-.info-card:nth-child(4) .ic-icon { background: var(--rust-pale); color: var(--rust); }
+.info-card .ic-icon { width: 18px; height: 18px; border-radius: 0; background: transparent; border-color: transparent; color: var(--green); }
 .ic-body h2   { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
 .ic-body p    { font-size: 13.5px; color: var(--text-mid); line-height: 1.55; font-weight: 400; }
 
@@ -1075,10 +1087,7 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   /* Readme body */
   .readme-main { padding: 16px; grid-template-columns: 1fr; gap: 16px; }
   .cards-grid { grid-template-columns: 1fr; gap: 10px; }
-  .info-card { padding: 14px 16px; }
   .cards-grid.slim { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .info-card.slim { padding: 10px 12px; }
-  .info-card.slim .ic-body h2 { font-size: 13px; }
   .readme-sidebar { gap: 12px; }
 
 
@@ -1206,38 +1215,26 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
 .rt-num { margin-left: 6px; font-size: 13px; font-weight: 600; color: var(--text-mid); font-variant-numeric: tabular-nums; }
 .rt-na { color: var(--text-soft); }
 
-/* Year in Screens recap */
-.recap-card { margin-top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 18px 20px; color: var(--text); box-shadow: none; animation: none; }
-.recap-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
-.recap-kicker { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--green); display: flex; align-items: center; gap: 7px; }
+/* Year in Screens recap: one owner, ruled. The card, its six cells, the bar and
+   the footer are set here once; only the grid changes with the viewport. */
+.recap-card { margin-top: 24px; background: transparent; border: 0; border-top: 1px solid var(--text); border-radius: 0; padding: 16px 0 0; color: var(--text); box-shadow: none; animation: none; }
+.recap-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; }
+.recap-kicker { font-family: var(--ui); font-size: 10.5px; font-weight: 500; letter-spacing: .02em; color: var(--text-soft); display: flex; align-items: center; gap: 7px; }
 .recap-kicker::before { content: ''; width: 5px; height: 5px; flex: none; background: var(--gold); }
-.recap-year { font-family: var(--serif); font-size: 24px; font-weight: 600; letter-spacing: 0; color: var(--gold); }
-.recap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
-.recap-cell { --recap-accent: var(--green); --recap-pale: var(--green-pale); background: var(--recap-pale); border: 1px solid color-mix(in srgb, var(--recap-accent) 22%, transparent); border-top: 3px solid var(--recap-accent); border-radius: 4px; padding: 9px 10px 8px; text-align: left; }
-.recap-cell:nth-child(2) { --recap-accent: var(--gold); --recap-pale: var(--gold-pale); }
-.recap-cell:nth-child(3) { --recap-accent: var(--blue); --recap-pale: var(--blue-pale); }
-.recap-cell:nth-child(4) { --recap-accent: var(--rust); --recap-pale: var(--rust-pale); }
-.recap-cell:nth-child(5) { --recap-accent: var(--plum); --recap-pale: var(--plum-pale); }
-.recap-cell:nth-child(6) { --recap-accent: var(--teal); --recap-pale: var(--teal-pale); }
-.recap-val { font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: 0; line-height: 1.1; color: var(--recap-accent); font-variant-numeric: tabular-nums lining-nums; }
-.recap-val.recap-name { font-size: 14px; line-height: 1.25; word-break: break-word; }
-.recap-lbl { font-size: 11.5px; font-weight: 600; color: var(--recap-accent); margin-top: 3px; letter-spacing: 0; }
-.recap-bar { height: 6px; border-radius: 0; background: var(--gold); overflow: hidden; margin-top: 14px; }
+.recap-year { font-family: var(--ui); font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--text); }
+.recap-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin-top: 4px; }
+.recap-cell { background: transparent; border: 0; border-right: 1px solid var(--border); border-radius: 0; padding: 8px 10px 0 0; text-align: left; }
+.recap-cell:last-child { border-right: 0; }
+.recap-val { font-family: var(--ui); font-size: 21px; font-weight: 600; letter-spacing: 0; line-height: 1.1; min-height: 28px; color: var(--text); font-variant-numeric: tabular-nums lining-nums; }
+.recap-val.recap-name { line-height: 1.25; word-break: break-word; }
+.recap-lbl { font-family: var(--ui); font-size: 9px; font-weight: 600; color: var(--text-soft); margin-top: 3px; letter-spacing: 0; }
+.recap-bar { height: 2px; border-radius: 0; background: var(--border); overflow: hidden; margin-top: 14px; }
 .recap-fill { width: var(--w, 0%); height: 100%; border-radius: 0; background: var(--green); transition: width .6s ease; }
-.recap-foot { font-size: 12px; color: var(--text-mid); margin-top: 7px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; }
+.recap-foot { font-family: var(--ui); font-size: 9.5px; color: var(--text-soft); margin-top: 7px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; }
 .recap-movies { color: var(--gold); font-weight: 600; }
 .recap-foot-sep { color: var(--text-soft); }
 .recap-shows { color: var(--green); font-weight: 600; }
 .recap-foot-note { color: var(--text-soft); }
-/* Two columns on a phone: the recap rules above come after the main responsive
-   block, so this override has to live here to win the cascade. */
-@media (max-width: 600px) {
-  .recap-card { padding: 16px 14px; }
-  .recap-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .recap-cell { padding: 8px 9px 7px; }
-  .recap-val { font-size: 18px; }
-  .recap-val.recap-name { font-size: 13px; }
-}
 
 /* Timeline journal */
 .timeline {
@@ -1793,19 +1790,7 @@ nav {
   grid-template-columns: minmax(0, 1fr) 340px !important;
   gap: 48px !important;
 }
-.cards-label { font-family: var(--ui) !important; font-size: 10.5px !important; font-weight: 500 !important; color: var(--text-soft) !important; letter-spacing: .02em; margin: 0 0 10px !important; }
-.cards-label::before { display: none !important; }
 .cards-grid.slim { grid-template-columns: repeat(4, 1fr) !important; gap: 0 !important; }
-.info-card, .info-card.slim {
-  background: transparent !important; border: 0 !important; border-top: 1px solid var(--border) !important;
-  border-radius: 0 !important; padding: 10px 14px 10px 0 !important; box-shadow: none !important;
-  animation: none !important; transform: none !important;
-}
-.info-card + .info-card { padding-left: 14px !important; }
-.info-card:hover { background: transparent !important; }
-.info-card .ic-icon, .info-card.slim .ic-icon { width: 18px !important; height: 18px !important; border-radius: 0 !important; background: transparent !important; color: var(--green) !important; }
-.info-card.slim .ic-body h2, .info-card h2 { font-family: var(--ui) !important; font-size: 13.5px !important; font-weight: 600 !important; white-space: normal !important; }
-.info-card:hover h2 { color: var(--green) !important; }
 
 /* Recent shelf. One owner for every .rw-* node: three posters across on a
    desktop, two on a tablet, one on a phone. It lives in the readme's ruled
@@ -1907,19 +1892,6 @@ nav {
   .rw-poster { width: 46px; height: 68px; }
 }
 
-/* The year recap becomes a ruled ledger. */
-.recap-card { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; box-shadow: none !important; padding: 16px 0 0 !important; margin-top: 24px !important; }
-.recap-head { border: 0 !important; padding: 0 0 10px !important; }
-.recap-kicker { font-family: var(--ui) !important; font-size: 10.5px !important; font-weight: 500 !important; color: var(--text-soft) !important; letter-spacing: .02em; }
-.recap-year { font-family: var(--ui) !important; font-size: 13px !important; color: var(--text) !important; }
-.recap-grid { grid-template-columns: repeat(6, 1fr) !important; gap: 0 !important; }
-.recap-cell { background: transparent !important; border: 0 !important; border-right: 1px solid var(--border) !important; border-radius: 0 !important; padding: 8px 10px 0 0 !important; text-align: left !important; }
-.recap-cell:last-child { border-right: 0 !important; }
-.recap-val { font-family: var(--ui) !important; font-size: 21px !important; font-weight: 600 !important; color: var(--text) !important; }
-.recap-lbl { font-family: var(--ui) !important; font-size: 9px !important; color: var(--text-soft) !important; }
-.recap-bar { height: 2px !important; margin-top: 14px !important; background: var(--border) !important; }
-.recap-fill { background: var(--green) !important; }
-.recap-foot { font-family: var(--ui) !important; font-size: 9.5px !important; color: var(--text-soft) !important; }
 
 /* Current Year and All Time carry the home's ruled rail, not painted cards.
    Their four figures were the last rounded boxes outside the home page: a
@@ -2141,7 +2113,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 @media (max-width: 1000px) {
   .readme-main { grid-template-columns: 1fr !important; gap: 34px !important; }
   .readme-sidebar { display: grid !important; grid-template-columns: 1fr 1fr; gap: 0 28px !important; }
-  .recap-grid { grid-template-columns: repeat(3, 1fr) !important; }
+  .recap-grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 900px) {
   /* The nav is a two-row grid here (brand + toggle, then the tab strip), so
@@ -2175,8 +2147,8 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
   .readme-stat { border-right: 0 !important; border-top: 1px solid var(--border) !important; padding: 12px 0 0 !important; }
   .readme-stat:first-child { border-top: 0 !important; }
   .cards-grid.slim { grid-template-columns: 1fr !important; }
-  .info-card + .info-card { padding-left: 0 !important; }
-  .recap-grid { grid-template-columns: 1fr 1fr !important; }
+  .info-card + .info-card { padding-left: 0; }
+  .recap-grid { grid-template-columns: 1fr 1fr; }
   .readme-sidebar { grid-template-columns: 1fr !important; }
   .page-header { padding: 20px 16px 16px !important; }
   /* Filter pairs share the row evenly; only the filters grow, so the counters
@@ -2299,7 +2271,6 @@ html.dark { --success: #9bceb1; }
 .kpi-val small { line-height: 1 !important; }
 .readme-stats { border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; }
 .rs-sub { background: transparent !important; border-radius: 0 !important; padding-right: 0 !important; padding-left: 0 !important; padding-bottom: 0 !important; }
-.recap-val { min-height: 28px !important; }
 @media (min-width: 901px) {
   .readme-stat:first-child { padding-left: 22px !important; }
 }
