@@ -1191,7 +1191,9 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
 /* Public rating display in the data table (IMDb/TMDB stars, read-only) */
 .rating-cell { white-space: nowrap; }
 .rt-stars { display: inline-flex; gap: 1px; vertical-align: -2px; }
-.rt-star { color: var(--border-mid); font-size: 14px; }
+/* The empty slots carry the scale ("four of five"), so they are information,
+   not decoration: at --border-mid they measured 1.95:1 and vanished in dark. */
+.rt-star { color: var(--text-soft); font-size: 14px; }
 .rt-star.on { color: var(--gold); }
 .rt-num { margin-left: 6px; font-size: 13px; font-weight: 600; color: var(--text-mid); font-variant-numeric: tabular-nums; }
 .rt-na { color: var(--text-soft); }

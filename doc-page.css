@@ -98,7 +98,9 @@ html.archive.no-js .nav-tabs {
 .doc-foot { max-width: 900px; width: 100%; margin: 0 auto; padding: 0 32px 44px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--text-soft); }
 .doc-foot a { color: var(--text-soft); text-decoration: underline; text-underline-offset: 2px; }
 .doc-foot a:hover { color: var(--green); }
-.doc-foot .doc-foot-sep { color: var(--border-mid); }
+/* Punctuation, not a hairline: at --border-mid the dot was a 1.95:1 smudge,
+   invisible in both themes and reading as a gap between the links. */
+.doc-foot .doc-foot-sep { color: var(--text-soft); }
 
 @media (max-width: 900px) {
   .doc-main { padding: 24px 20px 40px; }
@@ -172,7 +174,7 @@ html.archive.no-js .nav-tabs {
 .doc-foot { border-top: 1px solid var(--text) !important; padding: 16px 0 28px !important; font-family: var(--ui) !important; font-size: 11px !important; color: var(--text-soft) !important; gap: 10px !important; }
 .doc-foot a { color: var(--text) !important; text-decoration: none !important; }
 .doc-foot a:hover { color: var(--green) !important; }
-.doc-foot-sep { color: var(--border-mid) !important; }
+.doc-foot-sep { color: var(--text-soft) !important; }
 .doc-error { min-height: calc(100dvh - var(--nav-h)) !important; }
 .doc-error .doc-card { max-width: 560px !important; text-align: left !important; }
 .doc-error .doc-code { font-family: var(--ui) !important; font-size: 64px !important; color: var(--green) !important; }
