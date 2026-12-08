@@ -286,6 +286,12 @@ body:has(#admin-entry-form) .page-header { --ph-bg: var(--green-pale); --ph-acce
 
 /* ── CHARTS ROW ── */
 .charts-row { display: grid; grid-template-columns: minmax(300px, .85fr) minmax(0, 1.6fr); gap: 18px; }
+/* A canvas is a replaced element, so the width it was drawn at becomes its
+   grid item's min-content: a chart rendered wide kept the column at 766px
+   after the viewport shrank and the page scrolled sideways. Items may shrink,
+   and the canvas is capped at the card until the chart next redraws. */
+.charts-row > * { min-width: 0; }
+.charts-row canvas { max-width: 100%; }
 .chart-card { background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--chart-accent, var(--green)); border-radius: var(--r); padding: 20px 20px 16px; box-shadow: none; animation: none; }
 .chart-title { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0; color: var(--text-soft); margin-bottom: 16px; display: flex; align-items: center; gap: 7px; }
 .chart-title::before { content: ''; width: 5px; height: 5px; flex: none; background: var(--dot, var(--green)); }
