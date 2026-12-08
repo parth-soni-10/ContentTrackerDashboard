@@ -416,14 +416,11 @@ html.dark .tm-block:hover { filter: brightness(1.12); }
 .info-card + .info-card { padding-left: 14px; }
 .info-card.slim { align-items: center; gap: 10px; }
 .info-card .ic-body { min-width: 0; }
-.info-card .ic-body h2 { font-family: var(--ui); font-size: 13.5px; font-weight: 600; white-space: normal; margin-bottom: 0; overflow: hidden; text-overflow: ellipsis; }
 .info-card:hover { background: transparent; }
 .info-card:hover .ic-body h2 { color: var(--green); }
 .spin-btn:active:not(:disabled), .sf-submit-btn:active:not(:disabled) { transform: translateY(1px) scale(.99); }
-.ic-icon      { width: 30px; height: 30px; border-radius: 4px; background: transparent; border: 1px solid var(--border-mid); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--green); }
-.ic-icon.gold { background: transparent; color: var(--green); }
-.info-card .ic-icon { width: 18px; height: 18px; border-radius: 0; background: transparent; border-color: transparent; color: var(--green); }
-.ic-body h2   { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.ic-icon { width: 18px; height: 18px; border-radius: 0; background: transparent; border: 1px solid transparent; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--green); }
+.ic-body h2 { font-family: var(--ui); font-size: 13.5px; font-weight: 600; color: var(--text); white-space: normal; margin-bottom: 0; overflow: hidden; text-overflow: ellipsis; }
 .ic-body p    { font-size: 13.5px; color: var(--text-mid); line-height: 1.55; font-weight: 400; }
 
 /* ── README SIDEBAR ── */
@@ -2260,8 +2257,8 @@ html.dark { --success: #9bceb1; }
    2. The readme stat strip was still drawing the old card's left/right/bottom
       borders, which inset the first label by 1px and boxed a ruled row. The
       sub-lines also kept their pale chip ground, one tint per column.
-   3. The recap's named cells ("Drama", "Netflix") are set smaller than its
-      numbers, so their labels sat on a different baseline. A shared minimum
+   3. The recap's values are not all the same height - a 23px number beside a
+      26px name - so their labels sat on different baselines. A shared minimum
       height gives every value the same row before its label.
    4. The first readme cell (and the odd cells in the two-column tablet strip)
       had no left gutter while their siblings carried the 22/18px one, so the
