@@ -958,6 +958,11 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
    than that block does. */
 @media (max-width: 1000px) {
   #dat-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* The sheet is ~916px wide, so from 1000px down the Rating and Watch Date
+     columns can scroll out of view - at 950 the box cuts ~45px of them. The
+     cue lives on the scrollport's own boundary; the phone block below swaps
+     the verb for a finger and boxes it. */
+  #dat-table::after { content: "Scroll to view more →"; display: block; padding: 8px 0 2px; color: var(--text-soft); font-size: 11px; text-align: right; }
 }
 /* ── TABLET (≤900px) ── */
 @media (max-width: 900px) {
@@ -979,10 +984,6 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
               mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
   .nav-tabs::-webkit-scrollbar { display: none; }
   .data-filters { padding: 12px 20px; }
-  /* The sheet is already 916px wide at 800px, so the Rating and Watch Date
-     columns scroll out of view here too. The phone block below owns the boxed,
-     "Swipe" version; at this width a mouse scrolls, so the cue says that. */
-  #dat-table::after { content: "Scroll to view more →"; display: block; padding: 8px 0 2px; color: var(--text-soft); font-size: 11px; text-align: right; }
   /* Calendar - seven columns between 601px and 900px are ~90px wide each, so
      the platform line and the bigger poster give way to keep titles readable. */
   .cal-main { padding: 14px 20px 32px; }
