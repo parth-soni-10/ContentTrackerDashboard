@@ -359,13 +359,15 @@ function applyPoster(el, url) {
   if (!url) { posterFallback(el); return; }
   el.onerror = () => { el.removeAttribute('srcset'); posterFallback(el); };
   // TMDB serves the same poster at several widths. The slots this page paints
-  // are 26-54 CSS pixels wide, so a 185 px file was 3-7x the pixels needed on
+  // are 26-48 CSS pixels wide, so a 185 px file was 3-7x the pixels needed on
   // the thumbnails. srcset lets a 1x screen take the 92 px file and a 2x screen
   // keep the 185 px one, and sizes tells the browser the truth about the box.
+  // The numbers here are the CSS boxes' own (.rw-poster is 48px in styles.css),
+  // never a second opinion the stylesheet then has to fight.
   const small = url.replace('/t/p/w185/', '/t/p/w92/');
   if (small !== url) {
     const slot = el.classList.contains('cal-thumb') ? 34
-      : el.classList.contains('rw-poster') ? 54 : 42;
+      : el.classList.contains('rw-poster') ? 48 : 42;
     el.srcset = small + ' 92w, ' + url + ' 185w';
     el.sizes = slot + 'px';
   } else {
@@ -2165,7 +2167,7 @@ function renderReadme() {
       // Poster + text sit in one span that becomes a link to the exact IMDb
       // page once the media lookup resolves (see applyImdbLink).
       '<span class="rw-link" data-tk="' + escapeHTML(ratingKey) + '">' +
-        '<img class="rw-poster" alt="" loading="lazy" width="54" height="80" data-poster="' + posterTitle + '" data-type="' + (movie ? 'movie' : 'tv') + '">' +
+        '<img class="rw-poster" alt="" loading="lazy" width="48" height="72" data-poster="' + posterTitle + '" data-type="' + (movie ? 'movie' : 'tv') + '">' +
         '<div class="rw-info">' +
           '<div class="rw-name">' + escapeHTML(r.name) + escapeHTML(seasonStr) + '</div>' +
           '<div class="rw-meta">' +
