@@ -1920,14 +1920,15 @@ function zeroEntries() {
   });
   return out;
 }
-function zeroPendingLine(entry) {
+function zeroPendingLine(entry, busy) {
   const when = entry.row.watchDate ? shortDate(entry.row.watchDate) : '';
   const date = when ? escapeHTML(when + (entry.row.year ? ' ' + entry.row.year : '')) : 'no date';
   const tag = entry.state === 'ready' ? 'ready' : entry.state === 'upcoming' ? 'upcoming' : 'left out';
   // A dated row gets its own Fill button, so one title can be filled without
-  // touching the other zeros. A dateless row has nothing to look up.
+  // touching the other zeros. A dateless row has nothing to look up, and a
+  // bulk run paints its pending lines with the buttons already down.
   const fill = entry.state === 'nodate' ? '' :
-    ' <button class="admin-zero-one" type="button" data-row="' + entry.row.row + '" aria-label="Fill numbers for ' + escapeHTML(entry.row.name) + '">Fill</button>';
+    ' <button class="admin-zero-one" type="button" data-row="' + entry.row.row + '"' + (busy ? ' disabled' : '') + ' aria-label="Fill numbers for ' + escapeHTML(entry.row.name) + '">Fill</button>';
   return '<div class="admin-zero-line"><strong>' + escapeHTML(entry.row.name) + '</strong> - 0 eps · 0 mins · ' + date + ' · ' + tag + fill + '</div>';
 }
 function paintZeroCount(fresh) {
@@ -2013,10 +2014,18 @@ async function lookupZeroEntry(row) {
   }
   return { status: 'filled', patch, genre };
 }
-function zeroLine(row, text) {
-  return '<div class="admin-zero-line"><strong>' + escapeHTML(row.name) + '</strong> - ' + text + '</div>';
+function zeroLine(row, text, action) {
+  return '<div class="admin-zero-line"><strong>' + escapeHTML(row.name) + '</strong> - ' + text + (action || '') + '</div>';
 }
 let zeroFillRunning = false;
+// One busy state for both fill paths: the row buttons go down together, and the
+// bulk button stays down until paintZeroCount() restores it from the count.
+function setZeroBusy(on) {
+  zeroFillRunning = on;
+  document.querySelectorAll('.admin-zero-one').forEach(button => { button.disabled = on; });
+  const bulk = document.getElementById('admin-zero-fill');
+  if (bulk && on) bulk.disabled = true;
+}
 // The words one lookup's outcome gets in the results box, shared by the bulk
 // run and a single row's Fill button.
 function zeroOutcomeText(outcome) {
@@ -2034,6 +2043,7 @@ function zeroOutcomeText(outcome) {
   return 'could not be refilled right now';
 }
 async function fillZeroEntries(button) {
+  if (zeroFillRunning) return;
   const box = document.getElementById('admin-zero-results');
   const started = zeroEntries();
   // Every dated zero is attempted, in list order; dateless rows stay as their
@@ -2043,9 +2053,8 @@ async function fillZeroEntries(button) {
     .map((entry, index) => ({ row: entry.row, index }))
     .filter((job, i) => started.list[i].state !== 'nodate');
   if (!jobs.length) return;
-  zeroFillRunning = true;
-  button.disabled = true;
-  const lines = started.list.map(zeroPendingLine);
+  setZeroBusy(true);
+  const lines = started.list.map(entry => zeroPendingLine(entry, true));
   let next = 0;
   let filled = 0;
   let stopped = false;
@@ -2072,7 +2081,7 @@ async function fillZeroEntries(button) {
     }
   };
   await Promise.all([worker(), worker(), worker()]);
-  if (stopped) { zeroFillRunning = false; return; }
+  if (stopped) { setZeroBusy(false); return; }
   const summary = 'Filled ' + filled + ' of ' + jobs.length + ' attempted' +
     (started.noDate ? ' · ' + started.noDate + ' left out (no usable date)' : '') + '.';
   if (box) box.innerHTML = '<div class="sf-success">' + escapeHTML(summary) + '</div>' + lines.join('');
@@ -2081,7 +2090,7 @@ async function fillZeroEntries(button) {
   // filled rows would come straight back into this list.
   try { await loadData(true, true); } catch (e) {}
   paintZeroCount(false);
-  zeroFillRunning = false;
+  setZeroBusy(false);
 }
 
 // One row on its own: the same lookup and save the bulk run uses, so a single
@@ -2091,24 +2100,23 @@ async function fillOneZero(button) {
   const id = Number(button.dataset.row);
   const row = rawData.find(entry => entry.row === id);
   if (!row) return;
-  zeroFillRunning = true;
-  button.disabled = true;
+  setZeroBusy(true);
   button.textContent = 'Filling…';
   const outcome = await lookupZeroEntry(row);
-  zeroFillRunning = false;
-  if (outcome.status === 'session') { expireAdminSession('Your admin session has ended.'); return; }
+  if (outcome.status === 'session') { setZeroBusy(false); expireAdminSession('Your admin session has ended.'); return; }
   const line = button.closest('.admin-zero-line');
   if (line) {
     if (outcome.status === 'filled') {
       line.outerHTML = zeroLine(row, zeroOutcomeText(outcome));
     } else {
       // A skip leaves the row at zero, so keep a button to try it again.
-      line.innerHTML = '<strong>' + escapeHTML(row.name) + '</strong> - ' + zeroOutcomeText(outcome) +
-        ' <button class="admin-zero-one" type="button" data-row="' + id + '" aria-label="Try filling ' + escapeHTML(row.name) + ' again">Try again</button>';
+      line.outerHTML = zeroLine(row, zeroOutcomeText(outcome),
+        ' <button class="admin-zero-one" type="button" data-row="' + id + '" aria-label="Try filling ' + escapeHTML(row.name) + ' again">Try again</button>');
     }
   }
   try { await loadData(true, true); } catch (e) {}
   paintZeroCount(false);
+  setZeroBusy(false);
 }
 
 async function submitAdminEntry(event) {

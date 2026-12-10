@@ -679,7 +679,7 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .admin-zero-count { font-size: 13px; color: var(--text-mid); margin: 10px 0; }
 .admin-zero-line { font-size: 13px; color: var(--text-mid); padding: 6px 2px; border-top: 1px solid var(--border); line-height: 1.5; }
 .admin-zero-line strong { color: var(--text); font-weight: 600; }
-.admin-zero-one { font: inherit; font-size: 12px; font-weight: 600; padding: 2px 10px; margin-left: 6px; border: 1px solid var(--border-mid); border-radius: 999px; background: var(--surface-soft); color: var(--text); cursor: pointer; }
+.admin-zero-one { font: inherit; font-size: 12px; font-weight: 600; padding: 2px 10px; margin-left: 6px; border: 1px solid var(--border-mid); border-radius: 0; background: var(--surface-soft); color: var(--text); cursor: pointer; }
 .admin-zero-one:hover { border-color: var(--gold); }
 .admin-zero-one:disabled { opacity: .6; cursor: default; }
 .clean-table .admin-clean-del { width: auto; min-width: 0; padding: 5px 12px; min-height: 0; }
