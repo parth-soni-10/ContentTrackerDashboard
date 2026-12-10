@@ -478,7 +478,7 @@ thead th:last-child  { border-top-right-radius: var(--r); }
 tbody tr:last-child td:first-child { border-bottom-left-radius: var(--r); }
 tbody tr:last-child td:last-child  { border-bottom-right-radius: var(--r); }
 tbody td { padding: 11px 16px; color: var(--text); border-bottom: 1px solid var(--border); }
-/* Episode count under the title - phones only (see the ≤600px block). */
+/* Episode count under the title - shown by the ≤1000px table block. */
 .meta-mobile { display: none; }
 tbody tr:last-child td { border-bottom: none; }
 .row-num { color: var(--text-soft); font-size: 11px; width: 32px; font-variant-numeric: tabular-nums; }
@@ -1030,16 +1030,17 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   .plat-name { width: 200px; }
 }
 
-/* ── DATA TABLE, TABLET AND BELOW (≤900px) ──
-   Nine columns in a 916px sheet leave the name column ~150px, so every title
-   wraps to three lines. The two least useful columns (#, Episodes) go, the
-   episode count moves under the title, and the name cell freezes at a width
-   that still reads while the rest of the row scrolls. */
-@media (max-width: 900px) {
+/* ── DATA TABLE UP TO 1000px ──
+   Nine columns in a 916px sheet leave the name column ~150px, so from 1000px
+   down (where the sheet gets its own scrollport) every title wraps to three
+   lines. The two least useful columns (#, Episodes) go, the episode count moves
+   under the title, and the name cell freezes at a width that still reads while
+   the rest of the row scrolls. The cell font and padding are the Ledger's
+   (styles.css:1962) and are not restated here. */
+@media (max-width: 1000px) {
   .meta-mobile { display: block; font-size: 11px; font-weight: 400; color: var(--text-soft); margin-top: 1px; }
-  #dat-table table { font-size: 13px; min-width: 560px; border-radius: 0; }
+  #dat-table table { min-width: 560px; border-radius: 0; }
   #dat-table thead th { padding: 10px 12px; font-size: 11px; }
-  #dat-table tbody td { padding: 9px 12px; }
   #dat-table thead th:nth-child(1), #dat-table tbody td:nth-child(1),
   #dat-table thead th:nth-child(6), #dat-table tbody td:nth-child(6) { display: none; }
   #dat-table thead th:nth-child(2), #dat-table tbody td:nth-child(2) { position: sticky; left: 0; z-index: 2; min-width: 200px; background: var(--surface); box-shadow: 1px 0 0 var(--border); }
@@ -1524,7 +1525,7 @@ html.dark .df-select .glide-select__trigger {
   width: 100%;
   height: 42px;
   padding: 0 12px;
-  border: 1px solid var(--border-mid);
+  border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
   color: var(--text);
@@ -1534,7 +1535,7 @@ html.dark .df-select .glide-select__trigger {
 
 html.dark .sf-field .glide-select__trigger {
   background: var(--surface);
-  border-color: var(--border-mid);
+  border-color: var(--border);
 }
 
 /* The field is as wide as the form; its menu opens to the same width so the
