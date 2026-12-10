@@ -1220,21 +1220,22 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
 .rt-na { color: var(--text-soft); }
 
 /* Year in Screens recap: one owner, ruled. The card, its six cells, the bar and
-   the footer are set here once; only the grid changes with the viewport. */
+   the footer are set here once; only the grid changes with the viewport. The
+   footer words are the size of the labels they stand in for. */
 .recap-card { margin-top: 24px; background: transparent; border: 0; border-top: 1px solid var(--text); border-radius: 0; padding: 16px 0 0; color: var(--text); box-shadow: none; animation: none; }
 .recap-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; }
-.recap-kicker { font-family: var(--ui); font-size: 10.5px; font-weight: 500; letter-spacing: .02em; color: var(--text-soft); display: flex; align-items: center; gap: 7px; }
+.recap-kicker { font-family: var(--ui); font-size: 10.5px; font-weight: 500; letter-spacing: .02em; color: var(--text-soft); display: flex; align-items: center; gap: 7px; text-transform: uppercase; }
 .recap-kicker::before { content: ''; width: 5px; height: 5px; flex: none; background: var(--gold); }
 .recap-year { font-family: var(--ui); font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--text); }
 .recap-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin-top: 4px; }
 .recap-cell { background: transparent; border: 0; border-right: 1px solid var(--border); border-radius: 0; padding: 8px 10px 0 0; text-align: left; }
 .recap-cell:last-child { border-right: 0; }
-.recap-val { font-family: var(--ui); font-size: 21px; font-weight: 600; letter-spacing: 0; line-height: 1.1; min-height: 28px; color: var(--text); }
-.recap-val.recap-name { line-height: 1.25; word-break: break-word; }
-.recap-lbl { font-family: var(--ui); font-size: 9px; font-weight: 600; color: var(--text-soft); margin-top: 3px; letter-spacing: 0; }
+.recap-val { font-family: var(--ui); font-size: 21px; font-weight: 600; letter-spacing: 0; line-height: 1.1; min-height: 28px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recap-val.recap-name { line-height: 1.25; word-break: break-word; white-space: normal; }
+.recap-lbl { font-family: var(--ui); font-size: 9px; font-weight: 600; color: var(--text-soft); margin-top: 3px; letter-spacing: .02em; text-transform: uppercase; }
 .recap-bar { height: 2px; border-radius: 0; background: var(--border); overflow: hidden; margin-top: 14px; }
 .recap-fill { width: var(--w, 0%); height: 100%; border-radius: 0; background: var(--green); transition: width .6s ease; }
-.recap-foot { font-family: var(--ui); font-size: 9.5px; color: var(--text-soft); margin-top: 7px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; }
+.recap-foot { font-family: var(--ui); font-size: 9px; font-weight: 600; color: var(--text-soft); margin-top: 7px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; letter-spacing: .02em; text-transform: uppercase; }
 .recap-movies { color: var(--gold); font-weight: 600; }
 .recap-foot-sep { color: var(--text-soft); }
 .recap-shows { color: var(--green); font-weight: 600; }
@@ -1280,7 +1281,11 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
    name, which read as one month with the wrong titles in it. */
 .tl-head { font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--text); letter-spacing: 0; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 8px 0 6px; }
 .tl-head::before { content: ''; width: 5px; height: 5px; flex: none; background: var(--gold); }
-.tl-count { font-size: 11px; color: var(--green); background: var(--green-pale); padding: 1px 6px; border-radius: 3px; font-weight: 600; }
+/* A span is inline by default, and the month head is a flex row: the anonymous
+   flex item holding "April 2027" would take the line and squeeze this count to
+   its digit. Block-ifying it keeps its 1px 6px padding and lets it size to its
+   text, which is the same job .tlc-count does on the same row. */
+.tl-count { font-size: 11px; color: var(--green); background: var(--green-pale); padding: 1px 6px; border-radius: 3px; font-weight: 600; flex: none; white-space: nowrap; display: block; }
 .tl-list { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; box-shadow: none; }
 .tl-item { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-left: 2px solid transparent; }
 .tl-item + .tl-item { border-top: 1px solid var(--border); }
@@ -2202,7 +2207,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .stat-badge2 { color: var(--accent-ink) !important; background: var(--paper-deep) !important; border: 0 !important; border-radius: 0 !important; font-family: var(--ui) !important; }
 .tm-pct { color: var(--text-mid) !important; }
 .badge-gold { color: var(--text-mid) !important; background: var(--paper-deep) !important; }
-.tl-count { color: var(--accent-ink) !important; background: transparent !important; padding: 0 !important; font-family: var(--ui) !important; }
+.tl-count { color: var(--accent-ink) !important; background: transparent !important; padding: 1px 6px !important; font-family: var(--ui) !important; }
 .tl-more { color: var(--accent-ink) !important; background: transparent !important; border: 1px solid var(--border-mid) !important; border-radius: 0 !important; padding: 5px 10px !important; font-family: var(--ui) !important; font-size: 11px !important; }
 .tl-more:hover:not(:disabled) { border-color: var(--text) !important; color: var(--text) !important; }
 .pm-word { color: var(--text-mid) !important; }
