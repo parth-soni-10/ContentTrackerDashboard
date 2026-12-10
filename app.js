@@ -1061,7 +1061,7 @@ function renderAdminForm() {
     </div>
     <div class="submit-form-card">
       <h2 class="submit-heading">Fill in zeros</h2>
-      <p class="submit-sub">Titles sitting at 0 screentime get their episode count and runtime looked up again - past and upcoming alike. Only empty numbers are filled - anything typed stays.</p>
+      <p class="submit-sub">Titles sitting at 0 screentime get their episode count and runtime looked up again - past and upcoming alike. Use Fill on one row to do just that title, or the button below for all of them. Only empty numbers are filled - anything typed stays.</p>
       <div id="admin-zero-count" class="admin-zero-count" aria-live="polite"></div>
       <button class="try-btn admin-clean-btn" id="admin-zero-fill" type="button">Fill them in</button>
       <div id="admin-zero-results" class="admin-clean-results" aria-live="polite"></div>
@@ -1113,6 +1113,10 @@ function renderAdminForm() {
     if (groupBtn) removeDupCopies(Number(groupBtn.dataset.group), groupBtn);
   });
   document.getElementById('admin-zero-fill').addEventListener('click', event => fillZeroEntries(event.currentTarget));
+  document.getElementById('admin-zero-results').addEventListener('click', event => {
+    const one = event.target.closest('.admin-zero-one');
+    if (one) fillOneZero(one);
+  });
   const suggResults = document.getElementById('admin-sugg-results');
   suggResults.addEventListener('click', event => {
     const retry = event.target.closest('.admin-sugg-retry');
@@ -1920,7 +1924,11 @@ function zeroPendingLine(entry) {
   const when = entry.row.watchDate ? shortDate(entry.row.watchDate) : '';
   const date = when ? escapeHTML(when + (entry.row.year ? ' ' + entry.row.year : '')) : 'no date';
   const tag = entry.state === 'ready' ? 'ready' : entry.state === 'upcoming' ? 'upcoming' : 'left out';
-  return '<div class="admin-zero-line"><strong>' + escapeHTML(entry.row.name) + '</strong> - 0 eps · 0 mins · ' + date + ' · ' + tag + '</div>';
+  // A dated row gets its own Fill button, so one title can be filled without
+  // touching the other zeros. A dateless row has nothing to look up.
+  const fill = entry.state === 'nodate' ? '' :
+    ' <button class="admin-zero-one" type="button" data-row="' + entry.row.row + '" aria-label="Fill numbers for ' + escapeHTML(entry.row.name) + '">Fill</button>';
+  return '<div class="admin-zero-line"><strong>' + escapeHTML(entry.row.name) + '</strong> - 0 eps · 0 mins · ' + date + ' · ' + tag + fill + '</div>';
 }
 function paintZeroCount(fresh) {
   const box = document.getElementById('admin-zero-count');
@@ -2008,6 +2016,23 @@ async function lookupZeroEntry(row) {
 function zeroLine(row, text) {
   return '<div class="admin-zero-line"><strong>' + escapeHTML(row.name) + '</strong> - ' + text + '</div>';
 }
+let zeroFillRunning = false;
+// The words one lookup's outcome gets in the results box, shared by the bulk
+// run and a single row's Fill button.
+function zeroOutcomeText(outcome) {
+  if (outcome.status === 'filled') {
+    const bits = [];
+    if (outcome.patch.episodes) bits.push(outcome.patch.episodes + ' eps');
+    if (outcome.patch.screentime) bits.push(outcome.patch.screentime + ' mins');
+    if (outcome.genre) bits.push(outcome.genre);
+    return '✓ ' + bits.join(' · ');
+  }
+  if (outcome.status === 'mismatch') return 'skipped - the lookup found the film version, not the series (or vice versa)';
+  if (outcome.status === 'no-season') return 'skipped - that season is not listed yet';
+  if (outcome.status === 'no-season-number') return 'skipped - add a season number to fill a series';
+  if (outcome.status === 'nothing-new') return 'skipped - nothing new to fill';
+  return 'could not be refilled right now';
+}
 async function fillZeroEntries(button) {
   const box = document.getElementById('admin-zero-results');
   const started = zeroEntries();
@@ -2018,6 +2043,7 @@ async function fillZeroEntries(button) {
     .map((entry, index) => ({ row: entry.row, index }))
     .filter((job, i) => started.list[i].state !== 'nodate');
   if (!jobs.length) return;
+  zeroFillRunning = true;
   button.disabled = true;
   const lines = started.list.map(zeroPendingLine);
   let next = 0;
@@ -2040,35 +2066,47 @@ async function fillZeroEntries(button) {
         expireAdminSession('Your admin session has ended.');
         return;
       }
-      if (outcome.status === 'filled') {
-        filled++;
-        const bits = [];
-        if (outcome.patch.episodes) bits.push(outcome.patch.episodes + ' eps');
-        if (outcome.patch.screentime) bits.push(outcome.patch.screentime + ' mins');
-        if (outcome.genre) bits.push(outcome.genre);
-        lines[job.index] = zeroLine(job.row, '✓ ' + bits.join(' · '));
-      } else if (outcome.status === 'mismatch') {
-        lines[job.index] = zeroLine(job.row, 'skipped - the lookup found the film version, not the series (or vice versa)');
-      } else if (outcome.status === 'no-season') {
-        lines[job.index] = zeroLine(job.row, 'skipped - that season is not listed yet');
-      } else if (outcome.status === 'no-season-number') {
-        lines[job.index] = zeroLine(job.row, 'skipped - add a season number to fill a series');
-      } else if (outcome.status === 'nothing-new') {
-        lines[job.index] = zeroLine(job.row, 'skipped - nothing new to fill');
-      } else {
-        lines[job.index] = zeroLine(job.row, 'could not be refilled right now');
-      }
+      if (outcome.status === 'filled') filled++;
+      lines[job.index] = zeroLine(job.row, zeroOutcomeText(outcome));
       paint();
     }
   };
   await Promise.all([worker(), worker(), worker()]);
-  if (stopped) return;
+  if (stopped) { zeroFillRunning = false; return; }
   const summary = 'Filled ' + filled + ' of ' + jobs.length + ' attempted' +
     (started.noDate ? ' · ' + started.noDate + ' left out (no usable date)' : '') + '.';
   if (box) box.innerHTML = '<div class="sf-success">' + escapeHTML(summary) + '</div>' + lines.join('');
   // Re-read past the CDN cache: the watchlist endpoint caches for five
   // minutes, and a plain re-read would keep showing the pre-fill zeros - the
   // filled rows would come straight back into this list.
+  try { await loadData(true, true); } catch (e) {}
+  paintZeroCount(false);
+  zeroFillRunning = false;
+}
+
+// One row on its own: the same lookup and save the bulk run uses, so a single
+// title can be filled without touching the other zeros.
+async function fillOneZero(button) {
+  if (zeroFillRunning) return;
+  const id = Number(button.dataset.row);
+  const row = rawData.find(entry => entry.row === id);
+  if (!row) return;
+  zeroFillRunning = true;
+  button.disabled = true;
+  button.textContent = 'Filling…';
+  const outcome = await lookupZeroEntry(row);
+  zeroFillRunning = false;
+  if (outcome.status === 'session') { expireAdminSession('Your admin session has ended.'); return; }
+  const line = button.closest('.admin-zero-line');
+  if (line) {
+    if (outcome.status === 'filled') {
+      line.outerHTML = zeroLine(row, zeroOutcomeText(outcome));
+    } else {
+      // A skip leaves the row at zero, so keep a button to try it again.
+      line.innerHTML = '<strong>' + escapeHTML(row.name) + '</strong> - ' + zeroOutcomeText(outcome) +
+        ' <button class="admin-zero-one" type="button" data-row="' + id + '" aria-label="Try filling ' + escapeHTML(row.name) + ' again">Try again</button>';
+    }
+  }
   try { await loadData(true, true); } catch (e) {}
   paintZeroCount(false);
 }
