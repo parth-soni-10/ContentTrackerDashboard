@@ -2093,6 +2093,22 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .admin-clean-table th { font-family: var(--ui) !important; }
 .admin-clean-table td { font-family: var(--sans) !important; }
 
+/* The suggestion box, from the admin side: the same ruled row shape as the
+   edit search, with the visitor's own note kept under the title it belongs to. */
+.admin-sugg-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 2px; }
+.admin-sugg-bar .try-btn { width: auto; min-width: 0; padding: 5px 12px; }
+.admin-sugg-results { margin-top: 4px; }
+.admin-sugg-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.admin-sugg-item.is-picked { border-left: 2px solid var(--green); padding-left: 12px; }
+.admin-sugg-main { min-width: 0; }
+.admin-sugg-title { font-family: var(--ui) !important; font-size: 14px !important; font-weight: 600 !important; color: var(--text) !important; }
+.admin-sugg-meta { font-family: var(--ui) !important; font-size: 10px !important; color: var(--text-soft) !important; margin-top: 2px; }
+.admin-sugg-note { font-family: var(--sans) !important; font-size: 12px !important; color: var(--text-mid) !important; margin-top: 3px; font-style: italic; }
+.admin-sugg-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.admin-sugg-tag { font-family: var(--ui) !important; font-size: 9.5px !important; color: var(--text-soft) !important; white-space: nowrap; }
+.admin-sugg-use { width: auto !important; min-width: 0 !important; padding: 5px 12px !important; }
+.admin-sugg-retry { width: auto !important; min-width: 0 !important; padding: 4px 10px !important; margin-left: 8px; }
+
 /* ── SUGGESTIONS / SUBMIT / ERROR ────────────────────────────────────────── */
 .sugg-page, .submit-page, .sugg-inner { }
 .sugg-filters { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; padding: 14px 0 !important; }

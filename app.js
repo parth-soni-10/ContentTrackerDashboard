@@ -1032,6 +1032,15 @@ function renderAdminForm() {
       </form>
     </div>
     <div class="submit-form-card">
+      <h2 class="submit-heading">Suggestions</h2>
+      <p class="submit-sub">Every title a visitor has asked for, newest first. <strong>Use</strong> loads one into the form above - its name, type, genre and platform - so you only have to add the watch date and screentime.</p>
+      <div class="admin-sugg-bar">
+        <span id="admin-sugg-count" class="admin-zero-count" aria-live="polite">Reading the suggestion box…</span>
+        <button class="try-btn" id="admin-sugg-refresh" type="button">Refresh</button>
+      </div>
+      <div id="admin-sugg-results" class="admin-sugg-results" aria-live="polite"></div>
+    </div>
+    <div class="submit-form-card">
       <h2 class="submit-heading">Edit a Title</h2>
       <p class="submit-sub">Search the tracker, then click <strong>Edit</strong> to load a title into the form above.</p>
       <input id="admin-edit-search" class="sf-input" type="text" aria-label="Search by title" placeholder="Search by title…" autocomplete="off">
@@ -1104,11 +1113,142 @@ function renderAdminForm() {
     if (groupBtn) removeDupCopies(Number(groupBtn.dataset.group), groupBtn);
   });
   document.getElementById('admin-zero-fill').addEventListener('click', event => fillZeroEntries(event.currentTarget));
+  const suggResults = document.getElementById('admin-sugg-results');
+  suggResults.addEventListener('click', event => {
+    const retry = event.target.closest('.admin-sugg-retry');
+    if (retry) { refreshAdminSuggestions(retry); return; }
+    const use = event.target.closest('.admin-sugg-use');
+    if (use) useAdminSuggestion(use.dataset.suggId);
+  });
+  document.getElementById('admin-sugg-refresh').addEventListener('click', event => refreshAdminSuggestions(event.currentTarget));
   renderDuplicateScan();
   paintZeroCount(true);
+  // The suggestion box is read fresh: the admin is looking at what has arrived
+  // since the last visit, and the endpoint caches for five minutes.
+  adminSuggReading = true;
+  renderAdminSuggestions();
+  loadSuggestions(true).then(() => {
+    adminSuggReading = false;
+    renderAdminSuggestions();
+  });
   // The release calendar, embedded: the same shell the Calendar tab mounts,
   // with the one-click Add button on every listing.
   calInitShell(true);
+}
+
+// ── SUGGESTIONS (admin) ───────────────────────────────────────────────────
+// The suggestion box from the reading end: every title a visitor asked for,
+// newest first, with the one action that makes it useful - load it into the
+// form above. The list is the same public read the Submit page makes
+// (?sheet=Suggestions), so the admin sees exactly what visitors wrote and there
+// is no second copy of the data and no new endpoint to keep in step.
+let adminSuggReading = false;
+let adminSuggPicked = null;
+
+// A suggestion's Type is the Submit form's "Show"/"Movie"; the admin form's
+// own list spells the same two kinds differently.
+function adminTypeOf(value) {
+  const v = String(value || '').trim().toLowerCase();
+  if (!v) return '';
+  return v === 'movie' || v === 'film' ? 'Movie' : 'Series/Show';
+}
+
+function renderAdminSuggestions() {
+  const box = document.getElementById('admin-sugg-results');
+  const count = document.getElementById('admin-sugg-count');
+  if (!box || !count) return;
+  const rows = (Array.isArray(suggData) ? suggData : []).slice().reverse();
+  if (adminSuggReading && !rows.length) {
+    count.textContent = 'Reading the suggestion box…';
+    box.innerHTML = '';
+    return;
+  }
+  if (suggLoadFailed) {
+    // A failed read is not an empty inbox - the rule the Submit sidebar follows.
+    count.textContent = '';
+    box.innerHTML = '<div class="admin-edit-empty">The suggestion box could not be read. ' +
+      '<button class="try-btn admin-sugg-retry" type="button">Retry</button></div>';
+    return;
+  }
+  count.textContent = rows.length + (rows.length === 1 ? ' suggestion' : ' suggestions');
+  if (!rows.length) {
+    box.innerHTML = '<div class="admin-edit-empty">No suggestions yet - the Submit tab is where a visitor asks for a title.</div>';
+    return;
+  }
+  const logged = new Set((rawData || []).map(item => titleKey(item.name)));
+  box.innerHTML = rows.map(row => {
+    const id = String(row._row);
+    const title = String(row.Title || '').trim();
+    const bits = [row.Type, row.Genre, row.Platform, row.Date].map(v => String(v || '').trim()).filter(Boolean);
+    const note = String(row.Note || '').trim();
+    return '<div class="admin-sugg-item' + (adminSuggPicked === id ? ' is-picked' : '') + '">' +
+      '<div class="admin-sugg-main">' +
+        '<div class="admin-sugg-title">' + escapeHTML(title) + '</div>' +
+        (bits.length ? '<div class="admin-sugg-meta">' + escapeHTML(bits.join(' · ')) + '</div>' : '') +
+        (note ? '<div class="admin-sugg-note">"' + escapeHTML(note) + '"</div>' : '') +
+      '</div>' +
+      '<div class="admin-sugg-actions">' +
+        (logged.has(titleKey(title)) ? '<span class="admin-sugg-tag">already logged</span>' : '') +
+        '<button class="try-btn admin-sugg-use" type="button" data-sugg-id="' + escapeHTML(id) + '">Use</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// Choosing one is a fill, not a write: the add form stays the single path into
+// the store, so the duplicate gate and the form's own validation still run.
+function useAdminSuggestion(id) {
+  const row = (Array.isArray(suggData) ? suggData : []).find(item => String(item._row) === String(id));
+  if (!row) return;
+  const title = String(row.Title || '').trim();
+  if (!title) return;
+
+  const setSelect = (selectId, value) => {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    if (!value) { select.value = ''; return; }
+    if (!Array.from(select.options).some(option => option.value === String(value))) {
+      select.add(new Option(String(value), String(value)));
+    }
+    select.value = String(value);
+  };
+
+  cancelAdminEdit();                       // always create mode
+  adminSuggPicked = String(id);
+  document.getElementById('admin-name').value = title;
+  setSelect('admin-type', adminTypeOf(row.Type));
+  setSelect('admin-genre', row.Genre);
+  setSelect('admin-platform', row.Platform);
+  ['admin-season', 'admin-episodes', 'admin-screentime', 'admin-date'].forEach(field => {
+    const input = document.getElementById(field);
+    if (input) input.value = '';
+  });
+  resetAdminCustomFields();
+  // The selects were enhanced into chips; a chip mirrors the native select on a
+  // change event, which setting .value alone never sends.
+  ['admin-type', 'admin-genre', 'admin-platform'].forEach(field => {
+    const select = document.getElementById(field);
+    if (select) select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  document.getElementById('admin-form-sub').textContent =
+    'From the suggestion box: "' + title + '". Add the watch date and screentime, then save.';
+  document.getElementById('admin-entry-msg').textContent = '';
+  document.getElementById('admin-entry-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const date = document.getElementById('admin-date');
+  if (date) setTimeout(() => date.focus({ preventScroll: true }), 320);
+  renderAdminSuggestions();
+}
+
+function refreshAdminSuggestions(button) {
+  const label = button ? button.textContent : '';
+  if (button) { button.disabled = true; button.textContent = 'Refreshing…'; }
+  adminSuggReading = true;
+  renderAdminSuggestions();
+  loadSuggestions(true).then(() => {
+    adminSuggReading = false;
+    renderAdminSuggestions();
+    if (button) { button.disabled = false; button.textContent = label || 'Refresh'; }
+  });
 }
 
 function renderAdminEditResults(query) {
