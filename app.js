@@ -1952,7 +1952,8 @@ function paintZeroCount(fresh) {
   // holds per-row outcomes, and recounting must not paint over them.
   if (fresh) {
     const results = document.getElementById('admin-zero-results');
-    if (results) results.innerHTML = list.map(zeroPendingLine).join('');
+    // The arrow keeps map's index out of zeroPendingLine's busy argument.
+    if (results) results.innerHTML = list.map(entry => zeroPendingLine(entry)).join('');
   }
 }
 // One row's refill: look the title up again and, when the answer describes the
