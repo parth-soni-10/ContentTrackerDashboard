@@ -35,7 +35,15 @@ exports.handler = async event => {
   const title = clean(params.title, 160);
   const season = clean(params.season, 10);
   const type = clean(params.type, 20);
+  const action = clean(params.action, 20);
+  const wantId = clean(params.id, 20);
+  const wantMedia = clean(params.media, 20);
   if (!title) return json(400, { error: 'Title is required' });
+
+  // A pick by id names the exact title, so it stands on its own validity rather
+  // than the search it came from; anything malformed is a bad request here too.
+  const pickById = action === 'details' && /^\d+$/.test(wantId) && /^(movie|tv)$/.test(wantMedia);
+  if (action === 'details' && !pickById) return json(400, { error: 'A valid TMDB id and media type are required' });
 
   // This endpoint is world-callable and spends other people's quota - a TMDB
   // search plus external_ids here, and up to details, providers and an OMDb call
@@ -106,15 +114,67 @@ exports.handler = async event => {
     }
   }
 
-  try {
-    const searchUrl = new URL('https://api.themoviedb.org/3/search/multi');
-    searchUrl.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query: title, include_adult: 'false', page: '1' });
-    const searchResponse = await fetch(searchUrl);
-    if (!searchResponse.ok) return json(502, { error: 'TMDB search failed' });
+  // Searching lists the matches for the admin to choose between; a plain call
+  // (and the details call below) resolves one title. The list is ranked with
+  // the same rule the single pick uses - exact name first, then the requested
+  // kind, then popularity - so the first row is the one the old behaviour
+  // would have filled, and the rest are what it used to hide.
+  if (action === 'search' && !pickById) {
+    try {
+      const searchUrl = new URL('https://api.themoviedb.org/3/search/multi');
+      searchUrl.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query: title, include_adult: 'false', page: '1' });
+      const searchResponse = await fetch(searchUrl);
+      if (!searchResponse.ok) return json(502, { error: 'TMDB search failed' });
+      const search = await searchResponse.json();
+      const candidates = (search.results || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv');
+      const want = String(title).toLowerCase().replace(/[^a-z0-9]/g, '');
+      const media = /movie/i.test(type || '') ? 'movie' : /tv|series|show/i.test(type || '') ? 'tv' : '';
+      const norm = item => String(item.title || item.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const yearOf = item => {
+        const raw = String(item.release_date || item.first_air_date || '').trim();
+        const m = raw.match(/^\d{4}/);
+        return m ? m[0] : '';
+      };
+      const ranked = candidates.slice().sort((a, b) => {
+        const ea = norm(a) === want && want ? 0 : 1;
+        const eb = norm(b) === want && want ? 0 : 1;
+        if (ea !== eb) return ea - eb;
+        const ma = media && a.media_type !== media ? 1 : 0;
+        const mb = media && b.media_type !== media ? 1 : 0;
+        if (ma !== mb) return ma - mb;
+        return (b.popularity || 0) - (a.popularity || 0);
+      });
+      const results = ranked.slice(0, 8).map(item => ({
+        id: item.id,
+        media_type: item.media_type,
+        title: item.title || item.name || '',
+        type: item.media_type === 'movie' ? 'Movie' : 'Series/Show',
+        year: yearOf(item),
+        genre: Array.isArray(item.genre_ids) ? item.genre_ids.slice(0, 1).join(', ') : '',
+        popularity: item.popularity || 0
+      }));
+      return json(200, { results }, { 'Cache-Control': 'public, max-age=300' });
+    } catch (error) {
+      return json(502, { error: 'Unable to reach the autofill service. Please try again.' });
+    }
+  }
 
-    const search = await searchResponse.json();
-    const candidates = (search.results || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv');
-    const match = pickMatch(candidates, title, type);
+  try {
+    let match = null;
+    if (pickById) {
+      // The chosen row, by id and kind. The title only travels along so a stale
+      // id still reads sensibly; the details below come from this record.
+      match = { id: Number(wantId), media_type: wantMedia, title, name: title };
+    } else {
+      const searchUrl = new URL('https://api.themoviedb.org/3/search/multi');
+      searchUrl.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query: title, include_adult: 'false', page: '1' });
+      const searchResponse = await fetch(searchUrl);
+      if (!searchResponse.ok) return json(502, { error: 'TMDB search failed' });
+
+      const search = await searchResponse.json();
+      const candidates = (search.results || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv');
+      match = pickMatch(candidates, title, type);
+    }
     if (!match) return json(404, { error: 'No matching title found' });
 
     const isMovie = match.media_type === 'movie';

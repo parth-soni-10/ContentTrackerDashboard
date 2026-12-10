@@ -1022,7 +1022,7 @@ function renderAdminForm() {
     <div class="submit-page"><div class="submit-left"><div class="submit-form-card">
       <h2 class="submit-heading" id="admin-form-heading">Add a Title</h2><p class="submit-sub" id="admin-form-sub">Saved through the protected admin service.</p>
       <form id="admin-entry-form">
-        <div class="sf-field"><label class="sf-lbl" for="admin-name">Name <span class="sf-req">*</span></label><div class="admin-name-row"><input id="admin-name" name="name" class="sf-input" maxlength="160" required><button id="admin-check-name" class="try-btn admin-check-btn" type="button">Check watchlist</button><button id="admin-autofill" class="try-btn admin-autofill-btn" type="button">Autofill</button></div><div id="admin-name-result" class="admin-name-result" aria-live="polite"></div></div>
+        <div class="sf-field"><label class="sf-lbl" for="admin-name">Name <span class="sf-req">*</span></label><div class="admin-name-row"><input id="admin-name" name="name" class="sf-input" maxlength="160" required><button id="admin-check-name" class="try-btn admin-check-btn" type="button">Check watchlist</button><button id="admin-autofill" class="try-btn admin-autofill-btn" type="button">Autofill</button></div><div id="admin-name-result" class="admin-name-result" aria-live="polite"></div><div id="admin-autofill-results" class="admin-autofill-results" aria-live="polite"></div></div>
         <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-type">Type <span class="sf-req">*</span></label><select id="admin-type" name="type" class="sf-input" data-glide data-glide-menu-width="200"><option>Movie</option><option>Series/Show</option></select></div><div class="sf-field"><label class="sf-lbl" for="admin-season">Season</label><input id="admin-season" name="season" class="sf-input" maxlength="20"></div></div>
         <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-genre">Genre</label><select id="admin-genre" name="genre" class="sf-input" data-glide data-glide-menu-width="240" data-glide-placeholder="Select genre"><option value="">Select genre</option>${genreOpts}<option value="Other">Other</option></select><input id="admin-genre-custom" class="sf-input sf-custom-value" type="text" maxlength="80" placeholder="Enter a genre" aria-label="Custom genre" hidden></div><div class="sf-field"><label class="sf-lbl" for="admin-platform">Platform</label><select id="admin-platform" name="platform" class="sf-input" data-glide data-glide-menu-width="240" data-glide-placeholder="Select platform"><option value="">Select platform</option>${platOpts}<option value="Other">Other</option></select><input id="admin-platform-custom" class="sf-input sf-custom-value" type="text" maxlength="160" placeholder="Enter a platform" aria-label="Custom platform" hidden></div></div>
         <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-episodes">Episodes</label><input id="admin-episodes" name="episodes" class="sf-input" type="number" min="0" max="9999" inputmode="numeric"></div><div class="sf-field"><label class="sf-lbl" for="admin-screentime">Screentime (mins)</label><input id="admin-screentime" name="screentime" class="sf-input" type="number" min="0" max="100000" inputmode="numeric"></div></div>
@@ -1076,6 +1076,13 @@ function renderAdminForm() {
   });
   document.getElementById('admin-check-name').addEventListener('click', checkAdminName);
   document.getElementById('admin-autofill').addEventListener('click', autofillAdminEntry);
+  const autofillResults = document.getElementById('admin-autofill-results');
+  if (autofillResults) {
+    autofillResults.addEventListener('click', event => {
+      const pick = event.target.closest('.admin-autofill-pick');
+      if (pick) applyAutofillPick(pick.dataset.media || '', pick.dataset.tmdbId || '');
+    });
+  }
   document.getElementById('admin-lock').addEventListener('click', async event => {
     const button = event.currentTarget;
     button.disabled = true;
@@ -1826,6 +1833,7 @@ async function autofillAdminEntry() {
   const nameInput = document.getElementById('admin-name');
   const seasonInput = document.getElementById('admin-season');
   const result = document.getElementById('admin-name-result');
+  const results = document.getElementById('admin-autofill-results');
   const button = document.getElementById('admin-autofill');
   const name = nameInput.value.trim();
   const season = seasonInput.value.trim();
@@ -1833,17 +1841,81 @@ async function autofillAdminEntry() {
   button.disabled = true;
   button.innerHTML = '<span class="autofill-spinner" aria-hidden="true"></span> Searching…';
   result.className = 'admin-name-result';
-  result.textContent = 'Searching TMDB and preparing details…';
+  result.textContent = 'Searching TMDB for "' + name + '"…';
+  results.innerHTML = '';
   try {
     const typeSel = document.getElementById('admin-type');
-    const query = new URLSearchParams({ title: name });
+    const query = new URLSearchParams({ title: name, action: 'search' });
     if (season) query.set('season', season);
-    // The form knows the kind, so the match is verified against it instead of
-    // trusting bare popularity (see pickMatch on the function).
+    // The form knows the kind, so the list is filtered to it: a movie named
+    // after a series (or the other way round) is the wrong row to offer.
     if (typeSel) query.set('type', typeSel.value === 'Movie' ? 'movie' : 'tv');
     const response = await fetch('/.netlify/functions/tmdb-search?' + query.toString(), { credentials: 'same-origin' });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Could not find this title');
+    const candidates = Array.isArray(data.results) ? data.results : [];
+    if (!candidates.length) throw new Error('No matching title found for "' + name + '". Try a different spelling.');
+    renderAutofillResults(candidates, name);
+    result.textContent = candidates.length + (candidates.length === 1 ? ' match' : ' matches') + ' - pick the right one and its details are filled in. Nothing is saved yet.';
+  } catch (error) {
+    result.className = 'admin-name-result found';
+    result.textContent = error.message || 'Autofill could not find this title. Please try again.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Autofill';
+  }
+}
+
+// The matches Autofill found, newest verification first. Choosing one asks for
+// ITS details by id - never by name again - so the fill describes the title the
+// admin is looking at, not whichever one a re-search would rank first.
+let autofillCandidates = [];
+
+function renderAutofillResults(candidates, query) {
+  autofillCandidates = candidates.slice();
+  const box = document.getElementById('admin-autofill-results');
+  if (!box) return;
+  const yearOf = item => {
+    const raw = String(item.year || '').trim();
+    const y = raw.match(/\d{4}/);
+    return y ? y[0] : '';
+  };
+  box.innerHTML = candidates.map(item => {
+    const meta = [escapeHTML(String(item.type || '')), yearOf(item), escapeHTML(String(item.genre || ''))].filter(Boolean).join(' · ');
+    return '<button class="try-btn admin-autofill-pick" type="button" data-media="' + escapeHTML(String(item.media_type || '')) + '" data-tmdb-id="' + escapeHTML(String(item.id || '')) + '">' +
+      '<span class="admin-autofill-pick-main">' +
+        '<span class="admin-autofill-pick-title">' + escapeHTML(String(item.title || '')) + '</span>' +
+        (meta ? '<span class="admin-autofill-pick-meta">' + meta + '</span>' : '') +
+      '</span>' +
+      '<span class="admin-autofill-pick-go">Use</span>' +
+    '</button>';
+  }).join('');
+  const first = box.querySelector('.admin-autofill-pick');
+  if (first) first.focus({ preventScroll: true });
+}
+
+async function applyAutofillPick(mediaType, tmdbId) {
+  const result = document.getElementById('admin-name-result');
+  const results = document.getElementById('admin-autofill-results');
+  const nameInput = document.getElementById('admin-name');
+  const seasonInput = document.getElementById('admin-season');
+  const button = document.getElementById('admin-autofill');
+  const pick = autofillCandidates.find(item => String(item.id) === String(tmdbId) && item.media_type === mediaType);
+  const name = (pick && pick.title) || nameInput.value.trim();
+  const season = seasonInput ? seasonInput.value.trim() : '';
+  if (!name || !tmdbId) return;
+  button.disabled = true;
+  button.innerHTML = '<span class="autofill-spinner" aria-hidden="true"></span> Fetching…';
+  result.className = 'admin-name-result';
+  result.textContent = 'Fetching details for "' + name + '"…';
+  try {
+    const query = new URLSearchParams({ title: name, action: 'details' });
+    if (mediaType) query.set('media', mediaType);
+    if (tmdbId) query.set('id', String(tmdbId));
+    if (season) query.set('season', season);
+    const response = await fetch('/.netlify/functions/tmdb-search?' + query.toString(), { credentials: 'same-origin' });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Could not fetch this title');
     const kind = data.type === 'Movie' ? 'Movie' : 'Series/Show';
     // A season TMDB does not list yet answers with seasonOk: false, and then the
     // function's own fallbacks describe the WRONG thing: the whole series' episode
@@ -1873,15 +1945,22 @@ async function autofillAdminEntry() {
         field.add(new Option(String(value), String(value)));
       }
       field.value = value;
+      // The enhanced chips mirror the native select on a change event, which
+      // setting .value alone never sends.
+      if (field.tagName === 'SELECT') field.dispatchEvent(new Event('change', { bubbles: true }));
     });
+    results.innerHTML = '';
+    autofillCandidates = [];
     result.className = 'admin-name-result ' + (seasonKnown ? 'available' : 'found');
     result.textContent = seasonKnown
       ? 'Details filled from TMDB. Review them before saving. Platform left as it was.'
       : 'Title, type and genre filled from TMDB. Episodes and screentime left blank - TMDB has no season ' +
         (data.season || season || '1') + ' listed for this show yet, and its fallback would count the whole series. Enter them yourself; platform left as it was.';
+    const date = document.getElementById('admin-date');
+    if (date) setTimeout(() => date.focus({ preventScroll: true }), 40);
   } catch (error) {
     result.className = 'admin-name-result found';
-    result.textContent = error.message || 'Autofill could not find this title. Please try again.';
+    result.textContent = error.message || 'Could not fetch this title. Please try again.';
   } finally {
     button.disabled = false;
     button.textContent = 'Autofill';

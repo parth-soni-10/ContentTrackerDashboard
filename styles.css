@@ -2113,6 +2113,18 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .admin-clean-table th { font-family: var(--ui) !important; }
 .admin-clean-table td { font-family: var(--sans) !important; }
 
+/* Autofill's match list: the candidates for the typed name, each one a row the
+   admin can pick. Square, ruled, and the title is the whole row's target so a
+   phone thumb does not have to aim at the word. */
+.admin-autofill-results { margin-top: 10px; display: flex; flex-direction: column; gap: 0; }
+.admin-autofill-pick { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100% !important; min-width: 0 !important; text-align: left; padding: 9px 0 !important; border: 0 !important; border-bottom: 1px solid var(--border) !important; border-radius: 0 !important; background: transparent !important; color: var(--text) !important; font-family: var(--sans) !important; cursor: pointer; }
+.admin-autofill-pick:hover { background: var(--paper-deep) !important; }
+.admin-autofill-pick-main { display: flex; flex-direction: column; min-width: 0; }
+.admin-autofill-pick-title { font-family: var(--serif) !important; font-size: 15px !important; font-weight: 600 !important; color: var(--text) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-autofill-pick-meta { font-family: var(--ui) !important; font-size: 10px !important; color: var(--text-soft) !important; margin-top: 2px; }
+.admin-autofill-pick-go { font-family: var(--ui) !important; font-size: 10.5px !important; font-weight: 600 !important; color: var(--green) !important; border: 1px solid var(--border-mid) !important; padding: 3px 9px !important; flex: none; }
+.admin-autofill-pick:hover .admin-autofill-pick-go { border-color: var(--text) !important; color: var(--text) !important; }
+
 /* The suggestion box, from the admin side: the same ruled row shape as the
    edit search, with the visitor's own note kept under the title it belongs to. */
 .admin-sugg-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 2px; }
