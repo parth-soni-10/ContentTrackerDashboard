@@ -517,7 +517,7 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .rm-badge.type { background: var(--gold-pale);  color: var(--gold); }
 .rm-badge.genre { background: var(--surface-soft); color: var(--text-mid); }
 .rm-badge.time { background: var(--surface-soft); color: var(--text-mid); }
-.result-poster { display: block; width: 84px; height: 126px; margin: 0 auto 14px; border-radius: 3px; object-fit: cover; background: var(--surface-soft); border: 1px solid var(--border); box-shadow: none; }
+.result-poster { display: block; width: 84px; height: 126px; margin: 0 auto 14px; border-radius: 0; object-fit: cover; background: var(--surface-soft); border: 1px solid var(--border); box-shadow: none; }
 .result-poster.placeholder { display: flex; align-items: center; justify-content: center; font-size: 26px; }
 @keyframes slotSpin { 0% { transform: translateY(-18px); opacity: 0 } 40% { transform: translateY(4px); opacity: .7 } 70% { transform: translateY(-3px); opacity: .9 } 100% { transform: translateY(0); opacity: 1 } }
 .spin-btn { width: 100%; padding: 13px; background: var(--green); color: var(--on-green); border: none; border-radius: 4px; font-family: var(--sans); font-size: 14px; font-weight: 600; letter-spacing: .01em; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; position: relative; transition: filter .15s; }
@@ -1347,7 +1347,7 @@ html.dark .tool-btn { background: var(--green-pale); }
 
 /* Poster + title in the Data table - the whole cell links to IMDb */
 .name-link { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.poster { width: 42px; height: 60px; flex-shrink: 0; border-radius: 2px; object-fit: cover; background: var(--surface-soft); border: 1px solid var(--border); }
+.poster { width: 42px; height: 60px; flex-shrink: 0; border-radius: 0; object-fit: cover; background: var(--surface-soft); border: 1px solid var(--border); }
 .poster.placeholder { display: flex; align-items: center; justify-content: center; font-size: 18px; }
 a.name-link { color: inherit; text-decoration: none; cursor: pointer; }
 a.name-link:hover .title-cell { color: var(--green-mid); text-decoration: underline; }
@@ -1842,7 +1842,7 @@ nav {
   object-fit: cover;
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: 0;
   box-shadow: none;
 }
 /* A failed lookup swaps the <img> for a span that keeps this class and the
@@ -2554,3 +2554,70 @@ body[data-page="timeline"] .doc-foot {
 }
 .ins-cta a:hover { color: var(--text) !important; border-bottom-color: var(--text); }
 
+/* ============================================================================
+   THE LEDGER - square off the component kit
+   The kit sheets (glide-select, slide-commit, inline-menu, inline-table,
+   timeline-calendar, analytics-chart, number-input, stepper) and a handful of
+   base rules were drawn for the old rounded card design. They load before this
+   file, so their surfaces still showed through as rounded chips, tinted tiles
+   and floating shadows while everything around them was ruled. Radius goes to
+   zero and the decorative grounds go with it; circles that mean something (a
+   switch knob, a radio dot, a spinner, a confetti dot) keep theirs.
+   ========================================================================== */
+:root {
+  --gs-radius: 0px;
+  --gs-inner-radius: 0px;
+  --rs-radius: 0px;
+  --rs-thumb-radius: 0px;
+  --gn-radius: 0px;
+  --stp-radius: 0px;
+  --ni-radius: 0px;
+  --im-radius: 0px;
+  --slide-commit-radius: 0px;
+}
+
+/* Controls and chips: square, with the rule doing the work. */
+.skip-link, .ph-filter, .cal-thumb,
+.pm, .sr-icon, .admin-match, .clean-table-wrap, .cal-item-open, .cal-today-tag,
+.rubber-segment__thumb, .tl-jump-btn, .tl-count, .tlc-item, .tlc-count { border-radius: 0 !important; }
+.ph-filter:has(> .glide-select) { border-radius: 0 !important; }
+.doc-actions a { border-radius: 0 !important; }
+.clean-table-wrap { border-color: var(--border) !important; }
+
+/* The two success lines the admin cards print: a ruled note in the success ink,
+   not a pale rounded box. */
+.dup-clear, .clean-clear { border-radius: 0 !important; background: var(--paper-deep) !important; border: 0 !important; border-left: 2px solid var(--success) !important; color: var(--success) !important; }
+
+/* Platform marks: one ink glyph on paper, not a tinted tile. */
+.pm { background: transparent !important; }
+
+/* The picker kit. A menu is a paper sheet with an ink rule, not a floating
+   rounded panel. */
+.glide-select__trigger, .glide-select__menu, .glide-select__option, .glide-select__pill,
+.df-select .glide-select__trigger, .ph-filter .glide-select__trigger,
+.tool-select .glide-select__trigger, .sugg-filters .glide-select__trigger,
+.sf-field .glide-select__trigger { border-radius: 0 !important; box-shadow: none !important; }
+.glide-select__menu { border: 1px solid var(--text) !important; background: var(--bg) !important; }
+.glide-select__pill { background: var(--paper-deep) !important; }
+
+/* Timeline: a ruled list per month, and a tooltip that is a note, not a card. */
+.tl-list { background: transparent !important; border: 0 !important; border-top: 1px solid var(--border) !important; border-radius: 0 !important; box-shadow: none !important; }
+.tl-jump-btn { background: transparent !important; border: 1px solid var(--border-mid) !important; font-family: var(--ui) !important; }
+.tl-jump-btn:hover { border-color: var(--text) !important; color: var(--text) !important; }
+.tl-count { background: transparent !important; }
+.ac-tip { border-radius: 0 !important; box-shadow: none !important; border: 1px solid var(--border-mid) !important; background: var(--bg) !important; }
+
+/* The admin kit: the slide-to-commit sheet and its track, the inline menu, the
+   inline table and the number stepper. */
+.sc-sheet, .sc-track, .sc-fill, .sc-cancel,
+.im-menu, .im-item, .im-trigger,
+.it-editor, .it-control, .it-input, .it-select, .it-btn, .it-save, .it-field,
+.ni, .ni-step, .ni-steps,
+.stp, .stp-btn, .stp-value { border-radius: 0 !important; box-shadow: none !important; }
+.sc-sheet { border: 1px solid var(--text) !important; background: var(--bg) !important; }
+.sc-track { border: 1px solid var(--text) !important; }
+.sc-track.is-armed { box-shadow: inset 0 0 0 1px var(--green) !important; }
+.sc-fill { background: var(--green) !important; }
+
+/* Charts: square marks and a square tooltip, no drop shadows. */
+.ac-bar, .ac-point, .ac-tooltip { border-radius: 0 !important; box-shadow: none !important; }

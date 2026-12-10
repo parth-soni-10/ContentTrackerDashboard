@@ -248,3 +248,6 @@ html.archive.no-js .nav-tabs {
 @media (max-width: 600px) {
   body:has(#doc) .nav-tabs { gap: 10px !important; }
 }
+/* Written pages: the error page's buttons and the code chips are square too. */
+.doc-actions a, .static-doc code { border-radius: 0 !important; }
+.static-doc code { background: var(--paper-deep) !important; border: 0 !important; }
