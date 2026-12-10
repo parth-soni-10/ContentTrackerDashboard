@@ -1917,7 +1917,8 @@ function zeroEntries() {
   return out;
 }
 function zeroPendingLine(entry) {
-  const date = entry.row.watchDate ? escapeHTML(entry.row.watchDate) : 'no date';
+  const when = entry.row.watchDate ? shortDate(entry.row.watchDate) : '';
+  const date = when ? escapeHTML(when + (entry.row.year ? ' ' + entry.row.year : '')) : 'no date';
   const tag = entry.state === 'ready' ? 'ready' : entry.state === 'upcoming' ? 'upcoming' : 'left out';
   return '<div class="admin-zero-line"><strong>' + escapeHTML(entry.row.name) + '</strong> - 0 eps · 0 mins · ' + date + ' · ' + tag + '</div>';
 }
