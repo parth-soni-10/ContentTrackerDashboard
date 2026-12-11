@@ -245,7 +245,7 @@ test("a view request drops the asset's stale length and encoding", async () => {
 });
 
 test("trailing slashes on a view redirect to its canonical path", async () => {
-  for (const path of ["current", "alltime", "data", "timeline", "calendar", "suggestions", "submit"]) {
+  for (const path of ["current", "alltime", "data", "timeline", "calendar", "perhour", "suggestions", "submit"]) {
     const response = await fetchPath(`/${path}/`, "text/html");
     assert.equal(response.status, 301, `/${path}/ redirects`);
     assert.equal(header(response, "location"), `/${path}`, `/${path}/ has one address`);
@@ -269,7 +269,7 @@ test("old view redirects point at the real paths", async () => {
 
 test("the shell links real paths, not hash views", async () => {
   const html = await read("index.html");
-  for (const page of ["current", "alltime", "data", "timeline", "calendar", "suggestions", "submit"]) {
+  for (const page of ["current", "alltime", "data", "timeline", "calendar", "perhour", "suggestions", "submit"]) {
     assert.ok(html.includes(`href="/${page}" data-page="${page}"`), `the nav links /${page}`);
     assert.ok(!html.includes(`href="#${page}"`), `the nav does not link #${page}`);
   }

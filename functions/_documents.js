@@ -73,6 +73,7 @@ export const HTML_ASSETS = {
   "/data": "/index.html",
   "/timeline": "/index.html",
   "/calendar": "/index.html",
+  "/perhour": "/index.html",
   "/suggestions": "/index.html",
   "/submit": "/index.html",
   "/admin": "/index.html",
@@ -109,6 +110,12 @@ export const VIEW_META = {
     heading: "Release Calendar",
     description: "Upcoming film releases and TV episodes on the streaming services this watchlist follows, day by day, with per-service calendar feeds.",
     detail: "Upcoming film releases and episodes, day by day, with per-service calendar feeds.",
+  },
+  "/perhour": {
+    title: "Per Hour - Content Tracker",
+    heading: "Per Hour",
+    description: "Episodes per hour for every logged title: episode count divided by screentime in hours, sorted high to low, with films and rows without a runtime shown as having no figure.",
+    detail: "Episodes per hour for each logged title, with the safe per-hour figure and the rows that cannot have one.",
   },
   "/suggestions": {
     title: "Random Pick - Content Tracker",
@@ -162,6 +169,8 @@ const CANONICAL = {
   "/data": "/data",
   "/timeline": "/timeline",
   "/calendar": "/calendar",
+  "/perhour": "/perhour",
+  "/perhour/": "/perhour",
   "/suggestions": "/suggestions",
   "/submit": "/submit",
   "/admin": "/admin",
@@ -181,6 +190,7 @@ export const MARKDOWN_ALIASES = {
   "/data.md": "/data",
   "/timeline.md": "/timeline",
   "/calendar.md": "/calendar",
+  "/perhour.md": "/perhour",
   "/suggestions.md": "/suggestions",
   "/submit.md": "/submit",
   "/admin.md": "/admin",
@@ -682,6 +692,29 @@ Protected admin panel for direct watchlist writes (requires password).
 [Back to dashboard](${SITE_URL}/)
 `;
 
+export const PERHOUR_MARKDOWN = `# Per Hour
+
+The **Per Hour** view ranks every title in the watchlist by **episodes per hour** - its episode count divided by its screentime in hours.
+
+## The figure
+
+Episodes per hour = Episode Count ÷ (Screentime ÷ 60).
+
+- A 10-episode season with 300 minutes of screentime is 5 hours, so it holds 2.00 episodes per hour.
+- Succession season 3 (9 episodes, 567 minutes) is 9.45 hours, so it holds 0.95 episodes per hour.
+- A film has no episode count, so it has no figure here; a row with no runtime has none either. Both are listed with an em dash, not a zero.
+
+The number measures how much content one hour of a title contains. It is not a quality score and not a value score.
+
+## What the watchlist does not store
+
+The watchlist stores the title, season, type, genre, platform, episode count, screentime in minutes and watch date. It does **not** store a rating or a value score. The page therefore cannot compute **value per hour**: a true value-per-hour figure needs a value amount that can be divided by hours.
+
+One field would unlock it: a **value score** stored on each row, meaning the total value of that whole watch (not its public rating - a rating is a quality score, not a value total). The figure would be that score divided by (Screentime ÷ 60).
+
+[Open the live Per Hour view](${SITE_URL}/perhour) or [read the watchlist JSON](${SITE_URL}/data/watchlist.json).
+`;
+
 /** Markdown for the pages that have a representation, keyed by canonical path. */
 export const MARKDOWN_PAGES = {
   "/": HOME_MARKDOWN,
@@ -696,6 +729,7 @@ export const MARKDOWN_PAGES = {
   "/data": DATA_MARKDOWN,
   "/timeline": TIMELINE_MARKDOWN,
   "/calendar": CALENDAR_MARKDOWN,
+  "/perhour": PERHOUR_MARKDOWN,
   "/suggestions": SUGGESTIONS_MARKDOWN,
   "/submit": SUBMIT_MARKDOWN,
   "/admin": ADMIN_MARKDOWN,

@@ -13,7 +13,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var PAGES = ['readme', 'current', 'alltime', 'data', 'timeline', 'calendar', 'suggestions', 'submit', 'admin'];
+  var PAGES = ['readme', 'current', 'alltime', 'data', 'timeline', 'calendar', 'perhour', 'suggestions', 'submit', 'admin'];
 
   function pagePath(page) {
     return page === 'readme' ? '/' : '/' + page;

@@ -122,6 +122,7 @@ const LEGACY_REDIRECTS = new Map([
   ["/data/", "/data"],
   ["/timeline/", "/timeline"],
   ["/calendar/", "/calendar"],
+  ["/perhour/", "/perhour"],
   ["/suggestions/", "/suggestions"],
   ["/submit/", "/submit"],
   ["/admin/", "/admin"],

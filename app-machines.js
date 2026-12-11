@@ -57,7 +57,7 @@
   /* 3. Page. The pathname is the address of the page and app.js renders it; a
         closed set of states keeps an unknown path from inventing one. */
   var routes = window.ViewRoutes;
-  var PAGES = routes ? routes.PAGES : ['readme', 'current', 'alltime', 'data', 'timeline', 'calendar', 'suggestions', 'submit', 'admin'];
+  var PAGES = routes ? routes.PAGES : ['readme', 'current', 'alltime', 'data', 'timeline', 'calendar', 'perhour', 'suggestions', 'submit', 'admin'];
 
   function pageName() {
     return (routes && routes.pageFromPath(window.location.pathname)) || 'readme';

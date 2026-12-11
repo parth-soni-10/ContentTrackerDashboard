@@ -13,6 +13,7 @@ const PAGE_META = {
   data: { title: 'Data - Content Tracker', description: 'The full watchlist as a searchable, sortable table with filters and CSV export.' },
   timeline: { title: 'Timeline - Content Tracker', description: 'The watchlist month by month, grouped by year, with each title and its watch date.' },
   calendar: { title: 'Release Calendar - Content Tracker', description: 'Upcoming film releases and TV episodes on tracked streaming services, day by day.' },
+  perhour: { title: 'Per Hour - Content Tracker', description: 'Episodes per hour for every logged title: episode count divided by screentime in hours, sorted high to low, with films and rows without a runtime shown as having no figure.' },
   suggestions: { title: 'Random Pick - Content Tracker', description: 'A random title from the watchlist, filterable by genre and type.' },
   submit: { title: 'Submit a Title - Content Tracker', description: 'Suggest a film or series that is not on the watchlist yet.' },
   admin: { title: 'Admin - Content Tracker', description: 'Protected admin panel for direct watchlist writes.' },
@@ -26,6 +27,7 @@ let curFilters = { platform: 'all', genre: 'all' };
 let allFilters = { year: 'all', platform: 'all', genre: 'all' };
 let datFilters = { year: 'all', platform: 'all', type: 'all', genre: 'all', month: 'all', search: '' };
 let dataSort = { key: 'watchDate', dir: 'desc' };
+let perHourSort = 'desc';
 let dataFiltered = [];
 let dataPageNum = 1;
 const PER_PAGE = 25;
@@ -972,7 +974,7 @@ function navigateTo(page) {
   syncViewHead(page);
   window.dispatchEvent(new CustomEvent('ct:navigate', { detail: { page } }));
   document.getElementById('app').innerHTML = '';
-  const pages = { readme: renderReadme, current: renderCurrentYear, alltime: renderAllTime, data: renderData, timeline: renderTimeline, calendar: renderCalendar, suggestions: renderSuggestions, submit: renderSubmit, admin: renderAdmin };
+  const pages = { readme: renderReadme, current: renderCurrentYear, alltime: renderAllTime, data: renderData, timeline: renderTimeline, calendar: renderCalendar, perhour: renderPerHour, suggestions: renderSuggestions, submit: renderSubmit, admin: renderAdmin };
   (pages[page] || renderReadme)();
   // The filter selects are painted with the page, after glide-select's load
   // pass. Enhance them explicitly so a snapshot repaint cannot leave native
@@ -3478,6 +3480,91 @@ async function loadAllRatings() {
   updateRatingStatus();
   // Repaint the visible page so the new stars show up straight away.
   if (document.getElementById('dat-table')) updateDataTable();
+}
+
+// ── PER HOUR ──────────────────────────────────────────────────────────────
+// The watchlist has no value or rating column, so a true value-per-hour figure
+// cannot be computed: a rating is a quality score, not a value amount, and
+// dividing it by runtime would make a short film look several times better than
+// a long season at the same rating. What the store does hold is an episode count
+// and a runtime, so this page shows the one fair per-hour figure those numbers
+// support - episodes per hour - and says plainly what is missing.
+function perHourRowHTML(row, position) {
+  const perHour = PerHour.episodesPerHour(row.episodes, row.screentime);
+  const hours = PerHour.hours(row.screentime);
+  const isMovie = String(row.type || '').toLowerCase() === 'movie';
+  const season = isMovie ? '' : ' S' + (row.season || '1');
+  const episodeText = row.episodes > 0
+    ? row.episodes + (row.episodes === 1 ? ' episode' : ' episodes')
+    : (isMovie ? 'film' : 'no episode count');
+  const meta = [row.type || 'Title', episodeText, hours === null ? 'no runtime' : fmtHrs(row.screentime)].join(' · ');
+  const reason = hours === null ? 'no runtime' : (isMovie ? 'films have no episode count' : 'no episode count');
+  const figure = perHour === null
+    ? '<span class="ph-none">—</span><span class="ph-unit">' + reason + '</span>'
+    : '<strong class="ph-figure">' + PerHour.format(perHour) + '</strong><span class="ph-unit">episodes / hour</span>';
+  return '<li class="ph-row' + (perHour === null ? ' is-none' : '') + '">' +
+    '<span class="ph-rank" aria-hidden="true">' + position + '</span>' +
+    '<div class="ph-title"><div class="ph-name">' + escapeHTML(row.name) + escapeHTML(season) + '</div>' +
+      '<div class="ph-meta">' + escapeHTML(meta) + '</div></div>' +
+    '<span class="ph-hours">' + (hours === null ? '—' : fmtHrs(row.screentime)) + '</span>' +
+    '<div class="ph-cell">' + figure + '</div></li>';
+}
+
+function renderPerHourList() {
+  const list = document.getElementById('ph-list');
+  if (!list) return;
+  const rows = PerHour.rank(rawData, perHourSort);
+  const summary = PerHour.summarize(rawData);
+  const count = document.getElementById('ph-count');
+  if (count) count.innerHTML = '<strong>' + rows.length + '</strong> titles · <strong>' + summary.ranked + '</strong> with a figure';
+  list.innerHTML = rows.map((row, index) => perHourRowHTML(row, index + 1)).join('');
+}
+
+function renderPerHour() {
+  const summary = PerHour.summarize(rawData);
+  const median = summary.median === null ? '—' : PerHour.format(summary.median);
+  document.getElementById('app').innerHTML = `
+    <div class="page-header">
+      <div class="ph-left"><h1>Per Hour</h1><p>Episodes per hour, the one fair per-hour figure the watchlist stores</p></div>
+    </div>
+    <div class="ph-main">
+      <div class="note-card ph-note">
+        <div class="note-icon" aria-hidden="true">${ic('bulb')}</div>
+        <div class="note-body">
+          <strong>The watchlist stores no value score, so this page does not invent one.</strong>
+          It shows <span class="ph-em">episodes per hour</span>: each title's episode count divided by its screentime in hours.
+          That is the only fair per-hour figure the stored numbers support. A film has no episode count, and a row with no runtime has no figure; both show "—" and sort last.
+          <div class="ph-formula">Episodes per hour = Episode Count ÷ (Screentime ÷ 60)</div>
+          <div class="ph-note-gap" aria-hidden="true"></div>
+          <strong>One field would unlock value per hour:</strong> a value score stored on each row - the total value of that whole watch, not its public rating. The site fetches ratings for the Data table but keeps them only in your browser, not with the watchlist, and a rating is a quality score, not a value total. Then value per hour = value score ÷ hours.
+        </div>
+      </div>
+      <div class="kpi-row ph-kpis">
+        <div class="kpi-card a1"><div class="kpi-label">With a figure</div><div class="kpi-val">${summary.ranked}</div><div class="kpi-sub">of ${summary.total} titles</div></div>
+        <div class="kpi-card a2"><div class="kpi-label">Median</div><div class="kpi-val">${median}<small> eps/hr</small></div><div class="kpi-sub">half are higher, half lower</div></div>
+        <div class="kpi-card a3"><div class="kpi-label">Hours logged</div><div class="kpi-val">${fmtK(Math.round(summary.hours))}<small> hrs</small></div><div class="kpi-sub">all runtime in the list</div></div>
+        <div class="kpi-card a4"><div class="kpi-label">No figure</div><div class="kpi-val">${summary.total - summary.ranked}</div><div class="kpi-sub">films or no runtime</div></div>
+      </div>
+      <div class="ph-toolbar">
+        <div class="ph-count" id="ph-count" aria-live="polite"></div>
+        <label class="ph-sort-label" for="ph-sort">Sort</label>
+        <select class="ph-select" id="ph-sort" aria-label="Sort titles by episodes per hour">
+          <option value="desc">Episodes per hour: high to low</option>
+          <option value="asc">Episodes per hour: low to high</option>
+        </select>
+      </div>
+      <div class="ph-head" aria-hidden="true"><span>#</span><span>Title</span><span>Hours</span><span>Episodes per hour</span></div>
+      <ol class="ph-list" id="ph-list"></ol>
+    </div>`;
+  const select = document.getElementById('ph-sort');
+  if (select) {
+    select.value = perHourSort;
+    select.addEventListener('change', () => {
+      perHourSort = select.value === 'asc' ? 'asc' : 'desc';
+      renderPerHourList();
+    });
+  }
+  renderPerHourList();
 }
 
 // ── TIMELINE ──────────────────────────────────────────────────────────────

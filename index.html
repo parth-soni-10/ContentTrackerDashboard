@@ -250,6 +250,10 @@
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" opacity=".6" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       Calendar
     </a>
+    <a class="nav-tab" href="/perhour" data-page="perhour">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" opacity=".6" aria-hidden="true"><path d="M4 2h8M4 14h8M5 2.5c0 3 3 3.5 3 5.5 0 2-3 2.5-3 5.5M11 2.5c0 3-3 3.5-3 5.5 0 2 3 2.5 3 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Per Hour
+    </a>
     <a class="nav-tab" href="/suggestions" data-page="suggestions">
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" opacity=".6" aria-hidden="true"><path d="M8 1.5l1.8 3.7 4 .6-2.9 2.8.7 4L8 10.4l-3.6 1.9.7-4L2.2 5.8l4-.6z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
       Random Pick
@@ -300,10 +304,10 @@
       </ul>
 
       <h2>The pages</h2>
-      <p>Current Year and All Time carry the charts; Data is the searchable, sortable table with CSV export; Timeline is the history month by month; Calendar is the release calendar; Random Pick chooses from the watchlist; Submit is the suggestion box. The navigation above is the same list, and every view can be linked directly by its path: <a href="/current">/current</a>, <a href="/alltime">/alltime</a>, <a href="/data">/data</a>, <a href="/timeline">/timeline</a>, <a href="/calendar">/calendar</a>, <a href="/suggestions">/suggestions</a> and <a href="/submit">/submit</a>.</p>
+      <p>Current Year and All Time carry the charts; Data is the searchable, sortable table with CSV export; Timeline is the history month by month; Calendar is the release calendar; Random Pick chooses from the watchlist; Submit is the suggestion box. The navigation above is the same list, and every view can be linked directly by its path: <a href="/current">/current</a>, <a href="/alltime">/alltime</a>, <a href="/data">/data</a>, <a href="/timeline">/timeline</a>, <a href="/calendar">/calendar</a>, <a href="/perhour">/perhour</a>, <a href="/suggestions">/suggestions</a> and <a href="/submit">/submit</a>.</p>
 
       <h2>Reading this site as an agent</h2>
-      <p>Every page has a Markdown representation. Send <code>Accept: text/markdown</code> to a page URL and the response is Markdown with <code>Content-Type: text/markdown</code> and <code>Vary: Accept</code>; the static copies are at <a href="/index.md">/index.md</a>, <a href="/about.md">/about.md</a>, <a href="/help.md">/help.md</a>, <a href="/press.md">/press.md</a>, <a href="/contact.md">/contact.md</a>, <a href="/privacy.md">/privacy.md</a>, and one for each view (<a href="/current.md">/current.md</a>, <a href="/alltime.md">/alltime.md</a>, <a href="/data.md">/data.md</a>, <a href="/timeline.md">/timeline.md</a>, <a href="/calendar.md">/calendar.md</a>, <a href="/suggestions.md">/suggestions.md</a>, <a href="/submit.md">/submit.md</a>). <a href="/llms.txt">llms.txt</a> explains when this site is worth using and how to read the public watchlist JSON; the <a href="/sitemap.xml">sitemap</a> lists every page; and the JSON-LD in this page's head describes the site, its author and the application.</p>
+      <p>Every page has a Markdown representation. Send <code>Accept: text/markdown</code> to a page URL and the response is Markdown with <code>Content-Type: text/markdown</code> and <code>Vary: Accept</code>; the static copies are at <a href="/index.md">/index.md</a>, <a href="/about.md">/about.md</a>, <a href="/help.md">/help.md</a>, <a href="/press.md">/press.md</a>, <a href="/contact.md">/contact.md</a>, <a href="/privacy.md">/privacy.md</a>, and one for each view (<a href="/current.md">/current.md</a>, <a href="/alltime.md">/alltime.md</a>, <a href="/data.md">/data.md</a>, <a href="/timeline.md">/timeline.md</a>, <a href="/calendar.md">/calendar.md</a>, <a href="/perhour.md">/perhour.md</a>, <a href="/suggestions.md">/suggestions.md</a>, <a href="/submit.md">/submit.md</a>). <a href="/llms.txt">llms.txt</a> explains when this site is worth using and how to read the public watchlist JSON; the <a href="/sitemap.xml">sitemap</a> lists every page; and the JSON-LD in this page's head describes the site, its author and the application.</p>
 
       <h2>Help, press, about and privacy</h2>
       <p>The <a href="/help">help page</a> answers the questions the numbers raise - how hours are calculated, why a show appears once per season, and why a release can be missing from the calendar. The <a href="/press">press page</a> carries key figures, a reusable chart, a citation snippet and the reuse terms.</p>
@@ -373,6 +377,7 @@
 <script src="state-machine.js" defer></script>
 <!-- One owner for the view path/hash mapping, shared with app.js and app-machines.js. -->
 <script src="view-routes.js?v=view-routes" defer></script>
+<script src="per-hour.js?v=perhour" defer></script>
 <script src="app-machines.js?v=view-routes" defer></script>
 <script src="app.js?v=ledger" defer></script>
 
