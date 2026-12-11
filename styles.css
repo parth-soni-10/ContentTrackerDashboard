@@ -1565,6 +1565,24 @@ html.dark .sf-field .glide-select__trigger {
   font-style: normal;
   font-display: swap;
 }
+/* A stand-in for Bricolage Grotesque while its woff2 downloads, with the same
+   widths. Measured at 390 wide on the live phone nav: the eight tab labels sum
+   to 420px in Bricolage at weight 500 and 402px in Arial, so the two tab rows
+   broke after a different word with the fallback and the strip jumped a row
+   (7px) when the real face arrived. size-adjust scales Arial to Bricolage's
+   widths - 402 * 1.045 = 420 - so both fonts break at the same word; ascent and
+   descent are Bricolage's own (0.93em and 0.27em) divided by that adjust, so the
+   line box matches and nothing moves when the swap happens. */
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("Liberation Sans");
+  font-weight: 100 900;
+  size-adjust: 104.5%;
+  ascent-override: 89%;
+  descent-override: 25.8%;
+  line-gap-override: 0%;
+}
+
 @font-face {
   font-family: "Newsreader";
   src: url("/fonts/newsreader-latin.woff2?v=3") format("woff2");
@@ -1602,9 +1620,9 @@ html.dark .sf-field .glide-select__trigger {
   --shadow-md: none;
   --r: 0;
   --nav-h: 68px;
-  --serif: "Bricolage Grotesque", Georgia, serif;
+  --serif: "Bricolage Grotesque", "Bricolage Fallback", Georgia, serif;
   --sans: "Newsreader", Georgia, serif;
-  --ui: "Bricolage Grotesque", Georgia, serif;
+  --ui: "Bricolage Grotesque", "Bricolage Fallback", Georgia, serif;
   --accent: var(--green);
   --accent-ink: #a83a22;
   --paper-deep: #e8e3d6;
@@ -2689,7 +2707,7 @@ body[data-page="timeline"] .doc-foot {
   /* Two voices: Newsreader sets the record, Bricolage the labels and figures. */
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans: "Newsreader", Georgia, "Times New Roman", serif;
-  --ui: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --ui: "Bricolage Grotesque", "Bricolage Fallback", "Helvetica Neue", Arial, sans-serif;
 }
 
 @media (max-width: 900px) { :root { --gutter: 20px; } }
