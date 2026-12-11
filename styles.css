@@ -2379,9 +2379,15 @@ body > main { flex: 1 0 auto; }
 @media (max-width: 600px) {
   .nav-tabs { gap: 14px !important; padding-right: 20px; }
   /* Fit whole app tabs at a phone width: 13px/14px cuts Calendar to "Cale".
-     The next tab still peeks under the fade, so the strip still reads as one. */
-  body[data-page] .nav-tabs { gap: 7px !important; }
-  body[data-page] .nav-tab { font-size: 12px !important; }
+     The next tab still peeks under the fade, so the strip still reads as one.
+     Scoped to the app document (#app) rather than to body[data-page], which
+     app.js writes about 390ms in: until it ran, the strip had the wider gap,
+     the row broke after a different tab, and the whole strip jumped a row
+     (7px) when the attribute arrived - CLS 0.02 on the phone. The app's tabs
+     get the same 7px from the first paint; the written pages, which have no
+     #app, keep their 14px. */
+  body:has(#app) .nav-tabs { gap: 7px !important; }
+  body:has(#app) .nav-tab { font-size: 12px !important; }
 }
 
 /* The Data page's five filter chips, divider and search are one toolbar.
