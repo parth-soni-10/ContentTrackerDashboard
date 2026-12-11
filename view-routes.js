@@ -1,7 +1,7 @@
 /* The client's view address vocabulary.
  *
  * A view is a path, not a fragment: /current, /data and /calendar are real
- * addresses. The page list and the mapping live here so app.js, app-machines.js
+ * addresses. The page list and the mapping live here so app.js, app-states.js
  * and the routing tests cannot drift. UMD: the browser gets window.ViewRoutes,
  * while node:test can import the same functions without a DOM.
  */

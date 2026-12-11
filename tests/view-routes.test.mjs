@@ -1,4 +1,4 @@
-// The view address contract. app.js renders the page, app-machines.js names it
+// The view address contract. app.js renders the page, app-states.js names it
 // and build-meta.mjs stamps it; all three read view-routes.js. These are the
 // cases where a path, an alias or a legacy fragment must resolve to one view.
 import test from "node:test";

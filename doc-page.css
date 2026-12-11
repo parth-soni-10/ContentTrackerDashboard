@@ -9,40 +9,28 @@
  * 'unsafe-inline' - a <style> block would be dropped and the page would render
  * as bare markup on exactly the pages that have no script to fall back on. */
 
-/* The loader is a fixed overlay; without JavaScript nothing would ever hide it.
-   theme-init.js removes `no-js` from <html> before the first paint, and while
-   the class is present the static introduction inside #app is the page. */
-.no-js #loading { display: none; }
+/* #app is the first screen, not a placeholder for one.
 
-/* With scripts, the static introduction is never the visible page: the loader
-   covers it while the watchlist arrives. Replacing it with the live view after
-   boot moved the content below it by a third of a screen (CLS 0.31 on a phone).
+   The static introduction (or the header and summary the router renders into
+   #app for a view) paints with the stylesheet, and app.js replaces it when the
+   watchlist arrives. Nothing covers it in the meantime: an overlay used to hold
+   the largest paint until the data landed, which is why a slow reply looked
+   like a slow site.
 
-   #app stays out of sight until the loader has something to reveal - the live
-   view or the retry screen - but it now keeps its place in the layout
-   (visibility, not display). With display:none the document was only as tall as
-   the loader, so the footer sat just under the nav; the live view then pushed it
-   down 2.9 screens on a phone, and the moved footer was the whole of the
-   measured CLS (0.233 -> 0.022 at 390 wide, 0.064 -> 0.001 at 1440). Hidden, it
-   still lays out, so the footer starts below the fold and never moves on screen.
-   It also keeps the scrollbar present from the first paint, so the nav does not
-   re-wrap when the page grows. */
-html:not(.no-js) #loading:not(.hide) ~ #app { visibility: hidden; }
+   The swap replaces every node inside #app, so nothing on screen moves and the
+   layout shift comes only from the footer, which changes place when the
+   document changes height. A screen's minimum puts it below the fold from the
+   first paint, so it is never on screen to move. */
+#app { min-height: calc(100dvh - var(--nav-h)); }
 
-/* Reserve the scrollbar's width from the first paint for the same reason: the
-   document height changes when the live view replaces the introduction, and a
-   scrollbar appearing then would narrow the nav. */
+/* Reserve the scrollbar's width from the first paint: the document height
+   changes when the live view replaces the introduction, and a scrollbar
+   appearing then would narrow the nav mid-load. */
 html { scrollbar-gutter: stable; }
 
-/* The introduction now holds the layout behind the fixed loader, so the page is
-   taller than the screen while it loads. Keep it still: a wheel or a swipe on
-   the overlay would otherwise scroll a page the visitor cannot see yet. */
-html:not(.no-js) body:has(> #loading:not(.hide)) { overflow: hidden; }
-
-/* A month archive borrows the app shell but is a document: it loads only
-   theme-init.js, so the loader would never be hidden and the theme toggle has
-   no handler. Both are hidden here rather than removed from the markup. */
-html.archive #loading { display: none; }
+/* A month archive borrows the app shell but is a document: it loads no app, so
+   the theme toggle has no handler. Hidden here rather than removed from the
+   markup. */
 html.archive .theme-toggle { display: none; }
 
 /* Without scripts the archive cannot scroll its active tab into view, so let

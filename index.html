@@ -190,14 +190,18 @@
   </script>
 
   <link rel="preload" href="/fonts/newsreader-latin.woff2?v=3" as="font" type="font/woff2" crossorigin>
+  <!-- The watchlist is the one read the first screen fills in from. Asking for
+       it here starts it while the document is still being parsed, instead of
+       after app.js has downloaded and run: the response is small (10 KB
+       compressed) and its latency was the wait, not its size. archiveShell()
+       drops this tag on a month archive, which boots no app. -->
+  <link rel="preload" href="/.netlify/functions/watchlist" as="fetch" crossorigin="anonymous">
   <link rel="stylesheet" href="glide-select.css">
   <link rel="stylesheet" href="jelly-radio.css" />
   <link rel="stylesheet" href="rubber-segment.css" />
-  <link rel="stylesheet" href="squish-switch.css" />
   <link rel="stylesheet" href="slide-commit.css">
   <link rel="stylesheet" href="swipe-row.css">
   <link rel="stylesheet" href="gooey-nav.css">
-  <link rel="stylesheet" href="number-input.css">
   <link rel="stylesheet" href="timeline-calendar.css">
   <link rel="stylesheet" href="analytics-chart.css">
   <link rel="stylesheet" href="time-undo.css">
@@ -216,13 +220,11 @@
 <svg class="icon-sprite" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-tv" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M17 2l-5 5-5-5"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/><path d="M21 6h-5M21 6v5"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><circle cx="16" cy="16" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6V17h5.6v-1.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 16.5h-19z"/><path d="M12 9v5M12 17.5v.5"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol><symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></svg>
 <a class="skip-link" href="#app">Skip to content</a>
 
-<div id="loading" aria-live="polite">
-  <div class="loader-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="13" x="3" y="8" rx="2"/><path d="M12 8v13M3 15h18"/></svg></div>
-  <div class="loader-title">Content Tracker</div>
-  <div class="loader-sub">Loading your watchlist…</div>
-  <div class="loader-bar"><div class="loader-fill"></div></div>
-</div>
-
+<!-- There is no loading overlay. The first screen is the static introduction
+     (or, on a view, the header and summary the router renders into #app), so it
+     paints with the stylesheet and app.js fills it in afterwards. A spinner
+     here used to hold the largest paint until the watchlist arrived, which is
+     what made a slow reply look like a slow site. -->
 <nav>
   <a class="nav-brand" href="/" data-page="readme"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg> Content Tracker</a>
   <div class="nav-tabs" data-gooey-nav data-gooey-pad="0">
@@ -278,11 +280,15 @@
        classes, so with JavaScript the two renders look alike; with none, this
        is the page. Keep the headings in order and the copy factual - the live
        figures (counts, hours) are deliberately not here, because they change. -->
+  <!-- This hero is the live one's own markup and words, character for
+       character: the readme app.js paints replaces it in place, so the largest
+       element on the first screen is the same size before and after the swap
+       and the swap never becomes a second, later largest paint. -->
   <div class="readme-hero">
     <div class="readme-top">
       <div>
         <h1><em>Content Tracker</em>Every hour, kept honestly.</h1>
-        <p class="readme-desc">Content Tracker is a personal media watchlist and analytics dashboard. Every film and series is logged once - with its genre, streaming platform, episode count, screentime and watch date - and the dashboard turns that history into the numbers behind the viewing.</p>
+        <p class="readme-desc">Track and analyse my media consumption across streaming platforms. See genre trends, platform habits, and how my viewing changes over time.</p>
       </div>
     </div>
   </div>
@@ -345,41 +351,31 @@
   <a href="/calendar.ics">Calendar</a>
 </footer>
 
-<!-- Chart.js is deliberately not in this list. It is 205 KB and only Current
-     Year and All Time draw with it, so app.js fetches vendor/chart.umd.js the
-     first time a chart is drawn. It is still vendored rather than loaded from a
-     CDN: a compromised third-party response would run as first-party script on
-     a page whose admin panel can then be driven with the visitor's session. -->
-<script src="glide-select.js" defer></script>
-<script src="jelly-radio.js" defer></script>
-<script src="slide-commit.js" defer></script>
-<script src="swipe-row.js" defer></script>
-<script src="rubber-segment.js" defer></script>
-<script src="squish-switch.js" defer></script>
+<!-- Only what the first screen and the boot need is loaded here. The
+     interactive widgets - the custom select, the swipe rows, the chart, the
+     stepper - are not on the first screen, so app.js loads them itself once the
+     document has painted (see KIT_SOURCES there); downloading 60 KB of them
+     first is what made a cold visit slow. Chart.js is not in either list: it is
+     205 KB, and only Current Year and All Time draw with it, so app.js fetches
+     vendor/chart.umd.js the first time a chart is drawn. It is vendored rather
+     than loaded from a CDN: a compromised third-party response would run as
+     first-party script on a page whose admin panel can then be driven with the
+     visitor's session. -->
+<!-- The nav's own highlight: it paints with the bar, so it stays. -->
 <script src="gooey-nav.js" defer></script>
-<script src="number-input.js" defer></script>
-<script src="timeline-calendar.js" defer></script>
-<script src="analytics-chart.js" defer></script>
-<script src="time-undo.js" defer></script>
-<script src="stepper.js" defer></script>
-<script src="inline-menu.js" defer></script>
 <!-- One write path for the admin page: the payload merge, the duplicate gate
      and the POST live here so the form and a search row cannot each own a
      copy of them. Loaded before app.js, which reads window.AdminWrite. -->
-<script src="admin-write.js" defer></script>
-<script src="inline-table.js" defer></script>
-<!-- The retry and admin-delete buttons each say a second label ("Loading…",
-     "Deleting…") while they work: the kit cross-fades it in and travels to
-     its width, and the app writes plain text when this never loads. -->
-<script src="dynamic-button.js" defer></script>
-<!-- One explicit state model for the flows this page already had. Both files
-     read what app.js writes; neither can change what the page does. -->
-<script src="state-machine.js" defer></script>
-<!-- One owner for the view path/hash mapping, shared with app.js and app-machines.js. -->
+<script src="admin-write.js?v=admin-write" defer></script>
+<!-- The number, date and request helpers every page uses, in one file. -->
+<script src="shared.js?v=shared" defer></script>
+<!-- One owner for the view path/hash mapping, shared with app.js and app-states.js. -->
 <script src="view-routes.js?v=view-routes" defer></script>
 <script src="per-hour.js?v=perhour" defer></script>
-<script src="app-machines.js?v=view-routes" defer></script>
-<script src="app.js?v=ledger" defer></script>
+<!-- The one script the first paint waits for. fetchpriority says so to the
+     browser: the deferred scripts default to low priority, so app.js used to
+     arrive last while the kits it does not need took the bandwidth. -->
+<script src="app.js?v=ledger" defer fetchpriority="high"></script>
 
 </body>
 </html>

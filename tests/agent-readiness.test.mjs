@@ -475,11 +475,15 @@ test("the homepage advertises the Markdown alternate and llms.txt", async () => 
   assert.match(html, /<link rel="describedby" href="\/llms\.txt"/);
 });
 
-test("the homepage hands over from the static introduction, not from an empty main", async () => {
+test("the homepage paints from the static introduction, not from an overlay", async () => {
   const html = await read("index.html");
   assert.match(html, /<html lang="en" class="no-js">/);
   assert.match(await read("theme-init.js"), /classList\.remove\('no-js'\)/);
-  assert.match(await read("doc-page.css"), /\.no-js #loading\s*\{\s*display:\s*none/);
+  // Nothing covers #app while the watchlist is read. An overlay used to hold
+  // the largest paint until the data landed, which made a slow reply look like
+  // a slow site; the shell is the first screen now.
+  assert.doesNotMatch(html, /id="loading"/);
+  assert.match(await read("doc-page.css"), /#app\s*\{\s*min-height/);
 });
 
 test("every written page has one H1 and at least 500 characters of content", async () => {

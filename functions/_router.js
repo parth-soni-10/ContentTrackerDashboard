@@ -597,21 +597,6 @@ function applyViewHead(body, canonical, snapshot) {
  * and let doc-page.css hide the loader and the theme toggle, which has no
  * script left to drive it.
  */
-function dropDiv(html, id) {
-  const start = html.indexOf(`<div id="${id}"`);
-  if (start < 0) return html;
-  let depth = 0;
-  for (let i = start; i < html.length;) {
-    if (html.startsWith('<div', i)) { depth += 1; i += 4; }
-    else if (html.startsWith('</div>', i)) {
-      depth -= 1;
-      i += 6;
-      if (depth === 0) return html.slice(0, start) + html.slice(i);
-    } else i += 1;
-  }
-  return html;
-}
-
 function archiveShell(shell) {
   let html = shell
     .replace('<html lang="en" class="no-js">', '<html lang="en" class="no-js archive">')
@@ -634,8 +619,9 @@ function archiveShell(shell) {
     .replace(/<script src="([^"]*)"[^>]*><\/script>\s*/g, (tag, src) =>
       /(?:^|\/)theme-init(?:\.[^/"]*)?\.js(?:\?[^"]*)?$/.test(src) ? tag : "")
     .replace(/(src|href)="(?![/#]|[a-z][a-z0-9+.-]*:)([^"]+)"/gi, '$1="/$2"');
-  // The loader is a nested block; a regex left its outer close tag behind.
-  html = dropDiv(html, 'loading');
+  // The app's first-screen read: an archive boots no app, so the preload would
+  // be a request nothing consumes.
+  html = html.replace(/<link rel="preload" href="\/\.netlify\/functions\/watchlist"[^>]*>\s*/g, '');
   // The tab strip's icons are hidden at every width on an archive; keep the
   // labels and drop the SVGs so the shell is valid and lighter.
   html = html.replace(

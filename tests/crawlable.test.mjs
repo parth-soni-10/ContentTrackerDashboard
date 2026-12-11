@@ -368,7 +368,7 @@ test("a month archive is a real page with its own head and structured data", asy
 test("a bundled shell keeps the hashed theme init and drops the hashed app", async () => {
   const shell = (await read("index.html"))
     .replace('src="theme-init.js"', 'src="theme-init.121128c718.js"')
-    .replace('src="app.js?v=view-routes"', 'src="app.abcdef1234.js"');
+    .replace('src="app.js?v=ledger"', 'src="app.abcdef1234.js"');
   const env = await harness(fakeDatabase(), {
     "/index.html": { body: shell, type: "text/html; charset=utf-8" },
   });

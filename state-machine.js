@@ -332,7 +332,7 @@
   function readToggle(el) {
     var input = el.tagName === 'INPUT'
       ? el
-      : (el.querySelector ? el.querySelector('input.squish-switch__input, input[type="checkbox"]') : null);
+      : (el.querySelector ? el.querySelector('input[type="checkbox"]') : null);
     if (input) return input.checked ? 'on' : 'off';
     if (el.getAttribute('aria-checked') === 'true' || el.getAttribute('aria-pressed') === 'true') return 'on';
     if (el.getAttribute('data-on') === 'true') return 'on';
@@ -394,7 +394,6 @@
   };
 
   var ADAPTERS = [
-    { selector: '.squish-switch', base: 'switch', spec: TOGGLE },
     { selector: '.switch-mode', base: 'theme', spec: MODE },
     { selector: '.glide-select', base: 'menu', spec: DISCLOSURE },
     { selector: '.tu-btn', base: 'undo', spec: UNDO }

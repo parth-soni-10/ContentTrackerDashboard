@@ -17,9 +17,10 @@
 
   var root = document.documentElement;
 
-  /* 1. First load. #loading is the overlay loadData() hides; renderDataError()
-        paints a retry page inside #app, which is the only error surface the
-        app has for a failed first read. */
+  /* 1. First load. The shell paints from the document, so the app is ready as
+        soon as app.js has painted the live view over it: `data-boot` on <html>
+        is how navigateTo() says so, and renderDataError() says 'error' - the
+        retry page is the only error surface a failed first read has. */
   SM.mirror('app', {
     initial: 'booting',
     states: {
@@ -28,16 +29,9 @@
       error: { on: { RETRY: 'booting', READY: 'ready' } }
     },
     read: function () {
-      var app = document.getElementById('app');
-      if (app && app.querySelector('#data-retry')) return 'error';
-      var loader = document.getElementById('loading');
-      if (loader && !loader.classList.contains('hide')) return 'booting';
-      return 'ready';
+      return root.dataset.boot || 'booting';
     },
-    watch: [
-      { el: document.getElementById('loading'), options: { attributes: true, attributeFilter: ['class'] } },
-      { el: document.getElementById('app'), options: { childList: true, subtree: false } }
-    ]
+    watch: { el: root, options: { attributes: true, attributeFilter: ['data-boot'] } }
   }, root);
 
   /* 2. Theme. theme-init.js writes html.dark before first paint, and the

@@ -42,6 +42,24 @@ const stripCssComments = css => css.replace(/\/\*[\s\S]*?\*\//g, "");
 const CSS_LINK = /<link rel="stylesheet" href="([^"?#]+\.css)(?:\?[^"]*)?"[^>]*>/g;
 const SCRIPT = /<script src="([^"?#]+\.js)(?:\?[^"]*)?"([^>]*)><\/script>/g;
 
+/**
+ * The scripts app.js loads itself, read from the staged app.js.
+ *
+ * They are requested by name from code rather than from a tag, so they cannot
+ * be content-addressed - and the page's self-check below only sees tags. This
+ * keeps one list instead of two: if app.js names a widget, the deploy copies it
+ * with a plain name and gives it a cache rule, and a name with no file fails
+ * the build instead of 404ing quietly on the live site.
+ */
+function kitScripts(dir) {
+  const file = join(dir, "app.js");
+  if (!existsSync(file)) return [];
+  const source = readFileSync(file, "utf8");
+  const block = source.match(/const\s+KIT_SOURCES\s*=\s*\[([\s\S]*?)\]\s*;/);
+  if (!block) return [];
+  return [...block[1].matchAll(/["']([^"']+\.js)["']/g)].map(match => match[1]);
+}
+
 /** A same-directory asset reference, or "" for anything off-origin. */
 const localRef = href => (/^(?:https?:)?\/\//i.test(href) || href.startsWith("/") ? "" : href);
 
@@ -124,8 +142,12 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
   const headersPath = join(dir, "_headers");
   if (existsSync(headersPath)) {
     let rules = readFileSync(headersPath, "utf8").replace(/^\/\*\.(?:css|js)\r?\n(?:[ \t]+[^\r\n]*\r?\n?)*/gm, "");
-    const plain = ["doc-page.css", "styles.css", "theme-init.js", "archive-nav.js", "vendor/chart.umd.js"]
-      .filter(name => existsSync(join(dir, name)));
+    const plain = [
+      "doc-page.css", "styles.css", "theme-init.js", "archive-nav.js", "vendor/chart.umd.js",
+      // app.js loads these by name after the first paint (KIT_SOURCES), so they
+      // cannot carry a content hash: the list is in the script, not the markup.
+      ...kitScripts(dir),
+    ].filter(name => existsSync(join(dir, name)));
     const blocks = [
       "# Content-addressed: the name changes whenever the bytes do.",
       ...addedHeaders.map(name => `/${name}\n  Cache-Control: public, max-age=31536000, immutable`),
@@ -141,6 +163,11 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
     const href = match[1];
     if (!localRef(href)) continue;
     if (!existsSync(join(dir, href))) missing.push(href);
+  }
+  // The kits are named in app.js, not in a tag, so they are checked the same
+  // way and fail the same way.
+  for (const kit of kitScripts(dir)) {
+    if (!existsSync(join(dir, kit))) missing.push(kit);
   }
   if (missing.length) throw new Error(`bundle: the page references missing files: ${[...new Set(missing)].join(", ")}`);
 

@@ -2,6 +2,7 @@
 const WATCHLIST_URL = '/.netlify/functions/watchlist';
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const ViewRoutes = window.ViewRoutes;
+const Shared = window.Shared;
 const VIEW_PAGES = new Set(ViewRoutes.PAGES);
 // Kept in step with VIEW_META in functions/_documents.js. The server writes
 // these values into a direct load; this copy updates them when the reader
@@ -19,6 +20,77 @@ const PAGE_META = {
   admin: { title: 'Admin - Content Tracker', description: 'Protected admin panel for direct watchlist writes.' },
 };
 
+
+// ── KIT SCRIPTS ───────────────────────────────────────────────────────────
+// The interactive widgets the page draws with - the custom select, the swipe
+// rows, the chart, the stepper - are not part of the first screen, so the
+// document does not download them for it. index.html carries only what the
+// shell and the boot need; the rest start here, as the shell is already on
+// screen, and a view's first paint waits for the ones it shows.
+const KIT_SOURCES = [
+  'stepper.js',
+  'glide-select.js',
+  'dynamic-button.js',
+  'inline-table.js',
+  'inline-menu.js',
+  'time-undo.js',
+  'timeline-calendar.js',
+  'analytics-chart.js',
+  'rubber-segment.js',
+  'jelly-radio.js',
+  'swipe-row.js',
+  'slide-commit.js',
+];
+const kitLoads = new Map();
+function loadScript(src) {
+  if (kitLoads.has(src)) return kitLoads.get(src);
+  const promise = new Promise(resolve => {
+    const el = document.createElement('script');
+    el.src = src;
+    // Dynamically inserted scripts are async by default; a failed one resolves
+    // the promise too, because every kit is optional by design (app.js writes
+    // plain text where the kit is absent) and its absence is never a hang.
+    el.onload = el.onerror = () => resolve();
+    document.head.appendChild(el);
+  });
+  kitLoads.set(src, promise);
+  return promise;
+}
+KIT_SOURCES.forEach(loadScript);
+// state-machine.js must exist before app-states.js reads it, so this pair is
+// the one sequential load.
+loadScript('state-machine.js').then(() => loadScript('app-states.js'));
+const KITS_ALL = Promise.all(KIT_SOURCES.map(loadScript));
+// What each view's own markup needs before it can be drawn: a kit the render
+// calls (TimeUndo.mount, SlideCommit.ask) must be there, and the ones that scan
+// the page for their own data attributes have to find the markup already in the
+// document. Everything else arrives afterwards - the readme's goal card needs
+// one script, not twelve, and no view is held for a widget it does not show.
+const KITS_BY_PAGE = {
+  readme: ['stepper'],
+  current: ['analytics-chart'],
+  alltime: ['analytics-chart'],
+  data: ['glide-select', 'time-undo', 'dynamic-button'],
+  timeline: ['timeline-calendar'],
+  calendar: ['glide-select', 'rubber-segment', 'jelly-radio', 'dynamic-button'],
+  perhour: ['glide-select'],
+  suggestions: ['glide-select', 'dynamic-button'],
+  submit: ['glide-select'],
+  admin: ['glide-select', 'swipe-row', 'slide-commit', 'stepper', 'inline-table', 'inline-menu', 'dynamic-button'],
+};
+function kitsForFirstPaint(page) {
+  const needed = KITS_BY_PAGE[page];
+  if (!needed) return KITS_ALL;
+  return Promise.all(needed.map(name => loadScript(name + '.js')));
+}
+// One upgrade in place, for the kit that changes what a view looks like rather
+// than what it does: a select its view did not wait for is still a native
+// select, and autoInit is idempotent.
+loadScript('glide-select.js').then(() => {
+  if (window.GlideSelect && window.GlideSelect.autoInit) {
+    window.GlideSelect.autoInit(document.getElementById('app'));
+  }
+});
 
 // ── STATE ─────────────────────────────────────────────────────────────────
 let rawData = [];
@@ -88,27 +160,11 @@ function toISOFromDisplay(value) {
   return AdminWrite.toISODate(value);
 }
 
-// Parses a watch date as a LOCAL midnight Date. Date-only strings ("2026-08-29")
-// parsed via new Date() are treated as UTC, which shifts the calendar day for
-// anyone outside UTC - the old +1-day display hacks only patched that for
-// negative-offset timezones. Parsing the parts directly is correct everywhere.
-function parseLocalDate(value) {
-  const text = String(value || '').trim();
-  if (!text) return null;
-  const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  const date = iso
-    ? new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]))
-    : new Date(text);
-  return isNaN(date.getTime()) ? null : date;
-}
-
-// Returns a sortable timestamp for a sheet watch date, handling the display
-// formats the sheet produces ("29-Aug-26", "29 Aug 2026", ISO "2026-08-29",
-// etc). Missing/undatable entries return 0 so they sort to the bottom.
-function watchDateTimestamp(value) {
-  const date = parseLocalDate(value);
-  return date ? date.getTime() : 0;
-}
+// A watch date, and its sort key. Both are shared.js's: a stored date has one
+// reading (local midnight, so the day never shifts by a timezone) and one
+// caller here.
+const parseLocalDate = Shared.parseDate;
+const watchDateTimestamp = Shared.dateStamp;
 
 // Canonical platform labels so duplicate spellings merge into one bar/group.
 const PLATFORM_MAP = {
@@ -521,6 +577,7 @@ function bindNavigation() {
 // (the data service can be slow to wake) doesn't masquerade as an empty
 // dashboard. Retry button + one automatic retry attempt.
 function renderDataError() {
+  document.documentElement.dataset.boot = 'error';
   document.getElementById('app').innerHTML =
     '<div class="page-header"><div class="ph-left"><h1>Couldn\'t load your watchlist</h1><p>The watchlist service didn\'t respond.</p></div></div>' +
     '<div class="note-card note-card-wide"><div class="note-icon" aria-hidden="true">' + ic('alert') + '</div><div class="note-body"><strong>The data service is unreachable right now.</strong> This is usually temporary. Give it a moment and try again.</div></div>' +
@@ -717,17 +774,15 @@ async function bootData() {
   const beforeSig = dataSignature(before, goalState);
   loadFailed = false;
   const page = () => currentPage();
+  // A cached paint still draws the view's own widgets, so it waits for them the
+  // same way the live one does (see kitsForFirstPaint).
+  await kitsForFirstPaint(page());
   const repaintIfChanged = () => {
     if (!loadFailed && dataSignature(rawData) !== beforeSig && page() !== 'admin' && page() !== 'submit') {
       navigateTo(page());
     }
   };
   navigateTo(page()); // instant first paint from the snapshot
-  // The app is hidden while the loader is up (see the #loading ~ #app rule in
-  // doc-page.css), so the loader comes down only after the live view exists.
-  // Replacing the static intro while it is visible is what shifted the page
-  // by a third of a screen on a slow phone.
-  document.getElementById('loading').classList.add('hide');
   await loadData(true);      // silent refresh underneath
   if (loadFailed) {
     if (!loadRetried) {
@@ -791,20 +846,21 @@ async function loadData(skipRerender, bust) {
     loadFailed = true;
   }
   if (skipRerender) {
-    document.getElementById('loading').classList.add('hide');
     return;
   }
   if (loadFailed && !rawData.length) {
     renderDataError();
-    document.getElementById('loading').classList.add('hide');
     if (!loadRetried) {
       loadRetried = true;
       setTimeout(() => { if (loadFailed) loadData(); }, 3500);
     }
     return;
   }
+  // The shell is on screen already; this paint only replaces it. Waiting for
+  // the view's own widgets here is what keeps the custom select from appearing
+  // after the native one it replaced.
+  await kitsForFirstPaint(currentPage());
   navigateTo(currentPage());
-  document.getElementById('loading').classList.add('hide');
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────────────
@@ -812,8 +868,9 @@ async function loadData(skipRerender, bust) {
 // Year filters compare against this value), and after 1 January the dashboard
 // - and the yearly goal lock - roll over even before the first new entry.
 const maxYear = () => new Date().getFullYear();
-const fmtHrs   = m  => (m / 60).toFixed(1).replace(/\.0$/, '') + ' hrs';
-const fmtK     = n  => n.toLocaleString('en-GB');
+// One number formatter and one hours formatter, from shared.js.
+const fmtHours = Shared.hours;
+const fmtCount = Shared.number;
 
 // ── PROVIDER MARKS ────────────────────────────────────────────────────────
 // A small flat brand mark beside a platform name. Paths are the CC0 Simple
@@ -975,6 +1032,7 @@ if (navApp && window.ResizeObserver) {
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(centerActiveTab);
 
+let firstPaintDone = false;
 function navigateTo(page) {
   document.body.dataset.page = page;
   destroyCharts();
@@ -1003,7 +1061,11 @@ function navigateTo(page) {
   // paint would leave the active tab under the fade at tablet widths.
   centerActiveTab();
   document.getElementById('app').focus({ preventScroll: true });
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // The first paint is the shell being filled in, not a navigation. Scrolling
+  // to the top there would yank a reader who had started on the static page.
+  if (firstPaintDone) window.scrollTo({ top: 0, behavior: 'smooth' });
+  firstPaintDone = true;
+  document.documentElement.dataset.boot = 'ready';
 }
 
 // ── ADMIN ─────────────────────────────────────────────────────────────────
@@ -1512,15 +1574,18 @@ async function deleteAdminEntry(rowNumber, button) {
   const item = rawData.find(r => r.row === rowNumber);
   const label = item ? item.name : 'this title';
   // A slide, not confirm(): deleting a row here also removes its hours from
-  // every chart on the dashboard, so the gesture should be worth a moment.
-  const ok = await SlideCommit.ask({
-    title: 'Delete "' + label + '"?',
-    text: 'The title leaves the watchlist and every chart behind it. This cannot be undone.',
-    label: 'Slide to delete',
-    busy: 'Deleting…',
-    done: 'Deleted',
-    doneText: 'Row deleted.',
-  });
+  // every chart on the dashboard, so the gesture should be worth a moment. If
+  // the kit is absent the question is still asked, in the browser's own words.
+  const ok = window.SlideCommit
+    ? await SlideCommit.ask({
+      title: 'Delete "' + label + '"?',
+      text: 'The title leaves the watchlist and every chart behind it. This cannot be undone.',
+      label: 'Slide to delete',
+      busy: 'Deleting…',
+      done: 'Deleted',
+      doneText: 'Row deleted.',
+    })
+    : window.confirm('Delete "' + label + '"? The title leaves the watchlist and every chart behind it. This cannot be undone.');
   if (!ok) return;
   if (button) { button.disabled = true; sayLabel(button, 'Deleting…'); }
   // The element disappears if the user navigates mid-request; writing to a
@@ -1913,9 +1978,9 @@ async function autofillAdminEntry() {
     // The form knows the kind, so the list is filtered to it: a movie named
     // after a series (or the other way round) is the wrong row to offer.
     if (typeSel) query.set('type', typeSel.value === 'Movie' ? 'movie' : 'tv');
-    const response = await fetch('/.netlify/functions/tmdb-search?' + query.toString(), { credentials: 'same-origin' });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Could not find this title');
+    const answer = await Shared.requestJSON('/.netlify/functions/tmdb-search?' + query.toString());
+    const data = answer.data || {};
+    if (!answer.ok) throw new Error(data.error || 'Could not find this title');
     const candidates = Array.isArray(data.results) ? data.results : [];
     if (!candidates.length) throw new Error('No matching title found for "' + name + '". Try a different spelling.');
     renderAutofillResults(candidates, name);
@@ -1976,9 +2041,9 @@ async function applyAutofillPick(mediaType, tmdbId) {
     if (mediaType) query.set('media', mediaType);
     if (tmdbId) query.set('id', String(tmdbId));
     if (season) query.set('season', season);
-    const response = await fetch('/.netlify/functions/tmdb-search?' + query.toString(), { credentials: 'same-origin' });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Could not fetch this title');
+    const answer = await Shared.requestJSON('/.netlify/functions/tmdb-search?' + query.toString());
+    const data = answer.data || {};
+    if (!answer.ok) throw new Error(data.error || 'Could not fetch this title');
     const kind = data.type === 'Movie' ? 'Movie' : 'Series/Show';
     // A season TMDB does not list yet answers with seasonOk: false, and then the
     // function's own fallbacks describe the WRONG thing: the whole series' episode
@@ -2113,9 +2178,9 @@ async function lookupZeroEntry(row) {
   }
   let data;
   try {
-    const response = await fetch('/.netlify/functions/tmdb-search?' + query.toString(), { credentials: 'same-origin' });
-    data = await response.json().catch(() => ({}));
-    if (!response.ok) return { status: 'lookup-failed' };
+    const answer = await Shared.requestJSON('/.netlify/functions/tmdb-search?' + query.toString());
+    if (!answer.ok) return { status: 'lookup-failed' };
+    data = answer.data || {};
   } catch (error) {
     return { status: 'lookup-failed' };
   }
@@ -2426,7 +2491,7 @@ function renderReadme() {
   const paceDiff = Math.round((cyrST / 60) - (goalHrs / 12) * elapsed);
   const paceNote = goalError
     ? goalError
-    : (paceDiff >= 0 ? 'On track' : 'Behind') + ' by ' + Math.abs(paceDiff) + ' hrs · on pace for ' + projectedHrs + ' hrs/yr (last year ' + fmtHrs(prevST) + ').';
+    : (paceDiff >= 0 ? 'On track' : 'Behind') + ' by ' + Math.abs(paceDiff) + ' hrs · on pace for ' + projectedHrs + ' hrs/yr (last year ' + fmtHours(prevST) + ').';
   // ── Year over year, like for like ───────────────────────────────────────
   // Comparing year-to-date against a whole previous year (9 months vs 12) made
   // the change look several points worse than it is, so both sides use the same
@@ -2534,7 +2599,7 @@ function renderReadme() {
     <div class="readme-hero">
       <div class="readme-top">
         <div>
-          <h1><em>personal media tracker</em>Every hour, kept honestly.</h1>
+          <h1><em>Content Tracker</em>Every hour, kept honestly.</h1>
           <p class="readme-desc">Track and analyse my media consumption across streaming platforms. See genre trends, platform habits, and how my viewing changes over time.</p>
         </div>
         ${heroLatest}
@@ -2547,8 +2612,8 @@ function renderReadme() {
         </div>
         <div class="readme-stat">
           <div class="rs-label">All Time Screentime</div>
-          <div class="rs-val">${fmtK(Math.round(allST / 60))}<small> hrs</small></div>
-          <div class="rs-sub">≈ <span class="rs-count rs-count-alt">${Math.round(allST / 60 / 24).toLocaleString('en-GB')} days</span> of screen time</div>
+          <div class="rs-val">${fmtCount(Math.round(allST / 60))}<small> hrs</small></div>
+          <div class="rs-sub">≈ <span class="rs-count rs-count-alt">${fmtCount(Math.round(allST / 60 / 24))} days</span> of screen time</div>
         </div>
         <div class="readme-stat">
           <div class="rs-label">This Year (${cy})</div>
@@ -2579,7 +2644,7 @@ function renderReadme() {
           <div class="recap-head"><span class="recap-kicker">Your Year in Screens</span><span class="recap-year">${cy}</span></div>
           <div class="recap-grid">
             <div class="recap-cell"><div class="recap-val">${cyrData.length}</div><div class="recap-lbl">titles</div></div>
-            <div class="recap-cell"><div class="recap-val">${fmtK(Math.round(cyrST / 60))}</div><div class="recap-lbl">hours</div></div>
+            <div class="recap-cell"><div class="recap-val">${fmtCount(Math.round(cyrST / 60))}</div><div class="recap-lbl">hours</div></div>
             <div class="recap-cell"><div class="recap-val recap-name">${escapeHTML(String(cyTopGenre[0]))}</div><div class="recap-lbl">top genre</div></div>
             <div class="recap-cell"><div class="recap-val recap-name">${cyTopPlat[0] !== '-' ? providerMark(cyTopPlat[0]) : ''}${escapeHTML(String(cyTopPlat[0]))}</div><div class="recap-lbl">top platform</div></div>
             <div class="recap-cell"><div class="recap-val">${escapeHTML(String(cyBestMo[0]))}</div><div class="recap-lbl">best month</div></div>
@@ -2591,12 +2656,12 @@ function renderReadme() {
         <div class="yoy-card">
           <div class="yoy-title">Year on Year</div>
           <div class="yoy-row">
-            <div><div class="yoy-label">${yoyRange || 'This year'} so far</div><div class="yoy-val">${fmtHrs(yoyCurST)}</div></div>
+            <div><div class="yoy-label">${yoyRange || 'This year'} so far</div><div class="yoy-val">${fmtHours(yoyCurST)}</div></div>
             <span class="${diffBadgeClass}" title="${yoyTip}">${diffBadge}</span>
           </div>
           <div class="yoy-bar-track"><div class="yoy-bar-fill" data-w="${yoyBarWidth}"></div></div>
-          <div class="yoy-note">vs ${fmtHrs(yoyPrevST)} in the same months of ${cy - 1}</div>
-          <div class="yoy-note">full ${cy - 1}: ${fmtHrs(prevST)}</div>
+          <div class="yoy-note">vs ${fmtHours(yoyPrevST)} in the same months of ${cy - 1}</div>
+          <div class="yoy-note">full ${cy - 1}: ${fmtHours(prevST)}</div>
         </div>
       </div>
       <div class="readme-sidebar">
@@ -2612,13 +2677,13 @@ function renderReadme() {
           <div class="fact-title">Insights</div>
           <div class="ins-row"><div class="ins-l">Longest binge streak</div><div class="ins-r">${streak} day${streak === 1 ? '' : 's'}</div></div>
           <div class="ins-row"><div class="ins-l">Screen-time split</div><div class="ins-r">${stShowsPct}%<span class="ins-sub"> shows / ${100 - stShowsPct}% movies</span></div></div>
-          <div class="ins-row"><div class="ins-l">Most time per title</div><div class="ins-r">${escapeHTML(String(bingePlat[0]))}<span class="ins-sub"> ${fmtHrs(bingePlat[1])}/title</span></div></div>
+          <div class="ins-row"><div class="ins-l">Most time per title</div><div class="ins-r">${escapeHTML(String(bingePlat[0]))}<span class="ins-sub"> ${fmtHours(bingePlat[1])}/title</span></div></div>
           ${yoyMonth ? `<div class="ins-row"><div class="ins-l">${escapeHTML(yoyMonth.name)}${yoyMonth.monthRunning ? ' so far' : ' ytd'}</div><div class="ins-r">${yoyMonth.curTitles}<span class="ins-sub"> vs ${yoyMonth.prevTitles} ${yoyMonth.monthRunning ? 'by this day last yr' : 'last yr'}</span></div></div>` : ''}
-          <div class="ins-row"><div class="ins-l">Deepest franchise</div><div class="ins-r">${escapeHTML(String(deepFranchise[0]) || '-')}<span class="ins-sub"> ${fmtHrs(deepFranchise[1])} · ${deepCount}×</span></div></div>
+          <div class="ins-row"><div class="ins-l">Deepest franchise</div><div class="ins-r">${escapeHTML(String(deepFranchise[0]) || '-')}<span class="ins-sub"> ${fmtHours(deepFranchise[1])} · ${deepCount}×</span></div></div>
           <div class="ins-cta"><a href="/suggestions" data-page="suggestions">Open Random Pick <span aria-hidden="true">→</span></a></div>
         </div>
         <div class="fact-card">
-          <div class="goal-top"><div class="fact-title fact-title-flush">Watch Goal · ${cy}</div><div class="goal-count"><strong>${fmtHrs(cyrST)}</strong> / ${goalHrs} hrs</div></div>
+          <div class="goal-top"><div class="fact-title fact-title-flush">Watch Goal · ${cy}</div><div class="goal-count"><strong>${fmtHours(cyrST)}</strong> / ${goalHrs} hrs</div></div>
           <div class="goal-track"><div class="goal-fill" data-w="${goalPct}"></div></div>
           ${goalLocked ? '' : `<div class="goal-edit">
             <input id="goal-input" class="sf-input" type="number" aria-label="Target hours" inputmode="numeric" min="0" max="9999" placeholder="Target hrs" value="${goalHint || goalHrs}">
@@ -2810,7 +2875,7 @@ function updateCurrentYear() {
   const yoyRange = yoyMonths.length
     ? (yoyMonths.length === 1 ? yoyMonths[0] : yoyMonths[0].slice(0, 3) + '–' + yoyMonths[yoyMonths.length - 1].slice(0, 3))
     : '';
-  const yoyTip   = 'Same months compared with ' + (cy - 1) + ' (' + (yoyRange || 'no months yet') + '), not year-to-date against a full year. Full ' + (cy - 1) + ': ' + fmtHrs(prevFullST) + '.';
+  const yoyTip   = 'Same months compared with ' + (cy - 1) + ' (' + (yoyRange || 'no months yet') + '), not year-to-date against a full year. Full ' + (cy - 1) + ': ' + fmtHours(prevFullST) + '.';
 
   const platCounts = countBy(d, 'platform').slice(0, 8);
   const genCounts  = countBy(d, 'genre').slice(0, 5);
@@ -2848,7 +2913,7 @@ function updateCurrentYear() {
       </div>
       <div class="kpi-card a3">
         <div class="kpi-label">Screentime This Year</div>
-        <div class="kpi-val">${fmtHrs(st)}</div>
+        <div class="kpi-val">${fmtHours(st)}</div>
         <div class="kpi-sub">Across ${d.length} titles</div>
       </div>
       <div class="${diffCardClass}">
@@ -2959,8 +3024,8 @@ function updateAllTime() {
       </div>
       <div class="kpi-card accent-gold a2">
         <div class="kpi-label">Screentime All Time</div>
-        <div class="kpi-val">${fmtK(Math.round(st / 60))}<small> hrs</small></div>
-        <div class="kpi-sub">≈ ${Math.round(st / 60 / 24).toLocaleString('en-GB')} days of screen time</div>
+        <div class="kpi-val">${fmtCount(Math.round(st / 60))}<small> hrs</small></div>
+        <div class="kpi-sub">≈ ${fmtCount(Math.round(st / 60 / 24))} days of screen time</div>
       </div>
       <div class="kpi-card a3">
         <div class="kpi-label">Shows (All Time)</div>
@@ -3101,26 +3166,30 @@ function renderData() {
     const search = document.getElementById('df-search');
     if (search) search.value = values.search || '';
   };
-  TimeUndo.mount(resetBtn, {
-    seconds: 6,
-    onStart: () => {
-      resetBtn.__tuBefore = { filters: { ...datFilters }, page: dataPageNum, values: readFilterValues() };
-      datFilters = { year: 'all', platform: 'all', type: 'all', genre: 'all', month: 'all', search: '' };
-      dataPageNum = 1;
-      paintFilterValues({});
-      updateDataTable();
-      return true;
-    },
-    onCancel: () => {
-      const before = resetBtn.__tuBefore;
-      if (!before) return;
-      datFilters = { ...before.filters };
-      dataPageNum = before.page;
-      paintFilterValues(before.values);
-      updateDataTable();
-    },
-    onCommit: () => { delete resetBtn.__tuBefore; }
-  });
+  const resetFilters = () => {
+    resetBtn.__tuBefore = { filters: { ...datFilters }, page: dataPageNum, values: readFilterValues() };
+    datFilters = { year: 'all', platform: 'all', type: 'all', genre: 'all', month: 'all', search: '' };
+    dataPageNum = 1;
+    paintFilterValues({});
+    updateDataTable();
+    return true;
+  };
+  const undoReset = () => {
+    const before = resetBtn.__tuBefore;
+    if (!before) return;
+    datFilters = { ...before.filters };
+    dataPageNum = before.page;
+    paintFilterValues(before.values);
+    updateDataTable();
+  };
+  // The six-second undo window is the kit's. It is a listed requirement of this
+  // view (KITS_BY_PAGE), so it should always be here - but a missing widget must
+  // not take the table down with it, so the button still resets without it.
+  if (window.TimeUndo) {
+    TimeUndo.mount(resetBtn, { seconds: 6, onStart: resetFilters, onCancel: undoReset, onCommit: () => { delete resetBtn.__tuBefore; } });
+  } else {
+    resetBtn.addEventListener('click', resetFilters);
+  }
   document.getElementById('data-export').addEventListener('click', exportDataCSV);
   document.getElementById('dat-table').addEventListener('click', event => {
     const th = event.target.closest('th[data-sort]');
@@ -3591,7 +3660,7 @@ function updatePerHourSummary() {
   if (count) {
     count.innerHTML = '<strong>' + summary.total + '</strong> titles · <strong>' + summary.withValue +
       '</strong> with a value · <strong>' + summary.withoutValue + '</strong> without · ' +
-      fmtK(Math.round(summary.hours)) + ' hrs logged';
+      fmtCount(Math.round(summary.hours)) + ' hrs logged';
   }
   const btn = document.getElementById('ph-load');
   if (btn) {
@@ -4226,9 +4295,9 @@ async function calOpenImdb(item) {
   try { win.opener = null; } catch (e) { /* very old browsers */ }
   let url = fallback;
   try {
-    const response = await fetch('/.netlify/functions/imdb-id?id=' + encodeURIComponent(tmdbId));
-    if (response.ok) {
-      const data = await response.json();
+    const answer = await Shared.requestJSON('/.netlify/functions/imdb-id?id=' + encodeURIComponent(tmdbId));
+    const data = answer.data;
+    if (answer.ok) {
       // A null answer is remembered too: a film the source has no IMDb id for
       // must not be looked up again on every single click.
       imdbLookupRemember(tmdbId, data && data.imdb ? data.imdb : '');
@@ -5795,7 +5864,7 @@ function showSuggResult(item, animate = true, note = '') {
     <span class="rm-badge plat">${escapeHTML(item.platform)}</span>
     <span class="rm-badge type">${escapeHTML(item.type)}</span>
     <span class="rm-badge genre">${escapeHTML(item.genre)}</span>
-    <span class="rm-badge time">${escapeHTML(fmtHrs(item.screentime))}</span>`;
+    <span class="rm-badge time">${escapeHTML(fmtHours(item.screentime))}</span>`;
   const similar = document.getElementById('sugg-similar');
   if (similar) similar.disabled = false;
   setSuggNote(note);
@@ -6002,7 +6071,7 @@ function drawTasteMap(el, canvasId, rows) {
       genre: row.genre || '-',
       platform: row.platform || '',
       when: row.month ? row.month.slice(0, 3) + ' ' + row.year : String(row.year),
-      hours: fmtHrs(st),
+      hours: fmtHours(st),
       kind: isMovie ? 'Movie' : 'Series',
       backgroundColor: hexToRgba(color, .5),
       borderColor: color
@@ -6263,13 +6332,13 @@ async function submitSuggestion() {
   const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
   try {
-    const res  = await fetch('/.netlify/functions/suggestions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ Title: title, Type: type, Genre: genre, Platform: plat, Note: why, Date: today }) });
+    const answer = await Shared.requestJSON('/.netlify/functions/suggestions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ Title: title, Type: type, Genre: genre, Platform: plat, Note: why, Date: today }) });
     // A 200 that is not the endpoint's JSON (an edge page in its place) reads as
     // null here rather than throwing past the check into a generic message.
-    const json = await res.json().catch(() => null);
+    const json = answer.data;
 
-    if (!res.ok || !json || json.status !== 'ok') {
-      msg.innerHTML = '<div class="sf-error">' + escapeHTML(json && json.error ? json.error : 'Could not save the suggestion (' + res.status + '). Please try again.') + '</div>';
+    if (!answer.ok || !json || json.status !== 'ok') {
+      msg.innerHTML = '<div class="sf-error">' + escapeHTML(json && json.error ? json.error : 'Could not save the suggestion (' + answer.status + '). Please try again.') + '</div>';
       btn.disabled = false;
       btn.innerHTML = '<span>' + ic('plus') + '</span> Submit Suggestion';
       return;

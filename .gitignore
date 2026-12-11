@@ -26,3 +26,9 @@
 # Deploy staging output, written by tools/deploy-pages.mjs. Build output; also
 # listed in .assetsignore, so it can never be uploaded even by hand.
 /.pages-dist/
+
+# Local measurement output: Lighthouse reports and the scratch scripts a
+# performance pass leaves behind. Evidence for a task, never a file the site
+# serves - and never something to commit by accident.
+/.lighthouseci/
+/_audit/

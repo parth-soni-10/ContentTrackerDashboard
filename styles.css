@@ -149,11 +149,9 @@ button:disabled { cursor: not-allowed; }
 body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100dvh; overflow-x: hidden; font-size: 14.5px; line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 
 /* ── LOADING ── */
-#loading { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 999; transition: opacity .5s; }
-#loading.hide { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
-.loader-mark { color: var(--green); opacity: 1; margin-bottom: 18px; display: flex; }
-.loader-title { font-family: var(--serif); font-size: 30px; font-weight: 600; color: var(--text); letter-spacing: 0; margin-bottom: 10px; }
-.loader-sub { font-size: 13px; color: var(--text-soft); margin-bottom: 30px; font-weight: 400; }
+/* Only the calendar still draws this: it is a page whose data can take a
+   moment. The app's own first screen has no overlay - it paints from the
+   static shell (see doc-page.css). */
 .loader-bar { width: 200px; height: 2px; background: var(--border); border-radius: 0; overflow: hidden; }
 .loader-fill { height: 100%; width: 0; background: var(--green); border-radius: 0; animation: loadBar 1.4s ease forwards; }
 @keyframes loadBar { 0% { width: 0 } 60% { width: 70% } 100% { width: 100% } }
