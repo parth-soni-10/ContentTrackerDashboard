@@ -5327,7 +5327,7 @@ function calShellHTML() {
     '<div id="cal-months">' + calScopeBarHTML() +
       (calState.scope === 'year' ? calMonthBarHTML({}, true) : calYearSummaryHTML({}, true)) + '</div>' +
     '<div class="cal-main" id="cal-main"></div>' +
-    '<div class="footer">Release data: <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA) and <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a></div>';
+    '<div class="footer cal-credits">Release data: <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA) and <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a></div>';
 }
 // The selects are rebuilt by the page render, so a filter kept across a tab
 // switch has to be put back into them - on the calendar page and in the Admin

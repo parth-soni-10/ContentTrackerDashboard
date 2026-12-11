@@ -3583,6 +3583,10 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   .tm-pct { grid-column: 2 !important; text-align: right !important; font-size: 11px !important; align-self: center; }
   .tm-bar { display: block !important; grid-column: 1 / -1 !important; grid-row: 2 !important; height: 4px !important; background: var(--green) !important; max-width: 100%; }
   .readme-latest { align-self: flex-start !important; margin-left: 0 !important; justify-content: flex-start !important; }
+  /* The two source credits are inline links in a sentence, but they are still
+     the only phone targets under 40px; give them the same finger height without
+     turning the footer into buttons. */
+  .cal-credits a { display: inline-flex !important; align-items: center !important; min-height: 40px !important; padding: 0 2px !important; }
   .plat-row { gap: 4px 10px !important; }
   .cal-cell { min-height: 132px !important; }
   .cal-scopes { gap: var(--space-2) !important; }
