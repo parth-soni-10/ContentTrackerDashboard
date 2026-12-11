@@ -14,6 +14,13 @@
    the class is present the static introduction inside #app is the page. */
 .no-js #loading { display: none; }
 
+/* With scripts, the static introduction is never the visible page: the loader
+   covers it while the watchlist arrives. Replacing it with the live view after
+   boot moved the content below it by a third of a screen (CLS 0.31 on a phone).
+   Keep #app out of layout until the loader has something to reveal - the live
+   view or the retry screen - so the first paint of the app is the only one. */
+html:not(.no-js) #loading:not(.hide) ~ #app { display: none; }
+
 /* A month archive borrows the app shell but is a document: it loads only
    theme-init.js, so the loader would never be hidden and the theme toggle has
    no handler. Both are hidden here rather than removed from the markup. */

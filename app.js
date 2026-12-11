@@ -661,7 +661,6 @@ async function bootData() {
   if (snap.goal && snap.goal.year) goalState = { hrs: Number(snap.goal.hrs) || 0, year: String(snap.goal.year || '') };
   const beforeSig = dataSignature(before, goalState);
   loadFailed = false;
-  document.getElementById('loading').classList.add('hide');
   const page = () => currentPage();
   const repaintIfChanged = () => {
     if (!loadFailed && dataSignature(rawData) !== beforeSig && page() !== 'admin' && page() !== 'submit') {
@@ -669,6 +668,11 @@ async function bootData() {
     }
   };
   navigateTo(page()); // instant first paint from the snapshot
+  // The app is hidden while the loader is up (see the #loading ~ #app rule in
+  // doc-page.css), so the loader comes down only after the live view exists.
+  // Replacing the static intro while it is visible is what shifted the page
+  // by a third of a screen on a slow phone.
+  document.getElementById('loading').classList.add('hide');
   await loadData(true);      // silent refresh underneath
   if (loadFailed) {
     if (!loadRetried) {
@@ -731,10 +735,13 @@ async function loadData(skipRerender, bust) {
     // the dashboard. Only loadFailed flips; that's what the retry logic uses.
     loadFailed = true;
   }
-  document.getElementById('loading').classList.add('hide');
-  if (skipRerender) return;
+  if (skipRerender) {
+    document.getElementById('loading').classList.add('hide');
+    return;
+  }
   if (loadFailed && !rawData.length) {
     renderDataError();
+    document.getElementById('loading').classList.add('hide');
     if (!loadRetried) {
       loadRetried = true;
       setTimeout(() => { if (loadFailed) loadData(); }, 3500);
@@ -742,6 +749,7 @@ async function loadData(skipRerender, bust) {
     return;
   }
   navigateTo(currentPage());
+  document.getElementById('loading').classList.add('hide');
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────────────
