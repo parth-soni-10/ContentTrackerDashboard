@@ -17,9 +17,27 @@
 /* With scripts, the static introduction is never the visible page: the loader
    covers it while the watchlist arrives. Replacing it with the live view after
    boot moved the content below it by a third of a screen (CLS 0.31 on a phone).
-   Keep #app out of layout until the loader has something to reveal - the live
-   view or the retry screen - so the first paint of the app is the only one. */
-html:not(.no-js) #loading:not(.hide) ~ #app { display: none; }
+
+   #app stays out of sight until the loader has something to reveal - the live
+   view or the retry screen - but it now keeps its place in the layout
+   (visibility, not display). With display:none the document was only as tall as
+   the loader, so the footer sat just under the nav; the live view then pushed it
+   down 2.9 screens on a phone, and the moved footer was the whole of the
+   measured CLS (0.233 -> 0.022 at 390 wide, 0.064 -> 0.001 at 1440). Hidden, it
+   still lays out, so the footer starts below the fold and never moves on screen.
+   It also keeps the scrollbar present from the first paint, so the nav does not
+   re-wrap when the page grows. */
+html:not(.no-js) #loading:not(.hide) ~ #app { visibility: hidden; }
+
+/* Reserve the scrollbar's width from the first paint for the same reason: the
+   document height changes when the live view replaces the introduction, and a
+   scrollbar appearing then would narrow the nav. */
+html { scrollbar-gutter: stable; }
+
+/* The introduction now holds the layout behind the fixed loader, so the page is
+   taller than the screen while it loads. Keep it still: a wheel or a swipe on
+   the overlay would otherwise scroll a page the visitor cannot see yet. */
+html:not(.no-js) body:has(> #loading:not(.hide)) { overflow: hidden; }
 
 /* A month archive borrows the app shell but is a document: it loads only
    theme-init.js, so the loader would never be hidden and the theme toggle has
