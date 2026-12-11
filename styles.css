@@ -2653,3 +2653,948 @@ body[data-page="timeline"] .doc-foot {
 
 /* Charts: square marks and a square tooltip, no drop shadows. */
 .ac-bar, .ac-point, .ac-tooltip { border-radius: 0 !important; box-shadow: none !important; }
+
+/* ============================================================================
+   THE LEDGER - one frame, one scale, one rhythm
+   Everything above this line is a component. This is the page: one centred
+   measure, one type scale, one 8px rhythm, one control height. Headers, filter
+   bars, tables, cards and the footer share the same left and right edge on
+   every view. Full-bleed is kept only for a background band (nav, masthead,
+   hero); the contents of every band sit on the frame.
+   ========================================================================== */
+
+:root {
+  /* Frame */
+  --frame: 1360px;
+  --gutter: 32px;
+  /* Controls */
+  --control-h: 40px;
+  --gap-control: 12px;
+  /* Rhythm: 8px steps only */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+  --space-6: 64px;
+  --rule-gap: 16px;
+  /* Type: display / section / stat / body / label / caption */
+  --type-display: clamp(36px, 4vw, 52px);
+  --type-h2: 28px;
+  --type-h3: 20px;
+  --type-stat: clamp(32px, 3vw, 40px);
+  --type-body: 16px;
+  --type-label: 11px;
+  --type-caption: 13px;
+  /* Two voices: Newsreader sets the record, Bricolage the labels and figures. */
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Newsreader", Georgia, "Times New Roman", serif;
+  --ui: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (max-width: 900px) { :root { --gutter: 20px; } }
+@media (max-width: 600px) { :root { --gutter: 16px; --type-stat: 32px; } }
+
+/* ── THE FRAME ─────────────────────────────────────────────────────────────
+   Bands keep their own background and run edge to edge; their padding is
+   solved so the first and last item land on the frame. Content blocks are the
+   frame itself: one max width, centred, one gutter. 100% (not 100vw) keeps the
+   edge true when a desktop scrollbar is present. */
+html nav,
+.page-header,
+html body[data-page] .page-header,
+.readme-hero,
+.data-filters,
+.cal-scopes,
+.cal-month-bar {
+  padding-left: max(var(--gutter), calc((100% - var(--frame)) / 2 + var(--gutter))) !important;
+  padding-right: max(var(--gutter), calc((100% - var(--frame)) / 2 + var(--gutter))) !important;
+}
+html .main,
+html .readme-main,
+html .data-main,
+html .sugg-page,
+html .submit-page,
+html .admin-page,
+html .cal-main,
+html .timeline,
+html .doc-main,
+html body .doc-foot {
+  width: 100% !important;
+  max-width: var(--frame) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: var(--gutter) !important;
+  padding-right: var(--gutter) !important;
+  box-sizing: border-box !important;
+}
+/* The admin embed is already inside a card on the frame; it must not add a
+   second gutter of its own. */
+.cal-embed .cal-main,
+.cal-embed .data-filters,
+.cal-embed .cal-scopes,
+.cal-embed .cal-month-bar,
+.cal-embed .doc-foot {
+  max-width: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* ── TYPE ──────────────────────────────────────────────────────────────── */
+html body {
+  font-family: var(--sans) !important;
+  font-size: var(--type-body) !important;
+  line-height: 1.55 !important;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+html h1, html h2, html h3, html h4, html h5, html h6,
+.ph-left h1,
+.readme-hero h1,
+.cal-drawer-title,
+.submit-heading,
+.admin-card h2 {
+  font-family: var(--serif) !important;
+  font-weight: 500 !important;
+  letter-spacing: -.015em !important;
+}
+.ph-left h1 {
+  font-size: var(--type-display) !important;
+  line-height: 1 !important;
+}
+.ph-left p {
+  font-family: var(--sans) !important;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+  color: var(--text-mid) !important;
+  margin-top: 10px !important;
+  max-width: 140ch !important;
+}
+/* One label treatment, one caption treatment. */
+.kpi-label, .chart-title, .fact-title, .submit-side-title, .rs-label,
+.recap-kicker, .cards-label, .ph-filter-label, .sf-lbl, .sf-label,
+.data-count, .pag-info, .cal-month-sum, .cal-year-meta, .cal-year-date,
+.cal-agenda-head, .cal-row-head, .badge, .type-pill,
+.stat-label, .stat-badge2, .tl-meta, .dh-pill, .tool-select, .rating-status,
+.data-reset, .tool-btn, .pag-btn, .cal-month-tab, .cal-scope-tab, .cal-flag,
+.cal-cell-count, .cal-today-tag, .cal-plat, .cal-tag, .sugg-count,
+.tl-jump-label, .tl-jump-btn, .tl-type, .guard-label {
+  font-family: var(--ui) !important;
+}
+.kpi-label, .chart-title, .fact-title, .submit-side-title, .rs-label,
+.recap-kicker, .cards-label, .ph-filter-label, .sf-lbl, .sf-label,
+.stat-label, .type-pill, .dh-pill, .tl-type, .cal-tag, .cal-flag {
+  font-size: var(--type-label) !important;
+  line-height: 1.4 !important;
+  font-weight: 500 !important;
+  letter-spacing: .06em !important;
+  color: var(--text-soft) !important;
+  text-transform: uppercase;
+}
+.kpi-sub, .rs-sub, .yoy-note, .fact-l, .sr-meta, .cal-item-meta,
+.cal-row-meta, .tl-date, .rating-status, .data-count, .pag-info,
+.cal-month-sum, .ru-meta, .cal-year-meta, .cal-year-date, .sugg-count {
+  font-size: var(--type-caption) !important;
+  line-height: 1.45 !important;
+}
+
+/* ── NAV ───────────────────────────────────────────────────────────────────
+   One paper bar. On a phone the tab strip wraps onto its own rows instead of
+   scrolling a label under a fade, so nothing is ever cut mid-word. app.js
+   measures the bar after layout and writes --nav-h. */
+html nav {
+  background: var(--bg) !important;
+  border-bottom: 1px solid var(--text) !important;
+  box-shadow: inset 0 -4px 0 -3px var(--text) !important;
+  min-height: 68px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box !important;
+}
+.nav-brand {
+  font-family: var(--ui) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: var(--text) !important;
+  margin-right: 32px !important;
+}
+.nav-brand::after { content: "."; color: var(--green); margin-left: -6px; }
+.nav-tabs { gap: 24px !important; min-width: 0 !important; }
+.nav-tab {
+  min-height: calc(68px - 1px) !important;
+  padding: 0 !important;
+  font-family: var(--ui) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--text-soft) !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  border-bottom: 2px solid transparent !important;
+}
+.nav-tab:hover { color: var(--text) !important; }
+.nav-tab.active { color: var(--text) !important; border-bottom-color: var(--green) !important; font-weight: 600 !important; }
+.theme-toggle, .theme-switch { margin-left: 16px !important; }
+
+/* ── MASTHEAD ──────────────────────────────────────────────────────────────
+   Every page uses the same block: title and dateline, then one row of
+   controls or status, all bottom-aligned on the frame. The 184px floor keeps
+   a page without filters the same height as one with them. */
+.page-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-end !important;
+  gap: var(--space-2) !important;
+  min-height: 216px !important;
+  padding-top: 40px !important;
+  padding-bottom: var(--space-3) !important;
+  background: var(--bg) !important;
+  border-bottom: 1px solid var(--text) !important;
+}
+.page-header::before, .page-header::after { display: none !important; }
+.ph-left { display: flex; flex-direction: column; min-width: 0; }
+.ph-right {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap !important;
+  gap: var(--space-2) !important;
+  min-height: var(--control-h);
+}
+.ph-filter {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: var(--control-h) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.ph-filter .glide-select { flex: none !important; }
+.ph-filter .glide-select__trigger {
+  height: 32px !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--border-mid) !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  font-family: var(--ui) !important;
+  font-size: 12px !important;
+  color: var(--text) !important;
+}
+.ph-filter select { font-family: var(--ui) !important; font-size: 12px !important; }
+.ph-filter-label::before { content: none !important; }
+.dh-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: var(--control-h) !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-left: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-size: var(--type-caption) !important;
+  color: var(--text-soft) !important;
+}
+.dh-pill:first-child { border-left: 0 !important; padding-left: 0 !important; }
+.dh-pill strong { font-family: var(--ui) !important; font-size: 15px !important; color: var(--text) !important; font-variant-numeric: tabular-nums; }
+
+/* A compact toolbar under the masthead, on the frame. Current Year and All
+   Time carry only two or three filters, so they sit as a row of controls
+   rather than pretending to fill a full-width band. */
+.filter-bar {
+  width: 100% !important;
+  max-width: var(--frame) !important;
+  margin: 0 auto !important;
+  padding: var(--space-2) var(--gutter) 0 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: var(--space-2) !important;
+}
+.filter-bar .ph-filter { flex: 0 1 auto !important; }
+
+/* The native select the picker keeps for its value is 1px and clipped. Pin it
+   to the chip: without an inset it kept its static position after the trigger,
+   and on a long toolbar that position could land far outside the viewport and
+   give the document a horizontal scroll of its own. */
+.glide-select-native { left: 0 !important; top: 0 !important; }
+
+/* ── MAIN RHYTHM ───────────────────────────────────────────────────────────
+   32px between sections, 16px above and below every rule. */
+.main, .readme-main, .data-main, .cal-main, .timeline, .sugg-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4) !important;
+  padding-top: var(--space-4) !important;
+  padding-bottom: var(--space-6) !important;
+}
+.charts-row, .bottom-row { gap: var(--space-3) !important; }
+/* A rule that sits over two columns is drawn once by the row, never once per
+   card: with a gap between per-card rules the line read as broken. */
+.charts-row, .bottom-row {
+  border-top: 1px solid var(--text) !important;
+  padding-top: var(--rule-gap) !important;
+}
+.charts-row .chart-card,
+.bottom-row > .chart-card,
+.taste-map-card {
+  border: 0 !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: var(--space-2) 0 0 !important;
+}
+.chart-title { margin-bottom: var(--space-2) !important; }
+.chart-card { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; padding: var(--space-2) 0 0 !important; }
+.canvas-wrap, .chart-canvas-wrap { margin-top: 0; }
+
+/* ── STATS ─────────────────────────────────────────────────────────────────
+   One figure size, one label size, one 8px gap above and below. The row owns
+   the top rule, so it runs unbroken across every column. */
+.kpi-row {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  border-top: 1px solid var(--text) !important;
+}
+.kpi-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--space-1) !important;
+  min-width: 0;
+  background: transparent !important;
+  border: 0 !important;
+  border-right: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: var(--space-2) 24px 0 0 !important;
+}
+.kpi-card:last-child { border-right: 0 !important; padding-right: 0 !important; }
+.kpi-label { margin: 0 !important; display: block !important; }
+.kpi-label::before, .rs-label::before { content: none !important; }
+.kpi-val {
+  font-family: var(--ui) !important;
+  font-size: var(--type-stat) !important;
+  line-height: 1.05 !important;
+  font-weight: 600 !important;
+  letter-spacing: -.02em !important;
+  color: var(--text) !important;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.kpi-val small { font-family: var(--ui) !important; font-size: 13px !important; font-weight: 500 !important; color: var(--text-soft) !important; }
+.kpi-sub { display: flex !important; align-items: center !important; gap: 6px !important; min-height: 0 !important; margin: 0 !important; color: var(--text-soft) !important; }
+
+.readme-stats {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  margin-top: var(--space-4) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--text) !important;
+  border-radius: 0 !important;
+}
+.readme-stat {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--space-1) !important;
+  min-width: 0;
+  background: transparent !important;
+  border: 0 !important;
+  border-right: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  padding: var(--space-2) 24px 0 0 !important;
+}
+.readme-stat:last-child { border-right: 0 !important; padding-right: 0 !important; }
+.rs-label { margin: 0 !important; display: block !important; }
+.rs-val {
+  font-family: var(--ui) !important;
+  font-size: var(--type-stat) !important;
+  line-height: 1.05 !important;
+  font-weight: 600 !important;
+  color: var(--text) !important;
+  margin: 0 !important;
+  letter-spacing: -.02em !important;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.rs-val small { font-family: var(--ui) !important; font-size: 13px !important; color: var(--text-soft) !important; }
+.rs-sub { display: inline-block !important; margin: 0 !important; padding: 0 !important; background: transparent !important; color: var(--text-soft) !important; }
+.rs-accent, .rs-count, .rs-count-alt, .rs-year { color: var(--text-mid) !important; }
+
+/* The stat rail beside the treemap starts on the row's own rule, so both
+   columns share one top edge. */
+.stat-sidebar { gap: 0 !important; }
+.bottom-row .stat-sidebar .stat-card:first-child { border-top: 0 !important; padding-top: 0 !important; }
+.bottom-row .stat-sidebar .stat-card { border-top: 1px solid var(--border) !important; }
+.bottom-row .stat-sidebar .stat-card:first-child { border-top: 0 !important; }
+.stat-sidebar .stat-card { padding: var(--space-2) 0 !important; }
+.stat-sidebar .stat-label { font-size: var(--type-label) !important; letter-spacing: .06em !important; text-transform: uppercase; }
+.stat-sidebar .stat-val { font-family: var(--serif) !important; font-size: var(--type-h3) !important; margin-top: 4px !important; }
+
+/* ── HOME ──────────────────────────────────────────────────────────────────
+   Hero and body share the frame. The four figures are a ruled strip, the same
+   on every page. */
+.readme-hero {
+  background: var(--bg) !important;
+  border-bottom: 1px solid var(--text) !important;
+  padding-top: var(--space-6) !important;
+  padding-bottom: var(--space-4) !important;
+}
+.readme-hero::before, .readme-hero::after { display: none !important; }
+.readme-top { align-items: flex-end !important; gap: var(--space-5) !important; }
+.readme-hero h1 {
+  font-family: var(--serif) !important;
+  font-weight: 500 !important;
+  font-size: clamp(38px, 5.4vw, 68px) !important;
+  line-height: .98 !important;
+  letter-spacing: -.03em !important;
+  max-width: 15ch !important;
+}
+.readme-hero h1 em {
+  display: block !important;
+  font-family: var(--ui) !important;
+  font-style: normal !important;
+  font-size: var(--type-label) !important;
+  font-weight: 500 !important;
+  letter-spacing: .12em !important;
+  text-transform: uppercase !important;
+  color: var(--green) !important;
+  line-height: 1.4 !important;
+  margin-bottom: 14px !important;
+}
+.readme-desc { font-family: var(--sans) !important; font-size: 18px !important; line-height: 1.5 !important; max-width: 52ch !important; color: var(--text-mid) !important; margin-top: var(--space-2) !important; }
+.readme-top { margin-bottom: 0 !important; }
+.readme-updated { border-left: 1px solid var(--border) !important; padding-left: 16px !important; font-family: var(--ui) !important; font-size: var(--type-label) !important; color: var(--text-soft) !important; }
+.readme-updated strong { font-family: var(--ui) !important; font-size: 14px !important; color: var(--text) !important; }
+.readme-main {
+  max-width: var(--frame) !important;
+  padding-top: var(--space-4) !important;
+  grid-template-columns: minmax(0, 1fr) 340px !important;
+  gap: var(--space-5) !important;
+}
+
+/* ── FILTER BARS ───────────────────────────────────────────────────────────
+   The band is full-bleed paper. Its controls start on the frame, share one
+   height and one gap, and grow to fill the measure, so the bar never reads as
+   half empty. */
+.data-filters {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: var(--gap-control) !important;
+  padding-top: var(--space-2) !important;
+  padding-bottom: var(--space-2) !important;
+  background: var(--bg) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--text) !important;
+}
+.data-filters .df-select {
+  flex: 1 1 0 !important;
+  min-width: 120px !important;
+  height: var(--control-h) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+.data-filters .df-select select,
+.data-filters .df-select .glide-select__trigger {
+  width: 100% !important;
+  height: var(--control-h) !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--border-mid) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-family: var(--ui) !important;
+  font-size: 12px !important;
+  color: var(--text) !important;
+}
+.data-filters .df-search {
+  flex: 2 1 240px !important;
+  min-width: 200px !important;
+  height: var(--control-h) !important;
+  padding: 0 12px !important;
+  border: 1px solid var(--border-mid) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+.data-filters .df-search input { font-family: var(--ui) !important; font-size: 12px !important; }
+.data-filters .df-divider { display: none !important; }
+.data-filters .tool-btn {
+  flex: 0 0 auto !important;
+  height: var(--control-h) !important;
+  padding: 0 14px !important;
+  border: 1px solid var(--border-mid) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-family: var(--ui) !important;
+  font-size: 12px !important;
+  color: var(--text) !important;
+}
+.data-filters .tool-btn:hover { background: var(--text) !important; color: var(--bg) !important; }
+
+/* ── DATA TOOLBAR ──────────────────────────────────────────────────────────
+   Controls on the left, status on the right, all one height. Displays the
+   wrapper so the status can leave the controls' group without new markup. */
+.data-header-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: var(--gap-control) !important;
+  margin: 0 !important;
+  padding: var(--space-2) 0 !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--text) !important;
+}
+.data-tools { display: contents !important; }
+.data-header-row .tool-select { order: 1; height: var(--control-h); }
+#rat-load, #data-export { order: 2; }
+#data-reset { order: 3; }
+.data-count { order: 4; margin-left: auto !important; }
+.rating-status { order: 5; }
+.data-count::before { display: none !important; }
+.data-count strong { font-weight: 600; color: var(--text); }
+html body .data-header-row .tool-btn,
+html body .data-header-row .data-reset {
+  height: var(--control-h) !important;
+  min-height: var(--control-h) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 14px !important;
+  border: 1px solid var(--border-mid) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+html body .data-header-row .tool-select select,
+html body .data-header-row .glide-select__trigger { height: var(--control-h) !important; min-height: var(--control-h) !important; }
+html body .data-filters .df-search input { height: var(--control-h) !important; margin-top: -1px !important; margin-bottom: -1px !important; }
+.data-header-row .tool-btn:hover,
+.data-header-row .data-reset:hover { background: var(--text) !important; color: var(--bg) !important; }
+.data-header-row .tool-select select { height: 32px !important; border-radius: 0 !important; }
+.rating-status { padding-left: var(--space-2) !important; border-left: 1px solid var(--border) !important; }
+
+/* ── TABLE ─────────────────────────────────────────────────────────────────
+   Fixed columns that sum to 100%, one 76px row, one poster ratio. The name
+   keeps the widest slot; numbers end on one right edge. */
+.table-hint {
+  display: none;
+  margin: 0 !important;
+  padding: var(--space-1) 0 !important;
+  font-family: var(--ui) !important;
+  font-size: var(--type-label) !important;
+  letter-spacing: .06em !important;
+  text-transform: uppercase !important;
+  color: var(--text-soft) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+#dat-table table {
+  width: 100% !important;
+  table-layout: fixed !important;
+  border: 0 !important;
+  border-top: 1px solid var(--text) !important;
+  background: transparent !important;
+}
+#dat-table thead th {
+  height: 44px !important;
+  padding: 0 10px !important;
+  font-family: var(--ui) !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  letter-spacing: .06em !important;
+  text-transform: uppercase !important;
+  color: var(--text-soft) !important;
+  background: var(--bg) !important;
+  border-bottom: 1px solid var(--text) !important;
+  white-space: nowrap !important;
+}
+#dat-table tbody tr { height: 76px !important; }
+#dat-table tbody td {
+  height: 76px !important;
+  padding: 8px 10px !important;
+  vertical-align: middle !important;
+  font-family: var(--sans) !important;
+  font-size: 15px !important;
+  line-height: 1.3 !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+#dat-table thead th:nth-child(1) { width: 4%; }
+#dat-table thead th:nth-child(2) { width: 28%; }
+#dat-table thead th:nth-child(3) { width: 8%; }
+#dat-table thead th:nth-child(4) { width: 15%; }
+#dat-table thead th:nth-child(5) { width: 16%; }
+#dat-table thead th:nth-child(6) { width: 7%; }
+#dat-table thead th:nth-child(7) { width: 7%; }
+#dat-table thead th:nth-child(8) { width: 7%; }
+#dat-table thead th:nth-child(9) { width: 8%; }
+#dat-table .poster { width: 40px !important; height: 60px !important; object-fit: cover !important; }
+#dat-table .name-link { gap: 12px !important; align-items: center !important; }
+#dat-table .title-cell { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#dat-table .type-pill { padding: 2px 6px !important; }
+#dat-table tbody td:nth-child(1) { font-family: var(--ui) !important; font-size: 11px !important; color: var(--text-soft) !important; }
+#dat-table th:nth-child(n+6), #dat-table td:nth-child(n+6) { text-align: right !important; }
+#dat-table::after { content: none !important; }
+
+/* ── PLATFORM BARS ─────────────────────────────────────────────────────────
+   Name and count share the first row, the bar owns the second. Every bar
+   starts at the same left edge and every count ends on the card's right edge,
+   whatever the label's length. */
+.plat-bars { gap: var(--space-2) !important; }
+.plat-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: auto 2px !important;
+  align-items: center !important;
+  gap: 6px 12px !important;
+}
+.plat-name {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  font-size: 13px !important;
+}
+.plat-label { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.3 !important; }
+.plat-count {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  width: auto !important;
+  font-family: var(--ui) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--text) !important;
+  text-align: right !important;
+}
+.plat-track { grid-column: 1 / -1 !important; grid-row: 2 !important; height: 2px !important; }
+
+/* ── TREEMAP ───────────────────────────────────────────────────────────────
+   One row of cells whose widths are set from the counts (paintTreemapWidths).
+   One palette: the same paper for every cell, a 1px rule between them. Nothing
+   looks selected because nothing is coloured differently. */
+.treemap {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 1px !important;
+  height: 220px !important;
+  background: var(--border) !important;
+  border: 1px solid var(--border) !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+}
+.tm-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  gap: 4px !important;
+  padding: 12px !important;
+  background: var(--surface) !important;
+  overflow: hidden !important;
+  cursor: default !important;
+}
+.tm-cell:hover { background: var(--paper-deep) !important; }
+.tm-name { font-family: var(--serif) !important; font-size: 18px !important; font-weight: 500 !important; line-height: 1.15 !important; color: var(--text) !important; overflow-wrap: normal; word-break: normal; }
+.tm-pct { font-family: var(--ui) !important; font-size: 11px !important; color: var(--text-soft) !important; font-variant-numeric: tabular-nums; }
+.tm-bar { display: none !important; }
+.tm-empty { padding: 16px !important; font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; }
+
+/* ── SUGGESTIONS / SUBMIT ──────────────────────────────────────────────────
+   The generator fills the frame as two columns instead of floating a 680px
+   column in the middle of a 1440px page. */
+.sugg-page { padding-top: var(--space-4) !important; }
+.sugg-inner {
+  max-width: none !important;
+  margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: 380px minmax(0, 1fr) !important;
+  grid-template-areas:
+    "filters result"
+    "count result"
+    "spin result"
+    "try result"
+    "similar result"
+    "note result";
+  gap: 12px var(--space-4) !important;
+  align-items: start !important;
+}
+.sugg-filters { grid-area: filters !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; background: transparent !important; padding: var(--space-2) 0 0 !important; }
+.result-card { grid-area: result !important; min-height: 380px !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; background: transparent !important; padding: var(--space-5) var(--space-4) !important; }
+#sugg-spin { grid-area: spin !important; }
+#sugg-try { grid-area: try !important; }
+#sugg-similar { grid-area: similar !important; }
+#sugg-similar-note { grid-area: note !important; }
+#sugg-count { grid-area: count !important; text-align: left !important; }
+.result-name { font-family: var(--serif) !important; font-weight: 500 !important; font-size: clamp(30px, 4vw, 46px) !important; }
+.result-tag { font-family: var(--ui) !important; font-size: var(--type-label) !important; letter-spacing: .06em !important; text-transform: uppercase; }
+.spin-btn, .try-btn { height: 48px !important; border-radius: 0 !important; font-family: var(--ui) !important; }
+.submit-page {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 360px !important;
+  gap: var(--space-4) !important;
+  padding-top: var(--space-4) !important;
+  align-items: start !important;
+}
+.submit-form-card, .submit-side-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--text) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: var(--space-3) 0 0 !important;
+}
+.submit-heading { font-size: var(--type-h2) !important; }
+.submit-sub { color: var(--text-mid) !important; }
+.submit-right { gap: var(--space-3) !important; }
+.sf-field { margin-bottom: var(--space-3) !important; }
+.sf-input, .sf-select, .sf-textarea { min-height: var(--control-h) !important; border-radius: 0 !important; border: 1px solid var(--border-mid) !important; background: transparent !important; }
+.note-card { border-radius: 0 !important; }
+
+/* ── TIMELINE ──────────────────────────────────────────────────────────────
+   The journal now uses the page frame. Its rows and month headings share one
+   left edge with the header above. */
+.timeline { padding-top: var(--space-4) !important; gap: 0 !important; }
+.tl-trend { margin-bottom: var(--space-4) !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; padding: var(--space-2) 0 0 !important; background: transparent !important; }
+.tl-section { margin-bottom: var(--space-4) !important; }
+.tl-head { font-family: var(--serif) !important; font-size: var(--type-h3) !important; font-weight: 500 !important; padding-top: var(--space-1) !important; margin-bottom: var(--space-1) !important; }
+.tl-list { border-top: 1px solid var(--border) !important; }
+.tl-item { padding: var(--space-2) 0 !important; gap: var(--space-2) !important; }
+.tl-name { font-family: var(--serif) !important; font-size: 16px !important; font-weight: 500 !important; }
+
+/* ── CALENDAR ──────────────────────────────────────────────────────────────
+   The month strip is a tab row with a real underline; the empty state is a
+   line of text with a small spinner, not a grey block. */
+.cal-scopes { display: flex !important; gap: var(--space-3) !important; padding-top: var(--space-3) !important; border-bottom: 1px solid var(--border) !important; }
+.cal-scope-tab {
+  height: var(--control-h) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  gap: 8px !important;
+}
+.cal-scope-tab.active { border-bottom-color: var(--green) !important; background: transparent !important; }
+.cal-scope-tab.active .cal-scope-year, .cal-scope-tab.active .cal-scope-note { color: var(--text) !important; }
+.cal-scope-tab .cal-scope-year { font-family: var(--ui) !important; font-size: 14px !important; font-weight: 600 !important; }
+.cal-scope-tab .cal-scope-note { font-family: var(--ui) !important; font-size: var(--type-label) !important; color: var(--text-soft) !important; }
+.cal-month-bar { padding-top: var(--space-3) !important; gap: var(--space-2) !important; border-bottom: 1px solid var(--border) !important; }
+.cal-month-tabs { gap: 8px !important; border: 0 !important; background: transparent !important; }
+.cal-month-tab {
+  min-height: var(--control-h) !important;
+  padding: 0 8px !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  color: var(--text-soft) !important;
+}
+.cal-month-tab:hover { background: transparent !important; color: var(--text) !important; }
+.cal-month-tab.active { background: transparent !important; color: var(--text) !important; border-bottom-color: var(--green) !important; }
+.cal-loading {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: var(--space-3) 0 !important;
+  text-align: left !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  font-family: var(--ui) !important;
+  font-size: 12px !important;
+  color: var(--text-soft) !important;
+}
+.cal-loading .loader-bar {
+  width: 14px !important;
+  height: 14px !important;
+  margin: 0 !important;
+  border: 2px solid var(--border-mid) !important;
+  border-top-color: var(--green) !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  animation: ctSpin .8s linear infinite !important;
+}
+.cal-loading .loader-fill { display: none !important; }
+@keyframes ctSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cal-loading .loader-bar { animation: none !important; } }
+.cal-warn, .cal-notice, .cal-none { border-radius: 0 !important; }
+.cal-grid-head { border-top: 1px solid var(--text) !important; }
+.cal-cell { min-height: 160px !important; padding: var(--space-1) !important; }
+.cal-cell.today { box-shadow: inset 0 3px 0 var(--green) !important; }
+.cal-item { border-top: 0 !important; }
+
+/* ── ADMIN ─────────────────────────────────────────────────────────────────*/
+.admin-page { padding-top: var(--space-4) !important; }
+.admin-card {
+  width: min(100%, 560px) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--text) !important;
+  border-radius: 0 !important;
+  padding: var(--space-3) 0 0 !important;
+  box-shadow: none !important;
+}
+.admin-card h2 { font-size: var(--type-h2) !important; }
+
+/* ── FOOTER ────────────────────────────────────────────────────────────────
+   Same frame as the page above it, with a rule that spans the measure. */
+html body .doc-foot,
+html body[data-page] .doc-foot {
+  max-width: var(--frame) !important;
+  margin: 0 auto !important;
+  padding: var(--space-2) var(--gutter) var(--space-4) !important;
+  border-top: 1px solid var(--text) !important;
+  font-family: var(--ui) !important;
+  font-size: var(--type-label) !important;
+  letter-spacing: .04em !important;
+  text-transform: uppercase !important;
+  color: var(--text-soft) !important;
+  gap: 8px 16px !important;
+}
+html body .doc-foot a { color: var(--text-mid) !important; text-decoration: none !important; }
+html body .doc-foot a:hover { color: var(--text) !important; }
+
+/* ── RESPONSIVE ────────────────────────────────────────────────────────────*/
+@media (max-width: 1000px) {
+  .readme-main { grid-template-columns: 1fr !important; gap: var(--space-4) !important; }
+  .readme-sidebar { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0 var(--space-3) !important; }
+  .table-hint { display: flex !important; align-items: center; justify-content: space-between !important; }
+  #dat-table table { min-width: 780px !important; }
+  #dat-table { overflow-x: auto !important; }
+}
+@media (max-width: 900px) {
+  html nav { min-height: 0 !important; }
+  .nav-brand { font-size: 16px !important; margin-right: 12px !important; }
+  .nav-tab { min-height: 52px !important; }
+  .page-header { min-height: 176px !important; padding-top: var(--space-4) !important; }
+  .ph-right { display: none !important; }
+  .ph-left p { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tl-jump-btn { min-height: var(--control-h) !important; padding: 8px 12px !important; }
+  .tl-more { min-height: var(--control-h) !important; }
+  .sugg-filters .glide-select__trigger { height: var(--control-h) !important; }
+  .sugg-inner {
+    grid-template-columns: 1fr !important;
+    grid-template-areas: "filters" "count" "result" "spin" "try" "similar" "note" !important;
+  }
+  .submit-page { grid-template-columns: 1fr !important; }
+  .submit-right { width: 100%; }
+  .charts-row, .bottom-row { grid-template-columns: 1fr !important; }
+  .kpi-row { grid-template-columns: 1fr 1fr !important; }
+  .kpi-card:nth-child(2) { border-right: 0 !important; }
+  .kpi-card:nth-child(3), .kpi-card:nth-child(4) { border-top: 1px solid var(--border) !important; padding-top: var(--space-2) !important; }
+  .readme-stats { grid-template-columns: 1fr 1fr !important; }
+  .readme-stat:nth-child(2) { border-right: 0 !important; }
+  .readme-stat:nth-child(3), .readme-stat:nth-child(4) { border-top: 1px solid var(--border) !important; padding-top: var(--space-2) !important; }
+}
+@media (max-width: 600px) {
+  /* The phone nav: brand and switch on one row, then every tab on wrapped
+     rows. No fade and no cut label - a tab the reader cannot see is a tab
+     they do not know exists. */
+  html nav {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    align-items: center !important;
+    gap: 0 8px !important;
+    padding-top: 6px !important;
+    padding-bottom: 4px !important;
+  }
+  .nav-brand { grid-column: 1; grid-row: 1; padding: 6px 0 !important; font-size: 16px !important; min-height: var(--control-h) !important; display: inline-flex !important; align-items: center !important; }
+  .theme-toggle, .theme-switch { grid-column: 2; grid-row: 1; margin-left: 0 !important; width: var(--control-h) !important; height: var(--control-h) !important; min-width: var(--control-h) !important; min-height: var(--control-h) !important; }
+  .nav-tabs {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0 16px !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  .nav-tab { min-height: var(--control-h) !important; min-width: var(--control-h) !important; padding: 8px 0 !important; font-size: 13px !important; flex: 0 0 auto; justify-content: center; }
+
+  .ph-left h1 { font-size: 36px !important; }
+  .ph-left p { font-size: 14px !important; }
+  .ph-right { display: none !important; }
+  .ph-left p { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .page-header { min-height: 144px !important; justify-content: flex-end !important; }
+  .filter-bar { flex-direction: column !important; align-items: stretch !important; gap: 10px !important; }
+  .filter-bar .ph-filter { width: 100% !important; }
+  .filter-bar .glide-select { flex: 1 !important; min-width: 0 !important; }
+  .filter-bar .glide-select__trigger { width: 100% !important; height: var(--control-h) !important; }
+  .pag-btn { min-height: var(--control-h) !important; }
+  .cal-more { min-height: var(--control-h) !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+  .cal-item-title { min-height: var(--control-h) !important; }
+  .rw-head a { min-height: var(--control-h); display: inline-flex; align-items: center; }
+
+  .kpi-row { grid-template-columns: 1fr !important; }
+  .kpi-card { border-right: 0 !important; border-top: 1px solid var(--border) !important; padding-top: var(--space-2) !important; }
+  .kpi-card:first-child { border-top: 0 !important; padding-top: 0 !important; }
+  .readme-stats { grid-template-columns: 1fr !important; }
+  .readme-stat { border-right: 0 !important; border-top: 1px solid var(--border) !important; padding-top: var(--space-2) !important; }
+  .readme-stat:first-child { border-top: 0 !important; padding-top: 0 !important; }
+  .readme-sidebar { grid-template-columns: 1fr !important; }
+  .readme-hero h1 { font-size: clamp(34px, 10vw, 44px) !important; }
+  .readme-desc { font-size: 16px !important; }
+  .readme-latest { margin-top: var(--space-2); }
+
+  .data-filters .df-select { flex: 1 1 calc(50% - 6px) !important; min-width: 0 !important; }
+  .data-filters .df-select:last-of-type:nth-child(odd) { flex-grow: 0 !important; }
+  .data-filters .df-search { flex: 1 0 100% !important; min-width: 0 !important; }
+  .data-filters .tool-btn { flex: 1 1 calc(50% - 6px) !important; }
+  .data-header-row { gap: 8px !important; }
+  .data-count { order: 0 !important; flex: 1 0 100% !important; margin-left: 0 !important; }
+  .rating-status { order: 1 !important; flex: 1 0 100% !important; padding-left: 0 !important; border-left: 0 !important; }
+  .data-header-row .tool-select { order: 2 !important; flex: 1 1 100%; height: var(--control-h) !important; }
+  #rat-load, #data-export { order: 3 !important; }
+  #data-reset { order: 4 !important; }
+  html body .data-header-row .tool-btn,
+  html body .data-header-row .data-reset { flex: 1 1 calc(50% - 4px) !important; }
+  html body #data-reset { flex: 1 0 100% !important; }
+  html body .data-count, html body .rating-status { text-align: left !important; }
+
+  /* On a phone five proportional columns leave 60px for a name and break
+     "Comedy" across lines. The same data reads as a ranked bar list: the name
+     on one line, the share as a bar under it. The desktop treemap keeps its
+     proportional cells. */
+  .treemap { flex-direction: column !important; height: auto !important; }
+  .tm-cell {
+    flex: none !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: auto 4px !important;
+    gap: 4px 12px !important;
+    padding: 10px 12px !important;
+  }
+  .tm-name { grid-column: 1 !important; font-size: 15px !important; }
+  .tm-pct { grid-column: 2 !important; text-align: right !important; font-size: 11px !important; align-self: center; }
+  .tm-bar { display: block !important; grid-column: 1 / -1 !important; grid-row: 2 !important; height: 4px !important; background: var(--green) !important; max-width: 100%; }
+  .readme-latest { margin-left: 0 !important; }
+  .plat-row { gap: 4px 10px !important; }
+  .cal-cell { min-height: 132px !important; }
+  .cal-scopes { gap: var(--space-2) !important; }
+  .cal-month-bar { padding-top: var(--space-2) !important; }
+  .result-card { min-height: 300px !important; padding: var(--space-4) var(--space-2) !important; }
+  .doc-foot { gap: 6px 12px !important; }
+}
+
+/* Focus: one ring, on paper and at night. */
+html body a:focus-visible,
+html body button:focus-visible,
+html body input:focus-visible,
+html body select:focus-visible,
+html body textarea:focus-visible,
+html body [tabindex]:focus-visible {
+  outline: 2px solid var(--green) !important;
+  outline-offset: 2px !important;
+}
+

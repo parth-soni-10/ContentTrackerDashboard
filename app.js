@@ -2642,18 +2642,31 @@ function buildPlatBars(platCounts) {
 }
 
 // ── TREEMAP HELPER ────────────────────────────────────────────────────────
+// One row of cells, each as wide as its share of the genre counts. The width
+// is a data attribute painted through CSSOM (style-src forbids a style= in the
+// markup), which is why paintTreemapWidths() runs after every render. One
+// palette only: the paper cell and an ink rule say "part of the whole", not
+// "selected".
 function buildTreemap(genCounts, totalGen) {
-  const cols = ['col1', 'col2a', 'col2b', 'col3a', 'col3b'];
-  const pads = genCounts.slice(0, 5);
-  while (pads.length < 5) pads.push(['-', 0]);
-  return pads.map((g, i) => {
-    const blockClass = `tm-block ${cols[i]}`;
-    const pct = totalGen && g[1] ? (g[1] / totalGen * 100).toFixed(1) + '%' : '';
-    return `<div class="${blockClass}">
-      <div class="tm-name">${escapeHTML(g[0])}</div>
-      <div class="tm-pct">${escapeHTML(pct)}</div>
+  const counts = genCounts.filter(g => g[1] > 0).slice(0, 5);
+  if (!counts.length) return '<div class="tm-empty">No genre data for this view</div>';
+  return counts.map(g => {
+    const pct = totalGen ? (g[1] / totalGen * 100) : 0;
+    return `<div class="tm-cell" data-share="${pct.toFixed(2)}">
+      <span class="tm-name">${escapeHTML(g[0])}</span>
+      <span class="tm-pct">${pct.toFixed(1)}% · ${g[1]}</span>
+      <span class="tm-bar" aria-hidden="true"></span>
     </div>`;
   }).join('');
+}
+function paintTreemapWidths() {
+  document.querySelectorAll('.treemap .tm-cell').forEach(cell => {
+    const share = Number(cell.dataset.share) || 0;
+    cell.style.flexGrow = String(share);
+    cell.style.flexBasis = '0%';
+    const bar = cell.querySelector('.tm-bar');
+    if (bar) bar.style.width = share + '%';
+  });
 }
 
 // ── CURRENT YEAR ──────────────────────────────────────────────────────────
@@ -2690,10 +2703,10 @@ function renderCurrentYear() {
   document.getElementById('app').innerHTML = `
     <div class="page-header">
       <div class="ph-left"><h1>Current Year Numbers</h1><p>${cy} · All months so far</p></div>
-      <div class="ph-right">
-        ${phFilter('Platform', 'cf-plat', 'curFilters.platform', 'currentYear', platOptions)}
-        ${phFilter('Genre', 'cf-genre', 'curFilters.genre', 'currentYear', genreOptions)}
-      </div>
+    </div>
+    <div class="filter-bar" role="group" aria-label="Filters">
+      ${phFilter('Platform', 'cf-plat', 'curFilters.platform', 'currentYear', platOptions)}
+      ${phFilter('Genre', 'cf-genre', 'curFilters.genre', 'currentYear', genreOptions)}
     </div>
     <div class="main" id="cy-main"></div>`;
 
@@ -2815,6 +2828,7 @@ function updateCurrentYear() {
       </div>
     </div>`;
 
+  paintTreemapWidths();
   const moData   = countByMonth(d);
   const moLabels = MONTHS.filter(m => moData[m] > 0);
   const moVals   = moLabels.map(m => moData[m]);
@@ -2834,11 +2848,11 @@ function renderAllTime() {
   document.getElementById('app').innerHTML = `
     <div class="page-header">
       <div class="ph-left"><h1>All Time Numbers</h1><p>Complete viewing history · all years</p></div>
-      <div class="ph-right">
-        ${phFilter('Year', 'af-year', 'allFilters.year', 'allTime', yearOptions)}
-        ${phFilter('Platform', 'af-plat', 'allFilters.platform', 'allTime', platOptions)}
-        ${phFilter('Genre', 'af-genre', 'allFilters.genre', 'allTime', genreOptions)}
-      </div>
+    </div>
+    <div class="filter-bar" role="group" aria-label="Filters">
+      ${phFilter('Year', 'af-year', 'allFilters.year', 'allTime', yearOptions)}
+      ${phFilter('Platform', 'af-plat', 'allFilters.platform', 'allTime', platOptions)}
+      ${phFilter('Genre', 'af-genre', 'allFilters.genre', 'allTime', genreOptions)}
     </div>
     <div class="main" id="at-main"></div>`;
 
@@ -2942,6 +2956,7 @@ function updateAllTime() {
         : '<div class="empty-state"><span>' + ic('search') + '</span>No titles match these filters</div>'}
     </div>`;
 
+  paintTreemapWidths();
   const moData = countByMonth(d);
   initLineChart('at-monthly', MONTHS, MONTHS.map(m => moData[m]), '--blue');
   if (d.length) initTasteMap('at-taste', d);
@@ -3000,6 +3015,7 @@ function renderData() {
           <button class="data-reset tu-btn" id="data-reset" type="button">Reset filters</button>
         </div>
       </div>
+      <p class="table-hint" aria-hidden="false">Swipe sideways to see every column <span aria-hidden="true">→</span></p>
       <div id="dat-table"></div>
       <div class="pagination" id="dat-pag"></div>
     </div>`;
@@ -6182,9 +6198,22 @@ new MutationObserver(records => {
   }
 }).observe(document.body, { childList: true, subtree: true });
 
+// The nav changes height when its tab strip wraps (phones) or its labels
+// change width, and the sticky table head, timeline jump bar and month headers
+// all park under it. Measure it instead of keeping a breakpoint guess: a
+// guessed 68px left the first row hidden under a two-row phone nav.
+function syncNavHeight() {
+  const bar = document.querySelector('nav');
+  if (!bar) return;
+  document.documentElement.style.setProperty('--nav-h', Math.round(bar.getBoundingClientRect().height) + 'px');
+}
+window.addEventListener('resize', syncNavHeight, { passive: true });
+if ('ResizeObserver' in window) new ResizeObserver(syncNavHeight).observe(document.querySelector('nav'));
+
 adoptLegacyHash();
 document.body.dataset.page = currentPage();
 bindNavigation();
+syncNavHeight();
 initTheme();
 window.addEventListener('popstate', () => navigateTo(adoptLegacyHash() || currentPage()));
 window.addEventListener('hashchange', () => {
