@@ -149,7 +149,7 @@ const LEGACY_REDIRECTS = new Map([
 // A month archive with a trailing slash: `/calendar/2026-12/` is the same page
 // as `/calendar/2026-12`, so it redirects rather than 404s. It is a pattern
 // rather than a list because the months are generated.
-const ARCHIVE_SLASH = /^\/calendar\/(\d{4}-\d{2})\/$/;
+const ARCHIVE_SLASH = /^\/calendar\/(\d{4}-\d{2})(\/daily)?\/$/;
 
 /** Hand this request's bindings to the code that expects Netlify's shape. */
 function wireBindings(env) {
@@ -404,9 +404,8 @@ function pageGraph(shell, { canonical, title, description, breadcrumb, collectio
   const breadcrumbId = `${url}#breadcrumb`;
   const identity = nodes.filter(node =>
     !["BreadcrumbList", "WebPage", "CollectionPage", "ItemList"].includes(node["@type"]));
-  // An archive is one month's page, not the site's data catalogue: the three
-  // Dataset nodes describe /data/watchlist.json, so they are left out there and
-  // kept on the views and the homepage.
+  // The site identity and its Dataset descriptions are true of every page;
+  // `withIdentity: false` is for a caller that wants a narrower graph.
   const siteNodes = identity.filter(node => node["@type"] !== "Dataset");
   const datasetNodes = identity.filter(node => node["@type"] === "Dataset");
 
@@ -443,7 +442,7 @@ function pageGraph(shell, { canonical, title, description, breadcrumb, collectio
 }
 
 /** An ItemList of the releases an archive page shows. */
-// A sample, not a second copy of the list: 50 entries say what the page is
+// A sample, not a second copy of the list: 20 entries say what the page is
 // about and keep the structured data from doubling a month's weight.
 const ITEM_LIST_CAP = 20;
 function releasesNode(items, canonical) {
@@ -597,41 +596,72 @@ function applyViewHead(body, canonical, snapshot) {
  * and let doc-page.css hide the loader and the theme toggle, which has no
  * script left to drive it.
  */
+function dropDiv(html, id) {
+  const start = html.indexOf(`<div id="${id}"`);
+  if (start < 0) return html;
+  let depth = 0;
+  for (let i = start; i < html.length;) {
+    if (html.startsWith('<div', i)) { depth += 1; i += 4; }
+    else if (html.startsWith('</div>', i)) {
+      depth -= 1;
+      i += 6;
+      if (depth === 0) return html.slice(0, start) + html.slice(i);
+    } else i += 1;
+  }
+  return html;
+}
+
 function archiveShell(shell) {
-  return shell
+  let html = shell
     .replace('<html lang="en" class="no-js">', '<html lang="en" class="no-js archive">')
     // Inter-tag whitespace only: the month list is the page's weight, and the
     // shell's indentation (head, nav, footer) was another 2 KB of the same
     // archive on every request. Text nodes are untouched.
     .replace(/>\s+</g, '><')
     // An archive does not boot the app: no <use> references the icon sprite,
-    // and doc-page.css already hides the loader and the theme toggle. Dropping
-    // the three unused blocks keeps the busiest month under the weight target
-    // without changing anything a reader sees.
+    // and doc-page.css already hides the theme toggle. Dropping the unused
+    // blocks keeps the busiest month under the weight target without changing
+    // anything a reader sees.
     .replace(/<svg class="icon-sprite"[\s\S]*?<\/svg>/, '')
-    .replace(/<div id="loading"[\s\S]*?<\/div>\s*<\/div>/, '')
     .replace(/<button class="theme-toggle"[\s\S]*?<\/button>/, '')
+    // A static month has no posters and no custom select/radio components, so
+    // the image preconnects, their two app stylesheets and the homepage's
+    // verification tag are dead requests and dead bytes here.
+    .replace(/<link rel="preconnect"[^>]*>/g, '')
+    .replace(/<link rel="stylesheet" href="(?:glide-select|jelly-radio)\.css"[^>]*>/g, '')
+    .replace(/<meta name="google-site-verification"[^>]*>\s*/g, '')
     .replace(/<script src="([^"]*)"[^>]*><\/script>\s*/g, (tag, src) =>
       /(?:^|\/)theme-init(?:\.[^/"]*)?\.js(?:\?[^"]*)?$/.test(src) ? tag : "")
-    .replace(/(src|href)="(?![/#]|[a-z][a-z0-9+.-]*:)([^"]+)"/gi, '$1="/$2"')
-    // A document still gets the app's tab strip, so it needs the one function
-    // app.js would otherwise provide: bringing the active tab into view.
-    .replace('</body>', '<script src="/archive-nav.js" defer></script>\n</body>');
+    .replace(/(src|href)="(?![/#]|[a-z][a-z0-9+.-]*:)([^"]+)"/gi, '$1="/$2"');
+  // The loader is a nested block; a regex left its outer close tag behind.
+  html = dropDiv(html, 'loading');
+  // The tab strip's icons are hidden at every width on an archive; keep the
+  // labels and drop the SVGs so the shell is valid and lighter.
+  html = html.replace(
+    /(<a class="nav-tab[^"]*"[^>]*>)([\s\S]*?)(<\/a>)/g,
+    (match, open, inner, close) => open + inner.replace(/<svg[\s\S]*?<\/svg>/g, '') + close,
+  );
+  // A document still gets the app's tab strip, so it needs the one function
+  // app.js would otherwise provide: bringing the active tab into view.
+  return html.replace('</body>', '<script src="/archive-nav.js" defer></script>\n</body>');
 }
 
 /** A month archive: its own head, its own body, no Markdown twin. */
-function applyArchiveHead(shell, month, html, items, canonical) {
-  const title = `${month.label} releases - Content Tracker`;
-  const description =
-    `Films and TV episodes releasing in ${month.label} on the streaming services this ` +
-    `watchlist follows, day by day.`;
+function applyArchiveHead(shell, month, html, items, canonical, { daily = false, dailyEpisodes = 0, dailyShows = 0 } = {}) {
+  const title = daily
+    ? `Daily strips in ${month.label} - Content Tracker`
+    : `${month.label} releases - Content Tracker`;
+  const description = daily
+    ? `Every episode of the daily shows in ${month.label}: ${dailyEpisodes} episodes of ${dailyShows} shows, day by day. They are kept out of the main archive's list so it stays readable.`
+    : `Films and TV episodes releasing in ${month.label} on the streaming services this watchlist follows, day by day.`;
+  const heading = daily ? `Daily strips in ${month.label}` : `${month.label} releases`;
   return renderPage(shell, {
     canonical,
     title,
     description,
     mainHtml:
       `<div class="readme-hero"><div class="readme-top"><div>` +
-      `<h1>${escapeHead(month.label)} releases</h1>` +
+      `<h1>${escapeHead(heading)}</h1>` +
       `<p class="readme-desc">${escapeHead(description)}</p>` +
       `</div></div></div>` +
       `<div class="readme-main static-doc"><div class="archive-list">${html}</div></div>`,
@@ -644,13 +674,13 @@ function applyArchiveHead(shell, month, html, items, canonical) {
       canonical,
       title,
       description,
-      breadcrumb: month.label,
+      breadcrumb: daily ? `Daily strips in ${month.label}` : month.label,
       collection: true,
-      // An archive is one month's page, not the site's homepage: its graph is
-      // the page, its breadcrumb and its releases. The identity nodes are on
-      // every other page and would repeat ~4 KB of the same JSON here.
-      withIdentity: false,
-      datasets: false,
+      // The identity nodes are true of this page too. The three Datasets
+      // describe the site's data and ride with the daily page, where there is
+      // room; the ItemList is a 20-item sample, not a second copy of the month.
+      withIdentity: true,
+      datasets: daily,
       extraNodes: [releasesNode(items, canonical)],
     }),
   });
@@ -660,7 +690,7 @@ function applyArchiveHead(shell, month, html, items, canonical) {
 async function serveArchive(request, env, month) {
   const shellResponse = await assetAt(request, env, "/index.html");
   const shell = archiveShell(await shellResponse.text());
-  const canonical = `/calendar/${month.key}`;
+  const canonical = month.daily ? `/calendar/${month.key}/daily` : `/calendar/${month.key}`;
   const now = new Date();
   // The shell is an asset, so it carries the site's CSP and the other `_headers`
   // values. A response rebuilt here is not an asset and would otherwise be sent
@@ -670,13 +700,15 @@ async function serveArchive(request, env, month) {
   shellHeaders.delete("Content-Encoding");
 
   try {
-    const { items, dailyShows, dailyEpisodes } = await loadArchive(month, env);
+    const { items, dailyItems, dailyShows, dailyEpisodes } = await loadArchive(month, env);
+    const shown = month.daily ? dailyItems : items;
     const html = applyArchiveHead(
       shell,
       month,
-      renderArchiveBody(month, items, now, { dailyShows, dailyEpisodes }),
-      items,
+      renderArchiveBody(month, shown, now, { dailyShows, dailyEpisodes }, { dailyPage: month.daily }),
+      shown,
       canonical,
+      { daily: month.daily, dailyEpisodes, dailyShows },
     );
     const seed = new Headers(shellHeaders);
     // A fixed month does not change, but a source that failed earlier may
@@ -695,10 +727,10 @@ async function serveArchive(request, env, month) {
     console.error(`Calendar archive ${month.key} failed:`, (error && error.stack) || error);
     const html = renderPage(shell, {
       canonical,
-      title: `Releases temporarily unavailable - Content Tracker`,
+      title: month.daily ? `Daily strips temporarily unavailable - Content Tracker` : `Releases temporarily unavailable - Content Tracker`,
       description: `The release sources for ${month.label} could not be read just now.`,
       mainHtml:
-        `<div class="readme-main static-doc"><div><h1>${escapeHead(month.label)} releases</h1>` +
+        `<div class="readme-main static-doc"><div><h1>${escapeHead(month.daily ? `Daily strips in ${month.label}` : `${month.label} releases`)}</h1>` +
         `<p>The release sources could not be read when this page was requested. This is a ` +
         `failure at the source, not an empty month: the page will be rebuilt on the next request.</p>` +
         `<p><a href="/calendar">Release Calendar</a> · <a href="/feed.xml">RSS</a> · ` +
@@ -930,7 +962,7 @@ export default {
       return new Response(null, {
         status: 301,
         headers: {
-          Location: `/calendar/${archiveSlash[1]}` + url.search,
+          Location: `/calendar/${archiveSlash[1]}${archiveSlash[2] || ''}` + url.search,
           "Cache-Control": "public, max-age=86400",
         },
       });

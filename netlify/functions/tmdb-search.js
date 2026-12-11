@@ -246,25 +246,41 @@ exports.handler = async event => {
     const isMovie = match.media_type === 'movie';
     const detailsUrl = new URL(`https://api.themoviedb.org/3/${isMovie ? 'movie' : 'tv'}/${match.id}`);
     detailsUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
-    const detailsResponse = await fetchUpstream(detailsUrl);
+    const providersUrl = new URL(`https://api.themoviedb.org/3/${isMovie ? 'movie' : 'tv'}/${match.id}/watch/providers`);
+    providersUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
+    const wantedSeason = /^\d{1,2}$/.test(season) ? Number(season) : 1;
+    const seasonUrl = !isMovie
+      ? new URL(`https://api.themoviedb.org/3/tv/${match.id}/season/${wantedSeason}`)
+      : null;
+    if (seasonUrl) seasonUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
+
+    // The details are required; the providers, the season and OMDb are
+    // optional extras. Start all four together so a slow optional source no
+    // longer adds its timeout after the details have answered - the sequential
+    // path could reach 35 s and hit the function's wall clock.
+    const readJson = response => (response && response.ok ? response.json().catch(() => null) : Promise.resolve(null));
+    const [detailsResponse, providersResponse, seasonResponse, omdb] = await Promise.all([
+      fetchUpstream(detailsUrl),
+      fetchUpstream(providersUrl, { attempts: 1 }),
+      seasonUrl ? fetchUpstream(seasonUrl, { attempts: 1 }) : Promise.resolve(null),
+      omdbLookup(match.title || match.name, isMovie ? 'Movie' : 'Series'),
+    ]);
     if (!detailsResponse || !detailsResponse.ok) {
       console.error('TMDB details failed:', title, detailsResponse ? detailsResponse.status : 'network');
       return upstreamDown();
     }
-    const details = await detailsResponse.json();
-    let providers = null;
-
-    const providersUrl = new URL(`https://api.themoviedb.org/3/${isMovie ? 'movie' : 'tv'}/${match.id}/watch/providers`);
-    providersUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
-    const providersResponse = await fetchUpstream(providersUrl, { attempts: 1 });
-    if (providersResponse && providersResponse.ok) providers = await providersResponse.json();
+    const [details, providers, seasonDetails] = await Promise.all([
+      readJson(detailsResponse),
+      readJson(providersResponse),
+      readJson(seasonResponse),
+    ]);
+    if (!details) return upstreamDown();
     const regions = Object.values(providers?.results || {});
     const providerGroups = ['flatrate', 'free', 'ads', 'rent', 'buy'];
     const availableProviders = regions.flatMap(region => providerGroups.flatMap(group => region[group] || []));
     const uniqueProviders = [...new Map(availableProviders.map(provider => [provider.provider_id, provider])).values()];
     const platform = uniqueProviders[0]?.provider_name || details.networks?.[0]?.name || 'Unknown platform';
     const genre = details.genres?.[0]?.name || 'Uncategorized';
-    const omdb = await omdbLookup(isMovie ? details.title : details.name, isMovie ? 'Movie' : 'Series');
     const omdbGenre = omdb?.Genre && omdb.Genre !== 'N/A' ? omdb.Genre : '';
     const omdbRuntime = parseInt(String(omdb?.Runtime || '').replace(/[^0-9]/g, ''), 10) || 0;
     const mergedGenre = genre !== 'Uncategorized' ? genre : omdbGenre || genre;
@@ -272,18 +288,8 @@ exports.handler = async event => {
     // Series default to season 1 when the caller didn't name one, so the episode
     // count / runtime describe ONE season (what an entry means), not the whole
     // series across every season.
-    let seasonDetails = null;
     let usedSeason = '';
-    if (!isMovie) {
-      const wantedSeason = /^\d{1,2}$/.test(season) ? Number(season) : 1;
-      const seasonUrl = new URL(`https://api.themoviedb.org/3/tv/${match.id}/season/${wantedSeason}`);
-      seasonUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
-      const seasonResponse = await fetchUpstream(seasonUrl, { attempts: 1 });
-      if (seasonResponse && seasonResponse.ok) {
-        seasonDetails = await seasonResponse.json();
-        usedSeason = String(wantedSeason);
-      }
-    }
+    if (seasonDetails) usedSeason = String(wantedSeason);
 
     const runtime = isMovie
       ? details.runtime

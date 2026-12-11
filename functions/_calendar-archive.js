@@ -34,7 +34,7 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-const ARCHIVE_PATH = /^\/calendar\/(\d{4})-(\d{2})\/?$/;
+const ARCHIVE_PATH = /^\/calendar\/(\d{4})-(\d{2})(\/daily)?\/?$/;
 
 const pad = value => String(value).padStart(2, "0");
 const keyOf = (year, month) => `${year}-${pad(month)}`;
@@ -64,13 +64,13 @@ const showOf = title => String(title || "").split(" · ")[0].trim().toLowerCase(
  * rows and buries the releases a reader plans around - which is why the live
  * calendar leaves them out of its "Episode releases" view by the same rule: a
  * show on more than a third of the window's days is a strip. Every episode
- * stays in the month snapshot, the JSON and the live calendar; only this
- * page's list omits them, and the page says so.
+ * stays in the month snapshot, the JSON, the live calendar and the month's
+ * daily page; this page's list omits them and links there.
  */
 export const DAILY_SHARE = 1 / 3;
 export function withoutDailyStrips(items) {
   const days = new Set(items.map(item => item.date)).size;
-  if (days < 2) return { items, dailyShows: 0, dailyEpisodes: 0 };
+  if (days < 2) return { items, dailyItems: [], dailyShows: 0, dailyEpisodes: 0 };
   const seen = new Map();
   for (const item of items) {
     const show = showOf(item.title);
@@ -81,8 +81,9 @@ export function withoutDailyStrips(items) {
   const strips = new Set(
     [...seen].filter(([, dates]) => dates.size > days * DAILY_SHARE).map(([show]) => show),
   );
+  const dailyItems = items.filter(item => strips.has(showOf(item.title)));
   const kept = items.filter(item => !strips.has(showOf(item.title)));
-  return { items: kept, dailyShows: strips.size, dailyEpisodes: items.length - kept.length };
+  return { items: kept, dailyItems, dailyShows: strips.size, dailyEpisodes: dailyItems.length };
 }
 
 export function monthLabel(key) {
@@ -125,6 +126,7 @@ export function parseArchivePath(pathname, now = new Date()) {
   if (!match) return null;
   const year = Number(match[1]);
   const month = Number(match[2]);
+  const daily = Boolean(match[3]);
   if (!(month >= 1 && month <= 12)) return null;
   const key = keyOf(year, month);
   if (year < 1000 || year > 9999) return null;
@@ -132,7 +134,7 @@ export function parseArchivePath(pathname, now = new Date()) {
   const latest = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
   const at = new Date(Date.UTC(year, month - 1, 1));
   if (at < earliest || at > latest) return null;
-  return { key, year, month, label: monthLabel(key) };
+  return { key, year, month, label: monthLabel(key), daily };
 }
 
 /** The month's releases, newest source data first by date. Throws when a source fails. */
@@ -156,8 +158,8 @@ export async function loadArchive(month, env = null) {
         url: String(item.url || ""),
       }))
       .filter(item => item.title && item.date);
-    const { items, dailyShows, dailyEpisodes } = withoutDailyStrips(all);
-    return { items, range: { from, to }, warnings: [], snapshot: true, dailyShows, dailyEpisodes };
+    const { items, dailyItems, dailyShows, dailyEpisodes } = withoutDailyStrips(all);
+    return { items, dailyItems, range: { from, to }, warnings: [], snapshot: true, dailyShows, dailyEpisodes };
   }
 
   const result = await calendarModule.handler({
@@ -169,8 +171,8 @@ export async function loadArchive(month, env = null) {
     throw new Error(`calendar answered ${result ? result.statusCode : "nothing"} for ${month.key}`);
   }
   const data = JSON.parse(result.body || "{}");
-  const { items, dailyShows, dailyEpisodes } = withoutDailyStrips(itemsFromCalendar(data));
-  return { items, range: { from, to }, warnings: data.warnings || [], dailyShows, dailyEpisodes };
+  const { items, dailyItems, dailyShows, dailyEpisodes } = withoutDailyStrips(itemsFromCalendar(data));
+  return { items, dailyItems, range: { from, to }, warnings: data.warnings || [], dailyShows, dailyEpisodes };
 }
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -182,7 +184,7 @@ export function isSubstantive(items) {
 }
 
 /** The item list, grouped by day, as the page body. */
-export function renderArchiveBody(month, items, now = new Date(), daily = {}) {
+export function renderArchiveBody(month, items, now = new Date(), daily = {}, { dailyPage = false } = {}) {
   const byDay = new Map();
   for (const item of items) {
     const day = byDay.get(item.date) || [];
@@ -221,15 +223,24 @@ export function renderArchiveBody(month, items, now = new Date(), daily = {}) {
     `<a href="${esc(archiveHref(nextKey))}">${esc(monthLabel(nextKey))}</a>`,
   ].join(" · ");
 
-  const dailyNote = daily && daily.dailyEpisodes
-    ? `<p class="static-note">${esc(daily.dailyEpisodes)} episodes of ${esc(daily.dailyShows)} daily shows ` +
-      `are not listed here - they air on most weekdays. They stay on the ` +
-      `<a href="/calendar">live calendar</a> and in the <a href="/data/calendar.json">calendar data</a>.</p>`
-    : "";
+  const dailyHref = `${archiveHref(month.key)}/daily`;
+  const dailyNote = dailyPage
+    ? `<p class="static-note"><a href="${esc(archiveHref(month.key))}">Back to the full ${esc(month.label)} archive</a> · ` +
+      `<a href="/data/calendar.json">calendar data</a></p>`
+    : daily && daily.dailyEpisodes
+      ? `<p class="static-note">${esc(daily.dailyEpisodes)} episodes of ${esc(daily.dailyShows)} daily shows ` +
+        `are not listed here - they air on most weekdays. They have their own page: ` +
+        `<a href="${esc(dailyHref)}">daily strips in ${esc(month.label)}</a>, and they are in the ` +
+        `<a href="/data/calendar.json">calendar data</a>.</p>`
+      : "";
   return [
-    `<p class="static-lede">${esc(month.label)}: <strong>${items.length}</strong> ` +
-    `<span class="static-unit">releases</span> on the streaming services this watchlist follows, ` +
-    `for the US release calendar.</p>`,
+    dailyPage
+      ? `<p class="static-lede">${esc(month.label)}: <strong>${items.length}</strong> ` +
+        `<span class="static-unit">daily-strip episodes</span> of ${esc(daily.dailyShows)} shows, day by day. ` +
+        `These are the rows the main month archive leaves out.</p>`
+      : `<p class="static-lede">${esc(month.label)}: <strong>${items.length}</strong> ` +
+        `<span class="static-unit">releases</span> on the streaming services this watchlist follows, ` +
+        `for the US release calendar.</p>`,
     dailyNote,
     blocks || `<h2>No releases recorded</h2>\n<p>The sources returned nothing for this month.</p>`,
     `<p class="static-note">${neighbours}</p>`,
