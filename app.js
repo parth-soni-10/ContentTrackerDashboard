@@ -3561,7 +3561,7 @@ function perHourRowHTML(row, position) {
   const metaHours = hours === null ? '' : '<span class="ph-meta-hours"> · ' + PerHour.formatHours(hours) + '</span>';
   const episodeReason = hours === null ? 'no runtime' : 'no episode count';
   const episodeFigure = episodeRate === null
-    ? '<span class="ph-none">—</span><span class="ph-unit">' + episodeReason + '</span>'
+    ? '<span class="ph-none">—</span>' + (rating === null ? '<span class="ph-unit">' + episodeReason + '</span>' : '')
     : '<strong class="ph-figure">' + PerHour.format(episodeRate) + '</strong><span class="ph-unit">episodes / hour</span>';
   const valueReason = rating === null ? 'no rating'
     : hours === null ? 'no runtime'
@@ -3648,7 +3648,7 @@ function renderPerHour() {
           The rating is now stored with the watchlist, not only in this browser. A rating of 0 means the site could not find one, not a score of zero.
           <div class="ph-formula">Value score = Rating × Episode Count · Value per hour = Value score ÷ (Screentime ÷ 60)</div>
           <div class="ph-note-gap" aria-hidden="true"></div>
-          <strong>A film has 0 episodes</strong>, so its value score is 0; the formula counts it at the bottom. A row with no rating or no runtime has no value per hour, and shows "—"; a row with no runtime can still show its score. Episodes per hour stays beside the value figure: it measures content density, not value.
+          <span class="ph-em">A film has 0 episodes,</span> so its value score is 0; the formula counts it at the bottom. A row with no rating or no runtime has no value per hour, and shows "—"; a row with no runtime can still show its score. Episodes per hour stays beside the value figure: it measures content density, not value.
         </div>
       </div>
       <div class="kpi-row ph-kpis">
