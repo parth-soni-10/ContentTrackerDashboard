@@ -3487,26 +3487,25 @@ async function loadAllRatings() {
 // cannot be computed: a rating is a quality score, not a value amount, and
 // dividing it by runtime would make a short film look several times better than
 // a long season at the same rating. What the store does hold is an episode count
-// and a runtime, so this page shows the one fair per-hour figure those numbers
+// and a runtime, so this page shows the only per-hour figure those numbers
 // support - episodes per hour - and says plainly what is missing.
 function perHourRowHTML(row, position) {
   const perHour = PerHour.episodesPerHour(row.episodes, row.screentime);
   const hours = PerHour.hours(row.screentime);
   const isMovie = String(row.type || '').toLowerCase() === 'movie';
   const season = isMovie ? '' : ' S' + (row.season || '1');
-  const episodeText = row.episodes > 0
-    ? row.episodes + (row.episodes === 1 ? ' episode' : ' episodes')
-    : (isMovie ? 'film' : 'no episode count');
-  const meta = [row.type || 'Title', episodeText, hours === null ? 'no runtime' : fmtHrs(row.screentime)].join(' · ');
-  const reason = hours === null ? 'no runtime' : (isMovie ? 'films have no episode count' : 'no episode count');
+  const episodeText = row.episodes > 0 ? row.episodes + (row.episodes === 1 ? ' episode' : ' episodes') : '';
+  const meta = [row.type || 'Title', episodeText].filter(Boolean).join(' · ');
+  const metaHours = hours === null ? '' : '<span class="ph-meta-hours"> · ' + PerHour.formatHours(hours) + '</span>';
+  const reason = hours === null ? 'no runtime' : 'no episode count';
   const figure = perHour === null
     ? '<span class="ph-none">—</span><span class="ph-unit">' + reason + '</span>'
     : '<strong class="ph-figure">' + PerHour.format(perHour) + '</strong><span class="ph-unit">episodes / hour</span>';
   return '<li class="ph-row' + (perHour === null ? ' is-none' : '') + '">' +
     '<span class="ph-rank" aria-hidden="true">' + position + '</span>' +
     '<div class="ph-title"><div class="ph-name">' + escapeHTML(row.name) + escapeHTML(season) + '</div>' +
-      '<div class="ph-meta">' + escapeHTML(meta) + '</div></div>' +
-    '<span class="ph-hours">' + (hours === null ? '—' : fmtHrs(row.screentime)) + '</span>' +
+      '<div class="ph-meta">' + escapeHTML(meta) + metaHours + '</div></div>' +
+    '<span class="ph-hours">' + PerHour.formatHours(hours) + '</span>' +
     '<div class="ph-cell">' + figure + '</div></li>';
 }
 
@@ -3525,7 +3524,7 @@ function renderPerHour() {
   const median = summary.median === null ? '—' : PerHour.format(summary.median);
   document.getElementById('app').innerHTML = `
     <div class="page-header">
-      <div class="ph-left"><h1>Per Hour</h1><p>Episodes per hour, the one fair per-hour figure the watchlist stores</p></div>
+      <div class="ph-left"><h1>Per Hour</h1><p>Episodes per hour, the only per-hour figure its stored numbers support</p></div>
     </div>
     <div class="ph-main">
       <div class="note-card ph-note">
@@ -3533,7 +3532,7 @@ function renderPerHour() {
         <div class="note-body">
           <strong>The watchlist stores no value score, so this page does not invent one.</strong>
           It shows <span class="ph-em">episodes per hour</span>: each title's episode count divided by its screentime in hours.
-          That is the only fair per-hour figure the stored numbers support. A film has no episode count, and a row with no runtime has no figure; both show "—" and sort last.
+          That is the only per-hour figure the stored numbers support. It measures content density, not value. A title with no episode count or no runtime has no figure; it shows "—" and sorts last.
           <div class="ph-formula">Episodes per hour = Episode Count ÷ (Screentime ÷ 60)</div>
           <div class="ph-note-gap" aria-hidden="true"></div>
           <strong>One field would unlock value per hour:</strong> a value score stored on each row - the total value of that whole watch, not its public rating. The site fetches ratings for the Data table but keeps them only in your browser, not with the watchlist, and a rating is a quality score, not a value total. Then value per hour = value score ÷ hours.
@@ -3543,7 +3542,7 @@ function renderPerHour() {
         <div class="kpi-card a1"><div class="kpi-label">With a figure</div><div class="kpi-val">${summary.ranked}</div><div class="kpi-sub">of ${summary.total} titles</div></div>
         <div class="kpi-card a2"><div class="kpi-label">Median</div><div class="kpi-val">${median}<small> eps/hr</small></div><div class="kpi-sub">half are higher, half lower</div></div>
         <div class="kpi-card a3"><div class="kpi-label">Hours logged</div><div class="kpi-val">${fmtK(Math.round(summary.hours))}<small> hrs</small></div><div class="kpi-sub">all runtime in the list</div></div>
-        <div class="kpi-card a4"><div class="kpi-label">No figure</div><div class="kpi-val">${summary.total - summary.ranked}</div><div class="kpi-sub">films or no runtime</div></div>
+        <div class="kpi-card a4"><div class="kpi-label">No figure</div><div class="kpi-val">${summary.total - summary.ranked}</div><div class="kpi-sub">no episodes or no runtime</div></div>
       </div>
       <div class="ph-toolbar">
         <div class="ph-count" id="ph-count" aria-live="polite"></div>

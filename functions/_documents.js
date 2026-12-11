@@ -114,8 +114,8 @@ export const VIEW_META = {
   "/perhour": {
     title: "Per Hour - Content Tracker",
     heading: "Per Hour",
-    description: "Episodes per hour for every logged title: episode count divided by screentime in hours, sorted high to low, with films and rows without a runtime shown as having no figure.",
-    detail: "Episodes per hour for each logged title, with the safe per-hour figure and the rows that cannot have one.",
+    description: "Episodes per hour for every logged title: episode count divided by screentime in hours, sorted high to low, with rows without an episode count or a runtime shown as having no figure.",
+    detail: "Episodes per hour for each logged title, with the per-hour figure the stored numbers support and the rows that cannot have one.",
   },
   "/suggestions": {
     title: "Random Pick - Content Tracker",
@@ -210,6 +210,7 @@ The watchlist is one personal collection of about 400 titles, not a catalogue an
 - **Data** - the full watchlist as a searchable, sortable table with CSV export.
 - **Timeline** - the history month by month, grouped by year.
 - **Calendar** - upcoming film releases and TV episodes on the streaming services the watchlist follows, with a day-by-day drawer.
+- **Per Hour** - every title ranked by episodes per hour, with the value score it would need named plainly.
 - **Random Pick** - a random title from the watchlist, filterable by genre and type.
 - **Submit** - a suggestion box for titles that are not in the watchlist yet.
 
@@ -702,7 +703,7 @@ Episodes per hour = Episode Count ÷ (Screentime ÷ 60).
 
 - A 10-episode season with 300 minutes of screentime is 5 hours, so it holds 2.00 episodes per hour.
 - Succession season 3 (9 episodes, 567 minutes) is 9.45 hours, so it holds 0.95 episodes per hour.
-- A film has no episode count, so it has no figure here; a row with no runtime has none either. Both are listed with an em dash, not a zero.
+- A row with no episode count has no figure here; a row with no runtime has none either. Both are listed with an em dash, not a zero.
 
 The number measures how much content one hour of a title contains. It is not a quality score and not a value score.
 

@@ -88,12 +88,24 @@ test("the summary counts the ranked rows and the hours behind the list", () => {
   assert.equal(summary.median, PerHour.median([2, 1, 3]));
 });
 
-test("the display format names an absent figure as an em dash", () => {
+test("the display keeps two decimals, so the row's own numbers reproduce the figure", () => {
   assert.equal(PerHour.format(2), "2.00");
   assert.equal(PerHour.format(0.9523809523809523), "0.95");
-  assert.equal(PerHour.format(12.34), "12.3");
-  assert.equal(PerHour.format(123.6), "124");
+  assert.equal(PerHour.format(12.34), "12.34");
+  assert.equal(PerHour.format(123.6), "123.60");
+  assert.equal(PerHour.format(1234.5), "1,234.50");
   assert.equal(PerHour.format(null), "—");
   assert.equal(PerHour.format(undefined), "—");
   assert.equal(PerHour.format(NaN), "—");
+  assert.equal(PerHour.formatHours(PerHour.hours(27)), "0.45 hrs");
+  assert.equal(PerHour.formatHours(PerHour.hours(567)), "9.45 hrs");
+  assert.equal(PerHour.formatHours(null), "—");
+});
+
+test("the 22-episode 27-minute row reproduces its 48.89 figure from the shown hours", () => {
+  const perHour = PerHour.episodesPerHour(22, 27);
+  assert.ok(Math.abs(perHour - 48.8888888889) < 1e-9);
+  assert.equal(PerHour.format(perHour), "48.89");
+  assert.equal(PerHour.formatHours(PerHour.hours(27)), "0.45 hrs");
+  assert.equal(PerHour.format(22 / 0.45), "48.89");
 });

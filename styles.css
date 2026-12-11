@@ -3641,6 +3641,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
 .ph-rank { font-family: var(--ui); font-size: 11px; color: var(--text-soft); font-variant-numeric: tabular-nums; }
 .ph-name { font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
 .ph-meta { margin-top: 2px; font-size: 11.5px; line-height: 1.4; color: var(--text-soft); }
+.ph-meta-hours { display: none; }
 .ph-hours { text-align: right; font-size: 12px; color: var(--text-mid); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ph-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right; }
 .ph-figure { font-family: var(--serif); font-size: 24px; line-height: 1; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -3652,6 +3653,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   .ph-head { display: none; }
   .ph-row { grid-template-columns: minmax(0, 1fr) 118px; gap: 10px; padding: 12px 0; }
   .ph-rank, .ph-hours { display: none; }
+  .ph-meta-hours { display: inline; }
   .ph-figure { font-size: 22px; }
   .ph-count { flex: 1 0 100%; }
   .ph-sort-label { margin-left: auto; }

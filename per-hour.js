@@ -1,7 +1,7 @@
 /* The Per Hour view's calculation.
  *
  * The watchlist stores an episode count and a screentime in minutes, so the
- * only fair per-hour figure it supports is episodes per hour. This file is the
+ * only per-hour figure it supports is episodes per hour. This file is the
  * single definition of that figure: hours, the division, the display format,
  * the sort and the summary. app.js renders it; tests/per-hour.test.mjs pins it.
  *
@@ -48,15 +48,22 @@
   }
 
   /**
-   * A compact reading of a value: two decimals under 10 (0.95), one under 100
-   * (12.3), a rounded grouped number above it. null is the page's em dash.
+   * A figure with two decimals and grouped thousands: 48.89, 1.20, 123.60.
+   * Two decimals matter here: the visible hours are two decimals too, so a
+   * reader can reproduce the figure from the row (22 ÷ 0.45 = 48.89).
+   * null is the page's em dash.
    */
   function format(value) {
     var n = Number(value);
     if (value === null || value === undefined || !isFinite(n) || n < 0) return '—';
-    if (n >= 100) return Math.round(n).toLocaleString('en-GB');
-    if (n >= 10) return n.toFixed(1);
-    return n.toFixed(2);
+    return n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  /** Runtime hours with the same two decimals, so the division is checkable. */
+  function formatHours(value) {
+    var n = Number(value);
+    if (value === null || value === undefined || !isFinite(n) || n < 0) return '—';
+    return format(n) + ' hrs';
   }
 
   /**
@@ -116,6 +123,7 @@
     hours: hours,
     episodesPerHour: episodesPerHour,
     format: format,
+    formatHours: formatHours,
     rank: rank,
     median: median,
     summarize: summarize
