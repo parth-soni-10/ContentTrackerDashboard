@@ -56,11 +56,12 @@ function loadScript(src) {
   kitLoads.set(src, promise);
   return promise;
 }
-KIT_SOURCES.forEach(loadScript);
 // state-machine.js must exist before app-states.js reads it, so this pair is
-// the one sequential load.
-loadScript('state-machine.js').then(() => loadScript('app-states.js'));
-const KITS_ALL = Promise.all(KIT_SOURCES.map(loadScript));
+// the one sequential load. Both are observers and neither draws anything, so
+// they wait for the first paint with the rest of the kits.
+function loadObserverKits() {
+  loadScript('state-machine.js').then(() => loadScript('app-states.js'));
+}
 // What each view's own markup needs before it can be drawn: a kit the render
 // calls (TimeUndo.mount, SlideCommit.ask) must be there, and the ones that scan
 // the page for their own data attributes have to find the markup already in the
@@ -68,10 +69,10 @@ const KITS_ALL = Promise.all(KIT_SOURCES.map(loadScript));
 // one script, not twelve, and no view is held for a widget it does not show.
 const KITS_BY_PAGE = {
   readme: ['stepper'],
-  current: ['analytics-chart'],
-  alltime: ['analytics-chart'],
+  current: ['analytics-chart', 'glide-select'],
+  alltime: ['analytics-chart', 'glide-select'],
   data: ['glide-select', 'time-undo', 'dynamic-button'],
-  timeline: ['timeline-calendar'],
+  timeline: ['timeline-calendar', 'analytics-chart'],
   calendar: ['glide-select', 'rubber-segment', 'jelly-radio', 'dynamic-button'],
   perhour: ['glide-select'],
   suggestions: ['glide-select', 'dynamic-button'],
@@ -79,18 +80,22 @@ const KITS_BY_PAGE = {
   admin: ['glide-select', 'swipe-row', 'slide-commit', 'stepper', 'inline-table', 'inline-menu', 'dynamic-button'],
 };
 function kitsForFirstPaint(page) {
-  const needed = KITS_BY_PAGE[page];
-  if (!needed) return KITS_ALL;
+  // An unknown view gets all of them: a wrong list must over-fetch, never draw
+  // a view with a widget missing.
+  const needed = KITS_BY_PAGE[page] || KIT_SOURCES.map(source => source.replace(/\.js$/, ''));
   return Promise.all(needed.map(name => loadScript(name + '.js')));
 }
-// One upgrade in place, for the kit that changes what a view looks like rather
-// than what it does: a select its view did not wait for is still a native
-// select, and autoInit is idempotent.
-loadScript('glide-select.js').then(() => {
-  if (window.GlideSelect && window.GlideSelect.autoInit) {
-    window.GlideSelect.autoInit(document.getElementById('app'));
-  }
-});
+// Everything the first screen does not show is loaded after it, in the browser's
+// own idle time: a view the reader has not opened yet must not take bandwidth
+// from the one they are on.
+function loadRemainingKits() {
+  const start = () => {
+    KIT_SOURCES.forEach(loadScript);
+    loadObserverKits();
+  };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 2000 });
+  else setTimeout(start, 200);
+}
 
 // ── STATE ─────────────────────────────────────────────────────────────────
 let rawData = [];
@@ -551,7 +556,14 @@ function goToPage(page) {
       history.pushState(null, '', target);
     }
   } catch (e) {}
-  navigateTo(page);
+  showPage(page);
+}
+
+// A view's own widgets are part of the view: wait for the few it needs, then
+// paint it. The rest of the kits are already loading in the background, so this
+// is a no-op on every navigation after the first.
+function showPage(page) {
+  kitsForFirstPaint(page).then(() => navigateTo(page));
 }
 
 function bindNavigation() {
@@ -1064,6 +1076,7 @@ function navigateTo(page) {
   // The first paint is the shell being filled in, not a navigation. Scrolling
   // to the top there would yank a reader who had started on the static page.
   if (firstPaintDone) window.scrollTo({ top: 0, behavior: 'smooth' });
+  else loadRemainingKits();
   firstPaintDone = true;
   document.documentElement.dataset.boot = 'ready';
 }
@@ -6533,9 +6546,9 @@ document.body.dataset.page = currentPage();
 bindNavigation();
 syncNavHeight();
 initTheme();
-window.addEventListener('popstate', () => navigateTo(adoptLegacyHash() || currentPage()));
+window.addEventListener('popstate', () => showPage(adoptLegacyHash() || currentPage()));
 window.addEventListener('hashchange', () => {
   const page = adoptLegacyHash();
-  if (page) navigateTo(page);
+  if (page) showPage(page);
 });
 bootData();

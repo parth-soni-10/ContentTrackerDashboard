@@ -619,9 +619,6 @@ function archiveShell(shell) {
     .replace(/<script src="([^"]*)"[^>]*><\/script>\s*/g, (tag, src) =>
       /(?:^|\/)theme-init(?:\.[^/"]*)?\.js(?:\?[^"]*)?$/.test(src) ? tag : "")
     .replace(/(src|href)="(?![/#]|[a-z][a-z0-9+.-]*:)([^"]+)"/gi, '$1="/$2"');
-  // The app's first-screen read: an archive boots no app, so the preload would
-  // be a request nothing consumes.
-  html = html.replace(/<link rel="preload" href="\/\.netlify\/functions\/watchlist"[^>]*>\s*/g, '');
   // The tab strip's icons are hidden at every width on an archive; keep the
   // labels and drop the SVGs so the shell is valid and lighter.
   html = html.replace(

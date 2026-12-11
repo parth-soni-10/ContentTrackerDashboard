@@ -190,12 +190,6 @@
   </script>
 
   <link rel="preload" href="/fonts/newsreader-latin.woff2?v=3" as="font" type="font/woff2" crossorigin>
-  <!-- The watchlist is the one read the first screen fills in from. Asking for
-       it here starts it while the document is still being parsed, instead of
-       after app.js has downloaded and run: the response is small (10 KB
-       compressed) and its latency was the wait, not its size. archiveShell()
-       drops this tag on a month archive, which boots no app. -->
-  <link rel="preload" href="/.netlify/functions/watchlist" as="fetch" crossorigin="anonymous">
   <link rel="stylesheet" href="glide-select.css">
   <link rel="stylesheet" href="jelly-radio.css" />
   <link rel="stylesheet" href="rubber-segment.css" />

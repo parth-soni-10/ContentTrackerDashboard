@@ -34,9 +34,9 @@
       : n.toLocaleString('en-GB');
   }
 
-  /* Minutes as the page prints them: 3092 -> "3,092 mins" is not the site's
-     figure, hours are. One trimmed decimal, so 90 minutes is "1.5 hrs" and
-     120 is "2 hrs". */
+  /* Minutes as the page prints them: one trimmed decimal, so 90 is "1.5 hrs"
+     and 120 is "2 hrs". The figure stays a plain number - no thousands
+     separator, the same string every call site printed before. */
   function hours(minutes) {
     var n = Number(minutes) || 0;
     return (n / 60).toFixed(1).replace(/\.0$/, '') + ' hrs';

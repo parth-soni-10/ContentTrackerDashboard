@@ -44,19 +44,55 @@ test('every view asks only for widgets that are in the list', async () => {
   assert.deepEqual([...readme[2].matchAll(/'([^']+)'/g)].map(m => m[1]), ['stepper']);
 });
 
-test('the shell loads no widget itself, and the one it preloads is the read app.js makes', async () => {
+test('the shell loads no widget itself and preloads no data', async () => {
   const tags = [...html.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"/g)].map(m => m[1]);
   const sources = [...listBlock('KIT_SOURCES').matchAll(/'([^']+\.js)'/g)].map(m => m[1]);
   for (const source of sources) {
     assert.ok(!tags.includes(source), `${source} is app.js's to load, not the shell's`);
   }
-  // A preload the page never asks for is a wasted request; one whose URL differs
-  // by a query is a second request and no warm start.
-  const preload = html.match(/<link rel="preload" href="([^"]+)" as="fetch"/);
-  assert.ok(preload, 'the shell preloads the watchlist');
-  const watched = app.match(/const WATCHLIST_URL = '([^']+)'/)[1];
-  assert.equal(preload[1], watched, 'the preload is the URL app.js fetches');
-  // The archive boots no app, so the router drops it there.
-  const router = read('functions/_router.js');
-  assert.match(router, /preload[\s\S]{0,120}watchlist/, 'the archive shell drops the preload');
+  // The watchlist used to be preloaded here. app.js asks for it with ?fresh=
+  // after a write and without it otherwise, so the tag was a second download on
+  // the pages it helped and a wasted one everywhere else.
+  assert.ok(!/<link rel="preload"[^>]+as="fetch"/.test(html), 'the shell preloads no data');
+  // The kits are for pages the reader has not opened: they start after the
+  // first paint, not while it is still being drawn.
+  assert.match(app, /else loadRemainingKits\(\);/, 'the kits start after the first paint');
+});
+
+// A render function's markup says which widgets it needs. When the list and the
+// markup disagree the page still draws - as a native select where the design has
+// a chip row - so nothing else fails until someone looks at it.
+test('every view waits for the widgets its own markup uses', async () => {
+  const markers = {
+    'data-glide': 'glide-select',
+    'data-swipe-row': 'swipe-row',
+    'data-timeline-calendar': 'timeline-calendar',
+    'data-jelly-radio': 'jelly-radio',
+    'data-rubber-segment': 'rubber-segment',
+    'TimeUndo.mount': 'time-undo',
+    'SlideCommit.ask': 'slide-commit',
+    'InlineTable.attach': 'inline-table',
+    'InlineMenu.attach': 'inline-menu',
+    'AnalyticsChart.render': 'analytics-chart',
+  };
+  const renders = {
+    readme: 'renderReadme', current: 'renderCurrentYear', alltime: 'renderAllTime',
+    data: 'renderData', timeline: 'renderTimeline', calendar: 'renderCalendar',
+    perhour: 'renderPerHour', suggestions: 'renderSuggestions', submit: 'renderSubmit',
+    admin: 'renderAdmin',
+  };
+  const pages = new Map([...listBlock('KITS_BY_PAGE').matchAll(/^\s*(\w+):\s*\[([^\]]*)\]/gm)]
+    .map(([, page, names]) => [page, [...names.matchAll(/'([^']+)'/g)].map(m => m[1])]));
+  for (const [page, fn] of Object.entries(renders)) {
+    const start = app.indexOf(`function ${fn}(`);
+    assert.ok(start > 0, `app.js has ${fn}`);
+    // Each view owns one section of app.js, so its helpers are inside the same
+    // window and a widget they create counts too.
+    const nextSection = app.indexOf('\n// ──', start);
+    const body = app.slice(start, nextSection > 0 ? nextSection : undefined);
+    for (const [marker, kit] of Object.entries(markers)) {
+      if (!body.includes(marker)) continue;
+      assert.ok(pages.get(page).includes(kit), `${page} uses ${marker}, so it must load ${kit}`);
+    }
+  }
 });
