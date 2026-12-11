@@ -201,23 +201,38 @@ async function main() {
       const existing = join(OUT, `${key}.json`);
       const previous = existsSync(existing) ? JSON.parse(await readFile(existing, "utf8")) : null;
       const count = items.length || (previous && previous.count) || 0;
-      if (items.length || !previous) {
+      const compacted = compact(items);
+      // The snapshot's own date is the month's <lastmod> in the sitemap, so a
+      // month whose releases did not change keeps the date it already carries.
+      // Stamping every file with this run's clock would tell a crawler that all
+      // 25 archives changed on every weekly build, which is the opposite of a
+      // useful hint.
+      const sameItems = Boolean(previous) && items.length > 0 &&
+        JSON.stringify(previous.items || []) === JSON.stringify(compacted);
+      const keep = Boolean(previous) && (sameItems || items.length === 0);
+      let generatedAt = keep ? String(previous.generatedAt || "") : "";
+      if (!keep) {
+        generatedAt = new Date().toISOString();
         await writeFile(existing, JSON.stringify({
           key,
           label: monthLabel(key),
-          generatedAt: new Date().toISOString(),
+          generatedAt,
           count,
-          items: compact(items),
+          items: compacted,
         }), "utf8");
       }
-      months[key] = { label: monthLabel(key), count };
+      months[key] = { label: monthLabel(key), count, ...(generatedAt ? { generatedAt } : {}) };
       console.log(`${key}  ${count} items`);
     } catch (error) {
       failures.push(key);
       const existing = join(OUT, `${key}.json`);
       if (existsSync(existing)) {
         const previous = JSON.parse(await readFile(existing, "utf8"));
-        months[key] = { label: monthLabel(key), count: previous.count || (previous.items || []).length };
+        months[key] = {
+          label: monthLabel(key),
+          count: previous.count || (previous.items || []).length,
+          ...(previous.generatedAt ? { generatedAt: previous.generatedAt } : {}),
+        };
         console.warn(`${key}  kept the previous snapshot (${months[key].count} items): ${error.message}`);
       } else {
         months[key] = { label: monthLabel(key), count: 0 };

@@ -68,17 +68,24 @@ export function renderSitemap(xml, stamps, now = new Date(), monthCounts = null)
   });
 
   // Month archives are generated, so they are listed here rather than in the
-  // static file. They carry no <lastmod>: a month's releases are fixed but the
-  // site does not store when they were last read, and inventing a date is worse
-  // than omitting the hint.
+  // static file. Each one carries its own snapshot's date: the calendar builder
+  // records when that month's releases last changed and keeps the date while
+  // they stay the same, so 25 archives do not all claim the last build day.
+  // A month with no readable snapshot has no date, and then the element is
+  // left out rather than guessed.
   const listed = new Set([...withDataStamps.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].trim()));
   const archives = archiveMonths(now)
     // A month below the quality floor is served `noindex,follow`; listing it
     // here would ask a crawler to index a page that tells it not to.
     .filter(month => !monthCounts || Number(monthCounts[month.key] && monthCounts[month.key].count) >= MIN_RELEASES)
-    .map(month => `https://contenttrackerdashboard.pages.dev${archiveHref(month.key)}`)
-    .filter(url => !listed.has(url))
-    .map(url => `  <url><loc>${url}</loc></url>`)
+    .map(month => ({
+      url: `https://contenttrackerdashboard.pages.dev${archiveHref(month.key)}`,
+      day: dayOf(monthCounts && monthCounts[month.key] && monthCounts[month.key].generatedAt),
+    }))
+    .filter(({ url }) => !listed.has(url))
+    .map(({ url, day }) => (day
+      ? `  <url><loc>${url}</loc><lastmod>${day}</lastmod></url>`
+      : `  <url><loc>${url}</loc></url>`))
     .join("\n");
   if (!archives) return withDataStamps;
   return withDataStamps.replace(/\s*<\/urlset>\s*$/, `\n${archives}\n</urlset>\n`);

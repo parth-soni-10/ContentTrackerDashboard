@@ -288,6 +288,40 @@ test("the sitemap dates a data view from its data and lists the month archives",
   assert.equal(cached.status, 304);
 });
 
+test("every month archive carries its own snapshot's date", async () => {
+  // The month archive <lastmod> is the day that month's releases last changed,
+  // recorded in the calendar index by the snapshot builder - not the day the
+  // site was built, which would restamp all 25 archives on every weekly run.
+  const months = {
+    "2026-01": { label: "January 2026", count: 10, generatedAt: "2026-01-15T10:00:00.000Z" },
+    "2026-02": { label: "February 2026", count: 12, generatedAt: "2026-02-20T10:00:00.000Z" },
+    "2026-03": { label: "March 2026", count: 0 },
+  };
+  const env = await harness(undefined, {
+    "/data/calendar/index.json": {
+      body: JSON.stringify({ generatedAt: "2026-03-01T10:00:00.000Z", months }),
+      type: "application/json",
+    },
+  });
+  clearSitemapCache();
+  clearCalendarSnapshotCache();
+  const xml = await (await get(env, "/sitemap.xml")).text();
+
+  const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
+  const dateOf = path => {
+    const block = blocks.find(b => b.includes(`<loc>${SITE_URL}${path}</loc>`));
+    return block ? ((block.match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1] || "") : null;
+  };
+  assert.equal(dateOf("/calendar/2026-01"), "2026-01-15", "January keeps its own date");
+  assert.equal(dateOf("/calendar/2026-02"), "2026-02-20", "February keeps its own date");
+  assert.equal(dateOf("/calendar/2026-03"), null, "a thin month is not listed at all");
+
+  for (const block of blocks) {
+    const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
+    assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, `${loc} carries a lastmod`);
+  }
+});
+
 /* ── MONTH ARCHIVES ──────────────────────────────────────────────────────── */
 
 const NOVEMBER_FILMS = [

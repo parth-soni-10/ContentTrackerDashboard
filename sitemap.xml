@@ -10,8 +10,8 @@
 
      A dynamic view therefore reports when its data changed, not when its source
      file was committed, and omits the element entirely when the data has no
-     timestamp to give. Archives omit it for the same reason: their contents
-     change without a page commit. Feeds, JSON APIs, robots.txt and llms.txt are
+     timestamp to give. Each month archive carries its own snapshot's date (the
+     day that month's releases last changed), also written by the router. Feeds, JSON APIs, robots.txt and llms.txt are
      deliberately absent: machine endpoints create coverage noise without adding
      a page to index. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
