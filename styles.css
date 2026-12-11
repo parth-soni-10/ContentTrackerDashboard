@@ -3227,13 +3227,13 @@ html body .data-filters .df-search input { height: var(--control-h) !important; 
   border-bottom: 1px solid var(--border) !important;
 }
 #dat-table thead th:nth-child(1) { width: 4%; }
-#dat-table thead th:nth-child(2) { width: 28%; }
+#dat-table thead th:nth-child(2) { width: 25%; }
 #dat-table thead th:nth-child(3) { width: 8%; }
 #dat-table thead th:nth-child(4) { width: 15%; }
 #dat-table thead th:nth-child(5) { width: 16%; }
 #dat-table thead th:nth-child(6) { width: 7%; }
 #dat-table thead th:nth-child(7) { width: 7%; }
-#dat-table thead th:nth-child(8) { width: 7%; }
+#dat-table thead th:nth-child(8) { width: 10%; }
 #dat-table thead th:nth-child(9) { width: 8%; }
 #dat-table .poster { width: 40px !important; height: 60px !important; object-fit: cover !important; }
 #dat-table .name-link { gap: 12px !important; align-items: center !important; }
@@ -3290,7 +3290,11 @@ html body .data-filters .df-search input { height: var(--control-h) !important; 
   grid-template-rows: none !important;
 }
 .tm-cell {
-  flex: 1 1 0;
+  /* The share is a percentage of the treemap's content box; subtracting the
+     four 1px gaps (0.8px per cell) keeps the cells summing to the full width.
+     Without the subtraction the gaps push the last cell over the edge. */
+  flex: 0 0 calc(var(--share, 20) * 1% - 0.8px);
+  box-sizing: border-box !important;
   min-width: 0;
   display: flex !important;
   flex-direction: column !important;
@@ -3551,7 +3555,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   .data-filters .df-select:last-of-type:nth-child(odd) { flex-grow: 0 !important; }
   .data-filters .df-search { flex: 1 0 100% !important; min-width: 0 !important; }
   .data-filters .tool-btn { flex: 1 1 calc(50% - 6px) !important; }
-  .data-header-row { gap: 8px !important; }
+  .data-header-row { flex-direction: row !important; align-items: center !important; gap: 8px !important; }
   .data-count { order: 0 !important; flex: 1 0 100% !important; margin-left: 0 !important; }
   .rating-status { order: 1 !important; flex: 1 0 100% !important; padding-left: 0 !important; border-left: 0 !important; }
   .data-header-row .tool-select { order: 2 !important; flex: 1 1 100%; height: var(--control-h) !important; }
@@ -3578,7 +3582,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   .tm-name { grid-column: 1 !important; font-size: 15px !important; }
   .tm-pct { grid-column: 2 !important; text-align: right !important; font-size: 11px !important; align-self: center; }
   .tm-bar { display: block !important; grid-column: 1 / -1 !important; grid-row: 2 !important; height: 4px !important; background: var(--green) !important; max-width: 100%; }
-  .readme-latest { margin-left: 0 !important; }
+  .readme-latest { align-self: flex-start !important; margin-left: 0 !important; justify-content: flex-start !important; }
   .plat-row { gap: 4px 10px !important; }
   .cal-cell { min-height: 132px !important; }
   .cal-scopes { gap: var(--space-2) !important; }

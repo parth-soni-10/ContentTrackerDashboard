@@ -2670,8 +2670,9 @@ function buildTreemap(genCounts, totalGen) {
 function paintTreemapWidths() {
   document.querySelectorAll('.treemap .tm-cell').forEach(cell => {
     const share = Number(cell.dataset.share) || 0;
-    cell.style.flexGrow = String(share);
-    cell.style.flexBasis = '0%';
+    // CSS owns the width (`flex-basis: calc(var(--share) - gap)`), so the
+    // padding and the 1px rules cannot make the small cells relatively wider.
+    cell.style.setProperty('--share', String(share));
     const bar = cell.querySelector('.tm-bar');
     if (bar) bar.style.width = share + '%';
   });
