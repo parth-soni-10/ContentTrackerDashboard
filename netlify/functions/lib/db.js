@@ -35,9 +35,13 @@
 // connect to: D1 is a binding.
 
 let database = null;
+let ratingTable = null;
 
 function setDatabase(binding) {
   database = binding || null;
+  // A new binding (a fresh test database, or a different request's D1) may not
+  // have the rating table yet; the readiness check must run again for it.
+  ratingTable = null;
 }
 
 function dbEnabled() {
@@ -129,7 +133,10 @@ function toWireRow(row) {
     Screentime: String(Number(row.screentime) || 0),
     'Watch Date': displayOf(parts),
     Month: parts ? MONTHS[parts.mo - 1] : '',
-    Year: parts ? String(parts.y) : ''
+    Year: parts ? String(parts.y) : '',
+    // A stored public rating, or '' when the lookup has never found one. The
+    // page treats 0 and '' alike as unknown; neither is a value of zero.
+    Rating: Number(row.rating) > 0 ? String(Number(row.rating)) : ''
   };
 }
 
@@ -141,9 +148,24 @@ const ENTRY_COLUMNS = 'id, name, season, type, genre, platform, episodes, screen
 async function listEntries() {
   // `watch_date IS NULL` sorts as 0/1 ahead of the date, which is SQLite's
   // spelling of Postgres's `NULLS LAST` and keeps undated rows at the bottom.
-  const result = await rows(
-    'SELECT ' + ENTRY_COLUMNS + ' FROM entries ORDER BY (watch_date IS NULL) ASC, watch_date ASC, id ASC'
-  );
+  //
+  // The rating is joined in from its own table rather than added as a column on
+  // `entries`: an admin edit rewrites every entry column, so a rating column
+  // would need every edit path to carry it or silently wipe it. A missing
+  // rating table (the migration not applied yet) falls back to the watchlist
+  // alone, with every rating unknown - exactly what the left join would say.
+  let result;
+  try {
+    result = await rows(
+      'SELECT e.id, e.name, e.season, e.type, e.genre, e.platform, e.episodes, e.screentime, e.watch_date, r.rating AS rating' +
+      ' FROM entries e LEFT JOIN entry_ratings r ON r.entry_id = e.id' +
+      ' ORDER BY (e.watch_date IS NULL) ASC, e.watch_date ASC, e.id ASC'
+    );
+  } catch (error) {
+    result = await rows(
+      'SELECT ' + ENTRY_COLUMNS + ' FROM entries ORDER BY (watch_date IS NULL) ASC, watch_date ASC, id ASC'
+    );
+  }
   return result.map(toWireRow);
 }
 
@@ -294,7 +316,104 @@ async function updateEntry(id, entry) {
 
 async function deleteEntry(id) {
   const meta = await write('DELETE FROM entries WHERE id = ?', [id]);
-  return meta.changes ? Number(id) : 0;
+  if (!meta.changes) return 0;
+  // The rating rides with the row; deleting the row deletes it. A store whose
+  // rating table was never created has nothing to clean, and that failure must
+  // not turn a successful delete into an error.
+  try { await write('DELETE FROM entry_ratings WHERE entry_id = ?', [id]); } catch (error) { /* no table yet */ }
+  return Number(id);
+}
+
+// ── Ratings ────────────────────────────────────────────────────────────────
+// Public ratings are fetched by the client from TMDB/OMDb. They used to live
+// only in that browser's localStorage, so a fresh browser saw no ratings and
+// the value-per-hour view could not exist. They are written here, with the
+// entry they belong to, and read back on the wire row as `Rating`.
+//
+// Only a fetched rating is written; there is no caller-supplied score. A missing
+// rating is an absent row, which the page shows as an em dash. A rating of 0 is
+// treated the same way: it is the lookup's "unknown", not a score of zero.
+//
+// Like the Watchmode cache, this fails soft. The table is created on the first
+// write if the migration has not run, and a read before that simply has no
+// ratings.
+
+async function ratingReady() {
+  if (ratingTable !== null) return ratingTable;
+  if (!dbEnabled()) {
+    ratingTable = false;
+    return false;
+  }
+  try {
+    await rows('SELECT 1 FROM entry_ratings LIMIT 1');
+    ratingTable = true;
+  } catch (error) {
+    try {
+      // Keep this shape identical to migrations/0003_entry_ratings.sql. This is
+      // the path that runs when the migration has not been applied.
+      await write(
+        'CREATE TABLE IF NOT EXISTS entry_ratings (' +
+        'entry_id INTEGER PRIMARY KEY, rating REAL NOT NULL, updated_at TEXT NOT NULL)'
+      );
+      ratingTable = true;
+    } catch (createError) {
+      ratingTable = false;
+    }
+  }
+  return ratingTable;
+}
+
+/** A row a lookup can store a rating for, or null when the id is not a row. */
+async function entryForRating(id) {
+  const wanted = Number(id);
+  if (!Number.isInteger(wanted) || wanted <= 0) return null;
+  const result = await rows('SELECT id, name, type FROM entries WHERE id = ?', [wanted]);
+  if (!result.length) return null;
+  return {
+    id: Number(result[0].id),
+    name: String(result[0].name || ''),
+    type: String(result[0].type || '')
+  };
+}
+
+/**
+ * Store one fetched rating against every entry with the same name and kind.
+ * A season set shares one title and one rating, so one lookup fills all of its
+ * rows instead of leaving the other seasons unknown.
+ *
+ * Returns the number of rows written; 0 for an invalid/unknown rating, no
+ * matching entry, or a store that cannot be written.
+ */
+async function setEntryRatingByName(name, type, rating) {
+  const raw = Number(rating);
+  if (!Number.isFinite(raw) || raw <= 0 || raw > 10) return 0;
+  // Store the one-decimal rating the page shows. The value score and the value
+  // per hour must be reproducible from that shown number, not from hidden digits.
+  const value = Math.round(raw * 10) / 10;
+  const title = clean(name, 160);
+  const kind = clean(type, 30);
+  if (!title || !(await ratingReady())) return 0;
+  try {
+    const matches = await rows(
+      'SELECT id FROM entries WHERE lower(name) = lower(?) AND type = ?',
+      [title, kind]
+    );
+    if (!matches.length) return 0;
+    const now = nowIso();
+    let changed = 0;
+    for (const match of matches) {
+      const meta = await write(
+        'INSERT INTO entry_ratings (entry_id, rating, updated_at) VALUES (?, ?, ?) ' +
+        'ON CONFLICT (entry_id) DO UPDATE SET rating = excluded.rating, updated_at = excluded.updated_at',
+        [Number(match.id), value, now]
+      );
+      changed += Number(meta.changes) || 0;
+    }
+    return changed;
+  } catch (error) {
+    console.error('Storing a rating failed:', error.message);
+    return 0;
+  }
 }
 
 async function appendSuggestion(values) {
@@ -524,6 +643,8 @@ module.exports = {
   createEntry,
   updateEntry,
   deleteEntry,
+  entryForRating,
+  setEntryRatingByName,
   appendSuggestion,
   readGoal,
   setGoal,

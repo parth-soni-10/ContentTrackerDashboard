@@ -47,6 +47,7 @@ How an agent should call it:
 - [Data](https://contenttrackerdashboard.pages.dev/data): the full watchlist as a searchable, sortable table with CSV export.
 - [Timeline](https://contenttrackerdashboard.pages.dev/timeline): the history month by month, grouped by year.
 - [Calendar](https://contenttrackerdashboard.pages.dev/calendar): upcoming film releases and TV episodes on tracked streaming services, with a day-by-day drawer, plus a server-rendered summary of the next two weeks.
+- [Per Hour](https://contenttrackerdashboard.pages.dev/perhour): every logged title ranked by value per hour (public rating × episode count ÷ runtime), with episodes per hour beside it and the rows that have no rating named.
 - [Calendar archive](https://contenttrackerdashboard.pages.dev/calendar/2026-12): one month of releases at a fixed address, `/calendar/YYYY-MM`, from the twenty-three months before the current one to the month after. A month with fewer than three releases is served `noindex` - it is still reachable, but it is not offered as content.
 - [Random Pick](https://contenttrackerdashboard.pages.dev/suggestions): a random title from the watchlist, filterable by genre and type.
 - [Submit](https://contenttrackerdashboard.pages.dev/submit): a suggestion box for titles not in the watchlist yet.
@@ -54,7 +55,7 @@ How an agent should call it:
 
 ## Machine-readable
 
-- [Watchlist JSON](https://contenttrackerdashboard.pages.dev/data/watchlist.json): a JSON array of every title. Fields are `_row` (the row id), `Name`, `Season`, `Type`, `Details/Genre`, `Platform`, `Episode Count`, `Screentime`, `Watch Date`, `Month` and `Year`. The same body is at `/.netlify/functions/watchlist`; the `/data/` address is the one to cite.
+- [Watchlist JSON](https://contenttrackerdashboard.pages.dev/data/watchlist.json): a JSON array of every title. Fields are `_row` (the row id), `Name`, `Season`, `Type`, `Details/Genre`, `Platform`, `Episode Count`, `Screentime`, `Watch Date`, `Month`, `Year` and `Rating` (the stored public 0-10 rating, or an empty string when none was found). The same body is at `/.netlify/functions/watchlist`; the `/data/` address is the one to cite.
 - [Suggestions JSON](https://contenttrackerdashboard.pages.dev/data/watchlist.json?sheet=Suggestions): titles visitors have suggested, stored separately from the watchlist.
 - [Data status JSON](https://contenttrackerdashboard.pages.dev/status.json): row count, coverage, last-updated dates and the public endpoints, for a monitor. The readable page is `/status`.
 - [Release RSS](https://contenttrackerdashboard.pages.dev/feed.xml): the next 60 days of film and episode releases as RSS 2.0.
@@ -74,7 +75,8 @@ How an agent should call it:
 - Year-over-year figures compare the same months on both sides, and leave out a month that is still running.
 - The release calendar only covers the streaming platforms the watchlist itself uses; a service outside that list is deliberately excluded.
 - The homepage HTML carries JSON-LD for the site, its author and the application, plus a BreadcrumbList. The Organization has a contact point and a locality, not a street address. The written pages carry their own BreadcrumbList, the Help page carries FAQPage, and the Data view injects an ItemList of the rows it is showing.
-- The seven view URLs return a server-rendered snapshot of their figures in the HTML, so a plain fetch gets the numbers without running the application. The figures are a summary; the JSON endpoints are the complete data.
+- The dashboard view URLs return a server-rendered snapshot of their figures in the HTML, so a plain fetch gets the numbers without running the application. The figures are a summary; the JSON endpoints are the complete data.
+- The Per Hour view uses value score = public rating × episode count, divided by runtime hours. A rating of 0 means no rating was found; a film has an episode count of 0, so its value score is 0.
 - HTML and Markdown responses carry a strong `ETag`; send `If-None-Match` back to receive a bodyless 304. A written page also carries a `Last-Modified` from its last source commit; a data view carries the date its data changed, or no date at all when none is known. Neither is the deploy time.
 - An unknown path returns HTTP 404, and with `Accept: text/markdown` its body is Markdown that links the sitemap and this file.
 
@@ -87,7 +89,7 @@ from the console.
 
 - `app`: `booting`, `ready`, `error` (the first watchlist read)
 - `theme`: `light`, `dark`
-- `page`: `readme`, `current`, `alltime`, `data`, `timeline`, `calendar`, `suggestions`, `submit`, `admin`
+- `page`: `readme`, `current`, `alltime`, `data`, `timeline`, `calendar`, `perhour`, `suggestions`, `submit`, `admin`
 - `filters`: `all`, `filtered` (the Data page)
 
 ## Optional

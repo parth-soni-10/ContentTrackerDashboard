@@ -13,7 +13,7 @@ const PAGE_META = {
   data: { title: 'Data - Content Tracker', description: 'The full watchlist as a searchable, sortable table with filters and CSV export.' },
   timeline: { title: 'Timeline - Content Tracker', description: 'The watchlist month by month, grouped by year, with each title and its watch date.' },
   calendar: { title: 'Release Calendar - Content Tracker', description: 'Upcoming film releases and TV episodes on tracked streaming services, day by day.' },
-  perhour: { title: 'Per Hour - Content Tracker', description: 'Episodes per hour for every logged title: episode count divided by screentime in hours, sorted high to low, with films and rows without a runtime shown as having no figure.' },
+  perhour: { title: 'Per Hour - Content Tracker', description: 'Value per hour for every logged title: its 0-10 rating multiplied by episode count and divided by runtime hours, with episodes per hour beside it and rows without a rating shown as unknown.' },
   suggestions: { title: 'Random Pick - Content Tracker', description: 'A random title from the watchlist, filterable by genre and type.' },
   submit: { title: 'Submit a Title - Content Tracker', description: 'Suggest a film or series that is not on the watchlist yet.' },
   admin: { title: 'Admin - Content Tracker', description: 'Protected admin panel for direct watchlist writes.' },
@@ -27,7 +27,7 @@ let curFilters = { platform: 'all', genre: 'all' };
 let allFilters = { year: 'all', platform: 'all', genre: 'all' };
 let datFilters = { year: 'all', platform: 'all', type: 'all', genre: 'all', month: 'all', search: '' };
 let dataSort = { key: 'watchDate', dir: 'desc' };
-let perHourSort = 'desc';
+let perHourSort = 'value-desc';
 let dataFiltered = [];
 let dataPageNum = 1;
 const PER_PAGE = 25;
@@ -292,9 +292,14 @@ function escKey(key) {
   return String(key || '').replace(/["\\]/g, '');
 }
 function applyRating(key, rating) {
+  // A lookup that found no rating is not a rating of 0. Do not clear a stored
+  // rating (or a row that never had one) because a second lookup missed: the
+  // server keeps the last found value and the value view must agree with it.
+  const value = Number(rating);
+  if (!(value > 0)) return;
   const nodes = document.querySelectorAll('[data-rk="' + escKey(key) + '"]');
-  for (const el of nodes) el.innerHTML = ratingStars(rating);
-  rawData.forEach(r => { if (String(r.name || '').trim().toLowerCase() === key) r.rating = rating; });
+  for (const el of nodes) el.innerHTML = ratingStars(value);
+  rawData.forEach(r => { if (String(r.name || '').trim().toLowerCase() === key) r.rating = value; });
 }
 // Swap a whole name cell (poster + title) from plain text to a link to its
 // EXACT IMDb page. No generic search pages - the link only appears once a
@@ -325,21 +330,25 @@ function applyImdbLink(key, imdbId) {
 // `type` is the row's own kind ('movie' or 'tv') so the match is verified
 // against it instead of trusting bare popularity.
 const mediaLookups = {};
-async function lookupMedia(key, title, type) {
+async function lookupMedia(key, title, type, rowId, force) {
   const cached = MEDIA_CACHE[key];
-  if (cached && cached.imdbId) return cached;
+  if (cached && cached.imdbId && !force) return cached;
   // No rating came back for this title before: reuse whatever is cached (the
   // poster, if any) instead of spending another TMDB + OMDb call on it. Without
-  // this, every re-render of the table fired those lookups off again.
-  if (mediaMissed(key)) return cached || { poster: null, rating: null, imdbId: null };
+  // this, every re-render of the table fired those lookups off again. A forced
+  // lookup is the opposite case: the page is filling the server store and must
+  // ask even when this browser remembers the answer.
+  if (!force && mediaMissed(key)) return cached || { poster: null, rating: null, imdbId: null };
   // A failed request is remembered for a short while (see MEDIA_FAIL_TTL), so
   // one bad minute does not become a lookup on every paint; the next visit
   // after the window retries the title.
-  if (mediaFailed(key)) return cached || { poster: null, rating: null, imdbId: null };
-  if (!mediaLookups[key]) {
-    mediaLookups[key] = (async () => {
+  if (!force && mediaFailed(key)) return cached || { poster: null, rating: null, imdbId: null };
+  const run = (async () => {
       const params = { title, light: '1' };
       if (type === 'movie' || type === 'tv') params.type = type;
+      // The row id tells the function which stored row this lookup is for, so
+      // it can save the rating with the watchlist instead of only in this tab.
+      if (Number(rowId) > 0) params.row = String(Number(rowId));
       const url = '/.netlify/functions/tmdb-search?' + new URLSearchParams(params);
       // The function already retries a transient TMDB failure. This second,
       // short backoff covers the edge case where its own retries are used up -
@@ -364,14 +373,19 @@ async function lookupMedia(key, title, type) {
       }
       noteMediaFailure(key);
       return MEDIA_CACHE[key] || { poster: null, rating: null, imdbId: null };
-    })().finally(() => { delete mediaLookups[key]; });
-  }
+  })();
+  // Forced calls do not share the per-title request: a poster lookup that was
+  // already in flight has no row id, so sharing its answer would leave this row
+  // unstored. A poster on the same title simply makes a second call.
+  if (force) return run;
+  if (!mediaLookups[key]) mediaLookups[key] = run.finally(() => { delete mediaLookups[key]; });
   return mediaLookups[key];
 }
 async function loadPoster(title, imgEl) {
   const key = String(title || '').trim().toLowerCase();
   if (!key || !imgEl) { posterFallback(imgEl); return; }
   const type = imgEl.dataset && (imgEl.dataset.type === 'movie' || imgEl.dataset.type === 'tv') ? imgEl.dataset.type : '';
+  const rowId = imgEl.dataset && Number(imgEl.dataset.row) > 0 ? Number(imgEl.dataset.row) : 0;
   const cached = MEDIA_CACHE[key];
   if (cached && cached.imdbId) {
     // The paint calls throw on a hostile title exactly like the fetch path's
@@ -385,7 +399,7 @@ async function loadPoster(title, imgEl) {
     return;
   }
   try {
-    const meta = await lookupMedia(key, title, type);
+    const meta = await lookupMedia(key, title, type, rowId);
     applyPoster(imgEl, meta.poster);
     applyRating(key, meta.rating);
     applyImdbLink(key, meta.imdbId);
@@ -625,6 +639,9 @@ function mapRows(json) {
     platform:   normalizePlatform(r.Platform   || r.platform   || ''),
     episodes:   parseInt(r['Episode Count'] || r['Episode Count '] || r.episodes || 0) || 0,
     screentime: parseFloat(r.Screentime || r.screentime || 0) || 0,
+    // The server now stores the fetched rating with the row. 0 means the store
+    // has no rating; it is not a title worth nothing.
+    rating:     Number(r.Rating || r.rating || 0) || 0,
     // Unify stored date formats into ISO (dd-MMM-yy stays as-is when unparsable).
     watchDate:  toISOFromDisplay(r['Watch Date'] || r.watchDate || '') || (r['Watch Date'] || r.watchDate || ''),
     month:      r.Month      || r.month      || '',
@@ -662,7 +679,7 @@ function dataSignature(rows, goal) {
   goal = goal || goalState;
   let hash = 5381;
   const text = rows.map(r => [r.row, r.name, r.season, r.type, r.genre, r.platform,
-    r.episodes, r.screentime, r.watchDate, r.month, r.year].join('\u0001')).join('\u0002');
+    r.episodes, r.screentime, r.rating, r.watchDate, r.month, r.year].join('\u0001')).join('\u0002');
   for (let i = 0; i < text.length; i++) hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0;
   // The goal card also changes when a remembered value arrives to prefill it, and
   // that read resolves after the snapshot paint - so the hint is part of what the
@@ -2478,7 +2495,7 @@ function renderReadme() {
       // Poster + text sit in one span that becomes a link to the exact IMDb
       // page once the media lookup resolves (see applyImdbLink).
       '<span class="rw-link" data-tk="' + escapeHTML(ratingKey) + '">' +
-        '<img class="rw-poster" alt="" loading="lazy" width="48" height="72" src="/poster-placeholder.svg" data-poster="' + posterTitle + '" data-type="' + (movie ? 'movie' : 'tv') + '">' +
+        '<img class="rw-poster" alt="" loading="lazy" width="48" height="72" src="/poster-placeholder.svg" data-poster="' + posterTitle + '" data-type="' + (movie ? 'movie' : 'tv') + '" data-row="' + (r.row || '') + '">' +
         '<div class="rw-info">' +
           '<div class="rw-name">' + escapeHTML(r.name) + escapeHTML(seasonStr) + '</div>' +
           '<div class="rw-meta">' +
@@ -2500,7 +2517,7 @@ function renderReadme() {
   const latestType = latest ? (latestIsMovie ? 'Movie' : 'Show') : '';
   const latestSeason = latest ? seasonOf(latest) : '';
   const latestPoster = latest
-    ? '<img class="ru-poster" alt="" loading="lazy" width="56" height="84" src="/poster-placeholder.svg" data-poster="' + escapeHTML(latest.name || '') + '" data-type="' + (latestIsMovie ? 'movie' : 'tv') + '">'
+    ? '<img class="ru-poster" alt="" loading="lazy" width="56" height="84" src="/poster-placeholder.svg" data-poster="' + escapeHTML(latest.name || '') + '" data-type="' + (latestIsMovie ? 'movie' : 'tv') + '" data-row="' + (latest.row || '') + '">'
     : '';
   const heroLatest = latest
     ? `<div class="readme-latest" title="Newest watch logged in the watchlist">
@@ -3371,7 +3388,7 @@ function updateDataTable() {
     // far, so the count rides along under the title instead of disappearing.
     var epsMobile  = (r.episodes && !isMovie) ? '<span class="meta-mobile">' + escapeHTML(r.episodes + ' eps') + '</span>' : '';
     rowsHTML += '<td class="td-strong"><span class="name-link" data-tk="' + escapeHTML(ratingKey) + '">' +
-      '<img class="poster" alt="" loading="lazy" width="42" height="60" src="/poster-placeholder.svg" data-poster="' + posterTitle + '" data-type="' + (isMovie ? 'movie' : 'tv') + '">' +
+      '<img class="poster" alt="" loading="lazy" width="42" height="60" src="/poster-placeholder.svg" data-poster="' + posterTitle + '" data-type="' + (isMovie ? 'movie' : 'tv') + '" data-row="' + (r.row || '') + '">' +
       '<span class="title-cell">' + name + '<span class="season-note">' + escapeHTML(seasonStr) + '</span>' + epsMobile + '</span>' +
       '</span></td>';
     rowsHTML += '<td><span class="' + pillClass + '">' + typeLabel + '</span></td>';
@@ -3416,10 +3433,10 @@ function updateDataTable() {
 }
 
 // ── RATINGS ───────────────────────────────────────────────────────────────
-// Public ratings arrive with the on-demand TMDB/OMDb lookup and live in the
-// per-device cache, so a fresh browser only knows the rows it has actually
-// rendered - which made the Rating column look half-broken and quietly thinned
-// the CSV export. This shows honest coverage and fills the rest in one pass.
+// Public ratings arrive with the on-demand TMDB/OMDb lookup and are stored with
+// the entry on the server, so a fresh browser sees the same rating. The
+// per-device cache is only a display shortcut now. This shows honest server
+// coverage and fills the rest in one pass, one lookup per title and kind.
 function cachedRating(name) {
   const cached = MEDIA_CACHE[String(name || '').trim().toLowerCase()];
   return (cached && Number(cached.rating) > 0) ? Number(cached.rating) : 0;
@@ -3427,7 +3444,9 @@ function cachedRating(name) {
 function ratingCoverage() {
   let have = 0, dead = 0;
   rawData.forEach(r => {
-    if (cachedRating(r.name) > 0 || Number(r.rating) > 0) have++;
+    // The server row is the source. A rating in this browser's cache is only a
+    // display shortcut, so it must not make the stored coverage look complete.
+    if (Number(r.rating) > 0) have++;
     // A title the media API has already answered for, without a rating, can't
     // gain one by asking again - count it as unavailable rather than letting it
     // hold the coverage short forever.
@@ -3443,8 +3462,8 @@ function updateRatingStatus() {
   const cov = ratingCoverage();
   if (status) {
     status.textContent = ratingScan.running
-      ? '⏳ Ratings ' + cov.have + '/' + cov.total + ' · fetching ' + ratingScan.done + '/' + ratingScan.total
-      : 'Ratings ' + cov.have + '/' + cov.total + (cov.dead ? ' · ' + cov.dead + ' unavailable' : '');
+      ? '⏳ Ratings ' + cov.have + '/' + cov.total + ' stored · fetching ' + ratingScan.done + '/' + ratingScan.total + ' titles'
+      : 'Ratings ' + cov.have + '/' + cov.total + ' stored' + (cov.dead ? ' · ' + cov.dead + ' unavailable' : '');
     status.classList.toggle('complete', cov.missing === 0);
   }
   if (btn) {
@@ -3454,28 +3473,63 @@ function updateRatingStatus() {
       : (cov.missing === 0 ? '⭐ Ratings complete' : '⭐ Load all ratings (' + cov.missing + ')');
   }
 }
-async function loadAllRatings() {
-  if (ratingScan.running) return;
-  // Titles already known to be unfindable are skipped rather than re-fetched.
-  const pending = rawData.filter(r => cachedRating(r.name) <= 0 && !(Number(r.rating) > 0) &&
-    !mediaMissed(String(r.name || '').trim().toLowerCase()));
-  if (!pending.length) { updateRatingStatus(); return; }
-  ratingScan = { running: true, done: 0, total: pending.length };
-  updateRatingStatus();
-  const CONCURRENCY = 3;   // gentle on the media APIs
-  let next = 0;
+
+// One lookup per title and kind fills every row of that title on the server.
+// A row without an id cannot be stored, so it is not put in the pass.
+function missingRatingRows(rows) {
+  const seen = new Set();
+  const pending = [];
+  (rows || []).forEach(row => {
+    const key = String((row && row.name) || '').trim().toLowerCase();
+    const kind = String((row && row.type) || '').toLowerCase() === 'movie' ? 'movie' : 'tv';
+    if (!key || !(Number(row && row.row) > 0) || Number(row && row.rating) > 0) return;
+    if (mediaMissed(key) || seen.has(key + '|' + kind)) return;
+    seen.add(key + '|' + kind);
+    pending.push(row);
+  });
+  return pending;
+}
+
+// The shared scan. The server writes the rating to every row of the title and
+// kind, so a season set fills in one lookup; paint that set locally as well.
+// The local cache's rating is ignored here: only the server row is authoritative.
+async function scanRatings(pending, onProgress) {
+  let next = 0, done = 0;
   const worker = async () => {
     while (next < pending.length) {
       const row = pending[next++];
+      const key = String(row.name || '').trim().toLowerCase();
+      const kind = String(row.type || '').toLowerCase() === 'movie' ? 'movie' : 'tv';
       try {
-        const meta = await lookupMedia(String(row.name || '').trim().toLowerCase(), row.name, String(row.type || '').toLowerCase() === 'movie' ? 'movie' : 'tv');
-        if (meta && Number(meta.rating) > 0) row.rating = Number(meta.rating);
-      } catch (e) { /* nothing to do - coverage just stays short */ }
-      ratingScan.done++;
-      if (ratingScan.done % 4 === 0 || ratingScan.done === ratingScan.total) updateRatingStatus();
+        const meta = await lookupMedia(key, row.name, kind, row.row, true);
+        const rating = Number(meta && meta.rating);
+        if (rating > 0) {
+          rawData.forEach(other => {
+            if (String(other.name || '').trim().toLowerCase() === key &&
+                (String(other.type || '').toLowerCase() === 'movie') === (kind === 'movie')) {
+              other.rating = rating;
+            }
+          });
+        }
+      } catch (e) { /* a failed title stays unknown; the next visit retries */ }
+      done++;
+      if (onProgress) onProgress(done, pending.length);
     }
   };
-  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, pending.length) }, () => worker()));
+  await Promise.all(Array.from({ length: Math.min(3, pending.length) }, () => worker()));
+  return done;
+}
+
+async function loadAllRatings() {
+  if (ratingScan.running) return;
+  const pending = missingRatingRows(rawData);
+  if (!pending.length) { updateRatingStatus(); return; }
+  ratingScan = { running: true, done: 0, total: pending.length };
+  updateRatingStatus();
+  await scanRatings(pending, (done, total) => {
+    ratingScan.done = done;
+    if (done % 4 === 0 || done === total) updateRatingStatus();
+  });
   ratingScan.running = false;
   updateRatingStatus();
   // Repaint the visible page so the new stars show up straight away.
@@ -3483,86 +3537,150 @@ async function loadAllRatings() {
 }
 
 // ── PER HOUR ──────────────────────────────────────────────────────────────
-// The watchlist has no value or rating column, so a true value-per-hour figure
-// cannot be computed: a rating is a quality score, not a value amount, and
-// dividing it by runtime would make a short film look several times better than
-// a long season at the same rating. What the store does hold is an episode count
-// and a runtime, so this page shows the only per-hour figure those numbers
-// support - episodes per hour - and says plainly what is missing.
+// Two figures from numbers the store holds, now that the fetched rating is
+// saved with the row:
+//   episodes per hour = Episode Count ÷ (Screentime ÷ 60), content density;
+//   value score       = Rating × Episode Count;
+//   value per hour    = value score ÷ (Screentime ÷ 60).
+// A rating of 0 or no rating has no value figure; a film's 0 episodes scores 0.
+// A row with no runtime can still show its score, just not a per-hour figure.
+// The page shows an em dash and sorts an absent per-hour figure last.
+let perHourScan = { running: false, done: 0, total: 0 };
+
 function perHourRowHTML(row, position) {
-  const perHour = PerHour.episodesPerHour(row.episodes, row.screentime);
+  const episodeRate = PerHour.episodesPerHour(row.episodes, row.screentime);
+  const valueRate = PerHour.valuePerHour(row.rating, row.episodes, row.screentime);
+  const valueScore = PerHour.valueScore(row.rating, row.episodes);
   const hours = PerHour.hours(row.screentime);
+  const rating = PerHour.ratingOf(row.rating);
   const isMovie = String(row.type || '').toLowerCase() === 'movie';
   const season = isMovie ? '' : ' S' + (row.season || '1');
   const episodeText = row.episodes > 0 ? row.episodes + (row.episodes === 1 ? ' episode' : ' episodes') : '';
-  const meta = [row.type || 'Title', episodeText].filter(Boolean).join(' · ');
+  const ratingText = rating === null ? 'rating unknown' : 'rating ' + PerHour.formatRating(rating);
+  const meta = [row.type || 'Title', episodeText, ratingText].filter(Boolean).join(' · ');
   const metaHours = hours === null ? '' : '<span class="ph-meta-hours"> · ' + PerHour.formatHours(hours) + '</span>';
-  const reason = hours === null ? 'no runtime' : 'no episode count';
-  const figure = perHour === null
-    ? '<span class="ph-none">—</span><span class="ph-unit">' + reason + '</span>'
-    : '<strong class="ph-figure">' + PerHour.format(perHour) + '</strong><span class="ph-unit">episodes / hour</span>';
-  return '<li class="ph-row' + (perHour === null ? ' is-none' : '') + '">' +
+  const episodeReason = hours === null ? 'no runtime' : 'no episode count';
+  const episodeFigure = episodeRate === null
+    ? '<span class="ph-none">—</span><span class="ph-unit">' + episodeReason + '</span>'
+    : '<strong class="ph-figure">' + PerHour.format(episodeRate) + '</strong><span class="ph-unit">episodes / hour</span>';
+  const valueReason = rating === null ? 'no rating'
+    : hours === null ? 'no runtime'
+      : valueScore === null ? 'no episode count' : '';
+  const scoreLine = valueScore === null ? '' : '<span class="ph-score">score ' + PerHour.formatScore(valueScore) + '</span>';
+  const valueFigure = valueRate === null
+    ? '<span class="ph-none">—</span><span class="ph-unit">' + valueReason + '</span>' + scoreLine
+    : '<strong class="ph-figure">' + PerHour.format(valueRate) + '</strong>' +
+      '<span class="ph-unit">value / hour</span>' + scoreLine;
+  return '<li class="ph-row' + (episodeRate === null && valueRate === null && valueScore === null ? ' is-none' : '') + '">' +
     '<span class="ph-rank" aria-hidden="true">' + position + '</span>' +
     '<div class="ph-title"><div class="ph-name">' + escapeHTML(row.name) + escapeHTML(season) + '</div>' +
       '<div class="ph-meta">' + escapeHTML(meta) + metaHours + '</div></div>' +
     '<span class="ph-hours">' + PerHour.formatHours(hours) + '</span>' +
-    '<div class="ph-cell">' + figure + '</div></li>';
+    '<div class="ph-cell ph-eps">' + episodeFigure + '</div>' +
+    '<div class="ph-cell ph-value">' + valueFigure + '</div></li>';
+}
+
+function updatePerHourSummary() {
+  const summary = PerHour.summarize(rawData);
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set('ph-with-value', String(summary.withValue));
+  set('ph-without-value', String(summary.withoutValue));
+  set('ph-median-value', summary.medianValue === null ? '—' : PerHour.format(summary.medianValue));
+  set('ph-median-episodes', summary.median === null ? '—' : PerHour.format(summary.median));
+  const count = document.getElementById('ph-count');
+  if (count) {
+    count.innerHTML = '<strong>' + summary.total + '</strong> titles · <strong>' + summary.withValue +
+      '</strong> with a value · <strong>' + summary.withoutValue + '</strong> without · ' +
+      fmtK(Math.round(summary.hours)) + ' hrs logged';
+  }
+  const btn = document.getElementById('ph-load');
+  if (btn) {
+    if (perHourScan.running) {
+      btn.disabled = true;
+      btn.textContent = 'Loading ratings ' + perHourScan.done + '/' + perHourScan.total;
+    } else {
+      const need = missingRatingRows(rawData).length;
+      btn.disabled = need === 0;
+      btn.textContent = need ? 'Load missing ratings' : 'No missing ratings';
+    }
+  }
 }
 
 function renderPerHourList() {
   const list = document.getElementById('ph-list');
   if (!list) return;
-  const rows = PerHour.rank(rawData, perHourSort);
-  const summary = PerHour.summarize(rawData);
-  const count = document.getElementById('ph-count');
-  if (count) count.innerHTML = '<strong>' + rows.length + '</strong> titles · <strong>' + summary.ranked + '</strong> with a figure';
+  const parts = String(perHourSort || 'value-desc').split('-');
+  const metric = parts[0] === 'episodes' ? 'episodes' : 'value';
+  const direction = parts[1] === 'asc' ? 'asc' : 'desc';
+  const rows = PerHour.rank(rawData, direction, metric);
   list.innerHTML = rows.map((row, index) => perHourRowHTML(row, index + 1)).join('');
+  updatePerHourSummary();
+}
+
+async function loadPerHourRatings(button) {
+  if (perHourScan.running) return;
+  const pending = missingRatingRows(rawData);
+  if (!pending.length) { updatePerHourSummary(); return; }
+  perHourScan = { running: true, done: 0, total: pending.length };
+  if (button) { button.disabled = true; button.textContent = 'Loading ratings 0/' + pending.length; }
+  await scanRatings(pending, (done, total) => {
+    perHourScan.done = done;
+    if (button && (done % 4 === 0 || done === total)) {
+      button.textContent = 'Loading ratings ' + done + '/' + total;
+    }
+  });
+  perHourScan.running = false;
+  renderPerHourList();
 }
 
 function renderPerHour() {
   const summary = PerHour.summarize(rawData);
-  const median = summary.median === null ? '—' : PerHour.format(summary.median);
   document.getElementById('app').innerHTML = `
     <div class="page-header">
-      <div class="ph-left"><h1>Per Hour</h1><p>Episodes per hour, the only per-hour figure its stored numbers support</p></div>
+      <div class="ph-left"><h1>Per Hour</h1><p>Rating × episodes, per hour of watch</p></div>
     </div>
     <div class="ph-main">
       <div class="note-card ph-note">
         <div class="note-icon" aria-hidden="true">${ic('bulb')}</div>
         <div class="note-body">
-          <strong>The watchlist stores no value score, so this page does not invent one.</strong>
-          It shows <span class="ph-em">episodes per hour</span>: each title's episode count divided by its screentime in hours.
-          That is the only per-hour figure the stored numbers support. It measures content density, not value. A title with no episode count or no runtime has no figure; it shows "—" and sorts last.
-          <div class="ph-formula">Episodes per hour = Episode Count ÷ (Screentime ÷ 60)</div>
+          <strong>Rating × episodes, per hour of watch. Only rows with a rating are counted.</strong>
+          The value score is the public 0-10 rating multiplied by the episode count. Value per hour divides that score by the runtime in hours. A long season of good episodes scores higher than one short good clip.
+          The rating is now stored with the watchlist, not only in this browser. A rating of 0 means the site could not find one, not a score of zero.
+          <div class="ph-formula">Value score = Rating × Episode Count · Value per hour = Value score ÷ (Screentime ÷ 60)</div>
           <div class="ph-note-gap" aria-hidden="true"></div>
-          <strong>One field would unlock value per hour:</strong> a value score stored on each row - the total value of that whole watch, not its public rating. The site fetches ratings for the Data table but keeps them only in your browser, not with the watchlist, and a rating is a quality score, not a value total. Then value per hour = value score ÷ hours.
+          <strong>A film has 0 episodes</strong>, so its value score is 0; the formula counts it at the bottom. A row with no rating or no runtime has no value per hour, and shows "—"; a row with no runtime can still show its score. Episodes per hour stays beside the value figure: it measures content density, not value.
         </div>
       </div>
       <div class="kpi-row ph-kpis">
-        <div class="kpi-card a1"><div class="kpi-label">With a figure</div><div class="kpi-val">${summary.ranked}</div><div class="kpi-sub">of ${summary.total} titles</div></div>
-        <div class="kpi-card a2"><div class="kpi-label">Median</div><div class="kpi-val">${median}<small> eps/hr</small></div><div class="kpi-sub">half are higher, half lower</div></div>
-        <div class="kpi-card a3"><div class="kpi-label">Hours logged</div><div class="kpi-val">${fmtK(Math.round(summary.hours))}<small> hrs</small></div><div class="kpi-sub">all runtime in the list</div></div>
-        <div class="kpi-card a4"><div class="kpi-label">No figure</div><div class="kpi-val">${summary.total - summary.ranked}</div><div class="kpi-sub">no episodes or no runtime</div></div>
+        <div class="kpi-card a1"><div class="kpi-label">With a value</div><div class="kpi-val" id="ph-with-value">—</div><div class="kpi-sub">of ${summary.total} titles</div></div>
+        <div class="kpi-card a2"><div class="kpi-label">Median value</div><div class="kpi-val"><span id="ph-median-value">—</span><small> / hr</small></div><div class="kpi-sub">half are higher, half lower</div></div>
+        <div class="kpi-card a3"><div class="kpi-label">Median episodes</div><div class="kpi-val"><span id="ph-median-episodes">—</span><small> eps/hr</small></div><div class="kpi-sub">the content-density figure</div></div>
+        <div class="kpi-card a4"><div class="kpi-label">No value figure</div><div class="kpi-val" id="ph-without-value">—</div><div class="kpi-sub">no rating or runtime</div></div>
       </div>
       <div class="ph-toolbar">
         <div class="ph-count" id="ph-count" aria-live="polite"></div>
         <label class="ph-sort-label" for="ph-sort">Sort</label>
-        <select class="ph-select" id="ph-sort" aria-label="Sort titles by episodes per hour">
-          <option value="desc">Episodes per hour: high to low</option>
-          <option value="asc">Episodes per hour: low to high</option>
+        <select class="ph-select" id="ph-sort" aria-label="Sort titles by value per hour or episodes per hour">
+          <option value="value-desc">Value per hour: high to low</option>
+          <option value="value-asc">Value per hour: low to high</option>
+          <option value="episodes-desc">Episodes per hour: high to low</option>
+          <option value="episodes-asc">Episodes per hour: low to high</option>
         </select>
+        <button class="tool-btn ph-load" id="ph-load" type="button">Load missing ratings</button>
       </div>
-      <div class="ph-head" aria-hidden="true"><span>#</span><span>Title</span><span>Hours</span><span>Episodes per hour</span></div>
+      <div class="ph-head" aria-hidden="true"><span>#</span><span>Title</span><span>Hours</span><span>Episodes / hour</span><span>Value / hour</span></div>
       <ol class="ph-list" id="ph-list"></ol>
     </div>`;
   const select = document.getElementById('ph-sort');
   if (select) {
     select.value = perHourSort;
     select.addEventListener('change', () => {
-      perHourSort = select.value === 'asc' ? 'asc' : 'desc';
+      perHourSort = select.value || 'value-desc';
       renderPerHourList();
     });
   }
+  const load = document.getElementById('ph-load');
+  if (load) load.addEventListener('click', () => loadPerHourRatings(load));
   renderPerHourList();
 }
 

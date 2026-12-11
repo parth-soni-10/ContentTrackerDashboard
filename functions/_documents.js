@@ -114,8 +114,8 @@ export const VIEW_META = {
   "/perhour": {
     title: "Per Hour - Content Tracker",
     heading: "Per Hour",
-    description: "Episodes per hour for every logged title: episode count divided by screentime in hours, sorted high to low, with rows without an episode count or a runtime shown as having no figure.",
-    detail: "Episodes per hour for each logged title, with the per-hour figure the stored numbers support and the rows that cannot have one.",
+    description: "Value per hour for every logged title: its public 0-10 rating multiplied by episode count and divided by runtime hours, with episodes per hour, the value score and rows without a rating shown as unknown.",
+    detail: "Value per hour from rating × episodes, with episodes per hour, the value score and the rows without a rating.",
   },
   "/suggestions": {
     title: "Random Pick - Content Tracker",
@@ -200,7 +200,7 @@ export const HOME_MARKDOWN = `# Content Tracker - media watchlist and analytics 
 
 Content Tracker is a personal media analytics dashboard at ${SITE_URL}. It records every film and series its author watches, then turns that history into statistics: the genres and streaming platforms that dominate, the hours watched each month, and how the current year compares with the same months of the previous one.
 
-The watchlist is one personal collection of about 400 titles, not a catalogue and not a public ratings database. Each row carries a title, season, type (Movie or Series/Show), genre, platform, episode count, screentime in minutes, and watch date.
+The watchlist is one personal collection of about 400 titles, not a catalogue and not a public ratings database. Each row carries a title, season, type (Movie or Series/Show), genre, platform, episode count, screentime in minutes, watch date, and the public rating when one was found.
 
 ## What the dashboard shows
 
@@ -210,7 +210,7 @@ The watchlist is one personal collection of about 400 titles, not a catalogue an
 - **Data** - the full watchlist as a searchable, sortable table with CSV export.
 - **Timeline** - the history month by month, grouped by year.
 - **Calendar** - upcoming film releases and TV episodes on the streaming services the watchlist follows, with a day-by-day drawer.
-- **Per Hour** - every title ranked by episodes per hour, with the value score it would need named plainly.
+- **Per Hour** - every title ranked by value per hour (rating × episodes), with episodes per hour beside it and rows without a rating named.
 - **Random Pick** - a random title from the watchlist, filterable by genre and type.
 - **Submit** - a suggestion box for titles that are not in the watchlist yet.
 
@@ -221,7 +221,7 @@ Screentime is stored in minutes per row. A series is stored one season at a time
 ## Machine-readable access
 
 - **Markdown**: request any page with \`Accept: text/markdown\` and the response is this document (or the matching About, Contact, Privacy, Terms, Help or Press document) with \`Content-Type: text/markdown; charset=utf-8\` and \`Vary: Accept\`. Plain URLs also exist: /index.md, /about.md, /contact.md, /privacy.md, /terms.md, /help.md, /press.md and the live /status.md.
-- **Watchlist JSON**: \`GET ${SITE_URL}/data/watchlist.json\` (alias of \`${SITE_URL}/.netlify/functions/watchlist\`) returns the whole watchlist as a JSON array. Each row is \`{ "_row", "Name", "Season", "Type", "Details/Genre", "Platform", "Episode Count", "Screentime", "Watch Date", "Month", "Year" }\`; \`_row\` is the row id, \`Screentime\` is minutes, and dates read as \`D-Mon-YY\` (for example \`1-Jan-24\`). The read needs no key or session. Suggestions are a separate read: \`?sheet=Suggestions\`.
+- **Watchlist JSON**: \`GET ${SITE_URL}/data/watchlist.json\` (alias of \`${SITE_URL}/.netlify/functions/watchlist\`) returns the whole watchlist as a JSON array. Each row is \`{ "_row", "Name", "Season", "Type", "Details/Genre", "Platform", "Episode Count", "Screentime", "Watch Date", "Month", "Year", "Rating" }\`; \`_row\` is the row id, \`Screentime\` is minutes, dates read as \`D-Mon-YY\` (for example \`1-Jan-24\`), and \`Rating\` is the stored public 0-10 rating or an empty string when none was found. The read needs no key or session. Suggestions are a separate read: \`?sheet=Suggestions\`.
 - **Release calendar JSON**: \`GET ${SITE_URL}/data/calendar.json\` (alias of \`${SITE_URL}/.netlify/functions/calendar\`) answers with \`{ movies, episodes, coverage, warnings }\`. Pass the same \`from\`, \`to\`, \`region\` and \`include\` parameters. Sources are best-effort and need the site's own upstream keys; a missing source is reported in \`warnings\` rather than hidden.
 - **Status JSON**: \`GET ${SITE_URL}/status.json\` gives the row count, coverage and last-updated dates, for a monitor. The readable page is \`${SITE_URL}/status\`, and every response carries a strong \`ETag\` for a 304.
 - **Discovery**: [llms.txt](${SITE_URL}/llms.txt) explains when to use the site and how to call it, [sitemap.xml](${SITE_URL}/sitemap.xml) lists every page, and the homepage HTML carries JSON-LD describing the site, its author and the application.
@@ -247,7 +247,7 @@ Keeping the history has a second use. Because every title has a date, the site c
 
 ## What it tracks
 
-Each row records a title, its season, whether it is a film or a series, its genre, the platform it was watched on, the episode count, the screentime in minutes and the watch date. Around 400 titles are stored. Nothing about a viewer is stored: there are no accounts, no profiles and no per-visitor tracking.
+Each row records a title, its season, whether it is a film or a series, its genre, the platform it was watched on, the episode count, the screentime in minutes, the watch date and the public rating when one was found. Around 400 titles are stored. Nothing about a viewer is stored: there are no accounts, no profiles and no per-visitor tracking.
 
 ## How it is built
 
@@ -318,7 +318,7 @@ None of this browser state is sent to the site as analytics. Clearing site data 
 
 ## What the server stores
 
-- **The watchlist**: the titles, seasons, genres, platforms, episode counts, screentime and watch dates shown on the dashboard, held in a Cloudflare D1 database.
+- **The watchlist**: the titles, seasons, genres, platforms, episode counts, screentime, watch dates and public rating (when one was found) shown on the dashboard, held in a Cloudflare D1 database.
 - **Suggestions**: if you use the Submit page, the title, type, genre, platform, note and date you enter are stored in the same database and shown publicly on the Submit page. Do not put personal information in a suggestion note; it is visible to everyone.
 - **Admin writes**: changes made from the admin panel are stored in the watchlist with the time they were made.
 - **Server logs**: Cloudflare, as the host, processes standard request data (IP address, user agent, requested URL, response status) to deliver the site and protect it. The application itself does not write those logs to its database.
@@ -349,7 +349,7 @@ The site is a personal media log rather than a service aimed at children, and it
 
 If this policy changes, the date below changes with it. The site has no mailing list, so the page itself is the notice.
 
-Last updated: 2 December 2026.
+Last updated: 11 December 2026.
 
 ## Contact
 
@@ -390,7 +390,7 @@ Yes. The combined feed is ${SITE_URL}/calendar.ics, and each service has its own
 
 ## What do the ratings show?
 
-They are public ratings from TMDB and OMDb, not personal scores. A rating is fetched on demand and cached on the device, so a title that has never been opened can show no rating. A title the sources cannot rate is treated as unavailable rather than retried on every visit.
+They are public ratings from TMDB and OMDb, not personal scores. A rating is fetched on demand and stored with the watchlist row, so it is available on another device too. A title the sources cannot rate has no rating and shows an em dash; it is not given a made-up number.
 
 ## Does the site track visitors?
 
@@ -400,7 +400,7 @@ There are no accounts and no advertising pixels. The page keeps a small amount o
 
 Email ${AUTHOR.email} with the page URL, the title and season, and the field that is wrong. A link to a source showing the correct value helps. Corrections are applied to the stored row, so every view of that title changes together.
 
-Last updated: 2 December 2026.
+Last updated: 11 December 2026.
 `;
 
 export const PRESS_MARKDOWN = `# Press & Citation - Content Tracker
@@ -561,7 +561,7 @@ The full watchlist as a searchable, sortable table with CSV export.
 - **Sortable columns** - click any header to sort
 - **CSV export** - download filtered data
 - **Rows per page** - 25, 50, 100, or all
-- **Load all ratings** - fetch missing TMDB/OMDb ratings
+- **Load all ratings** - fetch missing TMDB/OMDb ratings and store them with the watchlist
 
 ## Machine-readable access
 
@@ -695,23 +695,24 @@ Protected admin panel for direct watchlist writes (requires password).
 
 export const PERHOUR_MARKDOWN = `# Per Hour
 
-The **Per Hour** view ranks every title in the watchlist by **episodes per hour** - its episode count divided by its screentime in hours.
+The **Per Hour** view ranks every title by **value per hour**: its public 0-10 rating multiplied by its episode count, then divided by its runtime in hours.
 
-## The figure
+## The figures
 
+Value score = Rating × Episode Count.
+Value per hour = Value score ÷ (Screentime ÷ 60).
 Episodes per hour = Episode Count ÷ (Screentime ÷ 60).
 
-- A 10-episode season with 300 minutes of screentime is 5 hours, so it holds 2.00 episodes per hour.
-- Succession season 3 (9 episodes, 567 minutes) is 9.45 hours, so it holds 0.95 episodes per hour.
-- A row with no episode count has no figure here; a row with no runtime has none either. Both are listed with an em dash, not a zero.
+- A 10-episode season rated 8.4 with 300 minutes of screentime is 5 hours. Its value score is 84.0 and its value per hour is 16.80.
+- The same 8.4 rating on a one-episode, 2-hour title is a value score of 8.4 and a value per hour of 4.20. The long season of good episodes scores higher.
+- A rating of 0 means no rating was found. It is not a score of zero, and it has no value figure.
+- A row with no rating or no runtime has no value per hour. A film has an episode count of 0, so its value score is 0 and it sits at the bottom; a row with no runtime can still show its score.
 
-The number measures how much content one hour of a title contains. It is not a quality score and not a value score.
+The rating is the public 0-10 rating the site already fetches. It is stored with the watchlist row, so a fresh browser sees it too. This is a viewing-value score.
 
-## What the watchlist does not store
+## What the page shows
 
-The watchlist stores the title, season, type, genre, platform, episode count, screentime in minutes and watch date. It does **not** store a rating or a value score. The page therefore cannot compute **value per hour**: a true value-per-hour figure needs a value amount that can be divided by hours.
-
-One field would unlock it: a **value score** stored on each row, meaning the total value of that whole watch (not its public rating - a rating is a quality score, not a value total). The figure would be that score divided by (Screentime ÷ 60).
+Every row shows its rating, episode count, hours, episodes per hour and value per hour. The value score sits under the value-per-hour figure. The page counts the rows with a value figure and the rows without one, and the median value per hour. Value per hour is the default sort; episodes per hour can be sorted instead.
 
 [Open the live Per Hour view](${SITE_URL}/perhour) or [read the watchlist JSON](${SITE_URL}/data/watchlist.json).
 `;

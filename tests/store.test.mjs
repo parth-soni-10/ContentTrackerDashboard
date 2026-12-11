@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const db = require("../netlify/functions/lib/db.js");
 const watchlist = require("../netlify/functions/watchlist.js");
+const search = require("../netlify/functions/tmdb-search.js");
 
 let sqlite = null;
 try {
@@ -27,6 +28,7 @@ const NO_SQLITE = sqlite ? false : "node:sqlite needs Node 22.5 or newer";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SCHEMA = readFileSync(join(root, "migrations", "0001_init.sql"), "utf8");
+const RATING_MIGRATION = readFileSync(join(root, "migrations", "0003_entry_ratings.sql"), "utf8");
 
 /** The D1 binding, backed by a real in-memory SQLite built from the migration. */
 function realD1() {
@@ -214,6 +216,83 @@ test("a set goal stays locked for its year, and the answer is what was stored", 
     assert.equal(nextYear.status, "ok", "1 January unlocks it");
     assert.deepEqual(nextYear.goal, { hrs: 300, year: "2027" });
   });
+});
+
+// ── STORED RATINGS ────────────────────────────────────────────────────────
+
+test("a fetched rating rides the wire row; a rating of 0 writes nothing", { skip: NO_SQLITE }, async () => {
+  await withStore(async () => {
+    const show1 = await db.createEntry({ name: "The Bear", season: "1", type: "Series/Show", watchDate: "2026-10-29", screentime: 240, episodes: 8 });
+    const show2 = await db.createEntry({ name: "The Bear", season: "2", type: "Series/Show", watchDate: "2026-10-30", screentime: 250, episodes: 10 });
+    const film = await db.createEntry({ name: "Dune", type: "Movie", watchDate: "2026-10-31", screentime: 155 });
+
+    // The table does not exist in this schema (only 0001 is loaded), so the
+    // read must answer without ratings rather than break the watchlist.
+    const before = await db.listEntries();
+    assert.equal(before.find(r => r._row === show1.id).Rating, "");
+    assert.equal(before.find(r => r._row === film.id).Rating, "");
+
+    assert.equal(await db.setEntryRatingByName("The Bear", "Series/Show", 8.4), 2, "one lookup fills both seasons");
+    assert.equal(await db.setEntryRatingByName("The Bear", "Series/Show", 0), 0, "0 is unknown, not a score to store");
+    assert.equal(await db.setEntryRatingByName("The Bear", "Series/Show", 11), 0, "an out-of-range rating is refused");
+
+    const after = await db.listEntries();
+    assert.equal(after.find(r => r._row === show1.id).Rating, "8.4");
+    assert.equal(after.find(r => r._row === show2.id).Rating, "8.4");
+    assert.equal(after.find(r => r._row === film.id).Rating, "", "a different title keeps its unknown rating");
+
+    assert.deepEqual(await db.entryForRating(show1.id), { id: show1.id, name: "The Bear", type: "Series/Show" });
+    assert.equal(await db.entryForRating(9999), null);
+  });
+});
+
+test("a row-aware lookup writes the fetched rating into the store", { skip: NO_SQLITE }, async () => {
+  await withStore(async store => {
+    const entry = await db.createEntry({ name: "Dune", type: "Movie", watchDate: "2026-10-29", screentime: 155 });
+    const originalFetch = globalThis.fetch;
+    const savedKey = process.env.TMDB_API_KEY;
+    const savedOmdb = process.env.OMDB_API_KEY;
+    globalThis.fetch = async url => {
+      const text = String(url);
+      if (text.includes("/search/multi")) {
+        return { ok: true, status: 200, async json() { return { results: [{ id: 438631, media_type: "movie", title: "Dune", vote_average: 7.8, poster_path: "/dune.jpg" }] }; } };
+      }
+      if (text.includes("/external_ids")) {
+        return { ok: true, status: 200, async json() { return { imdb_id: "tt1160419" }; } };
+      }
+      return { ok: true, status: 200, async json() { return {}; } };
+    };
+    process.env.TMDB_API_KEY = "test";
+    delete process.env.OMDB_API_KEY;
+    try {
+      const response = await search.handler({
+        httpMethod: "GET",
+        headers: { "x-nf-client-connection-ip": "203.0.113.90" },
+        queryStringParameters: { light: "1", title: "Dune", type: "movie", row: String(entry.id) },
+      });
+      assert.equal(response.statusCode, 200);
+      // The handler used the row's stored title, fetched the rating, and wrote
+      // it through the same helper the store test above exercises.
+      const stored = store.file.prepare("SELECT rating FROM entry_ratings WHERE entry_id = ?").get(entry.id);
+      assert.equal(stored.rating, 7.8, "the fetched rating is stored with the row");
+      const rows = await db.listEntries();
+      assert.equal(rows.find(r => r._row === entry.id).Rating, "7.8", "and rides the wire row back out");
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (savedKey === undefined) delete process.env.TMDB_API_KEY;
+      else process.env.TMDB_API_KEY = savedKey;
+      if (savedOmdb === undefined) delete process.env.OMDB_API_KEY;
+      else process.env.OMDB_API_KEY = savedOmdb;
+    }
+  });
+});
+
+test("the rating migration creates the table the store reads", { skip: NO_SQLITE }, async () => {
+  const file = new sqlite.DatabaseSync(":memory:");
+  file.exec(SCHEMA);
+  file.exec(RATING_MIGRATION);
+  const tables = file.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'entry_ratings'").all();
+  assert.equal(tables.length, 1);
 });
 
 test("a store with no goal row says so without inventing one", { skip: NO_SQLITE }, async () => {

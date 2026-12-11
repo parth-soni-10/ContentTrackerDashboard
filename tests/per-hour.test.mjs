@@ -1,7 +1,11 @@
-// The Per Hour figure: episodes ÷ runtime hours. The two cases that must never
-// become a number are the ones the page has to name instead: no runtime and
-// zero runtime. A missing episode count (every film) is the same kind of
-// absence, and both sort last rather than reading as the smallest figure.
+// The Per Hour figures: episodes per hour and value per hour.
+//
+// The value score is the public 0-10 rating multiplied by the episode count;
+// value per hour divides that score by runtime hours. The cases that must never
+// become a number are named here: no runtime, zero runtime, no rating and a
+// rating of 0. A 0 rating is the store's "unknown", not a title worth nothing.
+// A 0 episode count is different: a film really has 0 episodes, so its value
+// score is 0. Every absent input sorts last rather than reading as a figure.
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -14,10 +18,75 @@ test("episodes per hour divides the episode count by runtime hours", () => {
   assert.equal(PerHour.episodesPerHour("22", "482"), 22 / (482 / 60));
 });
 
+test("a value score is the 0-10 rating times the episode count", () => {
+  assert.equal(PerHour.valueScore(8.4, 10), 84);
+  assert.equal(PerHour.valueScore(7, 3), 21);
+  assert.equal(PerHour.valueScore("8.4", "22"), 184.8);
+  assert.equal(PerHour.valueScore(10, 1), 10);
+});
+
+test("a long season of good episodes scores higher than one short good clip", () => {
+  const season = PerHour.valueScore(8.4, 10);
+  const clip = PerHour.valueScore(8.4, 1);
+  assert.equal(season, 84);
+  assert.equal(clip, 8.4);
+  assert.ok(season > clip);
+});
+
+test("a rating is rounded once, so the shown rating reproduces the score", () => {
+  assert.equal(PerHour.ratingOf(8.437), 8.4);
+  assert.equal(PerHour.formatRating(8.437), "8.4");
+  assert.equal(PerHour.valueScore(8.437, 10), 84);
+  assert.equal(PerHour.formatScore(PerHour.valueScore(8.437, 10)), "84.0");
+  assert.equal(PerHour.format(PerHour.valuePerHour(8.437, 10, 300)), "16.80");
+});
+
+test("a film with 0 episodes has a value score of 0, not an unknown value", () => {
+  assert.equal(PerHour.valueScore(8.4, 0), 0);
+  assert.equal(PerHour.valuePerHour(8.4, 0, 120), 0);
+  assert.equal(PerHour.formatScore(PerHour.valueScore(8.4, 0)), "0.0");
+  const summary = PerHour.summarize([{ rating: 8.4, episodes: 0, screentime: 120 }]);
+  assert.equal(summary.withValue, 1, "the film has a value figure: 0");
+  assert.equal(summary.medianValue, 0);
+  assert.equal(summary.withoutValue, 0);
+});
+
+test("value per hour divides the score by runtime hours", () => {
+  assert.equal(PerHour.valuePerHour(8.4, 10, 300), 16.8);
+  assert.equal(PerHour.valuePerHour(7, 3, 120), 10.5);
+  assert.equal(PerHour.valuePerHour(8.4, 22, 27), 184.8 / 0.45);
+});
+
+test("a row with no rating has no value figure", () => {
+  for (const rating of [undefined, null, "", "  ", "n/a", NaN, -1, 11, Infinity]) {
+    assert.equal(PerHour.ratingOf(rating), null, `${String(rating)} is no rating`);
+    assert.equal(PerHour.valueScore(rating, 10), null, `${String(rating)} cannot score`);
+    assert.equal(PerHour.valuePerHour(rating, 10, 300), null, `${String(rating)} cannot rate`);
+  }
+});
+
+test("a rating of 0 is unknown, not a value of zero", () => {
+  assert.equal(PerHour.ratingOf(0), null);
+  assert.equal(PerHour.valueScore(0, 10), null);
+  assert.equal(PerHour.valuePerHour(0, 10, 300), null);
+  const summary = PerHour.summarize([{ rating: 0, episodes: 10, screentime: 300 }]);
+  assert.equal(summary.withValue, 0, "a 0 rating is not a value figure");
+  assert.equal(summary.medianValue, null, "and never enters the median as a zero");
+  assert.equal(summary.withoutValue, 1);
+  assert.equal(summary.ranked, 1, "episodes per hour is still computable");
+  assert.deepEqual(
+    PerHour.rank([{ name: "unknown", rating: 0, episodes: 10, screentime: 300 },
+      { name: "known", rating: 8.4, episodes: 10, screentime: 300 }], "desc").map(row => row.name),
+    ["known", "unknown"],
+    "a rating of 0 sorts with the other absent figures"
+  );
+});
+
 test("an item with no runtime has no figure", () => {
   for (const minutes of [undefined, null, "", "  ", "n/a", NaN]) {
     assert.equal(PerHour.episodesPerHour(8, minutes), null, `${String(minutes)} is no runtime`);
     assert.equal(PerHour.hours(minutes), null, `${String(minutes)} is no runtime`);
+    assert.equal(PerHour.valuePerHour(8.4, 10, minutes), null, `${String(minutes)} cannot rate`);
   }
 });
 
@@ -25,6 +94,7 @@ test("an item with zero runtime has no figure and never Infinity", () => {
   assert.equal(PerHour.hours(0), null);
   assert.equal(PerHour.episodesPerHour(1, 0), null);
   assert.equal(PerHour.episodesPerHour(22, 0), null);
+  assert.equal(PerHour.valuePerHour(8.4, 22, 0), null);
   assert.ok(!Number.isFinite(PerHour.episodesPerHour(1, 0)), "a zero runtime must not divide");
 });
 
@@ -32,12 +102,17 @@ test("a negative or unusable runtime is treated as missing", () => {
   assert.equal(PerHour.episodesPerHour(8, -120), null);
   assert.equal(PerHour.episodesPerHour(8, "abc"), null);
   assert.equal(PerHour.episodesPerHour(8, Infinity), null);
+  assert.equal(PerHour.valuePerHour(8.4, 8, -120), null);
 });
 
-test("an item with no episode count has no figure, because a film is not episodes", () => {
+test("an unknown episode count has no figure; zero episodes is a film's real count", () => {
   assert.equal(PerHour.episodesPerHour(0, 120), null);
   assert.equal(PerHour.episodesPerHour(undefined, 120), null);
   assert.equal(PerHour.episodesPerHour(-3, 120), null);
+  assert.equal(PerHour.valueScore(8.4, undefined), null, "a missing count has no value score");
+  assert.equal(PerHour.valueScore(8.4, -3), null, "a negative count is refused");
+  assert.equal(PerHour.valueScore(8.4, 0), 0, "a film is 0 episodes, not missing data");
+  assert.equal(PerHour.valuePerHour(8.4, 0, 120), 0);
 });
 
 test("hours converts minutes and rejects zero", () => {
@@ -47,7 +122,7 @@ test("hours converts minutes and rejects zero", () => {
   assert.equal(PerHour.hours(0), null);
 });
 
-test("rank sorts both ways and keeps rows without a figure last", () => {
+test("rank by episodes sorts both ways and keeps rows without a figure last", () => {
   const rows = [
     { name: "no runtime", episodes: 4, screentime: 0 },
     { name: "low", episodes: 2, screentime: 120 },
@@ -55,16 +130,36 @@ test("rank sorts both ways and keeps rows without a figure last", () => {
     { name: "high", episodes: 9, screentime: 180 }
   ];
   assert.deepEqual(
-    PerHour.rank(rows, "desc").map(row => row.name),
+    PerHour.rank(rows, "desc", "episodes").map(row => row.name),
     ["high", "low", "no runtime", "film"],
     "descending: 3.00, 1.00, then the two that have no figure"
   );
   assert.deepEqual(
-    PerHour.rank(rows, "asc").map(row => row.name),
+    PerHour.rank(rows, "asc", "episodes").map(row => row.name),
     ["low", "high", "no runtime", "film"],
     "ascending: 1.00, 3.00, and the absent figures still last"
   );
   assert.deepEqual(rows.map(row => row.name), ["no runtime", "low", "film", "high"], "the input keeps its order");
+});
+
+test("rank by value puts the best value per hour first and absent values last", () => {
+  const rows = [
+    { name: "no rating", rating: 0, episodes: 10, screentime: 300 },
+    { name: "low", rating: 6, episodes: 1, screentime: 120 },
+    { name: "film", rating: 8.4, episodes: 0, screentime: 300 },
+    { name: "high", rating: 8.4, episodes: 10, screentime: 300 },
+    { name: "no runtime", rating: 8.4, episodes: 10, screentime: 0 }
+  ];
+  assert.deepEqual(
+    PerHour.rank(rows, "desc").map(row => row.name),
+    ["high", "low", "film", "no rating", "no runtime"],
+    "the film's 0 is a figure; the unknown rating and the missing runtime are not"
+  );
+  assert.deepEqual(
+    PerHour.rank(rows, "asc").map(row => row.name),
+    ["film", "low", "high", "no rating", "no runtime"],
+    "a 0 value sorts first; unknown values stay last"
+  );
 });
 
 test("the median ignores rows without a figure", () => {
@@ -74,21 +169,23 @@ test("the median ignores rows without a figure", () => {
   assert.equal(PerHour.median([null, undefined, NaN]), null);
 });
 
-test("the summary counts the ranked rows and the hours behind the list", () => {
+test("the summary counts the ranked rows, the valued rows and the hours", () => {
   const summary = PerHour.summarize([
-    { episodes: 10, screentime: 300 },   // 5 hours, 2.00
-    { episodes: 6, screentime: 120 },    // 2 hours, 3.00
-    { episodes: 0, screentime: 120 },    // a film: 2 hours, no figure
-    { episodes: 2, screentime: 120 }     // 2 hours, 1.00
+    { rating: 8.4, episodes: 10, screentime: 300 }, // 5 hours, 84 score, 16.80 value/hr
+    { rating: 6, episodes: 6, screentime: 120 },    // 2 hours, 36 score, 18.00 value/hr
+    { rating: 0, episodes: 0, screentime: 120 },    // no rating, no episodes: no value
+    { rating: 7.5, episodes: 2, screentime: 120 }   // 2 hours, 15 score, 7.50 value/hr
   ]);
   assert.equal(summary.total, 4);
   assert.equal(summary.ranked, 3);
   assert.equal(summary.hours, 11);
   assert.equal(summary.median, 2);
-  assert.equal(summary.median, PerHour.median([2, 1, 3]));
+  assert.equal(summary.withValue, 3);
+  assert.equal(summary.withoutValue, 1);
+  assert.equal(summary.medianValue, 16.8);
 });
 
-test("the display keeps two decimals, so the row's own numbers reproduce the figure", () => {
+test("the display keeps two decimals for rates and one for a score", () => {
   assert.equal(PerHour.format(2), "2.00");
   assert.equal(PerHour.format(0.9523809523809523), "0.95");
   assert.equal(PerHour.format(12.34), "12.34");
@@ -97,15 +194,26 @@ test("the display keeps two decimals, so the row's own numbers reproduce the fig
   assert.equal(PerHour.format(null), "—");
   assert.equal(PerHour.format(undefined), "—");
   assert.equal(PerHour.format(NaN), "—");
+  assert.equal(PerHour.formatScore(84), "84.0");
+  assert.equal(PerHour.formatScore(184.8), "184.8");
+  assert.equal(PerHour.formatScore(0), "0.0");
+  assert.equal(PerHour.formatScore(null), "—");
+  assert.equal(PerHour.formatRating(8.4), "8.4");
+  assert.equal(PerHour.formatRating(8), "8.0");
+  assert.equal(PerHour.formatRating(0), "—");
+  assert.equal(PerHour.formatRating(null), "—");
   assert.equal(PerHour.formatHours(PerHour.hours(27)), "0.45 hrs");
   assert.equal(PerHour.formatHours(PerHour.hours(567)), "9.45 hrs");
   assert.equal(PerHour.formatHours(null), "—");
 });
 
-test("the 22-episode 27-minute row reproduces its 48.89 figure from the shown hours", () => {
+test("the 22-episode 27-minute row reproduces its figures from the shown data", () => {
   const perHour = PerHour.episodesPerHour(22, 27);
   assert.ok(Math.abs(perHour - 48.8888888889) < 1e-9);
   assert.equal(PerHour.format(perHour), "48.89");
   assert.equal(PerHour.formatHours(PerHour.hours(27)), "0.45 hrs");
   assert.equal(PerHour.format(22 / 0.45), "48.89");
+  assert.equal(PerHour.valueScore(8.4, 22), 184.8);
+  assert.equal(PerHour.formatScore(PerHour.valueScore(8.4, 22)), "184.8");
+  assert.equal(PerHour.format(PerHour.valuePerHour(8.4, 22, 27)), "410.67");
 });

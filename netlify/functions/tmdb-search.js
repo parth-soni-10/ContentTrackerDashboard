@@ -1,5 +1,6 @@
 const { pickMatch } = require('./lib/tmdb');
 const { clientIp, lookupState, recordLookup } = require('./lib/throttle');
+const db = require('./lib/db');
 
 const json = (statusCode, body, headers = {}) => ({
   statusCode,
@@ -89,6 +90,8 @@ exports.handler = async event => {
   const action = clean(params.action, 20);
   const wantId = clean(params.id, 20);
   const wantMedia = clean(params.media, 20);
+  const clampedRow = clean(params.row, 20);
+  const rowId = /^\d+$/.test(clampedRow) ? Number(clampedRow) : 0;
   if (!title) return json(400, { error: 'Title is required' });
 
   // A pick by id names the exact title, so it stands on its own validity rather
@@ -116,18 +119,28 @@ exports.handler = async event => {
   // Lightweight poster + rating lookup - one TMDB search, no details/providers.
   if (light) {
     try {
+      // When the page names a watchlist row, that row is the authority on what
+      // is being looked up. The title in the query only says what the page last
+      // painted; a stale or re-cased one must not put a different title's rating
+      // on the row. The row also lets the fetched rating be written down with it.
+      let row = null;
+      if (rowId) {
+        try { row = await db.entryForRating(rowId); } catch (error) { /* no store: still answer the poster */ }
+      }
+      const lookupTitle = row ? row.name : title;
+      const lookupType = row ? row.type : type;
       const searchUrl = new URL('https://api.themoviedb.org/3/search/multi');
-      searchUrl.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query: title, include_adult: 'false', page: '1' });
+      searchUrl.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query: lookupTitle, include_adult: 'false', page: '1' });
       const searchResponse = await fetchUpstream(searchUrl);
       if (!searchResponse || !searchResponse.ok) {
-        console.error('TMDB search failed:', title, searchResponse ? searchResponse.status : 'network');
+        console.error('TMDB search failed:', lookupTitle, searchResponse ? searchResponse.status : 'network');
         return upstreamDown();
       }
       const search = await searchResponse.json();
       const match = pickMatch(
         (search.results || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv'),
-        title,
-        type
+        lookupTitle,
+        lookupType
       );
       // OMDb carries the IMDb stars; TMDB's own score is the fallback. Both are
       // 0-10, so clamp to that scale and the star display stays consistent.
@@ -158,6 +171,15 @@ exports.handler = async event => {
           if (Number.isFinite(tmdbScore) && tmdbScore > 0) rating = tmdbScore;
         }
         if (rating != null) rating = Math.max(0, Math.min(10, rating));
+      }
+      // Store only a rating the lookup actually found. A miss leaves the row
+      // unknown; it must not overwrite a rating stored earlier with nothing.
+      // The write fails soft: a missing table or a D1 hiccup still returns the
+      // poster and rating the page asked for.
+      if (row && rating != null) {
+        try { await db.setEntryRatingByName(row.name, row.type, rating); } catch (error) {
+          console.error('Saving a watchlist rating failed:', error.message);
+        }
       }
       // A poster and an IMDb id never change, and a rating changes by a tenth at
       // most - so the answer is cacheable for a day, which is what makes the

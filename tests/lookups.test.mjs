@@ -125,6 +125,22 @@ test("the IMDb id lookup is bounded too", async () => {
   });
 });
 
+test("a light lookup for a watchlist row still answers without a store bound", async () => {
+  // The row-aware path reads the entry so it can save the rating with the row.
+  // With no D1 binding (a local test, or a store that is briefly unavailable),
+  // that read fails soft and the poster/rating answer is still returned.
+  await withUpstream(async () => {
+    const response = await search.handler(request({
+      light: "1",
+      title: "Dune",
+      type: "movie",
+      row: "7",
+    }, "203.0.113.25"));
+    assert.equal(response.statusCode, 200);
+    assert.equal(JSON.parse(response.body).rating, 7.8);
+  });
+});
+
 test("a call that names no title is refused before it costs anything", async () => {
   await withUpstream(async calls => {
     const ip = "203.0.113.40";
