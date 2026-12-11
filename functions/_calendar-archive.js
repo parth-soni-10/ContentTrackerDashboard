@@ -53,6 +53,38 @@ export function archiveHref(key) {
   return `/calendar/${key}`;
 }
 
+/** The show an episode belongs to: TVmaze labels it "Show · Episode". */
+const showOf = title => String(title || "").split(" · ")[0].trim().toLowerCase();
+
+/**
+ * The month's releases, without the daily strips.
+ *
+ * A soap, a nightly news bulletin or a game show airs on almost every day of
+ * the month. Listing every episode gives the page a thousand near-identical
+ * rows and buries the releases a reader plans around - which is why the live
+ * calendar leaves them out of its "Episode releases" view by the same rule: a
+ * show on more than a third of the window's days is a strip. Every episode
+ * stays in the month snapshot, the JSON and the live calendar; only this
+ * page's list omits them, and the page says so.
+ */
+export const DAILY_SHARE = 1 / 3;
+export function withoutDailyStrips(items) {
+  const days = new Set(items.map(item => item.date)).size;
+  if (days < 2) return { items, dailyShows: 0, dailyEpisodes: 0 };
+  const seen = new Map();
+  for (const item of items) {
+    const show = showOf(item.title);
+    if (!show) continue;
+    if (!seen.has(show)) seen.set(show, new Set());
+    seen.get(show).add(item.date);
+  }
+  const strips = new Set(
+    [...seen].filter(([, dates]) => dates.size > days * DAILY_SHARE).map(([show]) => show),
+  );
+  const kept = items.filter(item => !strips.has(showOf(item.title)));
+  return { items: kept, dailyShows: strips.size, dailyEpisodes: items.length - kept.length };
+}
+
 export function monthLabel(key) {
   if (!isMonthKey(key)) return "";
   return `${MONTHS[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`;
@@ -115,20 +147,17 @@ export async function loadArchive(month, env = null) {
   // handler rather than turning into a 404.
   const snapshot = await readArchiveSnapshot(env, month.key);
   if (snapshot) {
-    return {
-      items: snapshot.items
-        .map(item => ({
-          title: String(item.title || ""),
-          date: String(item.date || ""),
-          platforms: Array.isArray(item.platforms) ? item.platforms.filter(Boolean) : [],
-          rating: Number(item.rating) || 0,
-          url: String(item.url || ""),
-        }))
-        .filter(item => item.title && item.date),
-      range: { from, to },
-      warnings: [],
-      snapshot: true,
-    };
+    const all = snapshot.items
+      .map(item => ({
+        title: String(item.title || ""),
+        date: String(item.date || ""),
+        platforms: Array.isArray(item.platforms) ? item.platforms.filter(Boolean) : [],
+        rating: Number(item.rating) || 0,
+        url: String(item.url || ""),
+      }))
+      .filter(item => item.title && item.date);
+    const { items, dailyShows, dailyEpisodes } = withoutDailyStrips(all);
+    return { items, range: { from, to }, warnings: [], snapshot: true, dailyShows, dailyEpisodes };
   }
 
   const result = await calendarModule.handler({
@@ -140,7 +169,8 @@ export async function loadArchive(month, env = null) {
     throw new Error(`calendar answered ${result ? result.statusCode : "nothing"} for ${month.key}`);
   }
   const data = JSON.parse(result.body || "{}");
-  return { items: itemsFromCalendar(data), range: { from, to }, warnings: data.warnings || [] };
+  const { items, dailyShows, dailyEpisodes } = withoutDailyStrips(itemsFromCalendar(data));
+  return { items, range: { from, to }, warnings: data.warnings || [], dailyShows, dailyEpisodes };
 }
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -152,7 +182,7 @@ export function isSubstantive(items) {
 }
 
 /** The item list, grouped by day, as the page body. */
-export function renderArchiveBody(month, items, now = new Date()) {
+export function renderArchiveBody(month, items, now = new Date(), daily = {}) {
   const byDay = new Map();
   for (const item of items) {
     const day = byDay.get(item.date) || [];
@@ -165,10 +195,18 @@ export function renderArchiveBody(month, items, now = new Date()) {
       const heading = new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", {
         weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
       });
-      const rows = releases.map(item => `<li><strong>${esc(item.title)}</strong>` +
-        (item.platforms.length ? ` <span class="static-unit">on ${esc(item.platforms.join(", "))}</span>` : "") +
-        (item.rating ? ` <span class="static-unit">rated ${esc(item.rating)}/10</span>` : "") +
-        `</li>`).join("");
+      // A month can hold a thousand rows, so the markup is deliberately short:
+      // <li> is closed implicitly by the next one, the title carries the weight
+      // through CSS, and platform + rating share one <i>. "on Netflix · 7.4/10"
+      // reads as the old "on Netflix rated 7.4/10" in fewer bytes.
+      const rows = releases.map(item => {
+        const platform = item.platforms.length ? `on ${esc(item.platforms.join(", "))}` : "";
+        // "on Netflix · 7.4/10" carries the same meaning as the old
+        // "on Netflix rated 7.4/10" in five fewer bytes per rated row.
+        const rating = item.rating ? `${platform ? "· " : ""}${esc(item.rating)}/10` : "";
+        const meta = [platform, rating].filter(Boolean).join(" ");
+        return `<li>${esc(item.title)}${meta ? ` <i>${meta}</i>` : ""}`;
+      }).join("");
       return `<h2>${esc(heading)}</h2>\n<ul>${rows}</ul>`;
     })
     .join("\n");
@@ -183,10 +221,16 @@ export function renderArchiveBody(month, items, now = new Date()) {
     `<a href="${esc(archiveHref(nextKey))}">${esc(monthLabel(nextKey))}</a>`,
   ].join(" · ");
 
+  const dailyNote = daily && daily.dailyEpisodes
+    ? `<p class="static-note">${esc(daily.dailyEpisodes)} episodes of ${esc(daily.dailyShows)} daily shows ` +
+      `are not listed here - they air on most weekdays. They stay on the ` +
+      `<a href="/calendar">live calendar</a> and in the <a href="/data/calendar.json">calendar data</a>.</p>`
+    : "";
   return [
     `<p class="static-lede">${esc(month.label)}: <strong>${items.length}</strong> ` +
     `<span class="static-unit">releases</span> on the streaming services this watchlist follows, ` +
     `for the US release calendar.</p>`,
+    dailyNote,
     blocks || `<h2>No releases recorded</h2>\n<p>The sources returned nothing for this month.</p>`,
     `<p class="static-note">${neighbours}</p>`,
     `<p>This month is a fixed archive: the dates do not change, so the page does not either. ` +

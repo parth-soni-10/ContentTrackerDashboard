@@ -9,6 +9,47 @@ const json = (statusCode, body, headers = {}) => ({
 
 const clean = (value, max) => String(value || '').trim().slice(0, max);
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// TMDB answers 429 when the shared key is over its rate limit, and a 5xx when
+// one of its edges is briefly unhappy. Both are temporary, and this endpoint's
+// answer is only a poster: one short retry costs less than a page of missing
+// artwork. The timeout stops a hung connection from holding the whole lookup.
+const UPSTREAM_TIMEOUT_MS = 5000;
+const UPSTREAM_ATTEMPTS = 2;
+
+async function fetchUpstream(url, { attempts = UPSTREAM_ATTEMPTS } = {}) {
+  let last = null;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
+      if (response.ok) return response;
+      last = response;
+      if ((response.status !== 429 && response.status < 500) || attempt === attempts - 1) {
+        return response;
+      }
+      const after = Number(response.headers.get('retry-after'));
+      await sleep(Number.isFinite(after) && after > 0 ? Math.min(2000, after * 1000) : 300 * (attempt + 1));
+    } catch (error) {
+      clearTimeout(timer);
+      last = error;
+      if (attempt === attempts - 1) return null;
+      await sleep(300 * (attempt + 1));
+    }
+  }
+  return last instanceof Response ? last : null;
+}
+
+// A temporary upstream failure is a 503, never a 502: the page can tell "the
+// service is busy, ask again" from a request that was wrong, and the response
+// is not cached.
+const upstreamDown = () => json(503, {
+  error: 'The media service is busy. Try again in a moment.'
+}, { 'Retry-After': '20', 'Cache-Control': 'no-store' });
+
 // Which of TMDB's results is the title the caller meant? The rule lives in
 // lib/tmdb.js because the calendar's own searches ask it too: an exact name
 // outranks a popular near-miss ("You" must not match "Because I Want You"),
@@ -17,14 +58,24 @@ const clean = (value, max) => String(value || '').trim().slice(0, max);
 
 async function omdbLookup(title, type) {
   if (!process.env.OMDB_API_KEY) return null;
-  const url = new URL('https://www.omdbapi.com/');
-  url.searchParams.set('apikey', process.env.OMDB_API_KEY);
-  url.searchParams.set('t', title);
-  url.searchParams.set('type', type === 'Movie' ? 'movie' : 'series');
-  const response = await fetch(url);
-  if (!response.ok) return null;
-  const data = await response.json();
-  return data.Response === 'True' ? data : null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const url = new URL('https://www.omdbapi.com/');
+    url.searchParams.set('apikey', process.env.OMDB_API_KEY);
+    url.searchParams.set('t', title);
+    url.searchParams.set('type', type === 'Movie' ? 'movie' : 'series');
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return data.Response === 'True' ? data : null;
+  } catch (error) {
+    // OMDb supplies the rating, never the poster. A failure here must leave the
+    // lookup able to answer with TMDB's own score and artwork.
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 exports.handler = async event => {
@@ -67,34 +118,41 @@ exports.handler = async event => {
     try {
       const searchUrl = new URL('https://api.themoviedb.org/3/search/multi');
       searchUrl.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query: title, include_adult: 'false', page: '1' });
-      const searchResponse = await fetch(searchUrl);
-      if (!searchResponse.ok) return json(502, { error: 'TMDB search failed' });
+      const searchResponse = await fetchUpstream(searchUrl);
+      if (!searchResponse || !searchResponse.ok) {
+        console.error('TMDB search failed:', title, searchResponse ? searchResponse.status : 'network');
+        return upstreamDown();
+      }
       const search = await searchResponse.json();
       const match = pickMatch(
         (search.results || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv'),
         title,
         type
       );
-      // OMDB (IMDb stars) first; fall back to the TMDB score if it's missing.
-      // Both are 0-10, so clamp to that scale so the star display is consistent.
+      // OMDb carries the IMDb stars; TMDB's own score is the fallback. Both are
+      // 0-10, so clamp to that scale and the star display stays consistent.
       // The IMDb id comes from the SAME TMDB match that produced the poster
-      // (external_ids), so the Data-table link always lands on the exact title
-      // page for what's shown; OMDB's imdbID is the backup when TMDB has none.
+      // (external_ids), so the Data-table link lands on the exact title page
+      // for what's shown; OMDB's imdbID is the backup when TMDB has none.
       let rating = null;
       let imdbId = null;
       if (match) {
-        try {
-          const extUrl = new URL('https://api.themoviedb.org/3/' + (match.media_type === 'movie' ? 'movie' : 'tv') + '/' + match.id + '/external_ids');
-          extUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
-          const extResponse = await fetch(extUrl);
-          if (extResponse.ok) imdbId = (await extResponse.json()).imdb_id || null;
-        } catch (e) { /* non-fatal - fall back to OMDB below */ }
-        if (process.env.OMDB_API_KEY) {
-          const omdb = await omdbLookup(match.name || match.title, match.media_type === 'movie' ? 'Movie' : 'Series');
-          const imdb = Number(omdb?.imdbRating);
-          if (Number.isFinite(imdb) && imdb > 0) rating = imdb;
-          if (!imdbId && omdb?.imdbID) imdbId = omdb.imdbID;
-        }
+        const extUrl = new URL('https://api.themoviedb.org/3/' + (match.media_type === 'movie' ? 'movie' : 'tv') + '/' + match.id + '/external_ids');
+        extUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
+        // The two answers are independent, so ask for both at once: a slow OMDb
+        // no longer adds its full timeout after TMDB has already answered.
+        const [extResult, omdb] = await Promise.all([
+          fetchUpstream(extUrl, { attempts: 1 })
+            .then(response => (response && response.ok ? response.json() : null))
+            .catch(() => null),
+          process.env.OMDB_API_KEY
+            ? omdbLookup(match.name || match.title, match.media_type === 'movie' ? 'Movie' : 'Series')
+            : Promise.resolve(null),
+        ]);
+        imdbId = extResult?.imdb_id || null;
+        const imdb = Number(omdb?.imdbRating);
+        if (Number.isFinite(imdb) && imdb > 0) rating = imdb;
+        if (!imdbId && omdb?.imdbID) imdbId = omdb.imdbID;
         if (rating == null) {
           const tmdbScore = Number(match.vote_average);
           if (Number.isFinite(tmdbScore) && tmdbScore > 0) rating = tmdbScore;
@@ -110,7 +168,8 @@ exports.handler = async event => {
         imdbId
       }, { 'Cache-Control': 'public, max-age=86400' });
     } catch (error) {
-      return json(502, { error: 'Unable to reach the autofill service. Please try again.' });
+      console.error('Light lookup failed:', title, error.message);
+      return upstreamDown();
     }
   }
 
@@ -123,8 +182,11 @@ exports.handler = async event => {
     try {
       const searchUrl = new URL('https://api.themoviedb.org/3/search/multi');
       searchUrl.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query: title, include_adult: 'false', page: '1' });
-      const searchResponse = await fetch(searchUrl);
-      if (!searchResponse.ok) return json(502, { error: 'TMDB search failed' });
+      const searchResponse = await fetchUpstream(searchUrl);
+      if (!searchResponse || !searchResponse.ok) {
+        console.error('TMDB search failed:', title, searchResponse ? searchResponse.status : 'network');
+        return upstreamDown();
+      }
       const search = await searchResponse.json();
       const candidates = (search.results || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv');
       const want = String(title).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -155,7 +217,8 @@ exports.handler = async event => {
       }));
       return json(200, { results }, { 'Cache-Control': 'public, max-age=300' });
     } catch (error) {
-      return json(502, { error: 'Unable to reach the autofill service. Please try again.' });
+      console.error('Search action failed:', title, error.message);
+      return json(503, { error: 'Unable to reach the autofill service. Please try again.' }, { 'Retry-After': '20' });
     }
   }
 
@@ -168,8 +231,11 @@ exports.handler = async event => {
     } else {
       const searchUrl = new URL('https://api.themoviedb.org/3/search/multi');
       searchUrl.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query: title, include_adult: 'false', page: '1' });
-      const searchResponse = await fetch(searchUrl);
-      if (!searchResponse.ok) return json(502, { error: 'TMDB search failed' });
+      const searchResponse = await fetchUpstream(searchUrl);
+      if (!searchResponse || !searchResponse.ok) {
+        console.error('TMDB search failed:', title, searchResponse ? searchResponse.status : 'network');
+        return upstreamDown();
+      }
 
       const search = await searchResponse.json();
       const candidates = (search.results || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv');
@@ -180,15 +246,18 @@ exports.handler = async event => {
     const isMovie = match.media_type === 'movie';
     const detailsUrl = new URL(`https://api.themoviedb.org/3/${isMovie ? 'movie' : 'tv'}/${match.id}`);
     detailsUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
-    const detailsResponse = await fetch(detailsUrl);
-    if (!detailsResponse.ok) return json(502, { error: 'TMDB details lookup failed' });
+    const detailsResponse = await fetchUpstream(detailsUrl);
+    if (!detailsResponse || !detailsResponse.ok) {
+      console.error('TMDB details failed:', title, detailsResponse ? detailsResponse.status : 'network');
+      return upstreamDown();
+    }
     const details = await detailsResponse.json();
     let providers = null;
 
     const providersUrl = new URL(`https://api.themoviedb.org/3/${isMovie ? 'movie' : 'tv'}/${match.id}/watch/providers`);
     providersUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
-    const providersResponse = await fetch(providersUrl);
-    if (providersResponse.ok) providers = await providersResponse.json();
+    const providersResponse = await fetchUpstream(providersUrl, { attempts: 1 });
+    if (providersResponse && providersResponse.ok) providers = await providersResponse.json();
     const regions = Object.values(providers?.results || {});
     const providerGroups = ['flatrate', 'free', 'ads', 'rent', 'buy'];
     const availableProviders = regions.flatMap(region => providerGroups.flatMap(group => region[group] || []));
@@ -209,8 +278,8 @@ exports.handler = async event => {
       const wantedSeason = /^\d{1,2}$/.test(season) ? Number(season) : 1;
       const seasonUrl = new URL(`https://api.themoviedb.org/3/tv/${match.id}/season/${wantedSeason}`);
       seasonUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
-      const seasonResponse = await fetch(seasonUrl);
-      if (seasonResponse.ok) {
+      const seasonResponse = await fetchUpstream(seasonUrl, { attempts: 1 });
+      if (seasonResponse && seasonResponse.ok) {
         seasonDetails = await seasonResponse.json();
         usedSeason = String(wantedSeason);
       }
@@ -240,6 +309,6 @@ exports.handler = async event => {
     });
   } catch (error) {
     console.error('Autofill lookup failed:', error);
-    return json(502, { error: 'Unable to reach the autofill service. Please try again.' });
+    return json(503, { error: 'Unable to reach the autofill service. Please try again.' }, { 'Retry-After': '20' });
   }
 };

@@ -1560,14 +1560,14 @@ html.dark .sf-field .glide-select__trigger {
    ========================================================================== */
 @font-face {
   font-family: "Bricolage Grotesque";
-  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  src: url("/fonts/bricolage-grotesque-latin.woff2?v=2") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Newsreader";
-  src: url("/fonts/newsreader-latin.woff2") format("woff2");
+  src: url("/fonts/newsreader-latin.woff2?v=2") format("woff2");
   font-weight: 400 500;
   font-style: normal;
   font-display: swap;

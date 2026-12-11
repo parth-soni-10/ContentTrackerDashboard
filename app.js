@@ -211,13 +211,14 @@ function initTheme() {
 const MEDIA_STORE = (() => {
   try {
     const c = JSON.parse(localStorage.getItem('ct-media-cache') || '{}');
-    if (c && c.v === 3) return { v: 3, items: c.items || {}, miss: c.miss || {} };
+    if (c && c.v === 3) return { v: 3, items: c.items || {}, miss: c.miss || {}, fail: c.fail || {} };
   } catch (e) { /* unreadable or corrupt storage - start from empty */ }
-  return { v: 3, items: {}, miss: {} };
+  return { v: 3, items: {}, miss: {}, fail: {} };
 })();
 const MEDIA_CACHE = MEDIA_STORE.items;
 const MEDIA_MISS  = MEDIA_STORE.miss;
-function saveMediaCache() { try { localStorage.setItem('ct-media-cache', JSON.stringify({ v: 3, items: MEDIA_CACHE, miss: MEDIA_MISS })); } catch (e) {} }
+const MEDIA_FAIL  = MEDIA_STORE.fail;
+function saveMediaCache() { try { localStorage.setItem('ct-media-cache', JSON.stringify({ v: 3, items: MEDIA_CACHE, miss: MEDIA_MISS, fail: MEDIA_FAIL })); } catch (e) {} }
 // Give a title the media API couldn't find a week off before trying again; the
 // key is the sheet spelling, so fixing a typo looks the new spelling up at once.
 const MEDIA_MISS_TTL = 7 * 24 * 60 * 60 * 1000;
@@ -235,6 +236,26 @@ function noteMedia(key, meta) {
   const rated = Number(meta.rating) > 0;
   if (!rated && !MEDIA_MISS[key]) { MEDIA_MISS[key] = Date.now(); saveMediaCache(); }
   else if (rated && MEDIA_MISS[key]) { delete MEDIA_MISS[key]; saveMediaCache(); }
+}
+// A lookup that could not be answered (TMDB 5xx, a timeout, our own rate limit)
+// is not "no such title": it is worth asking again, but not on every re-render.
+// Remember it for ten minutes - long enough that a failed page stops hammering
+// the function, short enough that the next visit repairs the poster.
+const MEDIA_FAIL_TTL = 10 * 60 * 1000;
+function mediaFailed(key) {
+  const at = MEDIA_FAIL[key];
+  if (!at) return false;
+  if (Date.now() - at > MEDIA_FAIL_TTL) { delete MEDIA_FAIL[key]; saveMediaCache(); return false; }
+  return true;
+}
+function noteMediaFailure(key) {
+  MEDIA_FAIL[key] = Date.now();
+  saveMediaCache();
+}
+function clearMediaFailure(key) {
+  if (!MEDIA_FAIL[key]) return;
+  delete MEDIA_FAIL[key];
+  saveMediaCache();
 }
 // A broken or missing image can't render the 🎬 itself, so swap it for a span
 // that keeps the same box and classes but can.
@@ -309,24 +330,39 @@ async function lookupMedia(key, title, type) {
   // poster, if any) instead of spending another TMDB + OMDb call on it. Without
   // this, every re-render of the table fired those lookups off again.
   if (mediaMissed(key)) return cached || { poster: null, rating: null, imdbId: null };
+  // A failed request is remembered for a short while (see MEDIA_FAIL_TTL), so
+  // one bad minute does not become a lookup on every paint; the next visit
+  // after the window retries the title.
+  if (mediaFailed(key)) return cached || { poster: null, rating: null, imdbId: null };
   if (!mediaLookups[key]) {
     mediaLookups[key] = (async () => {
-      try {
-        const params = { title, light: '1' };
-        if (type === 'movie' || type === 'tv') params.type = type;
-        const res = await fetch('/.netlify/functions/tmdb-search?' + new URLSearchParams(params), { credentials: 'same-origin' });
-        // A 200 with nothing in it is a real "no such title"; a failed request
-        // isn't, so only the former is remembered as a miss.
-        const data = res.ok ? (await res.json()) : null;
-        const meta = { poster: data?.poster || null, rating: Number(data?.rating) || null, imdbId: data?.imdbId || null };
-        if (res.ok) noteMedia(key, meta);
-        MEDIA_CACHE[key] = meta;
-        saveMediaCache();
-        return meta;
-      } finally {
-        delete mediaLookups[key];
+      const params = { title, light: '1' };
+      if (type === 'movie' || type === 'tv') params.type = type;
+      const url = '/.netlify/functions/tmdb-search?' + new URLSearchParams(params);
+      // The function already retries a transient TMDB failure. This second,
+      // short backoff covers the edge case where its own retries are used up -
+      // still far cheaper than rendering the rest of the page without artwork.
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          const res = await fetch(url, { credentials: 'same-origin' });
+          if (res.ok) {
+            const data = await res.json();
+            const meta = { poster: data?.poster || null, rating: Number(data?.rating) || null, imdbId: data?.imdbId || null };
+            noteMedia(key, meta);
+            clearMediaFailure(key);
+            MEDIA_CACHE[key] = meta;
+            saveMediaCache();
+            return meta;
+          }
+          // A definite answer (404, bad request) will not change by asking again;
+          // our own 429 and any 5xx are worth backing off for.
+          if (res.status !== 429 && res.status < 500) break;
+        } catch (e) { /* network error - retry below */ }
+        if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
       }
-    })();
+      noteMediaFailure(key);
+      return MEDIA_CACHE[key] || { poster: null, rating: null, imdbId: null };
+    })().finally(() => { delete mediaLookups[key]; });
   }
   return mediaLookups[key];
 }
@@ -2440,7 +2476,7 @@ function renderReadme() {
       // Poster + text sit in one span that becomes a link to the exact IMDb
       // page once the media lookup resolves (see applyImdbLink).
       '<span class="rw-link" data-tk="' + escapeHTML(ratingKey) + '">' +
-        '<img class="rw-poster" alt="" loading="lazy" width="48" height="72" data-poster="' + posterTitle + '" data-type="' + (movie ? 'movie' : 'tv') + '">' +
+        '<img class="rw-poster" alt="" loading="lazy" width="48" height="72" src="/poster-placeholder.svg" data-poster="' + posterTitle + '" data-type="' + (movie ? 'movie' : 'tv') + '">' +
         '<div class="rw-info">' +
           '<div class="rw-name">' + escapeHTML(r.name) + escapeHTML(seasonStr) + '</div>' +
           '<div class="rw-meta">' +
@@ -2462,7 +2498,7 @@ function renderReadme() {
   const latestType = latest ? (latestIsMovie ? 'Movie' : 'Show') : '';
   const latestSeason = latest ? seasonOf(latest) : '';
   const latestPoster = latest
-    ? '<img class="ru-poster" alt="" loading="lazy" width="56" height="84" data-poster="' + escapeHTML(latest.name || '') + '" data-type="' + (latestIsMovie ? 'movie' : 'tv') + '">'
+    ? '<img class="ru-poster" alt="" loading="lazy" width="56" height="84" src="/poster-placeholder.svg" data-poster="' + escapeHTML(latest.name || '') + '" data-type="' + (latestIsMovie ? 'movie' : 'tv') + '">'
     : '';
   const heroLatest = latest
     ? `<div class="readme-latest" title="Newest watch logged in the watchlist">
@@ -3333,7 +3369,7 @@ function updateDataTable() {
     // far, so the count rides along under the title instead of disappearing.
     var epsMobile  = (r.episodes && !isMovie) ? '<span class="meta-mobile">' + escapeHTML(r.episodes + ' eps') + '</span>' : '';
     rowsHTML += '<td class="td-strong"><span class="name-link" data-tk="' + escapeHTML(ratingKey) + '">' +
-      '<img class="poster" alt="" loading="lazy" width="42" height="60" data-poster="' + posterTitle + '" data-type="' + (isMovie ? 'movie' : 'tv') + '">' +
+      '<img class="poster" alt="" loading="lazy" width="42" height="60" src="/poster-placeholder.svg" data-poster="' + posterTitle + '" data-type="' + (isMovie ? 'movie' : 'tv') + '">' +
       '<span class="title-cell">' + name + '<span class="season-note">' + escapeHTML(seasonStr) + '</span>' + epsMobile + '</span>' +
       '</span></td>';
     rowsHTML += '<td><span class="' + pillClass + '">' + typeLabel + '</span></td>';
@@ -4503,7 +4539,7 @@ function calPosters(scope) {
   });
 }
 function calThumbHTML(item) {
-  if (item.poster) return '<img class="cal-thumb" alt="" loading="lazy" width="26" height="38" data-src="' + escapeHTML(item.poster) + '">';
+  if (item.poster) return '<img class="cal-thumb" alt="" loading="lazy" width="26" height="38" src="/poster-placeholder.svg" data-src="' + escapeHTML(item.poster) + '">';
   return '<span class="cal-thumb placeholder" aria-hidden="true">' + (item.media === 'movie' ? ic('film') : ic('tv')) + '</span>';
 }
 // A tile is a release: its poster, its title and its badges. **The title is the

@@ -390,7 +390,7 @@ function escapeHead(value) {
  * Returns null when the shell's JSON-LD cannot be parsed; the caller then
  * leaves the shell's graph alone rather than shipping a broken block.
  */
-function pageGraph(shell, { canonical, title, description, breadcrumb, collection = false, stamp = "", extraNodes = [] }) {
+function pageGraph(shell, { canonical, title, description, breadcrumb, collection = false, stamp = "", extraNodes = [], datasets = true, withIdentity = true }) {
   const block = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(shell);
   if (!block) return null;
   let parsed;
@@ -404,6 +404,11 @@ function pageGraph(shell, { canonical, title, description, breadcrumb, collectio
   const breadcrumbId = `${url}#breadcrumb`;
   const identity = nodes.filter(node =>
     !["BreadcrumbList", "WebPage", "CollectionPage", "ItemList"].includes(node["@type"]));
+  // An archive is one month's page, not the site's data catalogue: the three
+  // Dataset nodes describe /data/watchlist.json, so they are left out there and
+  // kept on the views and the homepage.
+  const siteNodes = identity.filter(node => node["@type"] !== "Dataset");
+  const datasetNodes = identity.filter(node => node["@type"] === "Dataset");
 
   const itemListElement = [{ "@type": "ListItem", position: 1, name: "Home", item: SITE_ORIGIN + "/" }];
   if (canonical !== "/") {
@@ -428,7 +433,8 @@ function pageGraph(shell, { canonical, title, description, breadcrumb, collectio
   return {
     "@context": "https://schema.org",
     "@graph": [
-      ...identity,
+      ...(withIdentity ? siteNodes : []),
+      ...(withIdentity && datasets ? datasetNodes : []),
       page,
       { "@type": "BreadcrumbList", "@id": breadcrumbId, itemListElement },
       ...extraNodes,
@@ -437,14 +443,18 @@ function pageGraph(shell, { canonical, title, description, breadcrumb, collectio
 }
 
 /** An ItemList of the releases an archive page shows. */
+// A sample, not a second copy of the list: 50 entries say what the page is
+// about and keep the structured data from doubling a month's weight.
+const ITEM_LIST_CAP = 20;
 function releasesNode(items, canonical) {
+  const shown = items.slice(0, ITEM_LIST_CAP);
   return {
     "@type": "ItemList",
     "@id": `${SITE_ORIGIN}${canonical}#releases`,
     name: "Releases this month",
-    numberOfItems: items.length,
+    numberOfItems: shown.length,
     itemListOrder: "https://schema.org/ItemListOrderAscending",
-    itemListElement: items.slice(0, 100).map((item, index) => ({
+    itemListElement: shown.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: item.title,
@@ -516,7 +526,10 @@ function renderPage(body, {
   if (structured) {
     rendered = rendered.replace(
       /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-      `<script type="application/ld+json">\n${JSON.stringify(structured, null, 2)}\n  </script>`,
+      // Minified: the graph is machine data, and an indented block on every
+      // archive was a measurable share of the page (the month's list is the
+      // content). A parser does not need the pretty print.
+      `<script type="application/ld+json">\n${JSON.stringify(structured)}\n  </script>`,
     );
   }
   return rendered;
@@ -587,6 +600,17 @@ function applyViewHead(body, canonical, snapshot) {
 function archiveShell(shell) {
   return shell
     .replace('<html lang="en" class="no-js">', '<html lang="en" class="no-js archive">')
+    // Inter-tag whitespace only: the month list is the page's weight, and the
+    // shell's indentation (head, nav, footer) was another 2 KB of the same
+    // archive on every request. Text nodes are untouched.
+    .replace(/>\s+</g, '><')
+    // An archive does not boot the app: no <use> references the icon sprite,
+    // and doc-page.css already hides the loader and the theme toggle. Dropping
+    // the three unused blocks keeps the busiest month under the weight target
+    // without changing anything a reader sees.
+    .replace(/<svg class="icon-sprite"[\s\S]*?<\/svg>/, '')
+    .replace(/<div id="loading"[\s\S]*?<\/div>\s*<\/div>/, '')
+    .replace(/<button class="theme-toggle"[\s\S]*?<\/button>/, '')
     .replace(/<script src="([^"]*)"[^>]*><\/script>\s*/g, (tag, src) =>
       /(?:^|\/)theme-init(?:\.[^/"]*)?\.js(?:\?[^"]*)?$/.test(src) ? tag : "")
     .replace(/(src|href)="(?![/#]|[a-z][a-z0-9+.-]*:)([^"]+)"/gi, '$1="/$2"')
@@ -610,7 +634,7 @@ function applyArchiveHead(shell, month, html, items, canonical) {
       `<h1>${escapeHead(month.label)} releases</h1>` +
       `<p class="readme-desc">${escapeHead(description)}</p>` +
       `</div></div></div>` +
-      `<div class="readme-main static-doc"><div>${html}</div></div>`,
+      `<div class="readme-main static-doc"><div class="archive-list">${html}</div></div>`,
     markdown: false,
     nav: { href: "/calendar", page: "calendar" },
     // A month with too few releases is a thin page: it stays reachable and
@@ -622,6 +646,11 @@ function applyArchiveHead(shell, month, html, items, canonical) {
       description,
       breadcrumb: month.label,
       collection: true,
+      // An archive is one month's page, not the site's homepage: its graph is
+      // the page, its breadcrumb and its releases. The identity nodes are on
+      // every other page and would repeat ~4 KB of the same JSON here.
+      withIdentity: false,
+      datasets: false,
       extraNodes: [releasesNode(items, canonical)],
     }),
   });
@@ -641,8 +670,14 @@ async function serveArchive(request, env, month) {
   shellHeaders.delete("Content-Encoding");
 
   try {
-    const { items } = await loadArchive(month, env);
-    const html = applyArchiveHead(shell, month, renderArchiveBody(month, items, now), items, canonical);
+    const { items, dailyShows, dailyEpisodes } = await loadArchive(month, env);
+    const html = applyArchiveHead(
+      shell,
+      month,
+      renderArchiveBody(month, items, now, { dailyShows, dailyEpisodes }),
+      items,
+      canonical,
+    );
     const seed = new Headers(shellHeaders);
     // A fixed month does not change, but a source that failed earlier may
     // fill it in later, so an hour rather than immutable.

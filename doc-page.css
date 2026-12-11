@@ -50,6 +50,13 @@ html.archive.no-js .nav-tabs {
 .static-doc p, .static-doc li { font-size: 14px; line-height: 1.75; color: var(--text-mid); }
 .static-doc p + p { margin-top: 10px; }
 .static-doc ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+/* A month archive can hold a thousand releases, so each row is one <li> with
+   the title as the only heavy text and one <i> for platform and rating. The
+   markup is compact on purpose; the type is the same as the old <strong> and
+   <span class="static-unit"> pair. */
+.archive-list li { font-weight: 700; }
+.archive-list li::marker { font-weight: 400; }
+.archive-list li i { font-style: normal; font-weight: 400; color: var(--text-soft); font-size: 13px; }
 .static-doc a { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
 .static-doc code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; }
 

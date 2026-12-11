@@ -34,14 +34,16 @@
   Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https://image.tmdb.org https://static.tvmaze.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self' https://dashboards-home-portal.pages.dev
   # frame-ancestors is the one directive a <meta> tag cannot carry. It names the
   # Dashboard Portal alongside 'self': the portal shows this dashboard in a
-  # preview frame, and 'none' made every preview refuse to load. The legacy
-  # X-Frame-Options: DENY is gone for the same reason - it contradicted the
-  # allowance. The allowance stays origin-scoped to the portal rather than `*`,
-  # so no other site can frame this page (including its authenticated admin
-  # panel, which lives in-page and cannot carry a stricter per-path policy).
+  # preview frame, and 'none' made every preview refuse to load. X-Frame-Options
+  # is kept as SAMEORIGIN for a client that ignores CSP; every current browser
+  # honours frame-ancestors first, so the portal preview still works there. The
+  # allowance stays origin-scoped to the portal rather than `*`, so no other site
+  # can frame this page (including its authenticated admin panel, which lives
+  # in-page and cannot carry a stricter per-path policy).
   # The portal has settled on one host — dashboards-home-portal.pages.dev — so
   # this allowance names it and nothing else: the netlify.app origin it began on
   # and the workers.dev host it moved to are both gone.
+  X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Referrer-Policy: strict-origin-when-cross-origin
