@@ -288,18 +288,26 @@ test("the sitemap dates a data view from its data and lists the month archives",
   assert.equal(cached.status, 304);
 });
 
-test("every month archive carries its own snapshot's date", async () => {
-  // The month archive <lastmod> is the day that month's releases last changed,
-  // recorded in the calendar index by the snapshot builder - not the day the
-  // site was built, which would restamp all 25 archives on every weekly run.
+test("every month archive is dated by its month, not by the build", async () => {
+  // The archive <lastmod> is the first day of the month the page covers. It used
+  // to read the snapshot index's `generatedAt`, which is the build's clock: one
+  // weekly run put the same 2026-12-06 stamp on all 25 archives. The fixture
+  // below keeps that trap - every `generatedAt` is the build day, and none of
+  // them may reach the sitemap.
+  const now = new Date();
+  const keyOf = date => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+  const buildDay = now.toISOString();
+  const oneBack = keyOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)));
+  const twoBack = keyOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1)));
+  const thin = keyOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1)));
   const months = {
-    "2026-01": { label: "January 2026", count: 10, generatedAt: "2026-01-15T10:00:00.000Z" },
-    "2026-02": { label: "February 2026", count: 12, generatedAt: "2026-02-20T10:00:00.000Z" },
-    "2026-03": { label: "March 2026", count: 0 },
+    [oneBack]: { count: 10, generatedAt: buildDay },
+    [twoBack]: { count: 12, generatedAt: buildDay },
+    [thin]: { count: 0, generatedAt: buildDay },
   };
   const env = await harness(undefined, {
     "/data/calendar/index.json": {
-      body: JSON.stringify({ generatedAt: "2026-03-01T10:00:00.000Z", months }),
+      body: JSON.stringify({ generatedAt: buildDay, months }),
       type: "application/json",
     },
   });
@@ -312,13 +320,104 @@ test("every month archive carries its own snapshot's date", async () => {
     const block = blocks.find(b => b.includes(`<loc>${SITE_URL}${path}</loc>`));
     return block ? ((block.match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1] || "") : null;
   };
-  assert.equal(dateOf("/calendar/2026-01"), "2026-01-15", "January keeps its own date");
-  assert.equal(dateOf("/calendar/2026-02"), "2026-02-20", "February keeps its own date");
-  assert.equal(dateOf("/calendar/2026-03"), null, "a thin month is not listed at all");
+  assert.equal(dateOf(`/calendar/${oneBack}`), `${oneBack}-01`, "last month keeps its own date");
+  assert.equal(dateOf(`/calendar/${twoBack}`), `${twoBack}-01`, "the month before keeps its own date");
+  assert.equal(dateOf(`/calendar/${thin}`), null, "a thin month is not listed at all");
+  assert.notEqual(dateOf(`/calendar/${oneBack}`), now.toISOString().slice(0, 10),
+    "a past month is never stamped with the build day");
 
   for (const block of blocks) {
     const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
     assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, `${loc} carries a lastmod`);
+  }
+});
+
+test("a month archive carries one date and one canonical URL, and its sitemap entry agrees", async () => {
+  // The three places a date can appear - the visible <time>, the JSON-LD and the
+  // sitemap <lastmod> - are one value: the first day of the month the page
+  // covers. A query string is a cache marker, never a second address.
+  const now = new Date();
+  const keyOf = date => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+  const past = keyOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1)));
+  const current = keyOf(now);
+  const next = keyOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)));
+  const buildDay = now.toISOString();
+  const index = { generatedAt: buildDay, months: {} };
+  for (const key of [past, current, next]) index.months[key] = { count: 10, generatedAt: buildDay };
+  const env = await harness(undefined, {
+    "/data/calendar/index.json": { body: JSON.stringify(index), type: "application/json" },
+  });
+  clearSitemapCache();
+  clearCalendarSnapshotCache();
+
+  // Three films and a five-night show, dated inside whichever month is asked for.
+  const original = calendarModule.handler;
+  calendarModule.handler = async event => {
+    const key = String(event.queryStringParameters.from).slice(0, 7);
+    const day = n => `${key}-${String(n).padStart(2, "0")}`;
+    return {
+      statusCode: 200,
+      body: JSON.stringify({
+        movies: [
+          { tmdbId: 1, title: `${key} film one`, date: day(4), providers: ["Netflix"], rating: 7.4, genres: ["Drama"] },
+          { tmdbId: 2, title: `${key} film two`, date: day(11), providers: ["Prime Video"], rating: 6.1, genres: [] },
+          { tmdbId: 3, title: `${key} film three`, date: day(20), providers: ["Disney+"], rating: 0, genres: [] },
+        ],
+        episodes: [1, 2, 3, 4, 5].map(n => ({
+          id: `${key}-${n}`, title: `${key} nightly show`, date: day(n), platform: "CBS", episode: `Episode ${n}`,
+        })),
+      }),
+    };
+  };
+  try {
+    const xml = await (await get(env, "/sitemap.xml")).text();
+    const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
+
+    for (const key of [past, current, next]) {
+      const html = await (await get(env, `/calendar/${key}`, { Accept: "text/html" })).text();
+      const times = [...html.matchAll(/<time datetime="([^"]+)">([^<]+)<\/time>/g)];
+      assert.equal(times.length, 1, `${key}: the page carries exactly one date`);
+      assert.equal(times[0][1], `${key}-01`, `${key}: the date is the month's first day`);
+      assert.match(times[0][2], /^[A-Z][a-z]+ \d{4}$/, `${key}: the reader sees the month, not a build day`);
+
+      const canonical = (/<link rel="canonical" href="([^"]+)">/.exec(html) || [])[1];
+      assert.equal(canonical, `${SITE_URL}/calendar/${key}`, `${key}: one canonical URL`);
+      assert.ok(!canonical.includes("?"), `${key}: the canonical URL carries no query`);
+
+      const page = graphOf(html).find(node => node["@type"] === "CollectionPage");
+      assert.equal(page.dateModified, `${key}-01`, `${key}: the structured data carries the same date`);
+      assert.equal(page.datePublished, undefined, `${key}: one date, not two`);
+
+      const loc = `<loc>${SITE_URL}/calendar/${key}</loc>`;
+      const entries = blocks.filter(block => block.includes(loc));
+      assert.equal(entries.length, 1, `${key}: one sitemap entry, not a duplicate`);
+      const lastmod = (/<lastmod>([^<]+)<\/lastmod>/.exec(entries[0]) || [])[1];
+      if (key === next) {
+        // A month that has not started cannot honestly date its sitemap entry:
+        // its first day is still ahead. The page and the graph do carry it.
+        assert.equal(lastmod, undefined, `${key}: a month ahead is listed without a lastmod`);
+      } else {
+        assert.equal(lastmod, `${key}-01`, `${key}: the sitemap carries the same date`);
+      }
+    }
+
+    // The daily page is the same month, so it carries the same date and its own
+    // single canonical URL.
+    const daily = await (await get(env, `/calendar/${past}/daily`, { Accept: "text/html" })).text();
+    const dailyTime = /<time datetime="([^"]+)">([^<]+)<\/time>/.exec(daily);
+    assert.equal(dailyTime && dailyTime[1], `${past}-01`, "the daily page carries the same date");
+    assert.equal([...daily.matchAll(/<time datetime=/g)].length, 1, "the daily page carries one date");
+    const dailyGraph = graphOf(daily).find(node => node["@type"] === "CollectionPage");
+    assert.equal(dailyGraph.url, `${SITE_URL}/calendar/${past}/daily`);
+    assert.equal(dailyGraph.dateModified, `${past}-01`);
+
+    // A query string is the cache marker, not another page.
+    const query = await get(env, `/calendar/${past}?fresh=1`, { Accept: "text/html" });
+    assert.equal(query.status, 200);
+    assert.ok((await query.text()).includes(`<link rel="canonical" href="${SITE_URL}/calendar/${past}">`));
+  } finally {
+    calendarModule.handler = original;
+    clearCalendarSnapshotCache();
   }
 });
 
@@ -341,7 +440,8 @@ test("a month archive is a real page with its own head and structured data", asy
     const response = await get(env, "/calendar/2026-11", { Accept: "text/html" });
     assert.equal(response.status, 200);
     const html = await response.text();
-    assert.match(html, /<h1>November 2026 releases<\/h1>/);
+    assert.match(html, /<h1><time datetime="2026-11-01">November 2026<\/time> releases<\/h1>/,
+      "the month's own date is on the page, in the heading");
     assert.ok(html.includes("A November Film"));
     assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}/calendar/2026-11">`));
     assert.ok(html.includes(`<a class="nav-tab active" href="/calendar" data-page="calendar"`));
@@ -360,6 +460,7 @@ test("a month archive is a real page with its own head and structured data", asy
     const page = graph.find(node => node["@type"] === "CollectionPage");
     assert.equal(page.url, SITE_URL + "/calendar/2026-11");
     assert.equal(page.breadcrumb["@id"], SITE_URL + "/calendar/2026-11#breadcrumb");
+    assert.equal(page.dateModified, "2026-11-01", "the structured data carries the month's date");
   } finally {
     calendarModule.handler = original;
   }

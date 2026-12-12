@@ -202,11 +202,12 @@ async function main() {
       const previous = existsSync(existing) ? JSON.parse(await readFile(existing, "utf8")) : null;
       const count = items.length || (previous && previous.count) || 0;
       const compacted = compact(items);
-      // The snapshot's own date is the month's <lastmod> in the sitemap, so a
-      // month whose releases did not change keeps the date it already carries.
-      // Stamping every file with this run's clock would tell a crawler that all
-      // 25 archives changed on every weekly build, which is the opposite of a
-      // useful hint.
+      // `generatedAt` records when this file was last written, so a month whose
+      // releases did not change keeps the date it already carries and a rebuilt
+      // snapshot leaves the tree unchanged. It is provenance, not the archive's
+      // published date: that is the first day of the month (`archiveDate()` in
+      // `functions/_calendar-archive.js`), so a weekly run cannot restamp the
+      // page, its structured data or its sitemap entry.
       const sameItems = Boolean(previous) && items.length > 0 &&
         JSON.stringify(previous.items || []) === JSON.stringify(compacted);
       const keep = Boolean(previous) && (sameItems || items.length === 0);

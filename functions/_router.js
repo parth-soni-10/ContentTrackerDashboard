@@ -66,6 +66,7 @@ import { BUILD } from "./_build-meta.js";
 import { PLATFORM_SLUGS } from "./_feeds.js";
 import { snapshotFor } from "./_snapshot.js";
 import {
+  archiveDate,
   isSubstantive,
   loadArchive,
   parseArchivePath,
@@ -638,14 +639,21 @@ function applyArchiveHead(shell, month, html, items, canonical, { daily = false,
   const description = daily
     ? `Every episode of the daily shows in ${month.label}: ${dailyEpisodes} episodes of ${dailyShows} shows, day by day. They are kept out of the main archive's list so it stays readable.`
     : `Films and TV episodes releasing in ${month.label} on the streaming services this watchlist follows, day by day.`;
-  const heading = daily ? `Daily strips in ${month.label}` : `${month.label} releases`;
+  // The page's one date is the month it covers, shown to the reader and readable
+  // by a machine. `archiveDate()` is the same value the graph and the sitemap
+  // carry, so the three cannot drift, and no rebuild can move it. The wording is
+  // unchanged: only the month itself is wrapped in `<time>`.
+  const day = archiveDate(month.key);
+  const heading = daily
+    ? `Daily strips in <time datetime="${day}">${escapeHead(month.label)}</time>`
+    : `<time datetime="${day}">${escapeHead(month.label)}</time> releases`;
   return renderPage(shell, {
     canonical,
     title,
     description,
     mainHtml:
       `<div class="readme-hero"><div class="readme-top"><div>` +
-      `<h1>${escapeHead(heading)}</h1>` +
+      `<h1>${heading}</h1>` +
       `<p class="readme-desc">${escapeHead(description)}</p>` +
       `</div></div></div>` +
       `<div class="readme-main static-doc"><div class="archive-list">${html}</div></div>`,
@@ -660,6 +668,8 @@ function applyArchiveHead(shell, month, html, items, canonical, { daily = false,
       description,
       breadcrumb: daily ? `Daily strips in ${month.label}` : month.label,
       collection: true,
+      // `dateModified` is the month's own date, not the day this page was built.
+      stamp: day,
       // The identity nodes are true of this page too. The three Datasets
       // describe the site's data and ride with the daily page, where there is
       // room; the ItemList is a 20-item sample, not a second copy of the month.

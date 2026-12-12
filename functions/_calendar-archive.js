@@ -53,6 +53,24 @@ export function archiveHref(key) {
   return `/calendar/${key}`;
 }
 
+/**
+ * The one date a month archive carries: the first day of the month it covers.
+ *
+ * It is derived from the month key, so the value is a property of the page and
+ * not of the run that built it: two builds of the same month always agree, and a
+ * rebuild cannot restamp a month whose releases did not change. The page shows it
+ * in a `<time>` element, its CollectionPage carries it as `dateModified`, and the
+ * sitemap uses it as the archive's `<lastmod>` - one value in three places.
+ *
+ * Deliberately not the snapshot's `generatedAt`: that records when the builder
+ * last wrote the file, which is the build's clock. Reading it here is what put
+ * the same 2026-12-06 stamp on all 25 archives, which tells a crawler that every
+ * month changed at once. `generatedAt` stays as provenance on the file.
+ */
+export function archiveDate(key) {
+  return isMonthKey(key) ? `${key}-01` : "";
+}
+
 /** The show an episode belongs to: TVmaze labels it "Show · Episode". */
 const showOf = title => String(title || "").split(" · ")[0].trim().toLowerCase();
 

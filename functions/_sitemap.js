@@ -6,9 +6,10 @@
  * changed because its *source file* was committed, while its numbers moved
  * yesterday, teaches the crawler that the hint is noise. The static
  * `sitemap.xml` still carries the honest source-commit stamps for the written
- * pages; for the seven data views and the month archives this module replaces
- * those stamps with the data's own timestamps and drops the element entirely
- * when the data has no timestamp to give.
+ * pages; for the seven data views this module replaces those stamps with the
+ * data's own timestamps and drops the element entirely when the data has no
+ * timestamp to give. A month archive is dated by the month it covers, which the
+ * page and its structured data also carry - see `archiveDate()`.
  *
  * It reads the same `stamps` the router's `Last-Modified` uses, so the two
  * cannot disagree about when /current changed.
@@ -19,7 +20,7 @@
  */
 
 import db from "../netlify/functions/lib/db.js";
-import { MIN_RELEASES, archiveHref, archiveMonths } from "./_calendar-archive.js";
+import { MIN_RELEASES, archiveDate, archiveHref, archiveMonths } from "./_calendar-archive.js";
 import { readCalendarIndex } from "./_calendar-store.js";
 import { stampFor } from "./_snapshot.js";
 
@@ -68,20 +69,25 @@ export function renderSitemap(xml, stamps, now = new Date(), monthCounts = null)
   });
 
   // Month archives are generated, so they are listed here rather than in the
-  // static file. Each one carries its own snapshot's date: the calendar builder
-  // records when that month's releases last changed and keeps the date while
-  // they stay the same, so 25 archives do not all claim the last build day.
-  // A month with no readable snapshot has no date, and then the element is
-  // left out rather than guessed.
+  // static file. Each one is dated by the month it covers (`archiveDate()`),
+  // not by the build: the snapshot index's `generatedAt` gave every archive the
+  // same build day. The index still decides which months are substantive; it no
+  // longer dates them. The one month ahead of the clock is listed without a
+  // `<lastmod>` - its first day has not arrived, and a sitemap hint in the
+  // future is one a crawler may not trust. Its page and structured data still
+  // carry the month's date.
   const listed = new Set([...withDataStamps.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].trim()));
   const archives = archiveMonths(now)
     // A month below the quality floor is served `noindex,follow`; listing it
     // here would ask a crawler to index a page that tells it not to.
     .filter(month => !monthCounts || Number(monthCounts[month.key] && monthCounts[month.key].count) >= MIN_RELEASES)
-    .map(month => ({
-      url: `https://contenttrackerdashboard.pages.dev${archiveHref(month.key)}`,
-      day: dayOf(monthCounts && monthCounts[month.key] && monthCounts[month.key].generatedAt),
-    }))
+    .map(month => {
+      const day = archiveDate(month.key);
+      return {
+        url: `https://contenttrackerdashboard.pages.dev${archiveHref(month.key)}`,
+        day: day > dayOf(now.toISOString()) ? "" : day,
+      };
+    })
     .filter(({ url }) => !listed.has(url))
     .map(({ url, day }) => (day
       ? `  <url><loc>${url}</loc><lastmod>${day}</lastmod></url>`
