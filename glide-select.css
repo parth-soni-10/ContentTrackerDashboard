@@ -9,7 +9,7 @@
  *   --gs-accent     check mark colour
  *   --gs-focus      focus ring (defaults to --gs-accent)
  *   --gs-radius     menu corner radius
- *   --gs-menu-w     menu min-width
+ *   --gs-menu-w     menu width
  *
  * The chip height, row height and font size come from data-glide-size and are
  * written as --gs-chip / --gs-row / --gs-font by the script.
@@ -33,6 +33,7 @@
   position: relative;
   display: inline-block;
   max-width: 100%;
+  min-width: 0;
   font-family: inherit;
   font-size: var(--gs-font);
   line-height: 1;
@@ -64,6 +65,8 @@
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* The original <select> stays in the DOM (its value is what the page reads and
@@ -186,8 +189,12 @@
   z-index: 60;
   box-sizing: border-box;
   width: var(--gs-menu-w);
-  min-width: 100%;
+  /* Fallback for the first placement; the script also caps the width to
+   * clientWidth - 16px, which leaves out a classic scrollbar. */
+  min-width: min(100%, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
   max-height: min(320px, 60vh);
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 4px;
@@ -218,6 +225,8 @@
   bottom: calc(100% + 6px);
 }
 
+/* Base alignment; place() also writes an inline left that wins over these and
+ * pins both menu edges inside the viewport. */
 .glide-select__menu[data-align='left'] {
   left: 0;
 }
