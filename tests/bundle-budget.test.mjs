@@ -57,8 +57,13 @@ const BUDGET = {
   perhour: 60000,
   suggestions: 65000,
   submit: 60500,
-  // Admin embeds the calendar, so its import counts against its own budget.
-  admin: 140000,
+  // Admin embeds the calendar, so its import and the calendar's own filter
+  // widgets count against its budget. The jelly-radio and rubber-segment kits
+  // were uncounted until the idle all-kits prefetch was removed: they used to
+  // arrive outside the budget, so the page's real JavaScript was ~240 KB while
+  // this number read 140 KB. The cap now counts them and the page still loads
+  // ~100 KB less than before.
+  admin: 145000,
 };
 // app.js is what every page pays before its view starts; the split's whole
 // point is that this number stays small.

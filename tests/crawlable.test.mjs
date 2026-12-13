@@ -455,6 +455,11 @@ test("a month archive is a real page with its own head and structured data", asy
     assert.match(html, /<html lang="en" class="no-js archive">/, "the shell is marked as a document");
     assert.match(html, /<script src="\/theme-init\.js"><\/script>/, "the theme init is the only script kept");
     assert.doesNotMatch(html, /<script src="[^"]*app\.js/, "the SPA does not boot over the archive");
+    assert.ok(html.includes('<link rel="stylesheet" href="/styles.css?v=ledger">'), "the archive links the base sheet directly");
+    assert.ok(html.includes('<link rel="stylesheet" href="/doc-page.css">'), "the archive links the doc sheet");
+    for (const kitCss of ["glide-select.css", "jelly-radio.css", "analytics-chart.css"]) {
+      assert.ok(!html.includes(kitCss), `the archive does not load the widget sheet ${kitCss}`);
+    }
     assert.doesNotMatch(html, /(?:src|href)="(?!\/|#|https?:|mailto:|tel:)[^"]+"/, "every asset URL is root-absolute");
 
     const graph = graphOf(html);

@@ -54,9 +54,10 @@ test('the shell loads no widget itself and preloads no data', async () => {
   // after a write and without it otherwise, so the tag was a second download on
   // the pages it helped and a wasted one everywhere else.
   assert.ok(!/<link rel="preload"[^>]+as="fetch"/.test(html), 'the shell preloads no data');
-  // The kits are for pages the reader has not opened: they start after the
-  // first paint, not while it is still being drawn.
-  assert.match(app, /else loadRemainingKits\(\);/, 'the kits start after the first paint');
+  // Only the observer pair every page uses starts after the first paint. A
+  // view's own kits load when its route opens; a page must not fetch the rest.
+  assert.match(app, /else loadAfterPaintKits\(\);/, 'the observers start after the first paint');
+  assert.doesNotMatch(app, /KIT_SOURCES\.forEach\(/, 'no page downloads every widget');
 });
 
 // A render function's markup says which widgets it needs. When the list and the
@@ -77,7 +78,24 @@ test('every view waits for the widgets its own markup uses', async () => {
   };
   // Each view is one module now (views/<page>.js), so the render function and
   // every helper that builds its markup are in the same file: one window to
-  // search, and no chance of reading a neighbour's section by accident.
+  // search, and no chance of reading a neighbour's section by accident. A view
+  // that imports another one (Admin imports the calendar it embeds) is judged on
+  // both files: the imported markup needs the imported page's kits too.
+  const withImports = page => {
+    const seen = new Set();
+    let text = '';
+    const walk = file => {
+      if (seen.has(file)) return;
+      seen.add(file);
+      const body = read(file);
+      text += body;
+      for (const match of body.matchAll(/^import '([^']+\.js)';$/gm)) {
+        walk('views/' + match[1].replace(/^\.\//, ''));
+      }
+    };
+    walk(`views/${page}.js`);
+    return text;
+  };
   const views = {
     readme: 'renderReadme', current: 'renderCurrentYear', alltime: 'renderAllTime',
     data: 'renderData', timeline: 'renderTimeline', calendar: 'renderCalendar',
@@ -91,8 +109,9 @@ test('every view waits for the widgets its own markup uses', async () => {
     const view = read(file);
     assert.ok(view.includes(`function ${fn}(`), `${file} has ${fn}`);
     assert.ok(view.includes('Object.assign(window,'), `${file} publishes what the shell calls`);
+    const all = withImports(page);
     for (const [marker, kit] of Object.entries(markers)) {
-      if (!view.includes(marker)) continue;
+      if (!all.includes(marker)) continue;
       assert.ok(pages.get(page).includes(kit), `${page} uses ${marker}, so it must load ${kit}`);
     }
   }

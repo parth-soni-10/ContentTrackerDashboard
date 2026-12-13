@@ -24,8 +24,8 @@ const PAGE_META = {
 // The interactive widgets the page draws with - the custom select, the swipe
 // rows, the chart, the stepper - are not part of the first screen, so the
 // document does not download them for it. index.html carries only what the
-// shell and the boot need; the rest start here, as the shell is already on
-// screen, and a view's first paint waits for the ones it shows.
+// shell and the boot need; a view loads the widgets its own markup uses when
+// its route opens, and a page never downloads the ones it does not show.
 const KIT_SOURCES = [
   'stepper.js',
   'glide-select.js',
@@ -57,7 +57,7 @@ function loadScript(src) {
 }
 // state-machine.js must exist before app-states.js reads it, so this pair is
 // the one sequential load. Both are observers and neither draws anything, so
-// they wait for the first paint with the rest of the kits.
+// they are the only kits every page loads, after the first paint.
 function loadObserverKits() {
   loadScript('state-machine.js').then(() => loadScript('app-states.js'));
 }
@@ -76,7 +76,8 @@ const KITS_BY_PAGE = {
   perhour: ['glide-select'],
   suggestions: ['glide-select', 'dynamic-button'],
   submit: ['glide-select'],
-  admin: ['glide-select', 'swipe-row', 'slide-commit', 'stepper', 'inline-table', 'inline-menu', 'dynamic-button'],
+  // Admin embeds the calendar, so it loads the calendar's own filter widgets too.
+  admin: ['glide-select', 'swipe-row', 'slide-commit', 'stepper', 'inline-table', 'inline-menu', 'jelly-radio', 'rubber-segment', 'dynamic-button'],
 };
 function kitsForFirstPaint(page) {
   // An unknown view gets all of them: a wrong list must over-fetch, never draw
@@ -84,14 +85,13 @@ function kitsForFirstPaint(page) {
   const needed = KITS_BY_PAGE[page] || KIT_SOURCES.map(source => source.replace(/\.js$/, ''));
   return Promise.all(needed.map(name => loadScript(name + '.js')));
 }
-// Everything the first screen does not show is loaded after it, in the browser's
-// own idle time: a view the reader has not opened yet must not take bandwidth
-// from the one they are on.
-function loadRemainingKits() {
-  const start = () => {
-    KIT_SOURCES.forEach(loadScript);
-    loadObserverKits();
-  };
+// What starts after the first paint is the observer pair, which every page uses.
+// A view's own widgets were loaded by kitsForFirstPaint() before it drew, so the
+// old idle pass over KIT_SOURCES - every chart, swiper and stepper on a page
+// that showed none of them - is gone: those bytes belong to the page that draws
+// the widget, not to every page the reader opens.
+function loadAfterPaintKits() {
+  const start = () => loadObserverKits();
   if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 2000 });
   else setTimeout(start, 200);
 }
@@ -565,8 +565,8 @@ function goToPage(page) {
 }
 
 // A view's own widgets are part of the view: wait for the few it needs, then
-// paint it. The rest of the kits are already loading in the background, so this
-// is a no-op on every navigation after the first.
+// paint it. Each page loads its own list (KITS_BY_PAGE) and nothing else, so a
+// navigation never waits for a widget the page does not draw.
 function showPage(page) {
   kitsForFirstPaint(page).then(() => navigateTo(page));
 }
@@ -1261,7 +1261,7 @@ function navigateTo(page) {
     // The first paint is the shell being filled in, not a navigation. Scrolling
     // to the top there would yank a reader who had started on the static page.
     if (firstPaintDone) window.scrollTo({ top: 0, behavior: 'smooth' });
-    else loadRemainingKits();
+    else loadAfterPaintKits();
     firstPaintDone = true;
     document.documentElement.dataset.boot = 'ready';
   }).catch(error => {

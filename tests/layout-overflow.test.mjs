@@ -477,3 +477,21 @@ test("a rated film shows a real value per hour, not 0.00", async () => {
   assert.equal(film.unit, "value / hour");
   assert.equal(film.score, "score 6.9", "the film's score is its rating, not 0");
 });
+
+test("the calendar loads only the widgets it draws", async () => {
+  await browser.width(390, true, 900);
+  await browser.navigate(base + "/calendar");
+  const ready = await browser.waitFor("!!document.querySelector('#cal-plat')", 20000);
+  assert.ok(ready, "the calendar shell painted");
+  // The idle pass used to fetch all twelve kits. Give it time to prove it does not.
+  await sleep(2500);
+  const scripts = await browser.evaluate(
+    "performance.getEntriesByType('resource').map(e => e.name).filter(n => /\\.js(\\?|$)/.test(n))",
+  );
+  for (const unused of ["analytics-chart.js", "timeline-calendar.js", "swipe-row.js", "stepper.js", "slide-commit.js", "inline-table.js"]) {
+    assert.ok(!scripts.some(url => url.endsWith(unused)), `the calendar must not load ${unused}`);
+  }
+  for (const used of ["glide-select.js", "jelly-radio.js", "rubber-segment.js", "dynamic-button.js"]) {
+    assert.ok(scripts.some(url => url.endsWith(used)), `the calendar loads ${used}`);
+  }
+});

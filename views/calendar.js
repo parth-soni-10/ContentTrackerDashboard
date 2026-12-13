@@ -945,15 +945,35 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ── CALENDAR RENDER ──────────────────────────────────────────────────────
+let calPosterWatch = null;
 function calPosters(scope) {
   if (!scope) return;
+  const imgs = Array.from(scope.querySelectorAll('img.cal-thumb[data-src]'));
+  if (!imgs.length) return;
   // The src is set after the error handler is attached, so a poster that fails
   // (or that the CSP refuses) degrades to the same placeholder the rest of the
   // app shows instead of a broken-image icon.
-  scope.querySelectorAll('img.cal-thumb[data-src]').forEach(img => {
+  const show = img => {
+    if (!img.dataset || !img.dataset.src) return;
     img.onerror = () => posterFallback(img);
     img.src = img.dataset.src;
-  });
+    delete img.dataset.src;
+  };
+  // A month is up to sixty grid tiles and a ninety-day phone agenda: setting
+  // every src at once made the page fetch every poster in the month, most of
+  // them far below the fold. Only the tiles near the viewport get a src now, and
+  // scrolling brings in the next ones. A browser without IntersectionObserver
+  // keeps the old all-at-once path.
+  if (!('IntersectionObserver' in window)) { imgs.forEach(show); return; }
+  if (calPosterWatch) calPosterWatch.disconnect();
+  calPosterWatch = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      calPosterWatch.unobserve(entry.target);
+      show(entry.target);
+    });
+  }, { rootMargin: '300px 0px' });
+  imgs.forEach(img => calPosterWatch.observe(img));
 }
 function calThumbHTML(item) {
   if (item.poster) return '<img class="cal-thumb" alt="" loading="lazy" width="26" height="38" src="/poster-placeholder.svg" data-src="' + escapeHTML(item.poster) + '">';
