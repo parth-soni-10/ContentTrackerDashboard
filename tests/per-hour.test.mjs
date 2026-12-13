@@ -4,10 +4,12 @@
 // value per hour divides that score by runtime hours. The cases that must never
 // become a number are named here: no runtime, zero runtime, no rating and a
 // rating of 0. A 0 rating is the store's "unknown", not a title worth nothing.
-// A 0 episode count is different: a film really has 0 episodes, so its value
-// score is 0. Every absent input sorts last rather than reading as a figure.
+// A 0 episode count is different: a film really has 0 episodes, and a row with
+// no episodes counts as one unit, so a rated film scores its rating. Every
+// absent input sorts last rather than reading as a figure.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 import PerHour from "../per-hour.js";
 
@@ -41,13 +43,14 @@ test("a rating is rounded once, so the shown rating reproduces the score", () =>
   assert.equal(PerHour.format(PerHour.valuePerHour(8.437, 10, 300)), "16.80");
 });
 
-test("a film with 0 episodes has a value score of 0, not an unknown value", () => {
-  assert.equal(PerHour.valueScore(8.4, 0), 0);
-  assert.equal(PerHour.valuePerHour(8.4, 0, 120), 0);
-  assert.equal(PerHour.formatScore(PerHour.valueScore(8.4, 0)), "0.0");
+test("a film counts as one episode, so a rated film scores its rating", () => {
+  assert.equal(PerHour.valueScore(8.4, 0), 8.4);
+  assert.equal(PerHour.valuePerHour(8.4, 0, 120), 4.2);
+  assert.equal(PerHour.formatScore(PerHour.valueScore(8.4, 0)), "8.4");
+  assert.equal(PerHour.format(PerHour.valuePerHour(8.4, 0, 120)), "4.20");
   const summary = PerHour.summarize([{ rating: 8.4, episodes: 0, screentime: 120 }]);
-  assert.equal(summary.withValue, 1, "the film has a value figure: 0");
-  assert.equal(summary.medianValue, 0);
+  assert.equal(summary.withValue, 1, "the film has a real value figure, not 0.00");
+  assert.equal(summary.medianValue, 4.2);
   assert.equal(summary.withoutValue, 0);
 });
 
@@ -105,14 +108,14 @@ test("a negative or unusable runtime is treated as missing", () => {
   assert.equal(PerHour.valuePerHour(8.4, 8, -120), null);
 });
 
-test("an unknown episode count has no figure; zero episodes is a film's real count", () => {
+test("an unknown episode count has no figure; zero episodes counts as one", () => {
   assert.equal(PerHour.episodesPerHour(0, 120), null);
   assert.equal(PerHour.episodesPerHour(undefined, 120), null);
   assert.equal(PerHour.episodesPerHour(-3, 120), null);
   assert.equal(PerHour.valueScore(8.4, undefined), null, "a missing count has no value score");
   assert.equal(PerHour.valueScore(8.4, -3), null, "a negative count is refused");
-  assert.equal(PerHour.valueScore(8.4, 0), 0, "a film is 0 episodes, not missing data");
-  assert.equal(PerHour.valuePerHour(8.4, 0, 120), 0);
+  assert.equal(PerHour.valueScore(8.4, 0), 8.4, "a film's 0 episodes is one unit of watch");
+  assert.equal(PerHour.valuePerHour(8.4, 0, 120), 4.2);
 });
 
 test("hours converts minutes and rejects zero", () => {
@@ -153,12 +156,12 @@ test("rank by value puts the best value per hour first and absent values last", 
   assert.deepEqual(
     PerHour.rank(rows, "desc").map(row => row.name),
     ["high", "low", "film", "no rating", "no runtime"],
-    "the film's 0 is a figure; the unknown rating and the missing runtime are not"
+    "the film scores its rating (1.68 an hour); the unknown rating and the missing runtime are not figures"
   );
   assert.deepEqual(
     PerHour.rank(rows, "asc").map(row => row.name),
     ["film", "low", "high", "no rating", "no runtime"],
-    "a 0 value sorts first; unknown values stay last"
+    "the film's 1.68 an hour is the smallest figure; unknown values stay last"
   );
 });
 
@@ -216,4 +219,15 @@ test("the 22-episode 27-minute row reproduces its figures from the shown data", 
   assert.equal(PerHour.valueScore(8.4, 22), 184.8);
   assert.equal(PerHour.formatScore(PerHour.valueScore(8.4, 22)), "184.8");
   assert.equal(PerHour.format(PerHour.valuePerHour(8.4, 22, 27)), "410.67");
+});
+
+test("the page and its Markdown say what a film counts as", async () => {
+  const [view, docs] = await Promise.all([
+    readFile(new URL("../views/perhour.js", import.meta.url), "utf8"),
+    readFile(new URL("../functions/_documents.js", import.meta.url), "utf8"),
+  ]);
+  assert.match(view, /a film counts as 1/i, "the page's formula states the film rule");
+  assert.match(view, /a film has no episodes, so it counts as one/i, "the page says it in words");
+  assert.match(docs, /a film counts as one/i, "the Markdown description states the same rule");
+  assert.match(docs, /a film counts as 1/i, "the Markdown formula states the same rule");
 });

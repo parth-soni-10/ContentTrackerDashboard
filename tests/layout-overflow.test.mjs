@@ -451,3 +451,29 @@ test("the calendar tab row holds still while the data arrives", async () => {
     server.delayCalendar = 0;
   }
 });
+
+test("a rated film shows a real value per hour, not 0.00", async () => {
+  // The fixture's film: Movie "Charlie", 6.9 rating, 132 minutes, 0 episodes.
+  // A film counts as one episode, so its value score is 6.9 and its value per
+  // hour is 6.9 / 2.2 = 3.14. Before the fix this row read 0.00.
+  await browser.width(390, true, 900);
+  await browser.navigate(base + "/perhour");
+  const ready = await browser.waitFor("!!document.querySelector('#ph-list .ph-row')", 15000);
+  assert.ok(ready, "the per-hour list painted");
+  const film = await browser.evaluate(`(() => {
+    const row = [...document.querySelectorAll("#ph-list .ph-row")].find(item => /Charlie/.test(item.textContent));
+    if (!row) return null;
+    return {
+      figure: (row.querySelector(".ph-value .ph-figure") || {}).textContent || "",
+      unit: (row.querySelector(".ph-value .ph-unit") || {}).textContent || "",
+      score: (row.querySelector(".ph-value .ph-score") || {}).textContent || "",
+      meta: (row.querySelector(".ph-meta") || {}).textContent || "",
+    };
+  })()`);
+  assert.ok(film, "the film row is listed");
+  assert.match(film.meta, /Movie/i, "the row is the film fixture");
+  assert.notEqual(film.figure, "0.00", "a rated film must not read as 0.00 an hour");
+  assert.equal(film.figure, "3.14", "6.9 / (132 / 60) rounds to 3.14");
+  assert.equal(film.unit, "value / hour");
+  assert.equal(film.score, "score 6.9", "the film's score is its rating, not 0");
+});

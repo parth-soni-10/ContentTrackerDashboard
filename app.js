@@ -14,7 +14,7 @@ const PAGE_META = {
   data: { title: 'Data - Content Tracker', description: 'The full watchlist as a searchable, sortable table with filters and CSV export.' },
   timeline: { title: 'Timeline - Content Tracker', description: 'The watchlist month by month, grouped by year, with each title and its watch date.' },
   calendar: { title: 'Release Calendar - Content Tracker', description: 'Upcoming film releases and TV episodes on tracked streaming services, day by day.' },
-  perhour: { title: 'Per Hour - Content Tracker', description: 'Value per hour for every logged title: its 0-10 rating multiplied by episode count and divided by runtime hours, with episodes per hour beside it and rows without a rating shown as unknown.' },
+  perhour: { title: 'Per Hour - Content Tracker', description: 'Value per hour for every logged title: its 0-10 rating multiplied by episode count (a film counts as one) and divided by runtime hours, with episodes per hour beside it and rows without a rating shown as unknown.' },
   suggestions: { title: 'Random Pick - Content Tracker', description: 'A random title from the watchlist, filterable by genre and type.' },
   submit: { title: 'Submit a Title - Content Tracker', description: 'Suggest a film or series that is not on the watchlist yet.' },
   admin: { title: 'Admin - Content Tracker', description: 'Protected admin panel for direct watchlist writes.' },
