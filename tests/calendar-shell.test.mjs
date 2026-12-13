@@ -32,9 +32,12 @@ test("the calendar shell paints its month bar before the data lands", () => {
 });
 
 test("the phone summary reserves the height its counts will take", () => {
-  // Two lines at 12px/1.55 measured 39.6px; the empty placeholder holds 40px so
-  // the calendar below does not move when the counts replace it.
-  assert.match(css, /#cal-summary:empty \{ min-height: 40px; \}/);
+  // Two lines measured 39.6px, but a long filter could ask for a third (53px)
+  // and grow the tab block when the data landed: a 13px shift at 390px. The
+  // summary is therefore a fixed 40px box in every state and clips its text;
+  // the title attribute keeps the full line reachable.
+  assert.match(css, /#cal-summary \{[^}]*min-height: 40px;[^}]*max-height: 40px;[^}]*overflow: hidden;/);
+  assert.match(app, /summary\.title = summary\.textContent\.trim\(\)/, "the full line stays reachable in the title");
 });
 
 test("a month tab's accessible name contains the word it shows", () => {
