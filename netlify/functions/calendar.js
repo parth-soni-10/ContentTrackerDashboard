@@ -398,24 +398,6 @@ async function mapLimit(items, limit, worker) {
   return out;
 }
 
-// One TMDB call outside a region's own budget: counted against the same
-// invocation-wide total, and refused outright once the wall clock has run out
-// of the time the platform allows.
-async function tmdbJSON(url, warnings, label, usage, deadline) {
-  if (usage) {
-    // The shared subrequest count: past the platform's cap the invocation is
-    // killed, so the work stops before it instead of being lost with it.
-    if (usage.limit && (usage.total || 0) >= usage.limit) {
-      warn(warnings, label + ' · the request budget was spent');
-      return null;
-    }
-    usage.tmdb++;
-    usage.total = (usage.total || 0) + 1;
-  }
-  if (deadline && Date.now() > deadline) return null;
-  return fetchJSON(url, warnings, label);
-}
-
 const round1 = value => {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? Math.round(n * 10) / 10 : 0;

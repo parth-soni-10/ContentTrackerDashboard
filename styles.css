@@ -180,11 +180,6 @@ nav { background: var(--surface); border-bottom: 1px solid var(--border); displa
 /* ── THEME TOGGLE ── */
 .theme-toggle { margin-left: 12px; width: 34px; height: 34px; flex-shrink: 0; background: transparent; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s, color .15s; color: var(--text-mid); }
 
-/* The theme control is a switch now: the track is the whole skin, and the
-   sun/moon glyphs it used to carry are hidden by data-ss-bare. The 7px of
-   vertical padding keeps a 42px tap target around a 28px track. */
-.theme-switch { margin-left: 12px; flex: none; padding: 7px 0; --ss-track: var(--border-mid); --ss-track-on: var(--green); --ss-thumb-color: var(--surface); }
-html.dark .theme-switch { --ss-track: var(--border); --ss-track-on: var(--green); --ss-thumb-color: var(--text); }
 .theme-toggle:hover { border-color: var(--border-mid); color: var(--text); background: var(--surface-soft); }
 .theme-toggle:active { background: var(--surface-soft); }
 .theme-toggle svg { width: 16px; height: 16px; }
@@ -325,15 +320,6 @@ body:has(#admin-entry-form) .page-header { --ph-bg: var(--green-pale); --ph-acce
 
 /* ── TREEMAP ── */
 .treemap { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1px; height: 220px; background: var(--border); border: 1px solid var(--border); }
-.tm-block { border-radius: 0; background: var(--surface-soft); color: var(--text); display: flex; flex-direction: column; justify-content: flex-end; padding: 12px 14px; cursor: default; position: relative; }
-.tm-block:hover { filter: brightness(.97); }
-html.dark .tm-block:hover { filter: brightness(1.12); }
-.tm-block::before { content: none; }
-.tm-block.col1  { grid-row: 1/3; background: var(--green-pale); }
-.tm-block.col2a { background: var(--gold-pale); }
-.tm-block.col2b { background: var(--blue-pale); }
-.tm-block.col3a { background: var(--rust-pale); }
-.tm-block.col3b { background: var(--plum-pale); }
 .tm-name { font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--text); line-height: 1.2; }
 .tm-pct  { font-size: 12px; color: var(--text-soft); margin-top: 4px; font-weight: 400; font-variant-numeric: tabular-nums; }
 
@@ -543,7 +529,6 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .ripple { position: absolute; width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.3); animation: ripple .6s linear forwards; pointer-events: none; }
 
 /* ── ANIMATIONS ── */
-@keyframes fadeUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: translateY(0) } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
@@ -820,8 +805,6 @@ html.dark .cal-scopes[data-rubber-segment] .cal-scope-tab.active {
 .cal-loading { padding: 64px 0 72px; text-align: center; font-size: 13px; color: var(--text-soft); }
 .cal-loading .loader-bar { margin: 0 auto 16px; background: var(--green-pale); }
 .cal-loading .loader-fill { background: var(--green); }
-.cal-warn { display: flex; flex-direction: column; gap: 2px; background: var(--gold-pale); border: 0; border-left: 2px solid var(--gold); border-radius: 0; padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; color: var(--text-mid); }
-.cal-warn strong { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .9px; color: var(--gold); }
 .cal-retry { display: flex; justify-content: center; padding: 18px 0 8px; }
 .cal-retry .try-btn { max-width: 220px; }
 .cal-none { text-align: center; font-size: 13px; color: var(--text-soft); padding: 16px 0 4px; }
@@ -1343,9 +1326,6 @@ html.dark .tool-btn { background: var(--green-pale); }
 .goal-edit { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
 .goal-edit .stp { flex: 1 1 auto; justify-content: space-between; }
 .goal-edit .stp .stp-btn { flex: 0 0 auto; }
-/* number-input.js wraps the field in .ni, so the flex child became the wrapper;
-   it takes the share the input used to have and the input still fills it. */
-.goal-edit .ni { flex: 1; min-width: 0; }
 .goal-edit input { flex: 1; min-width: 0; width: 100%; }
 .goal-edit input:disabled { opacity: .6; cursor: not-allowed; }
 .goal-note { font-size: 12px; color: var(--text-soft); margin-top: 8px; }
@@ -2022,11 +2002,11 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .tool-btn:hover { background: var(--text) !important; color: var(--bg) !important; }
 
 /* ── FORMS / CONTROLS ────────────────────────────────────────────────────── */
-.sf-input, .sf-select, .sf-textarea, input[type="text"], input[type="number"], input[type="date"], input[type="search"], select, textarea {
+.sf-input, .sf-select, input[type="text"], input[type="number"], input[type="date"], input[type="search"], select, textarea {
   border-radius: 0 !important;
 }
-.sf-input, .sf-textarea { background: transparent !important; border: 1px solid var(--border) !important; color: var(--text) !important; font-family: var(--sans) !important; }
-.sf-input:focus, .sf-textarea:focus { border-color: var(--text) !important; outline: 0 !important; }
+.sf-input { background: transparent !important; border: 1px solid var(--border) !important; color: var(--text) !important; font-family: var(--sans) !important; }
+.sf-input:focus { border-color: var(--text) !important; outline: 0 !important; }
 .sf-select { background-color: transparent !important; border: 1px solid var(--border) !important; color: var(--text) !important; font-family: var(--ui) !important; font-size: 12px !important; }
 .sf-lbl, .sf-label { font-family: var(--ui) !important; font-size: 10.5px !important; font-weight: 500 !important; color: var(--text-soft) !important; letter-spacing: .02em !important; }
 .sf-submit-btn { border-radius: 0 !important; background: var(--text) !important; color: var(--bg) !important; font-family: var(--ui) !important; font-size: 12px !important; font-weight: 600 !important; border: 1px solid var(--text) !important; }
@@ -2086,7 +2066,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .cal-more:hover { background: var(--paper-deep) !important; }
 .cal-add { border-radius: 0 !important; background: transparent !important; border: 1px solid var(--border-mid) !important; color: var(--green) !important; font-family: var(--ui) !important; }
 .cal-add:hover:not(:disabled) { background: var(--green) !important; color: var(--on-green) !important; }
-.cal-notice, .cal-warn, .cal-loading { background: var(--paper-deep) !important; border: 0 !important; border-left: 2px solid var(--green) !important; border-radius: 0 !important; color: var(--text-mid) !important; }
+.cal-notice, .cal-loading { background: var(--paper-deep) !important; border: 0 !important; border-left: 2px solid var(--green) !important; border-radius: 0 !important; color: var(--text-mid) !important; }
 .cal-year-items { gap: 0 !important; }
 .cal-agenda-day { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; padding: 10px 0 !important; }
 .cal-agenda-head { font-family: var(--ui) !important; font-size: 10px !important; color: var(--text-soft) !important; }
@@ -2121,13 +2101,11 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .admin-edit-empty { font-family: var(--ui) !important; font-size: 11px !important; color: var(--text-soft) !important; }
 .admin-dup-line { border-bottom: 1px solid var(--border) !important; }
 .admin-match { border-bottom: 1px solid var(--border) !important; }
-.dup-group, .dup-row, .admin-clean-table, .admin-zero-line { background: transparent !important; border-radius: 0 !important; }
+.dup-group, .dup-row, .admin-zero-line { background: transparent !important; border-radius: 0 !important; }
 .dup-row { border-bottom: 1px solid var(--border) !important; }
 .dup-group-head { border-bottom: 1px solid var(--text) !important; }
 .dup-group-title { font-family: var(--ui) !important; }
 .dup-tag { border-radius: 0 !important; font-family: var(--ui) !important; }
-.admin-clean-table th { font-family: var(--ui) !important; }
-.admin-clean-table td { font-family: var(--sans) !important; }
 
 /* Autofill's match list: the candidates for the typed name, each one a row the
    admin can pick. Square, ruled, and the title is the whole row's target so a
@@ -2166,7 +2144,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .result-name { font-family: var(--ui) !important; font-size: clamp(26px, 4vw, 38px) !important; font-weight: 600 !important; letter-spacing: -.03em !important; }
 .rm-badge { border-radius: 0 !important; background: var(--paper-deep) !important; color: var(--text-mid) !important; font-family: var(--ui) !important; font-size: 10px !important; }
 .empty-state { background: transparent !important; border: 0 !important; border-top: 1px solid var(--border) !important; border-radius: 0 !important; color: var(--text-soft) !important; font-family: var(--ui) !important; }
-.submit-inner, .submit-card, .note-card { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; box-shadow: none !important; }
+.note-card { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; box-shadow: none !important; }
 .note-card .note-body { font-family: var(--sans) !important; }
 .note-card .note-body strong { font-family: var(--ui) !important; }
 
@@ -2253,7 +2231,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .kpi-label { font-family: var(--ui) !important; font-size: 10px !important; font-weight: 500 !important; color: var(--text-soft) !important; letter-spacing: .02em !important; }
 .kpi-val { font-family: var(--ui) !important; font-size: clamp(24px, 2.6vw, 32px) !important; color: var(--text) !important; }
 .kpi-val small { font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; }
-.kpi-sub, .kpi-delta, .kpi-note { font-family: var(--ui) !important; font-size: 10px !important; color: var(--text-soft) !important; }
+.kpi-sub { font-family: var(--ui) !important; font-size: 10px !important; color: var(--text-soft) !important; }
 .chart-card {
   background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important;
   border-radius: 0 !important; box-shadow: none !important; padding: 14px 0 !important;
@@ -2625,9 +2603,6 @@ body[data-page="timeline"] .doc-foot {
   --rs-thumb-radius: 0px;
   --gn-radius: 0px;
   --stp-radius: 0px;
-  --ni-radius: 0px;
-  --im-radius: 0px;
-  --slide-commit-radius: 0px;
 }
 
 /* Controls and chips: square, with the rule doing the work. */
@@ -2666,7 +2641,6 @@ body[data-page="timeline"] .doc-foot {
 .sc-sheet, .sc-track, .sc-fill, .sc-cancel,
 .im-menu, .im-item, .im-trigger,
 .it-editor, .it-control, .it-input, .it-select, .it-btn, .it-save, .it-field,
-.ni, .ni-step, .ni-steps,
 .stp, .stp-btn, .stp-value { border-radius: 0 !important; box-shadow: none !important; }
 .sc-sheet { border: 1px solid var(--text) !important; background: var(--bg) !important; }
 .sc-track { border: 1px solid var(--text) !important; }
@@ -2674,8 +2648,6 @@ body[data-page="timeline"] .doc-foot {
 .sc-fill { background: var(--green) !important; }
 
 /* Charts: square marks and a square tooltip, no drop shadows. */
-.ac-bar, .ac-point, .ac-tooltip { border-radius: 0 !important; box-shadow: none !important; }
-
 /* ============================================================================
    THE LEDGER - one frame, one scale, one rhythm
    Everything above this line is a component. This is the page: one centred
@@ -2802,7 +2774,7 @@ html h1, html h2, html h3, html h4, html h5, html h6,
 .stat-label, .stat-badge2, .tl-meta, .dh-pill, .tool-select, .rating-status,
 .data-reset, .tool-btn, .pag-btn, .cal-month-tab, .cal-scope-tab, .cal-flag,
 .cal-cell-count, .cal-today-tag, .cal-plat, .cal-tag, .sugg-count,
-.tl-jump-label, .tl-jump-btn, .tl-type, .guard-label {
+.tl-jump-label, .tl-jump-btn, .tl-type {
   font-family: var(--ui) !important;
 }
 .kpi-label, .chart-title, .fact-title, .submit-side-title, .rs-label,
@@ -2857,7 +2829,7 @@ html nav {
 }
 .nav-tab:hover { color: var(--text) !important; }
 .nav-tab.active { color: var(--text) !important; border-bottom-color: var(--green) !important; font-weight: 600 !important; }
-.theme-toggle, .theme-switch { margin-left: 16px !important; }
+.theme-toggle { margin-left: 16px !important; }
 
 /* ── MASTHEAD ──────────────────────────────────────────────────────────────
    Every page uses the same block: title and dateline, then one row of
@@ -2973,7 +2945,7 @@ html nav {
 }
 .chart-title { margin-bottom: var(--space-2) !important; }
 .chart-card { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; padding: var(--space-2) 0 0 !important; }
-.canvas-wrap, .chart-canvas-wrap { margin-top: 0; }
+.chart-canvas-wrap { margin-top: 0; }
 
 /* ── STATS ─────────────────────────────────────────────────────────────────
    One figure size, one label size, one 8px gap above and below. The row owns
@@ -3381,7 +3353,7 @@ html body .data-filters .df-search input { height: var(--control-h) !important; 
 .submit-sub { color: var(--text-mid) !important; }
 .submit-right { gap: var(--space-3) !important; }
 .sf-field { margin-bottom: var(--space-3) !important; }
-.sf-input, .sf-select, .sf-textarea { min-height: var(--control-h) !important; border-radius: 0 !important; border: 1px solid var(--border-mid) !important; background: transparent !important; }
+.sf-input, .sf-select { min-height: var(--control-h) !important; border-radius: 0 !important; border: 1px solid var(--border-mid) !important; background: transparent !important; }
 .note-card { border-radius: 0 !important; }
 
 /* ── TIMELINE ──────────────────────────────────────────────────────────────
@@ -3452,7 +3424,7 @@ html body .data-filters .df-search input { height: var(--control-h) !important; 
 .cal-loading .loader-fill { display: none !important; }
 @keyframes ctSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cal-loading .loader-bar { animation: none !important; } }
-.cal-warn, .cal-notice, .cal-none { border-radius: 0 !important; }
+.cal-notice, .cal-none { border-radius: 0 !important; }
 .cal-grid-head { border-top: 1px solid var(--text) !important; }
 .cal-cell { min-height: 160px !important; padding: var(--space-1) !important; }
 .cal-cell.today { box-shadow: inset 0 3px 0 var(--green) !important; }
@@ -3534,7 +3506,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
     padding-bottom: 4px !important;
   }
   .nav-brand { grid-column: 1; grid-row: 1; padding: 6px 0 !important; font-size: 16px !important; min-height: var(--control-h) !important; display: inline-flex !important; align-items: center !important; }
-  .theme-toggle, .theme-switch { grid-column: 2; grid-row: 1; margin-left: 0 !important; width: var(--control-h) !important; height: var(--control-h) !important; min-width: var(--control-h) !important; min-height: var(--control-h) !important; }
+  .theme-toggle { grid-column: 2; grid-row: 1; margin-left: 0 !important; width: var(--control-h) !important; height: var(--control-h) !important; min-width: var(--control-h) !important; min-height: var(--control-h) !important; }
   .nav-tabs {
     grid-column: 1 / -1 !important;
     grid-row: 2 !important;

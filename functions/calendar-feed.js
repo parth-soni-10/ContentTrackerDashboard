@@ -14,7 +14,6 @@
 
 import {
   FEED_LANGUAGE,
-  FEED_TIME_ZONE,
   FEED_WINDOW_DAYS,
   SITE_URL,
   loadFeedItems,
@@ -140,5 +139,3 @@ export async function calendarFeedResponse(env, request, pathname) {
     });
   }
 }
-
-export { FEED_TIME_ZONE };

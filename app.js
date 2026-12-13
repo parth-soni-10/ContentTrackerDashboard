@@ -926,8 +926,6 @@ function providerKey(name) {
   if (t.includes('cbs')) return 'cbs';
   if (t.includes('sky')) return 'sky';
   if (t.includes('jio')) return 'jio';
-  if (t.includes('lionsgate')) return 'lionsgate';
-  if (t.includes('universal')) return 'universal';
   if (t.includes('osn')) return 'osn';
   if (t.includes('angel')) return 'angel';
   return 'other';
