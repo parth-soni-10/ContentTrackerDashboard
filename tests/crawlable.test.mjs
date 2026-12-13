@@ -192,13 +192,15 @@ test("no page carries a Dataset node, and /press states no redistribution licenc
   // download page: the JSON endpoints are not pages. A node here would describe
   // a page that does not exist, and its `license` pointed at /press, which says
   // the opposite of a licence grant.
-  for (const path of ["/", "/data"]) {
+  for (const path of ["/", "/data", "/calendar/2025-01"]) {
     const html = await (await get(env, path, { Accept: "text/html" })).text();
     const datasets = graphOf(html).filter(node => node["@type"] === "Dataset");
     assert.equal(datasets.length, 0, `${path} carries no Dataset node`);
   }
   const press = await read("press.html");
   assert.match(press, /No redistribution licence is asserted for the watchlist data/);
+  const pressMd = await (await get(env, "/press", { Accept: "text/markdown" })).text();
+  assert.match(pressMd, /No redistribution licence is asserted for the watchlist data/);
   assert.match(press, /<h2 id="reuse">Reuse terms<\/h2>/, "/press#reuse is a real anchor");
 });
 
