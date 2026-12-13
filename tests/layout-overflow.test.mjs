@@ -13,8 +13,9 @@
  * shuts both down afterwards. Chrome is the one the runner or the developer
  * already has; there is no browser download in `npm install`.
  *
- * The last check is the measured bug: a 405px control in a 390px viewport. The
- * menu must stay inside the screen even when the control cannot.
+ * The last checks are the measured bugs: a 405px control in a 390px viewport,
+ * and the calendar's tab block while its data arrives. A row that changes
+ * height moves every calendar row below it.
  */
 import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
@@ -103,10 +104,11 @@ function apiResponse(pathname, search) {
 }
 
 function startServer() {
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://127.0.0.1");
     const pathname = decodeURIComponent(url.pathname);
     if (pathname.startsWith("/.netlify/functions/")) {
+      if (server.delayCalendar && pathname === "/.netlify/functions/calendar") await sleep(server.delayCalendar);
       const body = JSON.stringify(apiResponse(pathname, url.search));
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
       res.end(body);
@@ -406,3 +408,46 @@ for (const [px, mobile] of [[390, true], [360, true], [390, false]]) {
     await closeMenu(index);
   });
 }
+
+const CAL_ROW = `(() => {
+  const r = el => { const b = el.getBoundingClientRect(); return { top: +b.top.toFixed(1), h: +b.height.toFixed(1) }; };
+  const sum = document.querySelector("#cal-summary");
+  return {
+    bar: r(document.querySelector("#cal-months .cal-month-bar")),
+    main: r(document.querySelector("#cal-main")),
+    sum: r(sum),
+    sumText: sum ? sum.textContent.trim().length : 0,
+  };
+})()`;
+
+test("the calendar tab row holds still while the data arrives", async () => {
+  const stored = {
+    v: 2, scope: "all", type: "all", platform: "all", forYou: false,
+    search: "a long search phrase that wraps the summary onto a third line",
+  };
+  server.delayCalendar = 1200;
+  try {
+    for (const [px, mobile] of [[390, true], [1440, false]]) {
+      await browser.width(px, mobile, 900);
+      await browser.navigate(base + "/");
+      await browser.evaluate(`localStorage.setItem("ct-cal-filters", ${JSON.stringify(JSON.stringify(stored))})`);
+      await browser.navigate(base + "/calendar");
+      const ready = await browser.waitFor("!!document.querySelector('#cal-months .cal-month-bar')", 30000);
+      assert.ok(ready, `${px}px: the calendar shell did not render`);
+      const before = await browser.evaluate(CAL_ROW);
+      const data = await browser.waitFor("(() => { const s = document.querySelector('#cal-summary'); return s && s.textContent.trim().length > 4; })()", 30000);
+      assert.ok(data, `${px}px: the summary never arrived; body starts ${JSON.stringify((await browser.evaluate("document.body.innerText.slice(0, 120)")) || "")}`);
+      const after = await browser.evaluate(CAL_ROW);
+      assert.ok(
+        Math.abs(after.bar.h - before.bar.h) <= 2,
+        `${px}px: the month bar was ${before.bar.h}px tall before the data and ${after.bar.h}px after it`,
+      );
+      assert.ok(
+        Math.abs(after.main.top - before.main.top) <= 2,
+        `${px}px: the calendar below the tab row moved ${Math.abs(after.main.top - before.main.top)}px when the data arrived`,
+      );
+    }
+  } finally {
+    server.delayCalendar = 0;
+  }
+});

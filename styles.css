@@ -965,10 +965,16 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
      strip scrolls and the render keeps the selected month in view. */
   .cal-month-bar { flex-direction: column; align-items: stretch; }
   .cal-month-tabs { flex-wrap: nowrap; width: 100%; }
-  /* The shell paints the month bar before the counts land, so reserve the
-     summary's two phone lines; otherwise the whole calendar jumps down when
-     they arrive (0.39 CLS on a 412px viewport). */
-  #cal-summary:empty { min-height: 40px; }
+  /* The shell paints the month bar before the counts land. The summary keeps a
+     fixed two-line box in every state and clips its text to it (the full line
+     is in its title): a third line used to grow the bar by 13px and push the
+     whole calendar down when the data arrived. */
+  #cal-summary {
+    min-height: 40px;
+    max-height: 40px;
+    line-height: 20px !important;
+    overflow: hidden;
+  }
   .cal-item .cal-thumb { width: 30px; height: 44px; }
   /* WCAG 2.5.8: a title link one line tall is a 16px tap target. The 44px
      poster beside it already sets the row height, so the extra 8px costs no
@@ -1740,7 +1746,11 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .sf-error, .sf-success { border-radius: 0 !important; border: 0 !important; border-left: 2px solid var(--red) !important; background: var(--paper-deep) !important; }
 
 /* ── CALENDAR ────────────────────────────────────────────────────────────── */
-.cal-main { padding: 18px 32px 40px !important; }
+/* The loader is short, so the credits sat just inside the first screen and
+   jumped off it when the month's agenda painted (0.05 CLS at 390px, 0.04 at
+   1440px). Hold the first screen's height while the data is on its way; the
+   month's content covers it once it lands. */
+.cal-main { padding: 18px 32px 40px !important; min-height: 55vh; }
 .cal-month-bar { padding: 16px 32px 0 !important; }
 .cal-month-tabs { border-radius: 0 !important; padding: 0 !important; }
 .cal-month-sum { color: var(--text-soft) !important; }
@@ -2398,6 +2408,10 @@ html body .doc-foot {
   margin-left: 0 !important;
   margin-right: 0 !important;
 }
+
+/* The admin's embedded calendar sits in a card, not on a page: it must not
+   reserve the page loading height and leave a blank card while data loads. */
+.cal-embed .cal-main { min-height: 0; }
 
 /* ── TYPE ──────────────────────────────────────────────────────────────── */
 html body {

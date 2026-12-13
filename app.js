@@ -5372,6 +5372,10 @@ function updateCalendar() {
 
   const bar = document.getElementById('cal-months');
   if (bar) bar.innerHTML = calScopeBarHTML() + (calState.scope === 'year' ? calMonthBarHTML(days) : calYearSummaryHTML(days));
+  // The phone clamps the summary to two lines so a long filter cannot grow the
+  // bar when the data lands; the title keeps the full line reachable.
+  const summary = document.getElementById('cal-summary');
+  if (summary) summary.title = summary.textContent.trim();
   // When the month strip has to scroll (phones), the selected month is the one
   // that matters - and after a rebuild it can be sitting off-screen behind the
   // strip's own scroll position.
