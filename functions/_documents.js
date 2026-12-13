@@ -446,6 +446,8 @@ The figures behind these pages are published as files a script can read. They ne
 - **Release calendar**: ${SITE_URL}/data/calendar.json - the next 60 days by default, with \`from\`, \`to\`, \`region\` and \`include\` parameters. The same releases are at ${SITE_URL}/feed.xml (RSS), ${SITE_URL}/calendar-feed.json (JSON Feed) and ${SITE_URL}/calendar.ics (iCalendar), with one \`/calendar/<service>.ics\` subscription per service.
 - **Status**: ${SITE_URL}/status states the row count, coverage and last-updated dates; ${SITE_URL}/status.json is the same as JSON.
 
+**No redistribution licence is asserted for the watchlist data.** You may read and cite it; republishing the full list needs permission first.
+
 Public reads carry a strong \`ETag\`; send \`If-None-Match\` and an unchanged response is a bodyless 304. The watchlist is cached at the edge for five minutes; the calendar is rebuilt at most every 20 minutes while a page is open.
 
 ## Reuse terms

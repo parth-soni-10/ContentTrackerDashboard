@@ -4,8 +4,8 @@
 // These run against a real in-memory SQLite (node:sqlite) built from the
 // committed migration, so the SQL under test is the SQL that runs in D1 - a
 // hand-written fake would only ever agree with itself. node:sqlite arrived in
-// Node 22.5; on Node 20 (the engine floor in package.json) the suite skips
-// these rather than failing on a missing module.
+// Node 22.5; package.json and the workflows run Node 24, so this suite runs
+// there. On an older Node it skips rather than fail on a missing module.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

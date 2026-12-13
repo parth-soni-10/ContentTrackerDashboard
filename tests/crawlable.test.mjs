@@ -185,17 +185,20 @@ test("a view carries its own page and a Home > view breadcrumb", async () => {
   }
 });
 
-test("the Dataset nodes point at a licence that exists and claim no stale date", async () => {
+test("no page carries a Dataset node, and /press states no redistribution licence", async () => {
   const env = await harness();
   clearSnapshotCache();
-  const html = await (await get(env, "/data", { Accept: "text/html" })).text();
-  const datasets = graphOf(html).filter(node => node["@type"] === "Dataset");
-  assert.equal(datasets.length, 3);
-  for (const dataset of datasets) {
-    assert.equal(dataset.license, SITE_URL + "/press", "the licence URL is a page that exists");
-    assert.equal(dataset.dateModified, undefined, "no fixed modification date");
+  // Dataset markup is for Google Dataset Search only, and this site has no data
+  // download page: the JSON endpoints are not pages. A node here would describe
+  // a page that does not exist, and its `license` pointed at /press, which says
+  // the opposite of a licence grant.
+  for (const path of ["/", "/data"]) {
+    const html = await (await get(env, path, { Accept: "text/html" })).text();
+    const datasets = graphOf(html).filter(node => node["@type"] === "Dataset");
+    assert.equal(datasets.length, 0, `${path} carries no Dataset node`);
   }
   const press = await read("press.html");
+  assert.match(press, /No redistribution licence is asserted for the watchlist data/);
   assert.match(press, /<h2 id="reuse">Reuse terms<\/h2>/, "/press#reuse is a real anchor");
 });
 
