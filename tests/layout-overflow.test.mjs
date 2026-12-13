@@ -327,14 +327,7 @@ for (const [path, ready] of PAGES) {
     await browser.navigate(base + path);
     const found = await browser.waitFor(`!!document.querySelector(${JSON.stringify(ready)})`, 12000);
     assert.ok(found, `${path}: ${ready} never appeared; body starts ${JSON.stringify((await browser.evaluate("document.body.innerText.slice(0, 140)")) || "")}`);
-    for (const px of WIDTHS) {
-      await browser.width(px);
-      const m = await browser.evaluate(MEASURE);
-      assert.ok(
-        m.scroll <= m.client + 1,
-        `${path} at ${px}px scrolls sideways by ${m.scroll - m.client}px (scroll ${m.scroll}, client ${m.client}; ${m.over.join(", ") || "no element past the edge"})`,
-      );
-    }
+    await assertNoSideways(path);
   });
 }
 
@@ -349,14 +342,17 @@ async function assertNoSideways(label, widths = WIDTHS) {
   }
 }
 
+// Two months that have happened, both forms, with the release counts the
+// snapshots carry. A missing snapshot renders "No releases recorded" and still
+// has an h2, so the count is what proves the real month was laid out.
 const ARCHIVES = [
-  "/calendar/2026-10",
-  "/calendar/2026-10/daily",
-  "/calendar/2026-12",
-  "/calendar/2026-12/daily",
+  ["/calendar/2026-10", "October 2026", 500],
+  ["/calendar/2026-10/daily", "October 2026", 100],
+  ["/calendar/2026-12", "December 2026", 200],
+  ["/calendar/2026-12/daily", "December 2026", 20],
 ];
 
-for (const path of ARCHIVES) {
+for (const [path, month, minItems] of ARCHIVES) {
   test(`${path} (server-rendered) does not scroll sideways at any phone width`, async () => {
     await browser.navigate(base + path);
     const found = await browser.waitFor("!!document.querySelector('.archive-list h2')", 15000);
@@ -364,6 +360,12 @@ for (const path of ARCHIVES) {
       found,
       `${path}: the month list never rendered; body starts ${JSON.stringify((await browser.evaluate("document.body.innerText.slice(0, 140)")) || "")}`,
     );
+    const page = await browser.evaluate(`(() => ({
+      heading: (document.querySelector('h1') || {}).textContent || '',
+      items: document.querySelectorAll('.archive-list li').length,
+    }))()`);
+    assert.match(page.heading, new RegExp(month), `${path}: the page is not ${month}; its h1 is ${JSON.stringify(page.heading)}`);
+    assert.ok(page.items >= minItems, `${path}: only ${page.items} releases rendered, so this is not the real month`);
     await assertNoSideways(path);
   });
 }
@@ -384,7 +386,9 @@ test("the admin page after login does not scroll sideways at any phone width", a
   // The embedded release calendar is a card beside the form, not inside it.
   const embed = await browser.waitFor("!!document.querySelector('.cal-embed #cal-plat')", 10000);
   assert.ok(embed, "the admin page's embedded calendar did not render");
-  await sleep(800);
+  const read = await browser.waitFor("(() => { const el = document.getElementById('admin-sugg-count'); return el && !/Reading/.test(el.textContent); })()", 10000);
+  assert.ok(read, "the admin's suggestion box never finished reading");
+  await sleep(300);
   await assertNoSideways("/admin (signed in)");
 });
 
