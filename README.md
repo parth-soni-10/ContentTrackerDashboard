@@ -29,7 +29,7 @@ The pages are readable without JavaScript, and every page also has a Markdown re
 
 ## The files, and when each one runs
 
-The first screen waits for six scripts and one stylesheet. Everything else is
+The first screen waits for seven scripts and one stylesheet. Everything else is
 started by `app.js` after the shell has painted, because nothing below the fold
 should delay what is above it.
 

@@ -1041,5 +1041,3 @@ export default {
     }
   },
 };
-
-export { SITE_ORIGIN };

@@ -36,7 +36,6 @@
  */
 
 export const SITE_URL = "https://contenttrackerdashboard.pages.dev";
-export const SITE_NAME = "Content Tracker";
 export const AUTHOR = {
   name: "Parth Shirish Soni",
   email: "soni.soni.parth@gmail.com",

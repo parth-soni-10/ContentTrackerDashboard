@@ -26,6 +26,12 @@ tests/
 # Local secrets for `wrangler dev` - the same file .gitignore refuses.
 .dev.vars
 
+# Font build notes and inputs. The two .woff2 files and their OFL licences
+# stay: the licence has to travel with the font.
+fonts/README.md
+fonts/build-subsets.py
+fonts/site-chars.txt
+
 README.md
 CLAUDE.md
 LICENSE

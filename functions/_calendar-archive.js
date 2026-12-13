@@ -39,7 +39,6 @@ const ARCHIVE_PATH = /^\/calendar\/(\d{4})-(\d{2})(\/daily)?\/?$/;
 const pad = value => String(value).padStart(2, "0");
 const keyOf = (year, month) => `${year}-${pad(month)}`;
 const lastDayOf = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
-const isoOf = date => date.toISOString().slice(0, 10);
 
 /** True for `2026-12`; false for `2026-13`, `26-12` and `2026-1`. */
 export function isMonthKey(key) {

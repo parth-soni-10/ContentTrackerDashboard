@@ -64,7 +64,6 @@
 
   // "Slide to reset" -> "reset", so the armed label reads like the gesture.
   function verbOf(opts) {
-    if (opts.press) return opts.press;
     var m = /^slide to\s+(.+)$/i.exec(String(opts.label || ''));
     return m ? m[1] : String(opts.done || 'confirm').toLowerCase();
   }
@@ -74,7 +73,6 @@
     var prevOverflow = doc.documentElement.style.overflow;
     var label = opts.label || 'Slide to confirm';
     var done = opts.done || 'Done';
-    var verb = verbOf(opts);
 
     var scrim = make('div', 'sc-scrim');
     var sheet = make('div', 'sc-sheet');
