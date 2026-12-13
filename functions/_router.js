@@ -609,15 +609,14 @@ function archiveShell(shell) {
     // anything a reader sees.
     .replace(/<svg class="icon-sprite"[\s\S]*?<\/svg>/, '')
     .replace(/<button class="theme-toggle"[\s\S]*?<\/button>/, '')
-    // A static month has no posters, no custom select/radio components and no
-    // app views, so the image preconnects, the homepage's verification tag and
-    // the stylesheet bundle are dead requests here. The bundle carries the
-    // thirteen widget sheets as well; the archive is drawn by two of them. It
-    // links those two files directly - the deploy keeps both (bundle-assets
-    // lists them as plain assets), and they are the same bytes the app uses.
+    // A static month has no posters and no custom select/radio components, so
+    // the image preconnects, their two app stylesheets and the homepage's
+    // verification tag are dead requests and dead bytes here. The stylesheet
+    // bundle stays: linking its two source files instead measured 12.7 KB
+    // heavier, because the bundle strips their comments and one compressed
+    // response beats two (see the item 58 measurement).
     .replace(/<link rel="preconnect"[^>]*>/g, '')
-    .replace(/<link rel="stylesheet"[^>]*>\s*/g, '')
-    .replace('</head>', '<link rel="stylesheet" href="/styles.css?v=ledger">\n<link rel="stylesheet" href="/doc-page.css">\n</head>')
+    .replace(/<link rel="stylesheet" href="(?:glide-select|jelly-radio)\.css"[^>]*>/g, '')
     .replace(/<meta name="google-site-verification"[^>]*>\s*/g, '')
     .replace(/<script src="([^"]*)"[^>]*><\/script>\s*/g, (tag, src) =>
       /(?:^|\/)theme-init(?:\.[^/"]*)?\.js(?:\?[^"]*)?$/.test(src) ? tag : "")
