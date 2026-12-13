@@ -75,7 +75,10 @@ test('every view waits for the widgets its own markup uses', async () => {
     'InlineMenu.attach': 'inline-menu',
     'AnalyticsChart.render': 'analytics-chart',
   };
-  const renders = {
+  // Each view is one module now (views/<page>.js), so the render function and
+  // every helper that builds its markup are in the same file: one window to
+  // search, and no chance of reading a neighbour's section by accident.
+  const views = {
     readme: 'renderReadme', current: 'renderCurrentYear', alltime: 'renderAllTime',
     data: 'renderData', timeline: 'renderTimeline', calendar: 'renderCalendar',
     perhour: 'renderPerHour', suggestions: 'renderSuggestions', submit: 'renderSubmit',
@@ -83,15 +86,13 @@ test('every view waits for the widgets its own markup uses', async () => {
   };
   const pages = new Map([...listBlock('KITS_BY_PAGE').matchAll(/^\s*(\w+):\s*\[([^\]]*)\]/gm)]
     .map(([, page, names]) => [page, [...names.matchAll(/'([^']+)'/g)].map(m => m[1])]));
-  for (const [page, fn] of Object.entries(renders)) {
-    const start = app.indexOf(`function ${fn}(`);
-    assert.ok(start > 0, `app.js has ${fn}`);
-    // Each view owns one section of app.js, so its helpers are inside the same
-    // window and a widget they create counts too.
-    const nextSection = app.indexOf('\n// ──', start);
-    const body = app.slice(start, nextSection > 0 ? nextSection : undefined);
+  for (const [page, fn] of Object.entries(views)) {
+    const file = `views/${page}.js`;
+    const view = read(file);
+    assert.ok(view.includes(`function ${fn}(`), `${file} has ${fn}`);
+    assert.ok(view.includes('Object.assign(window,'), `${file} publishes what the shell calls`);
     for (const [marker, kit] of Object.entries(markers)) {
-      if (!body.includes(marker)) continue;
+      if (!view.includes(marker)) continue;
       assert.ok(pages.get(page).includes(kit), `${page} uses ${marker}, so it must load ${kit}`);
     }
   }

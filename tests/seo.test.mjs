@@ -358,7 +358,8 @@ test("the Press page carries the figures, citation and licence it promises", asy
 });
 
 test("the Data page injects an ItemList for the rows it shows", async () => {
-  const app = await read("app.js");
+  // The Data view is its own module now; its JSON-LD lives with the table.
+  const app = await read("views/data.js");
   assert.match(app, /function updateDataItemList\(/);
   assert.match(app, /'@type': 'ItemList'/);
   assert.match(app, /id = 'data-itemlist'/);
