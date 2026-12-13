@@ -13,6 +13,16 @@
  * shuts both down afterwards. Chrome is the one the runner or the developer
  * already has; there is no browser download in `npm install`.
  *
+ * The month archives are not SPA views: the server renders them. The local
+ * server therefore hands `/calendar/YYYY-MM` and its daily form to the real
+ * router, with the committed snapshots as assets, so the browser lays out the
+ * HTML a visitor receives, not a client view that resembles it.
+ *
+ * The admin form and the submit success are reached the way the app reaches
+ * them: the admin page reads the session flag its login form writes, and the
+ * submit page sends the real form to a fixture that stores the row. There is
+ * no test password; the login POST itself is not exercised here.
+ *
  * The last checks are the measured bugs: a 405px control in a 390px viewport,
  * and the calendar's tab block while its data arrives. A row that changes
  * height moves every calendar row below it.
@@ -21,11 +31,14 @@ import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+
+import router from "../functions/_router.js";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const WIDTHS = [320, 360, 375, 390, 414, 430];
@@ -53,6 +66,7 @@ const CALENDAR = {
 
 const SPA_PATHS = new Set(["/", "/readme", "/current", "/alltime", "/data", "/timeline", "/calendar", "/perhour", "/suggestions", "/submit", "/admin"]);
 const WRITTEN = new Set(["/about", "/contact", "/privacy", "/help", "/press", "/terms", "/status"]);
+const ARCHIVE = /^\/calendar\/\d{4}-\d{2}(\/daily)?\/?$/;
 
 const PAGES = [
   ["/", ".readme-hero"],
@@ -91,27 +105,65 @@ const MIME = {
   ".webmanifest": "application/manifest+json",
 };
 
-function apiResponse(pathname, search) {
+function apiResponse(pathname, search, state, body) {
   const params = new URLSearchParams(search);
   if (pathname === "/.netlify/functions/watchlist") {
     if (params.get("goal") === "1") return { hrs: 0, year: "2026" };
-    if (params.get("sheet") === "Suggestions") return [];
+    if (params.get("sheet") === "Suggestions") return state.suggestions;
     return ROWS;
   }
   if (pathname === "/.netlify/functions/calendar") return CALENDAR;
-  if (pathname === "/.netlify/functions/suggestions") return { status: "ok" };
+  if (pathname === "/.netlify/functions/suggestions") {
+    if (body && body.Title) {
+      state.suggestions.push({
+        Title: body.Title, Type: body.Type, Genre: body.Genre,
+        Platform: body.Platform, Note: body.Note, Date: body.Date,
+      });
+    }
+    return { status: "ok" };
+  }
   return {};
 }
 
 function startServer() {
+  const state = { suggestions: [] };
+  // What the router reads through the asset binding: the shell it turns into an
+  // archive, and the committed snapshots it renders into it.
+  const assets = {
+    async fetch(request) {
+      const { pathname } = new URL(request.url);
+      const rel = normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, "");
+      const file = join(ROOT, rel);
+      if (!file.startsWith(ROOT + sep) || !existsSync(file) || statSync(file).isDirectory()) {
+        return new Response("not found", { status: 404 });
+      }
+      return new Response(await readFile(file), {
+        status: 200,
+        headers: { "Content-Type": MIME[extname(file)] || "application/octet-stream" },
+      });
+    },
+  };
   const server = createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://127.0.0.1");
     const pathname = decodeURIComponent(url.pathname);
     if (pathname.startsWith("/.netlify/functions/")) {
       if (server.delayCalendar && pathname === "/.netlify/functions/calendar") await sleep(server.delayCalendar);
-      const body = JSON.stringify(apiResponse(pathname, url.search));
+      let body;
+      if (req.method === "POST") {
+        const chunks = [];
+        for await (const chunk of req) chunks.push(chunk);
+        try { body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); } catch {}
+      }
+      const answer = JSON.stringify(apiResponse(pathname, url.search, state, body));
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-      res.end(body);
+      res.end(answer);
+      return;
+    }
+    if (ARCHIVE.test(pathname)) {
+      const origin = `http://127.0.0.1:${server.address().port}`;
+      const rendered = await router.fetch(new Request(origin + pathname), { ASSETS: assets });
+      res.writeHead(rendered.status, Object.fromEntries(rendered.headers));
+      res.end(Buffer.from(await rendered.arrayBuffer()));
       return;
     }
     let file;
@@ -285,6 +337,77 @@ for (const [path, ready] of PAGES) {
     }
   });
 }
+
+async function assertNoSideways(label, widths = WIDTHS) {
+  for (const px of widths) {
+    await browser.width(px);
+    const m = await browser.evaluate(MEASURE);
+    assert.ok(
+      m.scroll <= m.client + 1,
+      `${label} at ${px}px scrolls sideways by ${m.scroll - m.client}px (scroll ${m.scroll}, client ${m.client}; ${m.over.join(", ") || "no element past the edge"})`,
+    );
+  }
+}
+
+const ARCHIVES = [
+  "/calendar/2026-10",
+  "/calendar/2026-10/daily",
+  "/calendar/2026-12",
+  "/calendar/2026-12/daily",
+];
+
+for (const path of ARCHIVES) {
+  test(`${path} (server-rendered) does not scroll sideways at any phone width`, async () => {
+    await browser.navigate(base + path);
+    const found = await browser.waitFor("!!document.querySelector('.archive-list h2')", 15000);
+    assert.ok(
+      found,
+      `${path}: the month list never rendered; body starts ${JSON.stringify((await browser.evaluate("document.body.innerText.slice(0, 140)")) || "")}`,
+    );
+    await assertNoSideways(path);
+  });
+}
+
+test("the admin page after login does not scroll sideways at any phone width", async () => {
+  // No test password exists: the real one is ADMIN_PASSWORD in the server's
+  // environment. The admin page's own gate is this session slot, so the test
+  // sets the flag the login form writes and lays out the signed-in page.
+  await browser.width(390);
+  await browser.navigate(base + "/");
+  await browser.evaluate("sessionStorage.setItem('ct_admin_session', '1')");
+  await browser.navigate(base + "/admin");
+  const found = await browser.waitFor("!!document.querySelector('#admin-entry-form')", 20000);
+  assert.ok(
+    found,
+    `the admin form never rendered; body starts ${JSON.stringify((await browser.evaluate("document.body.innerText.slice(0, 140)")) || "")}`,
+  );
+  // The embedded release calendar is a card beside the form, not inside it.
+  const embed = await browser.waitFor("!!document.querySelector('.cal-embed #cal-plat')", 10000);
+  assert.ok(embed, "the admin page's embedded calendar did not render");
+  await sleep(800);
+  await assertNoSideways("/admin (signed in)");
+});
+
+test("the submit success state does not scroll sideways at any phone width", async () => {
+  await browser.width(390);
+  await browser.navigate(base + "/submit");
+  const ready = await browser.waitFor("!!document.querySelector('#suggestion-form')", 15000);
+  assert.ok(ready, "the submit form never rendered");
+  await browser.evaluate(`(() => {
+    document.getElementById('sf-title').value = 'A Suggestion From The Layout Test';
+    document.getElementById('suggestion-form').requestSubmit();
+    return true;
+  })()`);
+  const saved = await browser.waitFor("!!document.querySelector('.sf-success')", 15000);
+  assert.ok(
+    saved,
+    `the success line never appeared; body starts ${JSON.stringify((await browser.evaluate("document.body.innerText.slice(0, 160)")) || "")}`,
+  );
+  const text = await browser.evaluate("(document.querySelector('.sf-success') || {}).textContent || ''");
+  assert.match(text, /Suggestion submitted/, "the screen is the success state, not a warning");
+  assert.equal(await browser.evaluate("document.getElementById('sf-title').value"), "", "the form clears after the success");
+  await assertNoSideways("/submit (success)");
+});
 
 async function openMenu(index) {
   await browser.evaluate(`(() => {
