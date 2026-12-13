@@ -42,6 +42,9 @@ import router from "../functions/_router.js";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const WIDTHS = [320, 360, 375, 390, 414, 430];
+// The filter item 54 used: six words where a month label goes, so the summary's
+// first line is full before the counts try to fit beside it.
+const LONG_FILTER = "a long search phrase that wraps the summary onto a third line";
 
 // The wire shape the page consumes, from lib/db.js. Six rows are enough to
 // draw every view: a series and a film, two years, four platforms.
@@ -550,7 +553,7 @@ const CAL_ROW = `(() => {
 test("the calendar tab row holds still while the data arrives", async () => {
   const stored = {
     v: 2, scope: "all", type: "all", platform: "all", forYou: false,
-    search: "a long search phrase that wraps the summary onto a third line",
+    search: LONG_FILTER,
   };
   server.delayCalendar = 1200;
   try {
@@ -579,48 +582,92 @@ test("the calendar tab row holds still while the data arrives", async () => {
   }
 });
 
+async function summaryState() {
+  return browser.evaluate(`(() => {
+    const summary = document.getElementById('cal-summary');
+    const box = summary.getBoundingClientRect();
+    const counts = summary.querySelector('.cal-sum-counts');
+    const cr = counts.getBoundingClientRect();
+    const clock = summary.querySelector('.cal-updated');
+    const rr = clock ? clock.getBoundingClientRect() : null;
+    const within = r => r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5 &&
+      r.left >= box.left - 0.5 && r.right <= box.right + 0.5;
+    return {
+      left: box.left, right: box.right, height: box.height,
+      countsText: counts.textContent.trim(),
+      countsInside: within(cr), countsClip: counts.scrollWidth > counts.clientWidth + 1,
+      numbers: [...counts.querySelectorAll('strong')].map(el => el.getBoundingClientRect().width),
+      clockInside: rr ? within(rr) : false,
+      title: summary.title,
+      viewport: document.documentElement.clientWidth,
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  })()`);
+}
+
+function assertSummaryShown(m, label, phone) {
+  assert.ok(m.countsText.length > 1, `${label}: the summary shows no counts`);
+  assert.ok(
+    m.left >= -0.5 && m.right <= m.viewport + 0.5,
+    `${label}: the summary box spans ${m.left}..${m.right} in a ${m.viewport}px viewport`,
+  );
+  assert.ok(m.countsInside, `${label}: the counts sit outside the summary box`);
+  assert.ok(!m.countsClip, `${label}: the counts line is cut off (${m.countsText})`);
+  assert.ok(m.numbers.length > 0 && m.numbers.every(width => width > 0), `${label}: a count number has no box`);
+  assert.ok(m.sideways <= 1, `${label}: the page scrolls sideways by ${m.sideways}px`);
+  assert.match(m.title, /releases|films|episodes/, `${label}: the title lost the full summary`);
+  if (phone) {
+    assert.ok(Math.abs(m.height - 40) <= 0.5, `${label}: the summary box is ${m.height}px, not the reserved 40px`);
+    assert.ok(m.clockInside, `${label}: the updated clock is outside the summary box`);
+  }
+}
+
+const setCalendarFilters = filters =>
+  browser.evaluate(`localStorage.setItem("ct-cal-filters", ${JSON.stringify(JSON.stringify(filters))})`);
+
 test("the calendar counts stay on screen under a long filter", async () => {
-  const stored = {
-    v: 2, scope: "all", type: "all", platform: "all", forYou: false,
-    search: "a long search phrase that wraps the summary onto a third line",
-  };
+  const longFilter = { v: 2, scope: "all", type: "all", platform: "all", forYou: false, search: LONG_FILTER };
+  const shortFilter = { ...longFilter, search: "" };
   await browser.width(390);
   await browser.navigate(base + "/");
-  await browser.evaluate(`localStorage.setItem("ct-cal-filters", ${JSON.stringify(JSON.stringify(stored))})`);
+  await setCalendarFilters(longFilter);
   await browser.navigate(base + "/calendar");
-  const ready = await browser.waitFor("!!document.querySelector('#cal-summary .cal-sum-counts strong')", 30000);
+  let ready = await browser.waitFor("!!document.querySelector('#cal-summary .cal-sum-counts strong')", 30000);
   assert.ok(ready, "the calendar counts never arrived");
   for (const px of [320, 390, 430, 1440]) {
     await browser.width(px, px < 600, 900);
-    await sleep(300);
-    const m = await browser.evaluate(`(() => {
-      const summary = document.getElementById('cal-summary');
-      const box = summary.getBoundingClientRect();
-      const counts = summary.querySelector('.cal-sum-counts');
-      const cr = counts.getBoundingClientRect();
-      const clock = summary.querySelector('.cal-updated');
-      return {
-        height: box.height,
-        text: counts.textContent.trim(),
-        inside: cr.top >= box.top - 0.5 && cr.bottom <= box.bottom + 0.5,
-        clip: counts.scrollWidth > counts.clientWidth + 1,
-        numbers: [...counts.querySelectorAll('strong')].map(el => el.getBoundingClientRect().width),
-        clockInside: clock ? (r => r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5)(clock.getBoundingClientRect()) : false,
-        title: summary.title,
-        sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      };
-    })()`);
-    assert.ok(m.text.length > 1, `${px}px: the summary shows no counts`);
-    assert.ok(m.inside, `${px}px: the counts line sits outside the ${m.height}px summary box`);
-    assert.ok(!m.clip, `${px}px: the counts line is cut off (${m.text})`);
-    assert.ok(m.numbers.length > 0 && m.numbers.every(width => width > 0), `${px}px: a count number has no box`);
-    assert.ok(m.sideways <= 1, `${px}px: the page scrolls sideways by ${m.sideways}px`);
-    assert.match(m.title, /releases|films/, `${px}px: the title lost the full summary`);
-    if (px < 600) {
-      assert.ok(Math.abs(m.height - 40) <= 0.5, `${px}px: the summary box is ${m.height}px, not the reserved 40px`);
-      assert.ok(m.clockInside, `${px}px: the updated clock is outside the summary box`);
-    }
+    await sleep(250);
+    assertSummaryShown(await summaryState(), `long filter at ${px}px`, px < 600);
   }
+  // The same box and the same second line with a short filter, where the first
+  // line has room to spare.
+  await browser.navigate(base + "/");
+  await setCalendarFilters(shortFilter);
+  await browser.navigate(base + "/calendar");
+  ready = await browser.waitFor("!!document.querySelector('#cal-summary .cal-sum-counts strong')", 30000);
+  assert.ok(ready, "the calendar counts never arrived with a short filter");
+  for (const px of [320, 390, 430]) {
+    await browser.width(px, true, 900);
+    await sleep(250);
+    assertSummaryShown(await summaryState(), `short filter at ${px}px`, true);
+  }
+  // The admin page embeds the same calendar, and the nowrap counts row there
+  // widened the submit grid by 5px at 320px before its track was capped.
+  await browser.navigate(base + "/");
+  await browser.evaluate("sessionStorage.setItem('ct_admin_session', '1')");
+  await setCalendarFilters(longFilter);
+  await browser.navigate(base + "/admin");
+  ready = await browser.waitFor("!!document.querySelector('#admin-entry-form') && !!document.querySelector('#cal-summary .cal-sum-counts strong')", 30000);
+  assert.ok(ready, "the admin page's embedded calendar did not render its counts");
+  await browser.width(320, true, 900);
+  await sleep(300);
+  const admin = await summaryState();
+  assert.ok(admin.sideways <= 1, `the admin page scrolls sideways by ${admin.sideways}px at 320px`);
+  assert.ok(
+    admin.left >= -0.5 && admin.right <= admin.viewport + 0.5,
+    `the admin summary spans ${admin.left}..${admin.right} in ${admin.viewport}px`,
+  );
+  assert.ok(admin.countsInside && !admin.countsClip, "the admin's counts are not fully inside the summary");
 });
 
 test("a rated film shows a real value per hour, not 0.00", async () => {
