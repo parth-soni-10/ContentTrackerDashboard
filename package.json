@@ -5,7 +5,7 @@
   "description": "Personal media analytics dashboard: the watchlist lives in D1, the page and the functions ship from this repo.",
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",

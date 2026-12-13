@@ -382,7 +382,7 @@ function escapeHead(value) {
  * The page-specific graph for a view or an archive.
  *
  * The shell carries the homepage's graph: Organization, Person, WebSite, a
- * Home-only BreadcrumbList, SoftwareApplication and the three Datasets. A view
+ * Home-only BreadcrumbList and SoftwareApplication. A view
  * that shipped that graph unchanged told a crawler it *was* the homepage, one
  * breadcrumb step deep. So this keeps the site identity nodes (they are true of
  * every page), replaces the breadcrumb with Home > this page, and adds the page
@@ -392,7 +392,7 @@ function escapeHead(value) {
  * Returns null when the shell's JSON-LD cannot be parsed; the caller then
  * leaves the shell's graph alone rather than shipping a broken block.
  */
-function pageGraph(shell, { canonical, title, description, breadcrumb, collection = false, stamp = "", extraNodes = [], datasets = true, withIdentity = true }) {
+function pageGraph(shell, { canonical, title, description, breadcrumb, collection = false, stamp = "", extraNodes = [], withIdentity = true }) {
   const block = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(shell);
   if (!block) return null;
   let parsed;
@@ -406,10 +406,9 @@ function pageGraph(shell, { canonical, title, description, breadcrumb, collectio
   const breadcrumbId = `${url}#breadcrumb`;
   const identity = nodes.filter(node =>
     !["BreadcrumbList", "WebPage", "CollectionPage", "ItemList"].includes(node["@type"]));
-  // The site identity and its Dataset descriptions are true of every page;
-  // `withIdentity: false` is for a caller that wants a narrower graph.
-  const siteNodes = identity.filter(node => node["@type"] !== "Dataset");
-  const datasetNodes = identity.filter(node => node["@type"] === "Dataset");
+  // The site identity is true of every page; `withIdentity: false` is for a
+  // caller that wants a narrower graph.
+  const siteNodes = identity;
 
   const itemListElement = [{ "@type": "ListItem", position: 1, name: "Home", item: SITE_ORIGIN + "/" }];
   if (canonical !== "/") {
@@ -435,7 +434,6 @@ function pageGraph(shell, { canonical, title, description, breadcrumb, collectio
     "@context": "https://schema.org",
     "@graph": [
       ...(withIdentity ? siteNodes : []),
-      ...(withIdentity && datasets ? datasetNodes : []),
       page,
       { "@type": "BreadcrumbList", "@id": breadcrumbId, itemListElement },
       ...extraNodes,
@@ -670,11 +668,9 @@ function applyArchiveHead(shell, month, html, items, canonical, { daily = false,
       collection: true,
       // `dateModified` is the month's own date, not the day this page was built.
       stamp: day,
-      // The identity nodes are true of this page too. The three Datasets
-      // describe the site's data and ride with the daily page, where there is
-      // room; the ItemList is a 20-item sample, not a second copy of the month.
+      // The identity nodes are true of this page too; the ItemList is a
+      // 20-item sample, not a second copy of the month.
       withIdentity: true,
-      datasets: daily,
       extraNodes: [releasesNode(items, canonical)],
     }),
   });

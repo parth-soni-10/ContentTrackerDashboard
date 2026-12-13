@@ -1,0 +1,56 @@
+name: Tests
+
+# The whole suite on every pull request and on main.
+#
+# This is the only job that runs `npm test`; the Cloudflare Pages check only
+# builds the site. The D1 tests in tests/store.test.mjs build a real in-memory
+# SQLite through node:sqlite and apply the committed migration, so the runtime
+# is the test database - no service and no secret. That module arrived in Node
+# 22.5 and ships with the Node 24 the project declares, so a missing runtime is
+# a failure here, not a silent skip: the last step refuses a run that skipped
+# anything.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: npm test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24.x'
+
+      - name: Check the D1 runtime
+        run: |
+          node -e "const { DatabaseSync } = require('node:sqlite'); const db = new DatabaseSync(':memory:'); db.exec('create table t (id integer)'); db.prepare('insert into t values (1)').run(); console.log('node:sqlite ready, rows:', db.prepare('select count(*) as n from t').get().n);"
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Run the suite
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test-report.txt
+
+      - name: Fail on a skipped test
+        run: |
+          if grep -Eq 'skipped [1-9]' test-report.txt; then
+            echo "::error::a test was skipped; the D1 suite must run, not skip"
+            exit 1
+          fi

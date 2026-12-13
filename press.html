@@ -148,6 +148,7 @@ https://contenttrackerdashboard.pages.dev/. Accessed 2 December 2026.</code></pr
       <li><strong>Release calendar:</strong> <a href="/data/calendar.json">/data/calendar.json</a> - the next 60 days by default, with <code>from</code>, <code>to</code>, <code>region</code> and <code>include</code> parameters. The same releases are at <a href="/feed.xml">/feed.xml</a> (RSS), <a href="/calendar-feed.json">/calendar-feed.json</a> (JSON Feed) and <a href="/calendar.ics">/calendar.ics</a> (iCalendar), with one <code>/calendar/&lt;service&gt;.ics</code> subscription per service.</li>
       <li><strong>Status:</strong> <a href="/status">/status</a> states the row count, the years and watch dates covered and when the store was last written; <a href="/status.json">/status.json</a> is the same as JSON.</li>
     </ul>
+    <p>No redistribution licence is asserted for the watchlist data. You may read and cite it; republishing the full list needs permission first.</p>
     <p>Public reads carry a strong <code>ETag</code>: send <code>If-None-Match</code> with the tag you already have and an unchanged response is a bodyless 304. The watchlist is cached at the edge for five minutes; the calendar is rebuilt at most every 20 minutes while a page is open. The <a href="/llms.txt">llms.txt</a> guide has the full calling instructions.</p>
   </div>
 
