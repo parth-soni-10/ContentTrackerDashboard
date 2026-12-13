@@ -803,7 +803,7 @@ html.dark .cal-fy.active { color: var(--plum); background: var(--plum-pale); }
 /* The Admin page's embedded calendar: a full-width card holding the same shell
    the Calendar tab mounts. The shell's own page-width paddings are dropped so
    they do not double up inside the card. */
-.submit-wide { grid-column: 1 / -1; }
+.submit-wide { grid-column: 1 / -1; min-width: 0; }
 .cal-embed .footer { padding: 0 0 4px; text-align: left; }
 /* Sticky tier headings, so a 300-entry day stays navigable. */
 .cal-row-head { position: sticky; top: 0; z-index: 1; padding: 14px 20px 6px; letter-spacing: 0; }
@@ -966,15 +966,34 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   .cal-month-bar { flex-direction: column; align-items: stretch; }
   .cal-month-tabs { flex-wrap: nowrap; width: 100%; }
   /* The shell paints the month bar before the counts land. The summary keeps a
-     fixed two-line box in every state and clips its text to it (the full line
-     is in its title): a third line used to grow the bar by 13px and push the
-     whole calendar down when the data arrived. */
+     fixed two-line box in every state: one line names the filter in force, the
+     other holds the counts. A third line used to grow the bar by 13px and push
+     the whole calendar down when the data arrived, so the filter line takes the
+     ellipsis and the counts line is never shortened. */
   #cal-summary {
+    display: flex;
+    flex-direction: column;
     min-height: 40px;
     max-height: 40px;
     line-height: 20px !important;
     overflow: hidden;
+    /* The bar is a column flex box on a phone and its summary still grew to the
+       long filter's min-content width (746px in a 390px viewport): an explicit
+       width, not the default stretch, is what caps the line the filter
+       truncates in. */
+    width: 100%;
+    min-width: 0;
   }
+  #cal-summary .cal-sum-line { display: flex; flex: 0 0 20px; min-width: 0; white-space: nowrap; overflow: hidden; }
+  #cal-summary .cal-sum-context { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* The clock stays on the filter line and never shrinks: "updated 14:32" is a
+     number, and the counts' rule applies to every number in the box. */
+  #cal-summary .cal-updated { flex: none; margin-left: 8px; }
+  #cal-summary .cal-sum-counts { display: block; text-overflow: ellipsis; }
+  #cal-summary .cal-sum-sep { display: none; }
+  /* A long search phrase lives inside the filter pill; it truncates there
+     instead of pushing the month off the end of the line. */
+  #cal-summary .cal-flag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
   .cal-item .cal-thumb { width: 30px; height: 44px; }
   /* WCAG 2.5.8: a title link one line tall is a 16px tap target. The 44px
      poster beside it already sets the row height, so the extra 8px costs no
@@ -3160,7 +3179,9 @@ html body .doc-foot a:hover { color: var(--text) !important; }
     grid-template-columns: 1fr !important;
     grid-template-areas: "filters" "count" "result" "spin" "try" "similar" "note" !important;
   }
-  .submit-page { grid-template-columns: 1fr !important; }
+  /* minmax(0, 1fr), not 1fr: the wide calendar card's min-content used to widen
+     the only track, so the page scrolled 5px at 320px. */
+  .submit-page { grid-template-columns: minmax(0, 1fr) !important; }
   .submit-right { width: 100%; }
   .charts-row, .bottom-row { grid-template-columns: 1fr !important; }
   .kpi-row { grid-template-columns: 1fr 1fr !important; }
