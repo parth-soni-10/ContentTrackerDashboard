@@ -76,7 +76,7 @@ How an agent should call it:
 - The release calendar only covers the streaming platforms the watchlist itself uses; a service outside that list is deliberately excluded.
 - The homepage HTML carries JSON-LD for the site, its author and the application, plus a BreadcrumbList. The Organization has a contact point and a locality, not a street address. The written pages carry their own BreadcrumbList, the Help page carries FAQPage, and the Data view injects an ItemList of the rows it is showing.
 - The dashboard view URLs return a server-rendered snapshot of their figures in the HTML, so a plain fetch gets the numbers without running the application. The figures are a summary; the JSON endpoints are the complete data.
-- The Per Hour view uses value score = public rating × episode count, divided by runtime hours. A rating of 0 means no rating was found; a film has an episode count of 0, so its value score is 0.
+- The Per Hour view uses value score = public rating × episode count (a film counts as one), divided by runtime hours. A rating of 0 means no rating was found; a film has no episodes, so it counts as one and scores its rating.
 - HTML and Markdown responses carry a strong `ETag`; send `If-None-Match` back to receive a bodyless 304. A written page also carries a `Last-Modified` from its last source commit; a data view carries the date its data changed, or no date at all when none is known. Neither is the deploy time.
 - An unknown path returns HTTP 404, and with `Accept: text/markdown` its body is Markdown that links the sitemap and this file.
 

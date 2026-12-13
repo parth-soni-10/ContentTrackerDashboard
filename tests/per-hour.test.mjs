@@ -221,13 +221,17 @@ test("the 22-episode 27-minute row reproduces its figures from the shown data", 
   assert.equal(PerHour.format(PerHour.valuePerHour(8.4, 22, 27)), "410.67");
 });
 
-test("the page and its Markdown say what a film counts as", async () => {
-  const [view, docs] = await Promise.all([
+test("the page, its Markdown and llms.txt say what a film counts as", async () => {
+  const [view, docs, llms] = await Promise.all([
     readFile(new URL("../views/perhour.js", import.meta.url), "utf8"),
     readFile(new URL("../functions/_documents.js", import.meta.url), "utf8"),
+    readFile(new URL("../llms.txt", import.meta.url), "utf8"),
   ]);
   assert.match(view, /a film counts as 1/i, "the page's formula states the film rule");
   assert.match(view, /a film has no episodes, so it counts as one/i, "the page says it in words");
   assert.match(docs, /a film counts as one/i, "the Markdown description states the same rule");
   assert.match(docs, /a film counts as 1/i, "the Markdown formula states the same rule");
+  assert.match(llms, /a film counting as one/i, "llms.txt's page list gives the rule");
+  assert.match(llms, /a film counts as one/i, "llms.txt's figure notes give the rule");
+  assert.doesNotMatch(llms, /value score is 0/i, "no copy still says a rated film scores 0");
 });
