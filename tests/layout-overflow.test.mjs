@@ -1,0 +1,408 @@
+/**
+ * No page may scroll sideways on a phone.
+ *
+ * A real browser lays the pages out at each phone width and asserts
+ * `scrollWidth <= clientWidth`. The same pass opens every GlideSelect menu:
+ * an absolutely positioned list contributes to the scrollable overflow, so a
+ * menu that is wider than the space left of the edge scrolls the page even
+ * when the control itself looks fine.
+ *
+ * The pages are the real files, served with fixtures for the three endpoints
+ * the app reads on boot. Nothing outside this file changes: the test starts a
+ * local server, drives the installed Chrome over the DevTools protocol, and
+ * shuts both down afterwards. Chrome is the one the runner or the developer
+ * already has; there is no browser download in `npm install`.
+ *
+ * The last check is the measured bug: a 405px control in a 390px viewport. The
+ * menu must stay inside the screen even when the control cannot.
+ */
+import { before, after, test } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { extname, join, normalize, resolve, sep } from "node:path";
+import { tmpdir } from "node:os";
+import { spawn } from "node:child_process";
+import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const WIDTHS = [320, 360, 375, 390, 414, 430];
+
+// The wire shape the page consumes, from lib/db.js. Six rows are enough to
+// draw every view: a series and a film, two years, four platforms.
+const ROWS = [
+  { _row: 1, Name: "Alpha", Season: "S1", Type: "Series", "Details/Genre": "Drama", Platform: "Netflix", "Episode Count": "8", Screentime: "400", "Watch Date": "4-Nov-25", Month: "November", Year: "2025", Rating: "8.1" },
+  { _row: 2, Name: "Bravo", Season: "S2", Type: "Series", "Details/Genre": "Comedy", Platform: "Prime Video", "Episode Count": "10", Screentime: "300", "Watch Date": "12-Dec-25", Month: "December", Year: "2025", Rating: "7.4" },
+  { _row: 3, Name: "Charlie", Season: "", Type: "Movie", "Details/Genre": "Action", Platform: "Theater", "Episode Count": "0", Screentime: "132", "Watch Date": "18-Jan-26", Month: "January", Year: "2026", Rating: "6.9" },
+  { _row: 4, Name: "Delta", Season: "S1", Type: "Series", "Details/Genre": "Sci-Fi", Platform: "Apple TV+", "Episode Count": "6", Screentime: "330", "Watch Date": "2-Feb-26", Month: "February", Year: "2026", Rating: "" },
+  { _row: 5, Name: "Echo", Season: "", Type: "Movie", "Details/Genre": "Drama", Platform: "Disney+", "Episode Count": "0", Screentime: "118", "Watch Date": "9-Mar-26", Month: "March", Year: "2026", Rating: "7.9" },
+  { _row: 6, Name: "Foxtrot", Season: "S3", Type: "Series", "Details/Genre": "Mystery", Platform: "Max", "Episode Count": "9", Screentime: "450", "Watch Date": "21-Apr-26", Month: "April", Year: "2026", Rating: "8.6" },
+];
+
+const CALENDAR = {
+  range: { from: "2026-12-01", to: "2026-12-31", region: "US" },
+  generatedAt: "2026-12-13T00:00:00.000Z",
+  dataVersion: 1,
+  movies: [],
+  episodes: [],
+  coverage: { films: 0, tmdb: 0, watchmode: null },
+  warnings: [],
+};
+
+const SPA_PATHS = new Set(["/", "/readme", "/current", "/alltime", "/data", "/timeline", "/calendar", "/perhour", "/suggestions", "/submit", "/admin"]);
+const WRITTEN = new Set(["/about", "/contact", "/privacy", "/help", "/press", "/terms", "/status"]);
+
+const PAGES = [
+  ["/", ".readme-hero"],
+  ["/readme", ".readme-hero"],
+  ["/current", ".page-header"],
+  ["/alltime", ".page-header"],
+  ["/data", "#dat-table"],
+  ["/timeline", ".page-header"],
+  ["/calendar", "#cal-plat"],
+  ["/perhour", "#ph-list .ph-row"],
+  ["/suggestions", ".page-header"],
+  ["/submit", "#suggestion-form"],
+  ["/admin", "#admin-login-form"],
+  ["/about", "h1"],
+  ["/contact", "h1"],
+  ["/privacy", "h1"],
+  ["/help", "h1"],
+  ["/press", "h1"],
+  ["/terms", "h1"],
+  ["/status", "h1"],
+  ["/no-such-page", "h1"],
+];
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
+};
+
+function apiResponse(pathname, search) {
+  const params = new URLSearchParams(search);
+  if (pathname === "/.netlify/functions/watchlist") {
+    if (params.get("goal") === "1") return { hrs: 0, year: "2026" };
+    if (params.get("sheet") === "Suggestions") return [];
+    return ROWS;
+  }
+  if (pathname === "/.netlify/functions/calendar") return CALENDAR;
+  if (pathname === "/.netlify/functions/suggestions") return { status: "ok" };
+  return {};
+}
+
+function startServer() {
+  const server = createServer((req, res) => {
+    const url = new URL(req.url || "/", "http://127.0.0.1");
+    const pathname = decodeURIComponent(url.pathname);
+    if (pathname.startsWith("/.netlify/functions/")) {
+      const body = JSON.stringify(apiResponse(pathname, url.search));
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(body);
+      return;
+    }
+    let file;
+    let status = 200;
+    const route = pathname.replace(/\/+$/, "") || "/";
+    if (SPA_PATHS.has(route)) file = join(ROOT, "index.html");
+    else if (WRITTEN.has(route)) file = join(ROOT, route.slice(1) + ".html");
+    else if (route === "/no-such-page") {
+      file = join(ROOT, "404.html");
+      status = 404;
+    } else {
+      const rel = normalize(pathname).replace(/^([/\\])+/, "");
+      file = join(ROOT, rel);
+      if (!file.startsWith(ROOT + sep) || !existsSync(file) || statSync(file).isDirectory()) {
+        file = join(ROOT, "404.html");
+        status = 404;
+      }
+    }
+    res.writeHead(status, { "Content-Type": MIME[extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
+    if (req.method === "HEAD") { res.end(); return; }
+    createReadStream(file).on("error", () => { res.writeHead(404); res.end("not found"); }).pipe(res);
+  });
+  return new Promise(ready => server.listen(0, "127.0.0.1", () => ready(server)));
+}
+
+function chromePath() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  ].filter(Boolean);
+  return candidates.find(path => existsSync(path)) || "";
+}
+
+async function startBrowser() {
+  const executable = chromePath();
+  assert.ok(executable, "Chrome is required for the layout test; set CHROME_PATH if it is not in a standard place");
+  const profile = mkdtempSync(join(tmpdir(), "ct-layout-"));
+  const child = spawn(executable, [
+    "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
+    "--no-proxy-server", "--no-first-run", "--no-default-browser-check",
+    "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank",
+  ], { stdio: "ignore" });
+
+  let port = 0;
+  for (let i = 0; i < 100 && !port; i++) {
+    const file = join(profile, "DevToolsActivePort");
+    if (existsSync(file)) {
+      try { port = Number(readFileSync(file, "utf8").split("\n")[0]); } catch {}
+    }
+    if (!port) await sleep(150);
+  }
+  assert.ok(port, "Chrome did not open a DevTools port");
+
+  let ws;
+  for (let i = 0; i < 60 && !ws; i++) {
+    try {
+      const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
+      const socket = new WebSocket(target.webSocketDebuggerUrl);
+      await new Promise((ok, fail) => {
+        socket.addEventListener("open", ok, { once: true });
+        socket.addEventListener("error", fail, { once: true });
+      });
+      ws = socket;
+    } catch { await sleep(250); }
+  }
+  assert.ok(ws, "Chrome did not accept a DevTools connection");
+
+  let nextId = 0;
+  const pending = new Map();
+  ws.addEventListener("message", event => {
+    const message = JSON.parse(event.data);
+    if (!message.id || !pending.has(message.id)) return;
+    const { resolve, reject } = pending.get(message.id);
+    pending.delete(message.id);
+    message.error ? reject(new Error(JSON.stringify(message.error))) : resolve(message.result);
+  });
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++nextId;
+    pending.set(id, { resolve, reject });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+
+  await send("Page.enable");
+  await send("Runtime.enable");
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });
+
+  async function evaluate(expression, awaitPromise = false) {
+    const result = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise });
+    if (result.exceptionDetails) {
+      const detail = result.exceptionDetails.exception && result.exceptionDetails.exception.description;
+      throw new Error(detail || result.exceptionDetails.text || "page evaluation failed");
+    }
+    return result.result ? result.result.value : undefined;
+  }
+
+  async function waitFor(expression, timeout = 12000) {
+    const end = Date.now() + timeout;
+    while (Date.now() < end) {
+      try { if (await evaluate(expression)) return true; } catch {}
+      await sleep(100);
+    }
+    return false;
+  }
+
+  async function navigate(url) {
+    await send("Page.navigate", { url });
+    await waitFor("document.readyState === 'complete'", 15000);
+    await evaluate("document.fonts.ready.then(() => true)", true);
+  }
+
+  async function width(px, mobile = true, height = 900) {
+    await send("Emulation.setDeviceMetricsOverride", { width: px, height, deviceScaleFactor: 1, mobile });
+    await sleep(180);
+  }
+
+  return {
+    evaluate, waitFor, navigate, width,
+    async close() {
+      try { ws.close(); } catch {}
+      try { child.kill(); } catch {}
+      await sleep(300);
+      try { rmSync(profile, { recursive: true, force: true }); } catch {}
+    },
+  };
+}
+
+const MEASURE = `(() => {
+  const de = document.documentElement;
+  const client = de.clientWidth;
+  const over = [...document.querySelectorAll("*")]
+    .filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > client + 0.5; })
+    .sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right)
+    .slice(0, 3)
+    .map(el => el.tagName + "." + String(el.className || "").split(" ").slice(0, 2).join(".") + " right=" + el.getBoundingClientRect().right.toFixed(1));
+  return { scroll: de.scrollWidth, client, over };
+})()`;
+
+let server;
+let base;
+let browser;
+
+before(async () => {
+  server = await startServer();
+  base = `http://127.0.0.1:${server.address().port}`;
+  browser = await startBrowser();
+});
+
+after(async () => {
+  if (browser) await browser.close();
+  if (server) await new Promise(done => server.close(done));
+});
+
+for (const [path, ready] of PAGES) {
+  test(`${path} does not scroll sideways at any phone width`, async () => {
+    await browser.navigate(base + path);
+    const found = await browser.waitFor(`!!document.querySelector(${JSON.stringify(ready)})`, 12000);
+    assert.ok(found, `${path}: ${ready} never appeared; body starts ${JSON.stringify((await browser.evaluate("document.body.innerText.slice(0, 140)")) || "")}`);
+    for (const px of WIDTHS) {
+      await browser.width(px);
+      const m = await browser.evaluate(MEASURE);
+      assert.ok(
+        m.scroll <= m.client + 1,
+        `${path} at ${px}px scrolls sideways by ${m.scroll - m.client}px (scroll ${m.scroll}, client ${m.client}; ${m.over.join(", ") || "no element past the edge"})`,
+      );
+    }
+  });
+}
+
+async function openMenu(index) {
+  await browser.evaluate(`(() => {
+    const trigger = document.querySelectorAll(".glide-select__trigger")[${index}];
+    if (!trigger) return false;
+    trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));
+    return true;
+  })()`);
+  await sleep(200);
+}
+
+async function closeMenu(index) {
+  await browser.evaluate(`(() => {
+    const trigger = document.querySelectorAll(".glide-select__trigger")[${index}];
+    if (trigger) trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));
+  })()`);
+  await sleep(200);
+}
+
+const MENU_RECT = index => `(() => {
+  const trigger = document.querySelectorAll(".glide-select__trigger")[${index}];
+  const root = trigger.parentElement;
+  const menu = root.querySelector(".glide-select__menu");
+  const r = menu.getBoundingClientRect();
+  return {
+    left: r.left, right: r.right, width: r.width,
+    client: document.documentElement.clientWidth,
+    open: root.hasAttribute("data-open"),
+    label: trigger.textContent.trim().slice(0, 40),
+  };
+})()`;
+
+for (const path of ["/calendar", "/data"]) {
+  test(`${path}: every open menu stays inside the viewport`, async () => {
+    await browser.navigate(base + path);
+    const ready = await browser.waitFor('document.querySelectorAll(".glide-select__trigger").length > 0', 12000);
+    assert.ok(ready, `${path}: no GlideSelect rendered`);
+    for (const px of [390, 320]) {
+      await browser.width(px);
+      const count = await browser.evaluate('document.querySelectorAll(".glide-select__trigger").length');
+      assert.ok(count > 0, `${path}: no GlideSelect to open`);
+      for (let i = 0; i < count; i++) {
+        await openMenu(i);
+        const m = await browser.evaluate(MENU_RECT(i));
+        assert.ok(m.open, `${path} at ${px}px: menu ${i} ("${m.label}") did not open`);
+        assert.ok(m.left >= -0.5, `${path} at ${px}px: menu "${m.label}" starts at ${m.left}px, off the left edge`);
+        assert.ok(m.right <= m.client + 0.5, `${path} at ${px}px: menu "${m.label}" ends at ${m.right}px, past the ${m.client}px edge`);
+        assert.ok(m.width <= m.client - 15, `${path} at ${px}px: menu "${m.label}" is ${m.width}px wide in a ${m.client}px viewport`);
+        await closeMenu(i);
+      }
+    }
+    if (path === "/calendar") {
+      // A long label must be clipped inside the menu, not widen it. The
+      // options are rebuilt from the native select, so a text change is enough.
+      await browser.width(390);
+      const longIndex = await browser.evaluate(`(() => {
+        const select = document.getElementById("cal-plat");
+        if (!select || !select.options.length) return -1;
+        select.options[0].text = "A platform name so long that no menu could show it on one line";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        const root = select.previousElementSibling;
+        return [...document.querySelectorAll(".glide-select__trigger")].indexOf(root.querySelector(".glide-select__trigger"));
+      })()`);
+      assert.ok(longIndex >= 0, "the platform select disappeared");
+      await openMenu(longIndex);
+      const long = await browser.evaluate(`(() => {
+        const trigger = document.querySelectorAll(".glide-select__trigger")[${longIndex}];
+        const root = trigger.parentElement;
+        const menu = root.querySelector(".glide-select__menu");
+        const label = trigger.querySelector(".glide-select__label");
+        const r = menu.getBoundingClientRect();
+        return {
+          left: r.left, right: r.right, width: r.width,
+          client: document.documentElement.clientWidth,
+          open: root.hasAttribute("data-open"),
+          labelClipped: label ? label.scrollWidth > label.clientWidth + 0.5 : false,
+        };
+      })()`);
+      assert.ok(long.open, "the long-label menu did not open");
+      assert.ok(long.left >= -0.5 && long.right <= long.client + 0.5, `the long-label menu spans ${long.left}..${long.right} on ${long.client}px`);
+      assert.ok(long.width <= long.client - 15, `the long-label menu is ${long.width}px wide on a ${long.client}px screen`);
+      assert.ok(long.labelClipped, "the long chip label was not clipped to the chip");
+      const longPage = await browser.evaluate(MEASURE);
+      assert.ok(longPage.scroll <= longPage.client + 1, `the long-label page scrolls sideways by ${longPage.scroll - longPage.client}px`);
+      await closeMenu(longIndex);
+    }
+  });
+}
+
+const PLATFORM_405 = `(() => {
+  const select = document.getElementById("cal-plat");
+  if (!select) return -1;
+  const inst = window.GlideSelect && window.GlideSelect.get(select);
+  if (!inst) return -1;
+  // The reported menu width with a normal-width control: the host styles the
+  // list 405px wide and pins it to the left edge.
+  inst.opts.align = "left";
+  inst.root.style.setProperty("--gs-menu-w", "405px");
+  return [...document.querySelectorAll(".glide-select__trigger")].indexOf(inst.root.querySelector(".glide-select__trigger"));
+})()`;
+
+for (const [px, mobile] of [[390, true], [360, true], [390, false]]) {
+  test(`a 405px menu pinned left cannot scroll the page at ${px}px${mobile ? "" : " with desktop scrollbars"}`, async () => {
+    await browser.width(px, mobile, mobile ? 900 : 500);
+    await browser.navigate(base + "/calendar");
+    const ready = await browser.waitFor("!!document.getElementById('cal-plat')", 12000);
+    assert.ok(ready, "the calendar platform select did not render");
+    const index = await browser.evaluate(PLATFORM_405);
+    assert.ok(index >= 0, "the calendar platform select did not enhance");
+    await openMenu(index);
+    const m = await browser.evaluate(MENU_RECT(index));
+    assert.ok(m.open, 'the "All platforms" menu did not open');
+    assert.ok(m.right <= m.client + 0.5, `the menu ends at ${m.right}px on a ${m.client}px screen`);
+    assert.ok(m.left >= -0.5, `the menu starts at ${m.left}px`);
+    assert.ok(m.width <= m.client - 15, `the menu is ${m.width}px wide on a ${m.client}px screen`);
+    const page = await browser.evaluate(MEASURE);
+    assert.ok(
+      page.scroll <= page.client + 1,
+      `the page scrolls sideways by ${page.scroll - page.client}px (scroll ${page.scroll}, client ${page.client}) with the ${m.width}px menu`,
+    );
+    await closeMenu(index);
+  });
+}

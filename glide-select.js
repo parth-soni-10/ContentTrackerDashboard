@@ -18,7 +18,7 @@
  *   data-glide-size="sm|md|lg"        chip height (28/32/44 px)
  *   data-glide-label="Week"           the chip's accessible name
  *   data-glide-placeholder="Pick…"    shown when nothing is selected
- *   data-glide-menu-width="220"       menu min-width in px
+ *   data-glide-menu-width="220"       menu width in px (capped to the screen)
  *   data-glide-side="top|bottom"      preferred opening side
  *
  * No inline styles are written to the document by the page author and no
@@ -144,6 +144,10 @@
     this.menu = document.createElement('div');
     this.menu.className = 'glide-select__menu';
     this.menu.dataset.state = 'closed';
+    // A closed menu is out of layout entirely. It was laid out at opacity 0
+    // before, and a wide control then widened the document even though no menu
+    // was on screen. `open()` shows it and forces a reflow before the pop.
+    this.menu.style.display = 'none';
     this.menu.dataset.side = opts.placement || el.getAttribute('data-glide-side') || 'bottom';
     this.menu.dataset.align = 'left';
     this.list = document.createElement('div');
@@ -449,6 +453,19 @@
 
   GlideSelect.prototype.place = function () {
     var r = this.root.getBoundingClientRect();
+    var margin = 8;
+    // clientWidth, not innerWidth: a 390px phone has a 375px content box when
+    // the scrollbar takes 15px, and the outer width let the guard pass so the
+    // menu ended a few pixels past the edge, cut by the body's hidden overflow.
+    var vw = document.documentElement.clientWidth;
+    var room = Math.max(0, vw - margin * 2);
+    // A host can give the control any width - a long platform name in a narrow
+    // filter column, or a chip wider than the phone. The menu copies the
+    // control's width through min-width, so without this cap it would widen the
+    // document past the screen.
+    this.menu.style.minWidth = Math.min(r.width, room) + 'px';
+    this.menu.style.maxWidth = room + 'px';
+    var mw = this.menu.offsetWidth;
     var need = this.menu.offsetHeight + 6;
     var preferred = this.root.dataset.side === 'top' ? 'top' : 'bottom';
     var side = preferred;
@@ -457,12 +474,16 @@
     this.menu.dataset.side = side;
     var align = this.opts && this.opts.align ? this.opts.align : 'auto';
     if (align === 'auto') {
-      // innerWidth counts the scrollbar, clientWidth does not: a 390px phone has
-      // a 375px content box, and the outer width let the guard pass so the menu
-      // ended a few pixels past the edge, cut by the body's hidden overflow.
-      align = r.left + this.menu.offsetWidth > document.documentElement.clientWidth - 8 ? 'right' : 'left';
+      align = r.left + mw > vw - margin ? 'right' : 'left';
     }
     this.menu.dataset.align = align;
+    // Aligning only decides which edge to hang from; a control at the very edge
+    // of the screen still pushed the other end off it. Pin the menu inside the
+    // viewport with an inline offset, which wins over the data-align rules.
+    var base = align === 'right' ? r.right - mw : r.left;
+    var left = Math.max(margin, Math.min(base, vw - margin - mw));
+    this.menu.style.left = (left - r.left) + 'px';
+    this.menu.style.right = 'auto';
   };
 
   GlideSelect.prototype.open = function (viaKey) {
