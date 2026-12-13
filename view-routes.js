@@ -40,5 +40,22 @@
     return hashPage(hash) || path || 'readme';
   }
 
-  return { PAGES: PAGES, pagePath: pagePath, pageFromPath: pageFromPath, hashPage: hashPage, pageFor: pageFor };
+  // The view module that draws a page. app.js imports it at paint time and the
+  // shell preloads it, so the name is written once instead of twice.
+  function viewModule(page) {
+    return 'views/' + (PAGES.indexOf(page) === -1 ? 'readme' : page) + '.js';
+  }
+
+  // Start the route's module as early as the page can. app.js is only the shared
+  // shell now, and the view should arrive alongside it rather than one round trip
+  // behind it. A browser without modulepreload ignores the hint and fetches the
+  // same file at import() time; one with it parses the module once and reuses it.
+  if (typeof document !== 'undefined' && document.head) {
+    var link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.href = viewModule(pageFor(location.pathname, location.hash));
+    document.head.appendChild(link);
+  }
+
+  return { PAGES: PAGES, pagePath: pagePath, pageFromPath: pageFromPath, hashPage: hashPage, pageFor: pageFor, viewModule: viewModule };
 });

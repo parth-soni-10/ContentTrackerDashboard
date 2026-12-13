@@ -66,6 +66,16 @@
   Cache-Control: no-cache, must-revalidate, max-age=0
   CDN-Cache-Control: public, s-maxage=60, stale-while-revalidate=300
 
+# View modules (views/*.js): one per page, loaded by app.js with import().
+# Their names are fixed (the route is the file name), so unlike app.js - whose
+# name carries a content hash - a cached copy can pair a newer release's shell
+# with an older release's view. They are therefore revalidated on every use: a
+# 304 costs one round trip, and a deploy can never leave a mixed pair behind.
+# This rule is deliberately narrower than /*.js: the bundler drops that blanket
+# rule from the staged copy, and Pages merges every rule that matches.
+/views/*.js
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
 /*.js
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 

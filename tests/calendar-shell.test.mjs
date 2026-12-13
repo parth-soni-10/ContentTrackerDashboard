@@ -9,7 +9,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+// The calendar is its own module now (views/calendar.js), loaded when the route
+// or the Admin page's embedded calendar is painted. The assertions below are
+// about that view's source, not about the shell.
+const app = await readFile(new URL("../views/calendar.js", import.meta.url), "utf8");
 const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 
 test("the calendar shell paints its month bar before the data lands", () => {
