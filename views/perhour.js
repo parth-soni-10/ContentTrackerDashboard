@@ -12,8 +12,9 @@
 //   episodes per hour = Episode Count ÷ (Screentime ÷ 60), content density;
 //   value score       = Rating × Episode Count;
 //   value per hour    = value score ÷ (Screentime ÷ 60).
-// A rating of 0 or no rating has no value figure; a film's 0 episodes scores 0.
-// A row with no runtime can still show its score, just not a per-hour figure.
+// A rating of 0 or no rating has no value figure. A film has 0 episodes, so it
+// counts as one unit and scores its rating; the same rule covers any row with
+// no episodes. A row with no runtime can still show its score, just not a rate.
 // The page shows an em dash and sorts an absent per-hour figure last.
 let perHourScan = { running: false, done: 0, total: 0 };
 
@@ -114,11 +115,11 @@ function renderPerHour() {
         <div class="note-icon" aria-hidden="true">${ic('bulb')}</div>
         <div class="note-body">
           <strong>Rating × episodes, per hour of watch. Only rows with a rating are counted.</strong>
-          The value score is the public 0-10 rating multiplied by the episode count. Value per hour divides that score by the runtime in hours. A long season of good episodes scores higher than one short good clip.
+          The value score is the public 0-10 rating multiplied by the episode count; a film has no episodes, so it counts as one. Value per hour divides that score by the runtime in hours. A long season of good episodes scores higher than one short good clip.
           The rating is now stored with the watchlist, not only in this browser. A rating of 0 means the site could not find one, not a score of zero.
-          <div class="ph-formula">Value score = Rating × Episode Count · Value per hour = Value score ÷ (Screentime ÷ 60)</div>
+          <div class="ph-formula">Value score = Rating × Episode Count (a film counts as 1) · Value per hour = Value score ÷ (Screentime ÷ 60)</div>
           <div class="ph-note-gap" aria-hidden="true"></div>
-          <span class="ph-em">A film has 0 episodes,</span> so its value score is 0; the formula counts it at the bottom. A row with no rating or no runtime has no value per hour, and shows "—"; a row with no runtime can still show its score. Episodes per hour stays beside the value figure: it measures content density, not value.
+          <span class="ph-em">A film has no episodes, so it counts as one:</span> a 2-hour film rated 8.4 has a value score of 8.4, or 4.20 an hour. A row with no rating or no runtime has no value per hour, and shows "—"; a row with no runtime can still show its score. Episodes per hour stays beside the value figure: it measures content density, not value.
         </div>
       </div>
       <div class="kpi-row ph-kpis">

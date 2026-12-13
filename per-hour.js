@@ -4,18 +4,23 @@
  * an episode count and a screentime in minutes. Two figures share a row:
  *
  *   episodes per hour = Episode Count / (Screentime / 60)
- *   value score       = rating * Episode Count
+ *   value score       = rating * Episode Count, where a row with no
+ *                       episodes counts as one
  *   value per hour    = value score / (Screentime / 60)
  *
  * A rating of 0 means the store does not know the rating, not that the title
  * is worth nothing; a missing, negative or out-of-range rating is the same
- * unknown. An episode count of 0 is a real count (a film), so the value score
- * is 0, not unknown. A missing/negative episode count or runtime has no value
- * where that figure needs it. Those cases are null, never Infinity, so the page
- * can show an em dash instead of inventing a number.
+ * unknown. An episode count of 0 is a real count (a film), and a film is one
+ * unit of watch, so its value score is its rating. That keeps the page's own
+ * rule - rating times episode count - true for every row: a series scores its
+ * rating times its episodes, and anything with no episodes counts as one. A
+ * missing/negative episode count or runtime has no value where that figure
+ * needs it. Those cases are null, never Infinity, so the page can show an em
+ * dash instead of inventing a number.
  *
  * This is not a money figure. "Value" here means how much good watch a title
- * is: its public rating multiplied by the number of episodes it contains.
+ * is: its public rating multiplied by the number of episodes it contains (a
+ * film counts as one episode).
  *
  * UMD, like view-routes.js: the browser gets window.PerHour, node:test can
  * require the same functions without a DOM.
@@ -69,15 +74,16 @@
   }
 
   /**
-   * Value score: rating * episodes.
-   * A rating of 0 is unknown, not a zero score; an episode count of 0 is a real
-   * count, so a rated film scores 0. A negative/missing count is no score.
+   * Value score: rating * episodes, where a row with no episodes counts as one.
+   * A rating of 0 is unknown, not a zero score. A film really has 0 episodes,
+   * but it is one unit of watch, so it scores its rating; a missing/negative
+   * count is no score.
    */
   function valueScore(rating, episodes) {
     var score = ratingOf(rating);
     var count = countOf(episodes);
     if (score === null || count === null) return null;
-    return score * count;
+    return score * (count > 0 ? count : 1);
   }
 
   /**

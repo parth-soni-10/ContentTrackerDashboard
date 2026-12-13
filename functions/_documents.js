@@ -113,8 +113,8 @@ export const VIEW_META = {
   "/perhour": {
     title: "Per Hour - Content Tracker",
     heading: "Per Hour",
-    description: "Value per hour for every logged title: its public 0-10 rating multiplied by episode count and divided by runtime hours, with episodes per hour, the value score and rows without a rating shown as unknown.",
-    detail: "Value per hour from rating × episodes, with episodes per hour, the value score and the rows without a rating.",
+    description: "Value per hour for every logged title: its public 0-10 rating multiplied by episode count (a film counts as one) and divided by runtime hours, with episodes per hour, the value score and rows without a rating shown as unknown.",
+    detail: "Value per hour from rating × episodes, with a film counting as one, plus episodes per hour, the value score and the rows without a rating.",
   },
   "/suggestions": {
     title: "Random Pick - Content Tracker",
@@ -209,7 +209,7 @@ The watchlist is one personal collection of about 400 titles, not a catalogue an
 - **Data** - the full watchlist as a searchable, sortable table with CSV export.
 - **Timeline** - the history month by month, grouped by year.
 - **Calendar** - upcoming film releases and TV episodes on the streaming services the watchlist follows, with a day-by-day drawer.
-- **Per Hour** - every title ranked by value per hour (rating × episodes), with episodes per hour beside it and rows without a rating named.
+- **Per Hour** - every title ranked by value per hour (rating × episodes; a film counts as one), with episodes per hour beside it and rows without a rating named.
 - **Random Pick** - a random title from the watchlist, filterable by genre and type.
 - **Submit** - a suggestion box for titles that are not in the watchlist yet.
 
@@ -696,18 +696,18 @@ Protected admin panel for direct watchlist writes (requires password).
 
 export const PERHOUR_MARKDOWN = `# Per Hour
 
-The **Per Hour** view ranks every title by **value per hour**: its public 0-10 rating multiplied by its episode count, then divided by its runtime in hours.
+The **Per Hour** view ranks every title by **value per hour**: its public 0-10 rating multiplied by its episode count - a film has no episodes, so it counts as one - then divided by its runtime in hours.
 
 ## The figures
 
-Value score = Rating × Episode Count.
+Value score = Rating × Episode Count (a film counts as 1).
 Value per hour = Value score ÷ (Screentime ÷ 60).
 Episodes per hour = Episode Count ÷ (Screentime ÷ 60).
 
 - A 10-episode season rated 8.4 with 300 minutes of screentime is 5 hours. Its value score is 84.0 and its value per hour is 16.80.
 - The same 8.4 rating on a one-episode, 2-hour title is a value score of 8.4 and a value per hour of 4.20. The long season of good episodes scores higher.
 - A rating of 0 means no rating was found. It is not a score of zero, and it has no value figure.
-- A row with no rating or no runtime has no value per hour. A film has an episode count of 0, so its value score is 0 and it sits at the bottom; a row with no runtime can still show its score.
+- A row with no rating or no runtime has no value per hour; a row with no runtime can still show its score. A film has no episodes, so it counts as one: an 8.4-rated 2-hour film has a value score of 8.4 and a value per hour of 4.20.
 
 The rating is the public 0-10 rating the site already fetches. It is stored with the watchlist row, so a fresh browser sees it too. This is a viewing-value score.
 

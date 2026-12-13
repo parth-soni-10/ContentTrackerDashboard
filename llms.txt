@@ -47,7 +47,7 @@ How an agent should call it:
 - [Data](https://contenttrackerdashboard.pages.dev/data): the full watchlist as a searchable, sortable table with CSV export.
 - [Timeline](https://contenttrackerdashboard.pages.dev/timeline): the history month by month, grouped by year.
 - [Calendar](https://contenttrackerdashboard.pages.dev/calendar): upcoming film releases and TV episodes on tracked streaming services, with a day-by-day drawer, plus a server-rendered summary of the next two weeks.
-- [Per Hour](https://contenttrackerdashboard.pages.dev/perhour): every logged title ranked by value per hour (public rating × episode count ÷ runtime), with episodes per hour beside it and the rows that have no rating named.
+- [Per Hour](https://contenttrackerdashboard.pages.dev/perhour): every logged title ranked by value per hour (public rating × episode count, a film counting as one, ÷ runtime), with episodes per hour beside it and the rows that have no rating named.
 - [Calendar archive](https://contenttrackerdashboard.pages.dev/calendar/2026-12): one month of releases at a fixed address, `/calendar/YYYY-MM`, from the twenty-three months before the current one to the month after. A month with fewer than three releases is served `noindex` - it is still reachable, but it is not offered as content.
 - [Random Pick](https://contenttrackerdashboard.pages.dev/suggestions): a random title from the watchlist, filterable by genre and type.
 - [Submit](https://contenttrackerdashboard.pages.dev/submit): a suggestion box for titles not in the watchlist yet.
