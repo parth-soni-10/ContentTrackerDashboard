@@ -156,9 +156,12 @@ if (!meta.builtAt) {
 }
 
 const next = render(meta);
-const current = (() => {
+const currentText = (() => {
   try { return readFileSync(TARGET, "utf8"); } catch { return ""; }
 })();
+// A Windows checkout hands the file CRLF while the generator writes LF. Compare
+// the text, not the line endings, or `--check` is red on every fresh clone.
+const current = currentText.replace(/\r\n/g, "\n");
 
 const sitemapBefore = readFileSync(SITEMAP, "utf8");
 const sitemapNext = renderSitemap(sitemapBefore, meta);
@@ -174,7 +177,8 @@ if (check) {
   }
   console.log(`build-meta: current (${Object.keys(meta.pages).length} pages).`);
 } else {
-  writeFileSync(TARGET, next);
+  // Keep the working copy's own line endings; git normalises the committed blob.
+  writeFileSync(TARGET, currentText.includes("\r\n") ? next.replace(/\n/g, "\r\n") : next);
   if (sitemapBefore !== sitemapNext) writeFileSync(SITEMAP, sitemapNext);
   console.log(`build-meta: wrote ${Object.keys(meta.pages).length} page stamps.`);
 }
