@@ -37,9 +37,13 @@ test("the calendar shell paints its month bar before the data lands", () => {
 test("the phone summary reserves the height its counts will take", () => {
   // Two lines measured 39.6px, but a long filter could ask for a third (53px)
   // and grow the tab block when the data landed: a 13px shift at 390px. The
-  // summary is therefore a fixed 40px box in every state and clips its text;
-  // the title attribute keeps the full line reachable.
+  // summary is therefore a fixed 40px box in every state. The filter line takes
+  // the ellipsis and the counts keep their own line, so a long filter cannot
+  // hide the numbers behind the clamp; the title keeps the full line.
   assert.match(css, /#cal-summary \{[^}]*min-height: 40px;[^}]*max-height: 40px;[^}]*overflow: hidden;/);
+  assert.match(css, /#cal-summary \.cal-sum-line \{[^}]*display: flex;[^}]*flex: 0 0 20px;/);
+  assert.match(css, /#cal-summary \.cal-sum-context \{[^}]*text-overflow: ellipsis;/);
+  assert.match(app, /cal-sum-line cal-sum-counts/, "the counts have their own line");
   assert.match(app, /summary\.title = summary\.textContent\.trim\(\)/, "the full line stays reachable in the title");
 });
 

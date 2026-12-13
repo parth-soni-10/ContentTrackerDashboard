@@ -1281,11 +1281,23 @@ function calAgendaHTML(month, days) {
 // itself on a timer, so it should be possible to see when it last did.
 function calUpdatedHTML() {
   if (!calState.updated || calState.status !== 'ready') return '';
-  return ' · <span class="cal-updated" title="The calendar refreshes itself every ' + Math.round(CAL_AUTO_MS / 60000) +
+  return '<span class="cal-updated" title="The calendar refreshes itself every ' + Math.round(CAL_AUTO_MS / 60000) +
     ' minutes while this tab is open">updated ' + escapeHTML(calState.updated) + '</span>';
 }
-function calSummaryHTML(parts) {
-  return parts.filter(Boolean).join(' · ');
+// Two lines: the filter in force, then the counts. The phone clamps the summary
+// to two lines (item 54), and one long filter used to push the counts below the
+// clamp - they were only in the title, which a phone cannot show. The counts
+// get their own line and are never shortened; the filter sentence truncates,
+// and the clock stays with it because a time is a number too. The separator is
+// its own element so the desktop line reads as one sentence and takes no row on
+// a phone.
+function calSummaryHTML(context, counts, updated) {
+  return '<span class="cal-sum-line cal-sum-filter">' +
+      '<span class="cal-sum-context">' + context + '</span>' +
+      (updated ? '<span class="cal-sum-upd-sep"> · </span>' + updated : '') +
+    '</span>' +
+    '<span class="cal-sum-sep"> · </span>' +
+    '<span class="cal-sum-line cal-sum-counts">' + counts + '</span>';
 }
 // Where the films in this window came from, when one of the sources is worth
 // naming. The service feed (Watchmode) is the one that reaches a film no
@@ -1376,7 +1388,10 @@ function calMonthBarHTML(days, shell) {
   const monthDays = Object.keys(days).filter(date => date >= month.first && date <= month.last);
   const counts = calDayCounts(monthDays.flatMap(date => days[date]));
   const summary = !shell && calState.status === 'ready'
-    ? calSummaryHTML([calFilterFlagHTML()].concat(calCountParts(counts, true), ['in ' + escapeHTML(month.label)], [calCoverageHTML()])) + calUpdatedHTML()
+    ? calSummaryHTML(
+        [calFilterFlagHTML(), 'in ' + escapeHTML(month.label), calCoverageHTML()].filter(Boolean).join(' · '),
+        calCountParts(counts, true).join(' · '),
+        calUpdatedHTML())
     : '';
   return '<div class="cal-month-bar"><div class="cal-month-tabs" role="tablist" aria-label="Month"' +
     ' data-jelly-radio data-jelly-bare data-jelly-size="sm" data-jelly-radius="999"' +
@@ -1387,7 +1402,10 @@ function calYearSummaryHTML(days, shell) {
   const win = calNextYearWindow();
   const counts = calDayCounts(Object.keys(days).filter(date => date >= win.from && date <= win.to).flatMap(date => days[date]));
   const summary = !shell && calState.status === 'ready'
-    ? calSummaryHTML([calFilterFlagHTML()].concat(calCountParts(counts, true), ['dated so far in ' + win.year], [calCoverageHTML()], [calFeedWindowHTML()])) + calUpdatedHTML()
+    ? calSummaryHTML(
+        [calFilterFlagHTML(), 'dated so far in ' + win.year, calCoverageHTML(), calFeedWindowHTML()].filter(Boolean).join(' · '),
+        calCountParts(counts, true).join(' · '),
+        calUpdatedHTML())
     : '';
   return '<div class="cal-month-bar"><div class="cal-month-sum" id="cal-summary">' + summary + '</div></div>';
 }
@@ -1525,8 +1543,8 @@ function updateCalendar() {
 
   const bar = document.getElementById('cal-months');
   if (bar) bar.innerHTML = calScopeBarHTML() + (calState.scope === 'year' ? calMonthBarHTML(days) : calYearSummaryHTML(days));
-  // The phone clamps the summary to two lines so a long filter cannot grow the
-  // bar when the data lands; the title keeps the full line reachable.
+  // The phone's two lines are the filter and the counts; the title keeps the
+  // full line reachable.
   const summary = document.getElementById('cal-summary');
   if (summary) summary.title = summary.textContent.trim();
   // When the month strip has to scroll (phones), the selected month is the one

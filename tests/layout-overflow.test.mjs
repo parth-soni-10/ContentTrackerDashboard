@@ -579,6 +579,50 @@ test("the calendar tab row holds still while the data arrives", async () => {
   }
 });
 
+test("the calendar counts stay on screen under a long filter", async () => {
+  const stored = {
+    v: 2, scope: "all", type: "all", platform: "all", forYou: false,
+    search: "a long search phrase that wraps the summary onto a third line",
+  };
+  await browser.width(390);
+  await browser.navigate(base + "/");
+  await browser.evaluate(`localStorage.setItem("ct-cal-filters", ${JSON.stringify(JSON.stringify(stored))})`);
+  await browser.navigate(base + "/calendar");
+  const ready = await browser.waitFor("!!document.querySelector('#cal-summary .cal-sum-counts strong')", 30000);
+  assert.ok(ready, "the calendar counts never arrived");
+  for (const px of [320, 390, 430, 1440]) {
+    await browser.width(px, px < 600, 900);
+    await sleep(300);
+    const m = await browser.evaluate(`(() => {
+      const summary = document.getElementById('cal-summary');
+      const box = summary.getBoundingClientRect();
+      const counts = summary.querySelector('.cal-sum-counts');
+      const cr = counts.getBoundingClientRect();
+      const clock = summary.querySelector('.cal-updated');
+      return {
+        height: box.height,
+        text: counts.textContent.trim(),
+        inside: cr.top >= box.top - 0.5 && cr.bottom <= box.bottom + 0.5,
+        clip: counts.scrollWidth > counts.clientWidth + 1,
+        numbers: [...counts.querySelectorAll('strong')].map(el => el.getBoundingClientRect().width),
+        clockInside: clock ? (r => r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5)(clock.getBoundingClientRect()) : false,
+        title: summary.title,
+        sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    })()`);
+    assert.ok(m.text.length > 1, `${px}px: the summary shows no counts`);
+    assert.ok(m.inside, `${px}px: the counts line sits outside the ${m.height}px summary box`);
+    assert.ok(!m.clip, `${px}px: the counts line is cut off (${m.text})`);
+    assert.ok(m.numbers.length > 0 && m.numbers.every(width => width > 0), `${px}px: a count number has no box`);
+    assert.ok(m.sideways <= 1, `${px}px: the page scrolls sideways by ${m.sideways}px`);
+    assert.match(m.title, /releases|films/, `${px}px: the title lost the full summary`);
+    if (px < 600) {
+      assert.ok(Math.abs(m.height - 40) <= 0.5, `${px}px: the summary box is ${m.height}px, not the reserved 40px`);
+      assert.ok(m.clockInside, `${px}px: the updated clock is outside the summary box`);
+    }
+  }
+});
+
 test("a rated film shows a real value per hour, not 0.00", async () => {
   // The fixture's film: Movie "Charlie", 6.9 rating, 132 minutes, 0 episodes.
   // A film counts as one episode, so its value score is 6.9 and its value per
