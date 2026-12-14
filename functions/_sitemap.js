@@ -29,7 +29,7 @@ const cache = new Map();
 
 /** The view URLs whose date comes from the data, not from git. */
 const DATA_VIEWS = new Set([
-  "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit", "/status",
+  "/current", "/alltime", "/data", "/timeline", "/calendar", "/perhour", "/suggestions", "/submit", "/status",
 ]);
 
 export function clearSitemapCache() {

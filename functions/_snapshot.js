@@ -1,7 +1,7 @@
 /**
  * The crawlable content behind each dashboard view.
  *
- * A direct request for /current, /alltime, /data, /timeline, /calendar,
+ * A direct request for /current, /alltime, /data, /timeline, /calendar, /perhour,
  * /suggestions or /submit used to get one shared shell and a paragraph called
  * "About this view": real text, but not the page's own subject, and identical
  * in shape for all seven addresses. Google can render the application, Bing and
@@ -41,6 +41,7 @@ export const SNAPSHOT_VIEWS = [
   "/data",
   "/timeline",
   "/calendar",
+  "/perhour",
   "/suggestions",
   "/submit",
 ];
@@ -100,6 +101,51 @@ const later = (a, b) => (String(a || "") >= String(b || "") ? a : b);
 
 /** The minutes a set of rows accounts for. */
 const sumMinutes = rows => rows.reduce((total, row) => total + toInt(row.Screentime), 0);
+
+/** A row's public 0-10 rating, rounded once, or null when the store has none. */
+function ratingOf(row) {
+  const n = Number(row.Rating);
+  return Number.isFinite(n) && n > 0 && n <= 10 ? Math.round(n * 10) / 10 : null;
+}
+
+/** A row's runtime in hours, or null when there is none to divide by. */
+function runtimeOf(row) {
+  const minutes = Number(row.Screentime);
+  return Number.isFinite(minutes) && minutes > 0 ? minutes / 60 : null;
+}
+
+/**
+ * Value per hour: the rating times the episode count, divided by runtime hours.
+ * A rating of 0 (or none) has no figure; a film's 0 episodes score 0.
+ */
+function valuePerHourOf(row) {
+  const rating = ratingOf(row);
+  const episodes = Number(row["Episode Count"]);
+  const hours = runtimeOf(row);
+  if (rating === null || !Number.isFinite(episodes) || episodes < 0 || hours === null) return null;
+  return (rating * episodes) / hours;
+}
+
+/** The middle value of a list of numbers, or null when the list is empty. */
+function medianOf(values) {
+  const sorted = values.filter(value => Number.isFinite(value)).sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+/** An ISO day as the page writes it: "14 December 2026". */
+function dayLabel(day) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ""));
+  if (!match) return "";
+  return `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]} ${match[1]}`;
+}
+
+/** The first and last watch date a set of rows covers, as labels. */
+function spanOf(rows) {
+  const days = rows.map(row => isoDayOf(row)).filter(Boolean).sort();
+  return days.length ? { first: dayLabel(days[0]), last: dayLabel(days[days.length - 1]) } : null;
+}
 
 /** The busiest value of a column: { name, rows, minutes }. */
 function busiest(rows, valueOf) {
@@ -230,10 +276,15 @@ function dataView(rows) {
   const films = rows.filter(isMovie);
   const dated = rows.filter(row => isoDayOf(row));
   const latest = dated.slice(-20).reverse();
+  const span = spanOf(rows);
   return [
     `<p class="static-lede">The table holds <strong>${number(rows.length)}</strong> ` +
     `<span class="static-unit">rows</span>: ${number(films.length)} films and ` +
-    `${number(rows.length - films.length)} series seasons.</p>`,
+    `${number(rows.length - films.length)} series seasons` +
+    (span ? `, watched between ${escapeHTML(span.first)} and ${escapeHTML(span.last)}` : "") + `. ` +
+    `Each row records the title, season, type, genre, platform, episode count, screentime in ` +
+    `minutes and the watch date, and the page sorts, filters and exports them as CSV. ` +
+    `The figures are read from the watchlist database and are at most ten minutes old.</p>`,
     section("What a row records", `<ul>` +
       `<li>Title, season, type (Movie or Series), genre, platform</li>` +
       `<li>Episode count, screentime in minutes, and the watch date</li>` +
@@ -349,9 +400,12 @@ function calendarView(items, now, failure) {
   const upcoming = items.slice(0, 40);
   const months = archiveMonths(now);
   return [
-    `<p class="static-lede">The next two weeks: <strong>${number(items.length)}</strong> ` +
-    `<span class="static-unit">releases</span> on the tracked services, from ` +
-    `${escapeHTML(isoOf(now))}.</p>`,
+    `<p class="static-lede">The next two weeks, from ${escapeHTML(dayLabel(isoOf(now)))}: ` +
+    `<strong>${number(items.length)}</strong> <span class="static-unit">releases</span> on the ` +
+    `streaming services this watchlist follows. The page shows them as a month strip, a day ` +
+    `grid with a drawer for each day, and an agenda list, filtered by platform, region and ` +
+    `release type. The release sources are checked again every twenty minutes, and the same ` +
+    `releases are published as RSS, JSON Feed and iCalendar.</p>`,
     upcoming.length ? section("Coming up", table(
       [["Date", false], ["Release", false], ["Platforms", false]],
       upcoming.map(item => [[item.date, false], [item.title, false], [item.platforms.join(", ") || "Other", false]]),
@@ -363,6 +417,45 @@ function calendarView(items, now, failure) {
     `Subscribe to <a href="/calendar.ics">calendar.ics</a>, <a href="/feed.xml">RSS</a> or ` +
     `<a href="/calendar-feed.json">JSON Feed</a>, or read the ` +
     `<a href="/.netlify/functions/calendar">calendar JSON</a> for another window or region.</p>`,
+  ].join("\n");
+}
+
+function perHourView(rows) {
+  const values = rows.map(valuePerHourOf).filter(value => value !== null);
+  const median = medianOf(values);
+  const span = spanOf(rows);
+  const ranked = rows
+    .map(row => ({ row, value: valuePerHourOf(row) }))
+    .filter(entry => entry.value !== null)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 20);
+  const missing = rows.length - values.length;
+  return [
+    `<p class="static-lede">Per Hour ranks all <strong>${number(rows.length)}</strong> logged ` +
+    `titles by value per hour: the public 0-10 rating multiplied by the episode count, divided ` +
+    `by runtime hours. <strong>${number(values.length)}</strong> ` +
+    `${values.length === 1 ? "title has" : "titles have"} a figure` +
+    (median === null ? "" : `, with a median of <strong>${median.toFixed(2)}</strong>`) + `. ` +
+    (missing === 0 ? ""
+      : missing === 1
+        ? `One row has no rating or no runtime and shows a dash. `
+        : `${number(missing)} rows have no rating or no runtime and show a dash. `) +
+    (span ? `The rows cover watches from ${escapeHTML(span.first)} to ${escapeHTML(span.last)}. ` : "") +
+    `The figures are read from the watchlist database and are at most ten minutes old.</p>`,
+    section("The twenty highest value per hour", table(
+      [["Title", false], ["Type", false], ["Rating", true], ["Episodes", true], ["Hours", true], ["Value per hour", true]],
+      ranked.map(({ row, value }) => [[row.Name, false], [row.Type || "-", false],
+        [ratingOf(row).toFixed(1), true], [number(row["Episode Count"]), true],
+        [hoursOf(row.Screentime), true], [value.toFixed(2), true]]),
+    )),
+    section("What the figures mean", `<ul>` +
+      `<li>Value score = rating × episode count; value per hour = value score ÷ hours watched</li>` +
+      `<li>A rating of 0 or no rating is unknown, not a score of zero, so that row has no value figure</li>` +
+      `<li>A film has 0 episodes, so its value score is 0; a row with no runtime has no per-hour figure</li>` +
+      `</ul>`),
+    `<p>The <a href="/perhour">live Per Hour view</a> ranks every row with the same figures and ` +
+    `sorts by value per hour or by episodes per hour. The ratings are public 0-10 ratings from ` +
+    `TMDB and OMDb, stored with each watchlist row.</p>`,
   ].join("\n");
 }
 
@@ -383,6 +476,7 @@ export function renderView(canonical, { rows = [], suggestions = [], calendar = 
     case "/data": return dataView(rows);
     case "/timeline": return timelineView(rows, now);
     case "/calendar": return calendarView(calendar || [], now, calendarFailure);
+    case "/perhour": return perHourView(rows);
     case "/suggestions": return suggestionsView(rows, suggestions);
     case "/submit": return submitView(rows, suggestions);
     default: return null;
@@ -395,7 +489,8 @@ export function stampFor(canonical, stamps, now = new Date()) {
     case "/current": return later(stamps.entries, startOfYear(now));
     case "/alltime":
     case "/data":
-    case "/timeline": return stamps.entries || "";
+    case "/timeline":
+    case "/perhour": return stamps.entries || "";
     case "/calendar": return later(stamps.calendar, startOfDay(now));
     case "/suggestions":
     case "/submit": return later(stamps.suggestions, startOfYear(now));

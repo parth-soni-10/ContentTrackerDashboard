@@ -65,6 +65,7 @@ export const PAGE_SOURCES = {
   "/data": ["index.html", "app.js", "view-routes.js"],
   "/timeline": ["index.html", "app.js", "view-routes.js"],
   "/calendar": ["index.html", "app.js", "view-routes.js"],
+  "/perhour": ["index.html", "app.js", "view-routes.js", "per-hour.js"],
   "/suggestions": ["index.html", "app.js", "view-routes.js"],
   "/submit": ["index.html", "app.js", "view-routes.js"],
 };

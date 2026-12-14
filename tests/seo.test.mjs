@@ -375,7 +375,7 @@ test("the Data page injects an ItemList for the rows it shows", async () => {
 test("the sitemap lists only the real pages, not feeds or machine endpoints", async () => {
   const xml = await read("sitemap.xml");
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
-  assert.equal(urls.length, 15, "fifteen pages, nothing else");
+  assert.equal(urls.length, 16, "sixteen pages, nothing else");
   for (const block of urls) {
     const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
     assert.ok(loc, "every URL has a loc");
@@ -383,7 +383,7 @@ test("the sitemap lists only the real pages, not feeds or machine endpoints", as
   }
   for (const path of [
     "/", "/about", "/help", "/press", "/contact", "/privacy", "/terms", "/status",
-    "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit",
+    "/current", "/alltime", "/data", "/timeline", "/calendar", "/perhour", "/suggestions", "/submit",
   ]) {
     assert.ok(xml.includes(`<loc>${SITE_URL}${path}</loc>`), `the sitemap lists ${path}`);
   }
