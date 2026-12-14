@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 import PerHour from "../per-hour.js";
+import { renderView } from "../functions/_snapshot.js";
 
 test("episodes per hour divides the episode count by runtime hours", () => {
   assert.equal(PerHour.episodesPerHour(10, 300), 2);
@@ -221,17 +222,63 @@ test("the 22-episode 27-minute row reproduces its figures from the shown data", 
   assert.equal(PerHour.format(PerHour.valuePerHour(8.4, 22, 27)), "410.67");
 });
 
-test("the page, its Markdown and llms.txt say what a film counts as", async () => {
-  const [view, docs, llms] = await Promise.all([
+test("the page, the server snapshot, the Markdown and llms.txt say what a film counts as", async () => {
+  const [view, snapshot, docs, llms] = await Promise.all([
     readFile(new URL("../views/perhour.js", import.meta.url), "utf8"),
+    readFile(new URL("../functions/_snapshot.js", import.meta.url), "utf8"),
     readFile(new URL("../functions/_documents.js", import.meta.url), "utf8"),
     readFile(new URL("../llms.txt", import.meta.url), "utf8"),
   ]);
   assert.match(view, /a film counts as 1/i, "the page's formula states the film rule");
   assert.match(view, /a film has no episodes, so it counts as one/i, "the page says it in words");
+  assert.match(snapshot, /counts as one/i, "the server snapshot's own copy states the rule");
+  assert.doesNotMatch(snapshot, /value score is 0/i, "the snapshot no longer says a rated film scores 0");
   assert.match(docs, /a film counts as one/i, "the Markdown description states the same rule");
   assert.match(docs, /a film counts as 1/i, "the Markdown formula states the same rule");
   assert.match(llms, /a film counting as one/i, "llms.txt's page list gives the rule");
   assert.match(llms, /a film counts as one/i, "llms.txt's figure notes give the rule");
   assert.doesNotMatch(llms, /value score is 0/i, "no copy still says a rated film scores 0");
+});
+
+/** The six cells of a title's row in the server snapshot's ranked table. */
+const tableCellsOf = (html, title) => {
+  const row = new RegExp(`<tr>(?:(?!</tr>)[\\s\\S])*?${title}(?:(?!</tr>)[\\s\\S])*?</tr>`).exec(html);
+  assert.ok(row, `${title} is in the snapshot's ranked table`);
+  const cells = [...row[0].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(match => match[1]);
+  assert.equal(cells.length, 6, `${title} has the table's six columns`);
+  return cells;
+};
+
+test("one film and one series get the same value per hour from the server and the browser", () => {
+  // A rated film with 0 episodes and a rated 10-episode season. The server
+  // snapshot and per-hour.js are the two sides that used to disagree on the
+  // film, so both rows are read back from the rendered table and compared with
+  // the rule the browser runs.
+  const film = {
+    Name: "Film One", Type: "Movie", "Details/Genre": "Drama", Platform: "Netflix",
+    "Episode Count": 0, Screentime: 132, "Watch Date": "2-Mar-26", Rating: 6.9,
+  };
+  const series = {
+    Name: "Series One", Type: "Series", "Details/Genre": "Drama", Platform: "Netflix",
+    "Episode Count": 10, Screentime: 300, "Watch Date": "3-Mar-26", Rating: 8.4,
+  };
+  const rows = [film, series];
+  const html = renderView("/perhour", { rows, now: new Date("2026-05-01T00:00:00.000Z") });
+
+  for (const row of rows) {
+    const browser = PerHour.format(PerHour.valuePerHour(row.Rating, row["Episode Count"], row.Screentime));
+    const server = tableCellsOf(html, row.Name).at(-1);
+    assert.equal(server, browser, `${row.Name} reads the same on both sides`);
+  }
+  assert.equal(tableCellsOf(html, "Film One").at(-1), "3.14", "the film keeps its rating: 6.9 on 2.2 hours");
+  assert.equal(tableCellsOf(html, "Series One").at(-1), "16.80", "the series keeps its rule: 8.4 x 10 on 5 hours");
+
+  // The paragraph's median comes from the same figures as the table.
+  const summary = PerHour.summarize(rows.map(row => ({
+    rating: row.Rating, episodes: row["Episode Count"], screentime: row.Screentime,
+  })));
+  assert.equal(summary.withoutValue, 0, "both rows have a figure");
+  assert.equal(summary.withValue, 2, "the film counts as a figure, not a zero");
+  assert.ok(html.includes(`a median of <strong>${PerHour.format(summary.medianValue)}</strong>`),
+    "the paragraph's median matches the browser's median");
 });
