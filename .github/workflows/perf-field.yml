@@ -52,6 +52,10 @@ on:
         description: 'Fail when a row cannot be measured (use once field traffic exists)'
         type: boolean
         default: false
+      breakdown:
+        description: 'Also print the slow-tail breakdown (page, browser, country, navigation, LCP element)'
+        type: boolean
+        default: false
 
 concurrency:
   group: perf-field
@@ -112,16 +116,21 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SINCE: ${{ inputs.since }}
           ENFORCE: ${{ inputs.enforce }}
+          BREAKDOWN_INPUT: ${{ inputs.breakdown }}
         run: |
           GATE="--gate"
           if [ "$ENFORCE" = "true" ]; then GATE="--enforce"; fi
+          # --breakdown writes no gate result: it only adds the raw slices, so a
+          # failure to read one slice names itself and cannot change the verdict.
+          EXTRA=""
+          if [ "$BREAKDOWN_INPUT" = "true" ]; then EXTRA="--breakdown"; fi
           # stderr is kept apart so the summary can quote the cause when there
           # is no report to show, and appended to the report when there is one.
           STATUS=0
           if [ -n "$SINCE" ]; then
-            node tools/cloudflare-analytics.mjs --since="$SINCE" "$GATE" --markdown --write-field > field-report.txt 2> field-error.txt || STATUS=$?
+            node tools/cloudflare-analytics.mjs --since="$SINCE" "$GATE" --markdown --write-field $EXTRA > field-report.txt 2> field-error.txt || STATUS=$?
           else
-            node tools/cloudflare-analytics.mjs --days=7 "$GATE" --markdown --write-field > field-report.txt 2> field-error.txt || STATUS=$?
+            node tools/cloudflare-analytics.mjs --days=7 "$GATE" --markdown --write-field $EXTRA > field-report.txt 2> field-error.txt || STATUS=$?
           fi
           cat field-report.txt
           if [ -s field-error.txt ]; then cat field-error.txt >&2; fi
@@ -133,10 +142,12 @@ jobs:
         env:
           SINCE: ${{ inputs.since }}
           STATUS: ${{ steps.field.outputs.status }}
+          BREAKDOWN_INPUT: ${{ inputs.breakdown }}
         run: |
           if [ -n "$SINCE" ]; then WINDOW="since $SINCE"; else WINDOW="7-day"; fi
           {
             echo "### Field Core Web Vitals ($WINDOW p75 verdict, p95 context)"
+            if [ "$BREAKDOWN_INPUT" = "true" ]; then echo ""; echo "Slow-tail breakdown included below."; fi
             echo ""
             if [ -s field-report.txt ]; then
               echo '```'

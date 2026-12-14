@@ -8,6 +8,7 @@
  *   node tools/cloudflare-analytics.mjs --days=7 --markdown
  *   node tools/cloudflare-analytics.mjs --days=7 --gate
  *   node tools/cloudflare-analytics.mjs --since=2026-12-02 --gate --write-field
+ *   node tools/cloudflare-analytics.mjs --days=7 --breakdown
  *
  * The GraphQL Analytics API accepts API tokens only, so the token needs
  * Account -> Account Analytics -> Read. It is read from CLOUDFLARE_API_TOKEN or
@@ -42,6 +43,14 @@
  * agent string, and carries no automation flag. The report says that plainly
  * instead of guessing.
  *
+ * --breakdown answers "who is in the slow tail, and which phase is slow". It
+ * slices the same window by page x device, navigation type, browser and OS
+ * version, country, the LCP element and its four phases, the CLS element, and
+ * the connection/DNS/TLS timings. RUM has no connection-type dimension - the
+ * beacon does not record it - so the connection timings stand in for it, and
+ * the report says so. Each row prints the number of vitals samples behind its
+ * percentiles, because a p95 from two samples is one visit, not a trend.
+ *
  * Web Analytics is enabled on the Pages project. `--check` verifies the token
  * and, when the token can read account settings, whether the site is
  * registered; otherwise it says that registration was not checked.
@@ -59,6 +68,8 @@ const SITE_HOST = process.env.PERF_HOST || "contenttrackerdashboard.pages.dev";
 const AUTH_ERROR_CODES = new Set([9106, 10000]);
 
 export const MIN_SESSIONS = 50;
+/** Below this many vitals samples, one visit sets the percentile. */
+export const TAIL_MIN_SAMPLES = 5;
 /** Google's bands: [good, poor]. Above `poor` is Poor. */
 export const THRESHOLDS = {
   lcp_ms: [2500, 4000],
@@ -394,6 +405,280 @@ function pageloadQuery(byPath) {
 }`;
 }
 
+/* ── SLOW-TAIL BREAKDOWN ─────────────────────────────────────────────────── */
+
+/**
+ * One slice of the vitals groups. The four LCP phases at p95 are requested
+ * together, because the phase that carries the tail is the answer: a late
+ * TTFB is the origin, a late resource load is bytes, and a late render delay
+ * is main-thread work.
+ */
+function tailVitalsQuery(dimensions, limit = 200) {
+  return `query Tail($account: String!, $host: String!, $since: Time!, $until: Time!) {
+  viewer {
+    accounts(filter: { accountTag: $account }) {
+      rumWebVitalsEventsAdaptiveGroups(
+        limit: ${limit}
+        filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host, bot: 0 }
+        orderBy: [count_DESC]
+      ) {
+        count
+        dimensions { ${dimensions.join(" ")} }
+        quantiles {
+          largestContentfulPaintP75 largestContentfulPaintP95
+          timeToFirstByteP75 timeToFirstByteP95
+          lcpResourceLoadDelayP95 lcpResourceLoadTimeP95 lcpElementRenderDelayP95
+          cumulativeLayoutShiftP95
+        }
+      }
+    }
+  }
+}`;
+}
+
+/**
+ * Connection setup timings. RUM records no connection type (no dimension for
+ * it), so these are the nearest measured answer to "was the link slow": a
+ * long DNS/TLS/TCP setup is a network path, not a site fault.
+ */
+function tailConnectionQuery() {
+  return `query TailConn($account: String!, $host: String!, $since: Time!, $until: Time!) {
+  viewer {
+    accounts(filter: { accountTag: $account }) {
+      rumPerformanceEventsAdaptiveGroups(
+        limit: 50
+        filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host, bot: 0 }
+        orderBy: [count_DESC]
+      ) {
+        count
+        dimensions { deviceType countryName }
+        quantiles { connectionTimeP75 connectionTimeP95 dnsTimeP95 tlsTimeP95 }
+      }
+    }
+  }
+}`;
+}
+
+/** One vitals group as a tail row: samples stay separate from sessions. */
+export function tailRow(group, extra = {}) {
+  const q = group.quantiles || {};
+  return {
+    ...extra,
+    samples: Number(group.count) || 0,
+    lcp_ms: microsToMs(q.largestContentfulPaintP75),
+    lcp_p95_ms: microsToMs(q.largestContentfulPaintP95),
+    ttfb_p95_ms: microsToMs(q.timeToFirstByteP95),
+    resource_delay_p95_ms: microsToMs(q.lcpResourceLoadDelayP95),
+    resource_load_p95_ms: microsToMs(q.lcpResourceLoadTimeP95),
+    render_delay_p95_ms: microsToMs(q.lcpElementRenderDelayP95),
+    cls_p95: unitless(q.cumulativeLayoutShiftP95),
+  };
+}
+
+/** A percentile this thin is one or two visits, so it marks the row. */
+export function thinTail(samples) {
+  return !(Number(samples) >= TAIL_MIN_SAMPLES);
+}
+
+function tailGroups(body, extraOf) {
+  return groupsOf(body).map(group => tailRow(group, extraOf(group.dimensions || {}, group)));
+}
+
+function byP95(a, b) {
+  return (b.lcp_p95_ms ?? -1) - (a.lcp_p95_ms ?? -1);
+}
+
+/** Join each page row to the sessions the pageload dataset counted for it. */
+function attachPageSessions(rows, pathRows) {
+  const key = row => `${row.device}\u0000${row.path || ""}`;
+  const sessions = new Map(pathRows.map(row => [key(row), Number(row.sessions) || 0]));
+  return rows.map(row => ({ ...row, sessions: sessions.get(key(row)) ?? null }));
+}
+
+async function readTail(filters, token, pathRows) {
+  const slices = [
+    ["page", ["requestPath", "deviceType"]],
+    ["navigation", ["requestPath", "navigationType"]],
+    ["browser", ["requestPath", "userAgentBrowser", "browserVersion"]],
+    ["os", ["requestPath", "userAgentOS", "osVersion"]],
+    ["country", ["requestPath", "countryName"]],
+    ["lcp", ["requestPath", "lcpInitiatorType", "largestContentfulPaintObjectHost", "largestContentfulPaintObjectPath"]],
+    ["cls", ["requestPath", "cumulativeLayoutShiftElement"]],
+    ["when", ["requestPath", "datetimeFiveMinutes"], 500],
+  ];
+  const send = query => request(GRAPHQL, token, {
+    method: "POST",
+    body: JSON.stringify({ query, variables: filters }),
+  });
+  // Promise.allSettled: one slice Cloudflare cannot answer is a named gap in
+  // the diagnosis, not a reason to lose the other seven.
+  const results = await Promise.allSettled([
+    ...slices.map(([, dimensions, limit]) => send(tailVitalsQuery(dimensions, limit))),
+    send(tailConnectionQuery()),
+  ]);
+  const tail = { slices: {}, errors: [] };
+  const [pageBody, navigationBody, browserBody, osBody, countryBody, lcpBody, clsBody, whenBody, connBody] = results;
+  const collect = (result, name, extraOf) => {
+    if (result.status === "rejected") {
+      tail.errors.push(`${name}: ${result.reason && result.reason.message ? result.reason.message : result.reason}`);
+      tail.slices[name] = [];
+      return;
+    }
+    tail.slices[name] = tailGroups(result.value, extraOf);
+  };
+
+  collect(pageBody, "page", dims => ({
+    path: dims.requestPath || "(none)",
+    device: String(dims.deviceType || "unknown").toLowerCase(),
+  }));
+  tail.slices.page = attachPageSessions(tail.slices.page, pathRows).sort(byP95);
+  collect(navigationBody, "navigation", dims => ({
+    path: dims.requestPath || "(none)",
+    navigation: dims.navigationType || "(none)",
+  }));
+  collect(browserBody, "browser", dims => ({
+    path: dims.requestPath || "(none)",
+    browser: dims.userAgentBrowser || "(unknown)",
+    version: dims.browserVersion || "",
+  }));
+  collect(osBody, "os", dims => ({
+    path: dims.requestPath || "(none)",
+    os: dims.userAgentOS || "(unknown)",
+    version: dims.osVersion || "",
+  }));
+  collect(countryBody, "country", dims => ({
+    path: dims.requestPath || "(none)",
+    country: dims.countryName || "(unknown)",
+  }));
+  collect(lcpBody, "lcp", dims => ({
+    path: dims.requestPath || "(none)",
+    initiator: dims.lcpInitiatorType || "(unknown)",
+    object: [dims.largestContentfulPaintObjectHost, dims.largestContentfulPaintObjectPath].filter(Boolean).join("") || "(none)",
+  }));
+  collect(clsBody, "cls", dims => ({
+    path: dims.requestPath || "(none)",
+    element: dims.cumulativeLayoutShiftElement || "(unknown)",
+  }));
+  collect(whenBody, "when", dims => ({
+    path: dims.requestPath || "(none)",
+    time: dims.datetimeFiveMinutes || "(unknown)",
+  }));
+  tail.slices.page = tail.slices.page.filter(row => row.samples > 0).sort(byP95);
+  for (const name of ["navigation", "browser", "os", "country", "lcp"]) {
+    tail.slices[name] = tail.slices[name].sort(byP95);
+  }
+  tail.slices.cls = tail.slices.cls.sort((a, b) => (b.cls_p95 ?? -1) - (a.cls_p95 ?? -1));
+  tail.slices.when = tail.slices.when
+    .filter(row => (row.lcp_p95_ms ?? 0) >= 2500 || (row.lcp_ms ?? 0) >= 2500)
+    .sort((a, b) => String(a.time).localeCompare(String(b.time)));
+  if (connBody.status === "fulfilled") {
+    tail.connection = groupsOf(connBody.value, "rumPerformanceEventsAdaptiveGroups").map(group => {
+      const q = group.quantiles || {};
+      const dims = group.dimensions || {};
+      return {
+        device: String(dims.deviceType || "unknown").toLowerCase(),
+        country: dims.countryName || "(unknown)",
+        samples: Number(group.count) || 0,
+        connection_ms: microsToMs(q.connectionTimeP75),
+        connection_p95_ms: microsToMs(q.connectionTimeP95),
+        dns_p95_ms: microsToMs(q.dnsTimeP95),
+        tls_p95_ms: microsToMs(q.tlsTimeP95),
+      };
+    }).sort((a, b) => (b.connection_p95_ms ?? -1) - (a.connection_p95_ms ?? -1));
+  } else {
+    tail.connection = [];
+    tail.errors.push(`connection: ${connBody.reason && connBody.reason.message ? connBody.reason.message : connBody.reason}`);
+  }
+  return tail;
+}
+
+const col = (value, width) => String(value ?? "-").slice(0, width).padEnd(width);
+
+function printTail(tail, { since, until }) {
+  console.log(`\nSlow tail breakdown (${since} .. ${until}). samples = vitals samples behind the percentiles;`);
+  console.log(`~ marks a row under ${TAIL_MIN_SAMPLES} samples, where one visit sets the percentile.`);
+  console.log("LCP phases are p95: TTFB + resource delay + resource load + render delay. RUM does not record a connection type.");
+
+  const table = (title, rows, columns) => {
+    if (!rows.length) {
+      console.log(`\n${title}: no rows.`);
+      return;
+    }
+    console.log(`\n${title}`);
+    console.log(columns.map(c => c.label).join("  "));
+    for (const row of rows.slice(0, 14)) {
+      const mark = thinTail(row.samples) ? "~" : " ";
+      console.log(mark + columns.map(c => c.cell(row)).join("  "));
+    }
+    if (rows.length > 14) console.log(`  ...and ${rows.length - 14} more.`);
+  };
+
+  const phaseCols = [
+    { label: "samples", cell: r => String(r.samples).padStart(7) },
+    { label: "LCP75", cell: r => String(fixed(r.lcp_ms)).padStart(6) },
+    { label: "LCP95", cell: r => String(fixed(r.lcp_p95_ms)).padStart(6) },
+    { label: "TTFB95", cell: r => String(fixed(r.ttfb_p95_ms)).padStart(6) },
+    { label: "delay95", cell: r => String(fixed(r.resource_delay_p95_ms)).padStart(7) },
+    { label: "load95", cell: r => String(fixed(r.resource_load_p95_ms)).padStart(6) },
+    { label: "render95", cell: r => String(fixed(r.render_delay_p95_ms)).padStart(8) },
+    { label: "CLS95", cell: r => String(fixed(r.cls_p95, 3)).padStart(5) },
+  ];
+
+  table("By page and device (slowest p95 first):", tail.slices.page, [
+    { label: "samples", cell: r => String(r.samples).padStart(7) },
+    { label: "sessions", cell: r => String(r.sessions ?? "-").padStart(8) },
+    { label: "LCP75", cell: r => String(fixed(r.lcp_ms)).padStart(6) },
+    { label: "LCP95", cell: r => String(fixed(r.lcp_p95_ms)).padStart(6) },
+    { label: "TTFB95", cell: r => String(fixed(r.ttfb_p95_ms)).padStart(6) },
+    { label: "load95", cell: r => String(fixed(r.resource_load_p95_ms)).padStart(6) },
+    { label: "render95", cell: r => String(fixed(r.render_delay_p95_ms)).padStart(8) },
+    { label: "CLS95", cell: r => String(fixed(r.cls_p95, 3)).padStart(5) },
+    { label: "page (device)", cell: r => `${r.path} (${r.device})` },
+  ]);
+
+  table("By navigation type:", tail.slices.navigation, [
+    ...phaseCols,
+    { label: "page (navigation)", cell: r => `${r.path} (${r.navigation})` },
+  ]);
+  table("By browser:", tail.slices.browser, [
+    ...phaseCols,
+    { label: "page (browser)", cell: r => `${r.path} (${r.browser} ${r.version})` },
+  ]);
+  table("By OS version:", tail.slices.os, [
+    ...phaseCols,
+    { label: "page (os)", cell: r => `${r.path} (${r.os} ${r.version})` },
+  ]);
+  table("By country:", tail.slices.country, [
+    ...phaseCols,
+    { label: "page (country)", cell: r => `${r.path} (${r.country})` },
+  ]);
+  table("LCP element:", tail.slices.lcp, [
+    ...phaseCols,
+    { label: "page / initiator / object", cell: r => `${r.path} · ${r.initiator} · ${r.object}` },
+  ]);
+  table("CLS element:", tail.slices.cls, [
+    { label: "samples", cell: r => String(r.samples).padStart(7) },
+    { label: "CLS95", cell: r => String(fixed(r.cls_p95, 3)).padStart(5) },
+    { label: "page / element", cell: r => `${r.path} · ${r.element}` },
+  ]);
+  table("Slow visits by 5-minute bucket (LCP 2.5 s or more):", tail.slices.when, [
+    ...phaseCols,
+    { label: "time (page)", cell: r => `${r.time} (${r.path})` },
+  ]);
+  table("Connection timings at p95 (no connection-type dimension exists):", tail.connection, [
+    { label: "samples", cell: r => String(r.samples).padStart(7) },
+    { label: "connect75", cell: r => String(fixed(r.connection_ms)).padStart(9) },
+    { label: "connect95", cell: r => String(fixed(r.connection_p95_ms)).padStart(9) },
+    { label: "dns95", cell: r => String(fixed(r.dns_p95_ms)).padStart(6) },
+    { label: "tls95", cell: r => String(fixed(r.tls_p95_ms)).padStart(6) },
+    { label: "device (country)", cell: r => `${r.device} (${r.country})` },
+  ]);
+  if (tail.errors.length) {
+    console.log("\nBreakdown gaps (the gate is unaffected):");
+    for (const error of tail.errors) console.log(`  ${error}`);
+  }
+}
+
 /** Cloudflare RUM durations are microseconds; -1 means no sample. */
 function microsToMs(value) {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value / 1000 : null;
@@ -562,7 +847,7 @@ async function main() {
   const args = process.argv.slice(2);
   const { token, account } = credentials();
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("Usage: node tools/cloudflare-analytics.mjs [--check] [--days=7] [--since=YYYY-MM-DD] [--until=YYYY-MM-DD] [--gate] [--enforce] [--json] [--markdown] [--write-field]");
+    console.log("Usage: node tools/cloudflare-analytics.mjs [--check] [--days=7] [--since=YYYY-MM-DD] [--until=YYYY-MM-DD] [--gate] [--enforce] [--breakdown] [--json] [--markdown] [--write-field]");
     return 0;
   }
   if (!token || !account) {
@@ -629,11 +914,17 @@ async function main() {
     sessions: Number(botGroup && botGroup.sum && botGroup.sum.visits) || 0,
   };
   const report = { site: SITE_HOST, since, until, minSessions: MIN_SESSIONS, bots, devices: deviceRows, paths: pathRows };
+  let tail = null;
+  if (args.includes("--breakdown")) {
+    tail = await readTail(filters, token, pathRows);
+    report.tail = tail;
+  }
   if (args.includes("--json")) console.log(JSON.stringify(report, null, 2));
   else {
     printTable(deviceRows);
     console.log();
     for (const note of reportNotes({ bots })) console.log(note);
+    if (tail) printTail(tail, { since, until });
   }
 
   if (args.includes("--write-field")) {
