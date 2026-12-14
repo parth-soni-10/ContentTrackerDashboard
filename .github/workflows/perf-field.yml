@@ -10,6 +10,16 @@ name: Field Core Web Vitals
 # no user agent string and no automation flag - so the report says so rather than
 # guessing which visits were synthetic.
 #
+# p95 is context. The 7-day window to 14 Dec 2026 read desktop p95 LCP 5,453 ms
+# from two pageviews (Edge 125, Windows, 11 Dec 16:25 UTC) whose document TTFB
+# was 3,835 ms and whose render delay was 2,068 ms: the response was slow, but
+# RUM cannot say whether the visitor's network or the origin caused it.
+# /suggestions 15,338 ms was one LCP value on a 'routing-apis' pageview - a
+# client-side route change with no document load, which Cloudflare's
+# soft-navigation fallback cannot measure as a first paint. p75 was 676 ms on
+# desktop and 228 ms on mobile (mobile has no INP sample, so good-partial).
+# Run this job with breakdown=true to see which slice a tail is in.
+#
 # The policy has two modes, because "we measured nothing" and "we measured a
 # slow page" are different answers:
 #
@@ -50,6 +60,10 @@ on:
         default: ''
       enforce:
         description: 'Fail when a row cannot be measured (use once field traffic exists)'
+        type: boolean
+        default: false
+      breakdown:
+        description: 'Also print the slow-tail breakdown (page, browser, country, navigation, LCP element)'
         type: boolean
         default: false
 
@@ -112,16 +126,21 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SINCE: ${{ inputs.since }}
           ENFORCE: ${{ inputs.enforce }}
+          BREAKDOWN_INPUT: ${{ inputs.breakdown }}
         run: |
           GATE="--gate"
           if [ "$ENFORCE" = "true" ]; then GATE="--enforce"; fi
+          # --breakdown writes no gate result: it only adds the raw slices, so a
+          # failure to read one slice names itself and cannot change the verdict.
+          EXTRA=""
+          if [ "$BREAKDOWN_INPUT" = "true" ]; then EXTRA="--breakdown"; fi
           # stderr is kept apart so the summary can quote the cause when there
           # is no report to show, and appended to the report when there is one.
           STATUS=0
           if [ -n "$SINCE" ]; then
-            node tools/cloudflare-analytics.mjs --since="$SINCE" "$GATE" --markdown --write-field > field-report.txt 2> field-error.txt || STATUS=$?
+            node tools/cloudflare-analytics.mjs --since="$SINCE" "$GATE" --markdown --write-field $EXTRA > field-report.txt 2> field-error.txt || STATUS=$?
           else
-            node tools/cloudflare-analytics.mjs --days=7 "$GATE" --markdown --write-field > field-report.txt 2> field-error.txt || STATUS=$?
+            node tools/cloudflare-analytics.mjs --days=7 "$GATE" --markdown --write-field $EXTRA > field-report.txt 2> field-error.txt || STATUS=$?
           fi
           cat field-report.txt
           if [ -s field-error.txt ]; then cat field-error.txt >&2; fi
@@ -133,10 +152,12 @@ jobs:
         env:
           SINCE: ${{ inputs.since }}
           STATUS: ${{ steps.field.outputs.status }}
+          BREAKDOWN_INPUT: ${{ inputs.breakdown }}
         run: |
           if [ -n "$SINCE" ]; then WINDOW="since $SINCE"; else WINDOW="7-day"; fi
           {
             echo "### Field Core Web Vitals ($WINDOW p75 verdict, p95 context)"
+            if [ "$BREAKDOWN_INPUT" = "true" ]; then echo ""; echo "Slow-tail breakdown included below."; fi
             echo ""
             if [ -s field-report.txt ]; then
               echo '```'
