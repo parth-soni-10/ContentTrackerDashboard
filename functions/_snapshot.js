@@ -281,7 +281,7 @@ function dataView(rows) {
     `<p class="static-lede">The table holds <strong>${number(rows.length)}</strong> ` +
     `<span class="static-unit">rows</span>: ${number(films.length)} films and ` +
     `${number(rows.length - films.length)} series seasons` +
-    (span ? `, watched between ${escapeHTML(span.first)} and ${escapeHTML(span.last)}` : "") + `. ` +
+    (span ? `, with watch dates from ${escapeHTML(span.first)} to ${escapeHTML(span.last)}` : "") + `. ` +
     `Each row records the title, season, type, genre, platform, episode count, screentime in ` +
     `minutes and the watch date, and the page sorts, filters and exports them as CSV. ` +
     `The figures are read from the watchlist database and are at most ten minutes old.</p>`,
@@ -435,12 +435,12 @@ function perHourView(rows) {
     `titles by value per hour: the public 0-10 rating multiplied by the episode count, divided ` +
     `by runtime hours. <strong>${number(values.length)}</strong> ` +
     `${values.length === 1 ? "title has" : "titles have"} a figure` +
-    (median === null ? "" : `, with a median of <strong>${median.toFixed(2)}</strong>`) + `. ` +
+    (median === null ? "" : `, with a median of <strong>${median.toFixed(2)}</strong>`) +
     (missing === 0 ? ""
       : missing === 1
-        ? `One row has no rating or no runtime and shows a dash. `
-        : `${number(missing)} rows have no rating or no runtime and show a dash. `) +
-    (span ? `The rows cover watches from ${escapeHTML(span.first)} to ${escapeHTML(span.last)}. ` : "") +
+        ? "; one row has no rating or no runtime and shows a dash"
+        : `; ${number(missing)} rows have no rating or no runtime and show a dash`) + `. ` +
+    (span ? `The rows cover watch dates from ${escapeHTML(span.first)} to ${escapeHTML(span.last)}. ` : "") +
     `The figures are read from the watchlist database and are at most ten minutes old.</p>`,
     section("The twenty highest value per hour", table(
       [["Title", false], ["Type", false], ["Rating", true], ["Episodes", true], ["Hours", true], ["Value per hour", true]],

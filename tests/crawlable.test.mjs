@@ -151,10 +151,13 @@ test("the Per Hour view is served with its own figures, not the shared paragraph
   assert.doesNotMatch(html, /About this view/, "/perhour has a snapshot, not the fallback paragraph");
   assert.match(html, /Per Hour ranks all <strong>2<\/strong> logged titles/, "the paragraph names the row count");
   assert.match(html, /a median of <strong>16\.80<\/strong>/, "the median is the row's own value per hour");
-  assert.match(html, /One row has no rating or no runtime and shows a dash/, "the unrated film is named as missing");
+  assert.match(html, /; one row has no rating or no runtime and shows a dash/, "the unrated film is named as missing");
   assert.match(html, /Rated Season/, "the ranked table lists the row with a figure");
   assert.ok(!html.includes("Unrated Film"), "a row with no rating is not ranked as a figure");
-  assert.match(html, /watches from 2 March 2026 to 2 April 2026/, "the paragraph states the date range");
+  assert.match(html, /watch dates from 2 March 2026 to 2 April 2026/, "the paragraph states the date range");
+  const lede = /<p class="static-lede">([\s\S]*?)<\/p>/.exec(html)[1].replace(/<[^>]+>/g, "");
+  const sentences = lede.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/);
+  assert.ok(sentences.length >= 2 && sentences.length <= 4, `the summary is 2 to 4 sentences, not ${sentences.length}`);
   assert.ok(html.includes("at most ten minutes old"), "the paragraph states how often it updates");
 });
 
