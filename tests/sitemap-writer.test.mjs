@@ -10,7 +10,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildMeta, renderSitemap as renderWithBuild, RUNTIME_STAMPED } from "../tools/build-meta.mjs";
+import { renderSitemap as renderWithBuild, RUNTIME_STAMPED } from "../tools/build-meta.mjs";
 import { renderSitemap as renderAtRequest } from "../functions/_sitemap.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,9 +22,20 @@ const dayOf = (xml, path) => {
   return block ? block[1] : null;
 };
 
-test("the build tool leaves every data view exactly as it is", () => {
-  const meta = buildMeta();
-  assert.ok(meta.builtAt, "this clone has the full history the tool reads");
+/** The stamps the committed file already carries, so no git history is needed. */
+const metaFromFile = xml => {
+  const pages = {};
+  for (const block of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const loc = (block[1].match(/<loc>([^<]+)<\/loc>/) || [])[1];
+    const day = (block[1].match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1];
+    if (!loc || !day) continue;
+    pages[new URL(loc).pathname.replace(/\/$/, "") || "/"] = `${day}T00:00:00.000Z`;
+  }
+  return { builtAt: "", pages };
+};
+
+test("the build tool leaves sitemap.xml exactly as it is", () => {
+  const meta = metaFromFile(sitemap);
   const written = renderWithBuild(sitemap, meta);
   const blocks = xml => new Map([...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)]
     .map(match => [((match[1].match(/<loc>([^<]+)<\/loc>/) || [])[1] || ""), match[0]]));
@@ -35,10 +46,11 @@ test("the build tool leaves every data view exactly as it is", () => {
     const path = new URL(loc).pathname.replace(/\/$/, "") || "/";
     if (RUNTIME_STAMPED.has(path)) assert.equal(after.get(loc), block, `${path} is untouched`);
   }
+  assert.equal(written, sitemap, "with the file's own stamps, the writer changes nothing");
 });
 
 test("the build tool does not write a data view's stamp", () => {
-  const meta = buildMeta();
+  const meta = metaFromFile(sitemap);
   const stale = sitemap.replace(
     `<loc>${SITE}/perhour</loc><lastmod>${dayOf(sitemap, "/perhour")}</lastmod>`,
     `<loc>${SITE}/perhour</loc><lastmod>2001-01-01</lastmod>`,
@@ -49,10 +61,11 @@ test("the build tool does not write a data view's stamp", () => {
 });
 
 test("a written page is still stamped by the build tool", () => {
-  const meta = buildMeta();
   const about = dayOf(sitemap, "/about");
+  const meta = { builtAt: "", pages: { "/about": "2001-01-01T00:00:00.000Z" } };
   const stale = sitemap.replace(`<loc>${SITE}/about</loc><lastmod>${about}</lastmod>`, `<loc>${SITE}/about</loc><lastmod>2001-01-01</lastmod>`);
-  assert.equal(dayOf(renderWithBuild(stale, meta), "/about"), about, "the written page gets its git date back");
+  assert.equal(dayOf(renderWithBuild(stale, meta), "/about"), "2001-01-01", "the written page takes the writer's stamp");
+  assert.notEqual(about, "2001-01-01", "the fixture started from the file's own date");
 });
 
 test("the router is the writer of a data view's stamp, and only that", () => {
