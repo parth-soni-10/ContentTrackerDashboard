@@ -469,6 +469,19 @@ function fixed(value, digits = 0) {
   return typeof value === "number" && Number.isFinite(value) ? value.toFixed(digits) : "-";
 }
 
+/**
+ * The row's label at p75. A metric with no sample is not a fault: it reads
+ * "good (partial)" so a green gate never sits beside "needs work" for a value
+ * that was simply not measured.
+ */
+export function overallStatus(sessions, statuses) {
+  if (Number(sessions) < MIN_SESSIONS) return "insufficient data";
+  if (statuses.includes("poor")) return "poor";
+  if (statuses.includes("needs-improvement")) return "needs work";
+  if (statuses.includes("unknown")) return "good (partial)";
+  return "good";
+}
+
 function printTable(rows) {
   console.log("\ndevice       sessions pageviews   LCP p75/p95   INP p75/p95   CLS p75/p95   p75 status");
   console.log("-".repeat(93));
@@ -477,9 +490,7 @@ function printTable(rows) {
     const pageviews = Number(row.pageviews) || 0;
     const statuses = GATED_METRICS.map(metric =>
       metricStatus(metric, row[metricKey(metric, VERDICT_PERCENTILE)], sessions));
-    const overall = sessions < MIN_SESSIONS
-      ? "insufficient data"
-      : statuses.every(status => status === "good") ? "good" : statuses.includes("poor") ? "poor" : "needs work";
+    const overall = overallStatus(sessions, statuses);
     console.log(
       `${row.device.padEnd(12)} ${String(sessions).padStart(8)} ${String(pageviews).padStart(9)}   ` +
       `${fixed(row.lcp_ms).padStart(5)}/${fixed(row.lcp_p95_ms).padEnd(6)}   ` +

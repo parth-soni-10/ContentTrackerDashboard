@@ -17,6 +17,7 @@ import {
   fieldVerdict,
   gateFailures,
   measuredRow,
+  overallStatus,
   reportNotes,
 } from "../tools/cloudflare-analytics.mjs";
 
@@ -88,6 +89,14 @@ test("a window Cloudflare answers with -1 is a gap, not a pass", () => {
     cls_p95: null,
   });
   assert.match(fieldVerdict([empty], [], { mode: "enforce" }), /gap/);
+});
+
+test("a row with no INP sample reads good, not 'needs work'", () => {
+  assert.equal(overallStatus(125, ["good", "unknown", "good"]), "good (partial)");
+  assert.equal(overallStatus(125, ["good", "good", "good"]), "good");
+  assert.equal(overallStatus(125, ["good", "needs-improvement", "good"]), "needs work");
+  assert.equal(overallStatus(125, ["good", "poor", "good"]), "poor");
+  assert.equal(overallStatus(10, ["good", "good", "good"]), "insufficient data");
 });
 
 test("the report names the bot count and is honest about lab visits", () => {
