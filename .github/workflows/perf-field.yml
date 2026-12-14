@@ -2,7 +2,13 @@ name: Field Core Web Vitals
 
 # Lab budgets cannot see INP or real devices. This job reads Cloudflare Web
 # Analytics RUM for the deployed origin and reports the p75 and p95 of LCP, INP
-# and CLS, per device and per device x path.
+# and CLS, per device and per device x path. The verdict is p75, the percentile
+# Google's own assessment uses; p95 is context and never fails a row.
+#
+# Known bots are excluded (bot = 1) and the report names how many pageviews that
+# removed. A Lighthouse or throttled run cannot be identified in RUM - it stores
+# no user agent string and no automation flag - so the report says so rather than
+# guessing which visits were synthetic.
 #
 # The policy has two modes, because "we measured nothing" and "we measured a
 # slow page" are different answers:
@@ -56,7 +62,7 @@ permissions:
 
 jobs:
   field:
-    name: Field p75 + p95 gate
+    name: Field p75 gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -130,7 +136,7 @@ jobs:
         run: |
           if [ -n "$SINCE" ]; then WINDOW="since $SINCE"; else WINDOW="7-day"; fi
           {
-            echo "### Field Core Web Vitals ($WINDOW p75 + p95)"
+            echo "### Field Core Web Vitals ($WINDOW p75 verdict, p95 context)"
             echo ""
             if [ -s field-report.txt ]; then
               echo '```'

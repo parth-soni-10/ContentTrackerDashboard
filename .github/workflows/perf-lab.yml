@@ -17,7 +17,8 @@ name: Lab Core Web Vitals
 #
 # It is a budget, not field data. Both jobs stay: this one catches a regression
 # before a visitor does, the weekly field job confirms the real distribution once
-# there is one.
+# there is one. The run blocks the Cloudflare beacon (lighthouserc.cjs), so its
+# pageviews never reach the field numbers.
 
 on:
   schedule:

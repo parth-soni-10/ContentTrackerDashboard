@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Read Cloudflare Web Analytics (RUM) for this site and gate field Core Web
- * Vitals at both p75 and p95.
+ * Vitals at p75, the percentile Google's own assessment uses. p95 is printed
+ * beside it as context and never decides the verdict.
  *
  *   node tools/cloudflare-analytics.mjs --check
  *   node tools/cloudflare-analytics.mjs --days=7 --markdown
@@ -35,6 +36,12 @@
  * Neither mode treats "insufficient" as "Good". They differ in whether missing
  * evidence is an error or a gap to report.
  *
+ * Known bots are excluded from every query (bot = 1) and the report names how
+ * many pageviews that removed. A Lighthouse or throttled run cannot be told
+ * apart from a visitor: RUM stores the parsed browser and OS, not the user
+ * agent string, and carries no automation flag. The report says that plainly
+ * instead of guessing.
+ *
  * Web Analytics is enabled on the Pages project. `--check` verifies the token
  * and, when the token can read account settings, whether the site is
  * registered; otherwise it says that registration was not checked.
@@ -61,7 +68,8 @@ export const THRESHOLDS = {
   ttfb_ms: [800, 1800],
 };
 export const GATED_METRICS = ["lcp_ms", "inp_ms", "cls"];
-export const GATED_PERCENTILES = ["p75", "p95"];
+/** The one percentile that decides the verdict. p95 is context beside it. */
+export const VERDICT_PERCENTILE = "p75";
 
 /** good | needs-improvement | poor | insufficient | unknown */
 export function metricStatus(metric, value, sessions) {
@@ -87,7 +95,8 @@ export const GATE_MODES = ["readiness", "enforce"];
 const isOutOfBand = status => status === "needs-improvement" || status === "poor";
 
 /**
- * Every device row and every device × path row is judged at p75 and p95.
+ * Every device row and every device × path row is judged at p75. p95 is
+ * reported beside it as context; it never fails a row.
  *
  * In `enforce` mode a row that cannot be measured - under MIN_SESSIONS, or with
  * no vitals sample - is a failure. In `readiness` mode (the default) it is not:
@@ -101,25 +110,23 @@ export function gateFailures(deviceRows = [], pathRows = [], { mode = "readiness
   const check = (row, scope) => {
     const sessions = Number(row && row.sessions) || 0;
     const pageviews = Number(row && row.pageviews) || 0;
-    for (const percentile of GATED_PERCENTILES) {
-      for (const metric of GATED_METRICS) {
-        const value = row ? row[metricKey(metric, percentile)] : undefined;
-        const status = metricStatus(metric, value, sessions);
-        if (status === "good") continue;
-        if (!enforce && !isOutOfBand(status)) continue;
-        failures.push({
-          scope,
-          ...(scope === "path"
-            ? { path: row.path, device: row.device }
-            : { device: row ? row.device : "(none)" }),
-          metric,
-          percentile,
-          status,
-          value: value ?? null,
-          sessions,
-          pageviews,
-        });
-      }
+    for (const metric of GATED_METRICS) {
+      const value = row ? row[metricKey(metric, VERDICT_PERCENTILE)] : undefined;
+      const status = metricStatus(metric, value, sessions);
+      if (status === "good") continue;
+      if (!enforce && !isOutOfBand(status)) continue;
+      failures.push({
+        scope,
+        ...(scope === "path"
+          ? { path: row.path, device: row.device }
+          : { device: row ? row.device : "(none)" }),
+        metric,
+        percentile: VERDICT_PERCENTILE,
+        status,
+        value: value ?? null,
+        sessions,
+        pageviews,
+      });
     }
   };
   if (!deviceRows.length) {
@@ -168,7 +175,7 @@ export function unmeasuredRows(deviceRows = [], pathRows = []) {
   const collect = (row, scope) => {
     const sessions = Number(row && row.sessions) || 0;
     for (const metric of GATED_METRICS) {
-      const status = metricStatus(metric, row ? row[metricKey(metric, "p75")] : undefined, sessions);
+      const status = metricStatus(metric, row ? row[metricKey(metric, VERDICT_PERCENTILE)] : undefined, sessions);
       if (status !== "insufficient" && status !== "unknown") continue;
       notes.push({
         scope,
@@ -197,7 +204,7 @@ export function unmeasuredRows(deviceRows = [], pathRows = []) {
 export function measuredRow(row) {
   const sessions = Number(row && row.sessions) || 0;
   return sessions >= MIN_SESSIONS &&
-    GATED_METRICS.some(metric => typeof row[metricKey(metric, "p75")] === "number");
+    GATED_METRICS.some(metric => typeof row[metricKey(metric, VERDICT_PERCENTILE)] === "number");
 }
 
 /**
@@ -217,8 +224,24 @@ export function fieldVerdict(deviceRows = [], pathRows = [], { mode = "readiness
       `${unmeasured} row(s) unmeasured. This is not a pass.`;
   }
   return `Field gate (${mode}): passed - ${measured} measured row(s), ` +
-    `none outside the Good band at p75 or p95.` +
+    `none outside the Good band at p75.` +
     (unmeasured ? ` ${unmeasured} row(s) unmeasured.` : "");
+}
+
+/**
+ * What the figures include and leave out, one line each, so a reader never has
+ * to guess whether a synthetic run is inside them.
+ */
+export function reportNotes({ bots = {} } = {}) {
+  const pageviews = Number(bots.pageviews) || 0;
+  const sessions = Number(bots.sessions) || 0;
+  return [
+    `Known bots: ${pageviews} pageview(s), ${sessions} session(s) excluded (bot = 1).`,
+    "Lab visits: the weekly lab workflow blocks the analytics beacon, so its runs never enter these " +
+      "figures. A manual Lighthouse or throttled run that does not block it cannot be identified - RUM " +
+      "records the parsed browser and OS, not the user agent string, and has no automation flag.",
+    "p75 decides the verdict; p95 is context only.",
+  ];
 }
 
 function readArgument(args, name, fallback) {
@@ -315,6 +338,23 @@ function vitalsQuery(byPath) {
         count
         dimensions { ${byPath ? "requestPath deviceType" : "deviceType"} }
         quantiles { ${quantiles} }
+      }
+    }
+  }
+}`;
+}
+
+/** Known-bot pageviews, so the report can say what the bot filter removed. */
+function botQuery() {
+  return `query Bots($account: String!, $host: String!, $since: Time!, $until: Time!) {
+  viewer {
+    accounts(filter: { accountTag: $account }) {
+      rumPageloadEventsAdaptiveGroups(
+        limit: 1
+        filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host, bot: 1 }
+      ) {
+        count
+        sum { visits }
       }
     }
   }
@@ -430,13 +470,13 @@ function fixed(value, digits = 0) {
 }
 
 function printTable(rows) {
-  console.log("\ndevice       sessions pageviews   LCP p75/p95   INP p75/p95   CLS p75/p95   status");
-  console.log("-".repeat(90));
+  console.log("\ndevice       sessions pageviews   LCP p75/p95   INP p75/p95   CLS p75/p95   p75 status");
+  console.log("-".repeat(93));
   for (const row of rows) {
     const sessions = Number(row.sessions) || 0;
     const pageviews = Number(row.pageviews) || 0;
-    const statuses = GATED_PERCENTILES.flatMap(percentile =>
-      GATED_METRICS.map(metric => metricStatus(metric, row[metricKey(metric, percentile)], sessions)));
+    const statuses = GATED_METRICS.map(metric =>
+      metricStatus(metric, row[metricKey(metric, VERDICT_PERCENTILE)], sessions));
     const overall = sessions < MIN_SESSIONS
       ? "insufficient data"
       : statuses.every(status => status === "good") ? "good" : statuses.includes("poor") ? "poor" : "needs work";
@@ -512,7 +552,7 @@ async function main() {
   const since = readArgument(args, "since", new Date(Date.parse(`${until}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10));
   const filters = { account, host: SITE_HOST, since: `${since}T00:00:00Z`, until: `${until}T00:00:00Z` };
 
-  const [deviceBody, pathBody, deviceSessionsBody, pathSessionsBody] = await Promise.all([
+  const [deviceBody, pathBody, deviceSessionsBody, pathSessionsBody, botBody] = await Promise.all([
     request(GRAPHQL, token, {
       method: "POST",
       body: JSON.stringify({ query: vitalsQuery(false), variables: filters }),
@@ -529,6 +569,10 @@ async function main() {
       method: "POST",
       body: JSON.stringify({ query: pageloadQuery(true), variables: filters }),
     }),
+    request(GRAPHQL, token, {
+      method: "POST",
+      body: JSON.stringify({ query: botQuery(), variables: filters }),
+    }),
   ]);
   const deviceRows = attachSessions(groupsOf(deviceBody).map(toRow), sessionRows(deviceSessionsBody, false));
   const pathRows = mergePathSessions(
@@ -536,9 +580,18 @@ async function main() {
     sessionRows(pathSessionsBody, true),
   );
 
-  const report = { site: SITE_HOST, since, until, minSessions: MIN_SESSIONS, devices: deviceRows, paths: pathRows };
+  const botGroup = groupsOf(botBody, "rumPageloadEventsAdaptiveGroups")[0];
+  const bots = {
+    pageviews: Number(botGroup && botGroup.count) || 0,
+    sessions: Number(botGroup && botGroup.sum && botGroup.sum.visits) || 0,
+  };
+  const report = { site: SITE_HOST, since, until, minSessions: MIN_SESSIONS, bots, devices: deviceRows, paths: pathRows };
   if (args.includes("--json")) console.log(JSON.stringify(report, null, 2));
-  else printTable(deviceRows);
+  else {
+    printTable(deviceRows);
+    console.log();
+    for (const note of reportNotes({ bots })) console.log(note);
+  }
 
   if (args.includes("--write-field")) {
     const dir = path.join(ROOT, "perf");

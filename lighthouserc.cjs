@@ -25,6 +25,10 @@ module.exports = {
         throttlingMethod: 'simulate',
         onlyCategories: ['performance'],
         skipAudits: ['canonical', 'is-crawlable'],
+        // These are the pages the weekly field job measures, so a lab run must
+        // not count as a visitor: the Cloudflare beacon is blocked and the run
+        // never reaches RUM. The budgets do not need it.
+        blockedUrlPatterns: ['*cloudflareinsights.com*'],
       },
     },
     assert: {

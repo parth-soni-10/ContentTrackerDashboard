@@ -622,11 +622,11 @@ test("enforcement treats a row under 50 sessions as a failure", () => {
     [{ ...good, path: "/", sessions: 120 }],
     { mode: "enforce" },
   );
-  assert.equal(failures.length, 6, "three metrics at p75 and p95");
+  assert.equal(failures.length, 3, "three metrics at p75");
   assert.ok(failures.every(failure => failure.status === "insufficient"));
 });
 
-test("the field gate passes only rows that are Good at p75 and p95", () => {
+test("the field gate passes only rows that are Good at p75", () => {
   assert.deepEqual(gateFailures([good], [{ ...good, path: "/" }]), []);
   assert.equal(metricStatus("lcp_ms", 1000, 120), "good");
   assert.equal(metricStatus("lcp_ms", 3000, 120), "needs-improvement");
@@ -635,9 +635,9 @@ test("the field gate passes only rows that are Good at p75 and p95", () => {
 
 test("a measured metric outside the Good band fails in either mode", () => {
   for (const mode of ["readiness", "enforce"]) {
-    const failures = gateFailures([{ ...good, lcp_p95_ms: 5000 }], [{ ...good, path: "/" }], { mode });
+    const failures = gateFailures([{ ...good, lcp_ms: 5000 }], [{ ...good, path: "/" }], { mode });
     assert.equal(failures.length, 1, mode);
-    assert.equal(failures[0].percentile, "p95");
+    assert.equal(failures[0].percentile, "p75");
     assert.equal(failures[0].metric, "lcp_ms");
     assert.equal(failures[0].status, "poor");
   }
@@ -671,7 +671,7 @@ test("a path with sessions but no vitals sample is unmeasured, not a pass", () =
   assert.equal(notes.length, 1);
   assert.equal(notes[0].path, "/help");
   assert.equal(notes[0].status, "unknown");
-  assert.equal(gateFailures([good], merged, { mode: "enforce" }).length, 6);
+  assert.equal(gateFailures([good], merged, { mode: "enforce" }).length, 3);
 });
 
 test("every device x path row above the session minimum is gated", () => {
