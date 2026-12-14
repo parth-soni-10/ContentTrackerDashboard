@@ -22,6 +22,8 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
+import ViewRoutes from '../view-routes.js';
+
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = name => readFileSync(join(root, name), 'utf8');
 const gz = name => gzipSync(readFileSync(join(root, name)), { level: 9 }).length;
@@ -38,8 +40,8 @@ const listBlock = name => {
 // Every script the document asks for, in order, without its cache query.
 const SHELL = [...html.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"/g)].map(m => m[1]);
 const KITS = [...listBlock('KIT_SOURCES').matchAll(/'([^']+\.js)'/g)].map(m => m[1]);
-const PAGE_KITS = new Map([...listBlock('KITS_BY_PAGE').matchAll(/^\s*(\w+):\s*\[([^\]]*)\]/gm)]
-  .map(([, page, names]) => [page, [...names.matchAll(/'([^']+)'/g)].map(m => m[1])]));
+// The page -> widgets list is view-routes.js's, the one view list.
+const PAGE_KITS = new Map(Object.entries(ViewRoutes.kitsByPage()));
 // The page -> render map app.js uses to pick a module's entry point. It is one
 // line in the source, so read the names out of the braces rather than per line.
 const VIEW_RENDER = [...(app.match(/const VIEW_RENDER = \{([^}]*)\};/) || [, ''])[1]

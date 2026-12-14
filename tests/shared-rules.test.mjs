@@ -1,0 +1,68 @@
+// Item 323: the shared rules live in one module.
+//
+// The sitemap used to import the snapshot presenter to date a view, and the
+// calendar snapshot build tool used to import the feed builder to turn a
+// calendar response into rows. Both rules are in functions/_rules.js now, and
+// neither caller imports the presenter it used to reach through.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { itemsFromCalendar, stampFor } from "../functions/_rules.js";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const read = name => readFileSync(join(root, name), "utf8");
+
+test("a calendar response becomes sorted, de-duplicated release rows", () => {
+  const items = itemsFromCalendar({
+    movies: [
+      { tmdbId: 1, title: "Second Film", date: "2026-12-11", providers: ["Netflix", "Theater"], rating: 8 },
+      { tmdbId: 1, title: "Second Film", date: "2026-12-11", providers: ["Netflix"] },
+      { tmdbId: 2, title: "First Film", date: "2026-12-01", providers: [] },
+      { tmdbId: 3, title: "Undated Film", date: "", providers: ["Netflix"] },
+    ],
+    episodes: [
+      { id: "e1", title: "A Show", episode: "Pilot", date: "2026-12-05", season: 1, number: 1, platform: "Netflix" },
+      { id: "e2", title: "No Platform", date: "2026-12-06" },
+    ],
+  });
+  assert.deepEqual(items.map(item => item.title), ["First Film", "A Show · Pilot", "No Platform · New episode", "Second Film"]);
+  assert.equal(items.length, 4, "a duplicate release is one row, an undated one is dropped");
+  assert.deepEqual(items[3].platforms, ["Netflix", "Theater"], "every provider label is kept");
+  assert.equal(items[3].url, "https://contenttrackerdashboard.pages.dev/calendar");
+});
+
+test("the freshness rule still dates a view from its data and its boundary", () => {
+  assert.equal(
+    stampFor("/current", { entries: "2025-11-01T00:00:00.000Z" }, new Date("2026-06-01T00:00:00Z")),
+    "2026-01-01T00:00:00.000Z",
+    "a current-year stamp inside the year is the year's start",
+  );
+  assert.equal(
+    stampFor("/calendar", { calendar: "2026-05-30T00:00:00.000Z" }, new Date("2026-06-01T10:00:00Z")),
+    "2026-06-01T00:00:00.000Z",
+    "the release window starts at midnight",
+  );
+  assert.equal(stampFor("/data", {}), "", "an unknown date stays unknown");
+  assert.equal(stampFor("/status", { entries: "2026-12-02T09:15:00.000Z" }), "2026-12-02T09:15:00.000Z");
+});
+
+test("no caller reaches through a presenter to get a rule", () => {
+  const sitemap = read("functions/_sitemap.js");
+  assert.match(sitemap, /import \{ stampFor \} from "\.\/_rules\.js"/, "the sitemap imports the rule");
+  assert.doesNotMatch(sitemap, /from "\.\/_snapshot\.js"/, "the sitemap no longer imports the snapshot presenter");
+
+  const tool = read("tools/build-calendar-snapshot.mjs");
+  assert.match(tool, /import \{ itemsFromCalendar \} from "\.\.\/functions\/_rules\.js"/, "the build tool imports the rule");
+  assert.doesNotMatch(tool, /from "\.\.\/functions\/_feeds\.js"/, "the build tool no longer imports the feed builder");
+
+  const feeds = read("functions/_feeds.js");
+  assert.match(feeds, /export \{ SITE_URL, imdbUrlOf, itemsFromCalendar, platformSlug \};/, "the feed builder keeps its public names");
+  assert.doesNotMatch(feeds, /^export function itemsFromCalendar/m, "the rule is not defined twice");
+
+  const snapshot = read("functions/_snapshot.js");
+  assert.match(snapshot, /export \{ stampFor \};/, "the presenter keeps answering for its callers");
+  assert.doesNotMatch(snapshot, /^export function stampFor/m, "the rule is not defined twice");
+});

@@ -35,6 +35,9 @@
  * Accept means the HTML default.
  */
 
+import ViewMeta from "../view-meta.js";
+import ViewRoutes from "../view-routes.js";
+
 export const SITE_URL = "https://contenttrackerdashboard.pages.dev";
 export const AUTHOR = {
   name: "Parth Shirish Soni",
@@ -67,75 +70,63 @@ export const HTML_ASSETS = {
   "/press": "/press.html",
   "/press/": "/press.html",
   "/press.html": "/press.html",
-  "/current": "/index.html",
-  "/alltime": "/index.html",
-  "/data": "/index.html",
-  "/timeline": "/index.html",
-  "/calendar": "/index.html",
-  "/perhour": "/index.html",
-  "/suggestions": "/index.html",
-  "/submit": "/index.html",
-  "/admin": "/index.html",
+  ...ViewRoutes.viewHtmlAssets(),
 };
 
-/** Head metadata for the SPA views, so a direct request indexes its own page. */
-export const VIEW_META = {
-  "/current": {
-    title: "Current Year - Content Tracker",
+/**
+ * Head metadata for the SPA views, so a direct request indexes its own page.
+ *
+ * The title and description are not written here: view-meta.js holds them once,
+ * and the browser reads the same file, so a navigation and a page request
+ * cannot disagree about what a view says it is. The heading and the detail are
+ * used only by the server render, so they stay beside it.
+ */
+const VIEW_COPY = {
+  current: {
     heading: "Current Year",
-    description: "This year's viewing at a glance: films and seasons watched, total hours, the platforms and genres that dominated, and the monthly trend.",
     detail: "The year's titles and hours, split by shows and films, with platform, genre and month breakdowns.",
   },
-  "/alltime": {
-    title: "All Time - Content Tracker",
+  alltime: {
     heading: "All Time",
-    description: "Every year of viewing in one place: all-time hours, titles by platform and genre, and a year-by-year history of everything watched.",
     detail: "Every year of viewing in one place, with totals by year, platform, genre and type.",
   },
-  "/data": {
-    title: "Data - Content Tracker",
+  data: {
     heading: "All Shows & Movies",
-    description: "Search, filter and sort every logged film and season, then export the filtered watchlist as CSV - genre, platform, episodes, screentime and date.",
     detail: "Search, filter and sort every logged title, then export the result as CSV.",
   },
-  "/timeline": {
-    title: "Timeline - Content Tracker",
+  timeline: {
     heading: "Timeline",
-    description: "The watchlist month by month, grouped by year, with each title, its season, its platform and the date it was watched.",
     detail: "Each month's titles in watch order, grouped by year and expandable.",
   },
-  "/calendar": {
-    title: "Release Calendar - Content Tracker",
+  calendar: {
     heading: "Release Calendar",
-    description: "Upcoming film releases and TV episodes on the streaming services this watchlist follows, day by day, with per-service calendar feeds.",
     detail: "Upcoming film releases and episodes, day by day, with per-service calendar feeds.",
   },
-  "/perhour": {
-    title: "Per Hour - Content Tracker",
+  perhour: {
     heading: "Per Hour",
-    description: "Value per hour for every logged title: its public 0-10 rating multiplied by episode count (a film counts as one) and divided by runtime hours, with episodes per hour, the value score and rows without a rating shown as unknown.",
     detail: "Value per hour from rating × episodes, with a film counting as one, plus episodes per hour, the value score and the rows without a rating.",
   },
-  "/suggestions": {
-    title: "Random Pick - Content Tracker",
+  suggestions: {
     heading: "What Should I Watch?",
-    description: "Draw a random film or season from the watchlist, filtered by genre or type, when you cannot decide what to watch next.",
     detail: "Filter by genre or type and draw a random title from the watchlist.",
   },
-  "/submit": {
-    title: "Submit a Title - Content Tracker",
+  submit: {
     heading: "Submit a Suggestion",
-    description: "Suggest a film or series that is missing from the watchlist. Suggestions are stored separately from the watchlist and reviewed later.",
     detail: "Suggest a film or series that is missing; suggestions are stored separately from the watchlist.",
   },
-  "/admin": {
-    title: "Admin - Content Tracker",
+  admin: {
     heading: "Admin",
-    description: "Protected admin panel for direct watchlist writes.",
     markdown: "/admin.md",
     noindex: true,
   },
 };
+
+export const VIEW_META = Object.fromEntries(
+  Object.entries(VIEW_COPY).map(([page, copy]) => {
+    const path = ViewRoutes.pagePath(page);
+    return [path, { ...ViewMeta.forPath(path), ...copy }];
+  }),
+);
 
 export function viewMetaFor(canonical) {
   return VIEW_META[canonical] || null;
@@ -163,16 +154,7 @@ const CANONICAL = {
   "/press": "/press",
   "/press/": "/press",
   "/press.html": "/press",
-  "/current": "/current",
-  "/alltime": "/alltime",
-  "/data": "/data",
-  "/timeline": "/timeline",
-  "/calendar": "/calendar",
-  "/perhour": "/perhour",
-  "/perhour/": "/perhour",
-  "/suggestions": "/suggestions",
-  "/submit": "/submit",
-  "/admin": "/admin",
+  ...ViewRoutes.viewCanonicals(),
 };
 
 /** A `.md` address and the page whose Markdown it serves. */
@@ -184,15 +166,7 @@ export const MARKDOWN_ALIASES = {
   "/terms.md": "/terms",
   "/help.md": "/help",
   "/press.md": "/press",
-  "/current.md": "/current",
-  "/alltime.md": "/alltime",
-  "/data.md": "/data",
-  "/timeline.md": "/timeline",
-  "/calendar.md": "/calendar",
-  "/perhour.md": "/perhour",
-  "/suggestions.md": "/suggestions",
-  "/submit.md": "/submit",
-  "/admin.md": "/admin",
+  ...ViewRoutes.viewMarkdownAliases(),
 };
 
 export const HOME_MARKDOWN = `# Content Tracker - media watchlist and analytics dashboard

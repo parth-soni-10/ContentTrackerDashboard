@@ -17,7 +17,9 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+import ViewRoutes from "../view-routes.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TARGET = join(ROOT, "functions", "_build-meta.js");
@@ -41,7 +43,9 @@ function shallowClone() {
 }
 
 const check = process.argv.includes("--check");
-if (shallowClone()) {
+// A test imports renderSitemap. Only the script may read git, write files or exit.
+const invokedDirectly = Boolean(process.argv[1]) && pathToFileURL(process.argv[1]).href === import.meta.url;
+if (invokedDirectly && shallowClone()) {
   if (check) {
     console.error("build-meta: a shallow clone cannot verify the committed stamps; fetch the full history first.");
     process.exit(1);
@@ -50,9 +54,8 @@ if (shallowClone()) {
   process.exit(0);
 }
 
-/** The sources that decide each indexable page's content. */
-export const PAGE_SOURCES = {
-  "/": ["index.html", "app.js", "view-routes.js"],
+/** The written pages: their own files decide their stamp. */
+const WRITTEN_SOURCES = {
   "/about": ["about.html"],
   "/contact": ["contact.html"],
   "/privacy": ["privacy.html"],
@@ -60,15 +63,14 @@ export const PAGE_SOURCES = {
   "/press": ["press.html"],
   "/terms": ["terms.html"],
   "/status": ["status.html", "functions/_status.js"],
-  "/current": ["index.html", "app.js", "view-routes.js"],
-  "/alltime": ["index.html", "app.js", "view-routes.js"],
-  "/data": ["index.html", "app.js", "view-routes.js"],
-  "/timeline": ["index.html", "app.js", "view-routes.js"],
-  "/calendar": ["index.html", "app.js", "view-routes.js"],
-  "/perhour": ["index.html", "app.js", "view-routes.js", "per-hour.js"],
-  "/suggestions": ["index.html", "app.js", "view-routes.js"],
-  "/submit": ["index.html", "app.js", "view-routes.js"],
 };
+
+/**
+ * Every indexable page and the files that decide its content. The views come
+ * from view-routes.js, the one view list, so a view's address and its sources
+ * cannot disagree with the shell's.
+ */
+export const PAGE_SOURCES = { ...WRITTEN_SOURCES, ...ViewRoutes.pageSources() };
 
 function gitDate(file) {
   try {
@@ -103,15 +105,25 @@ function canonicalOf(loc) {
 }
 
 /**
+ * The URLs whose `<lastmod>` the router writes from the data
+ * (functions/_sitemap.js). One element has one writer: this tool must not
+ * stamp them, or a build that ran before the data moved would strip or
+ * contradict the date the data itself gives.
+ */
+export const RUNTIME_STAMPED = new Set([...ViewRoutes.dataStampedViews(), "/status"]);
+
+/**
  * Rewrite the `<lastmod>` of page URLs from the page stamps. A feed has no
  * page of its own and changes without a page commit, so it carries no lastmod
- * rather than a misleading one.
+ * rather than a misleading one. A data view is left exactly as it is.
  */
 export function renderSitemap(xml, meta) {
   return xml.replace(/<url>([\s\S]*?)<\/url>/g, (block) => {
     const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
     if (!loc) return block;
-    const stamp = meta.pages[canonicalOf(loc)];
+    const canonical = canonicalOf(loc);
+    if (RUNTIME_STAMPED.has(canonical)) return block;
+    const stamp = meta.pages[canonical];
     if (!stamp) return block.replace(/<lastmod>[^<]*<\/lastmod>/, "").replace(/\s+<\/url>/, "</url>");
     const day = stamp.slice(0, 10);
     if (/<lastmod>[^<]*<\/lastmod>/.test(block)) {
@@ -150,6 +162,7 @@ ${rows}
 `;
 }
 
+function main() {
 const meta = buildMeta();
 if (!meta.builtAt) {
   console.warn("build-meta: no git history available; keeping the committed stamps.");
@@ -183,3 +196,6 @@ if (check) {
   if (sitemapBefore !== sitemapNext) writeFileSync(SITEMAP, sitemapNext);
   console.log(`build-meta: wrote ${Object.keys(meta.pages).length} page stamps.`);
 }
+}
+
+if (invokedDirectly) main();

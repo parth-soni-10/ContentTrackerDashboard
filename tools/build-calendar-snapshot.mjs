@@ -34,7 +34,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import calendarModule from "../netlify/functions/calendar.js";
-import { itemsFromCalendar } from "../functions/_feeds.js";
+import { itemsFromCalendar } from "../functions/_rules.js";
 import { archiveMonths, monthLabel } from "../functions/_calendar-archive.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");

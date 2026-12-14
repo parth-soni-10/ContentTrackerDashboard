@@ -22,15 +22,18 @@
 import db from "../netlify/functions/lib/db.js";
 import { MIN_RELEASES, archiveDate, archiveHref, archiveMonths } from "./_calendar-archive.js";
 import { readCalendarIndex } from "./_calendar-store.js";
-import { stampFor } from "./_snapshot.js";
+import { stampFor } from "./_rules.js";
+import ViewRoutes from "../view-routes.js";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const cache = new Map();
 
-/** The view URLs whose date comes from the data, not from git. */
-const DATA_VIEWS = new Set([
-  "/current", "/alltime", "/data", "/timeline", "/calendar", "/perhour", "/suggestions", "/submit", "/status",
-]);
+/**
+ * The view URLs whose date comes from the data, not from git. The views come
+ * from view-routes.js, the one view list; /status is a written page whose
+ * content the data decides, so it is named here.
+ */
+const DATA_VIEWS = new Set([...ViewRoutes.dataStampedViews(), "/status"]);
 
 export function clearSitemapCache() {
   cache.clear();

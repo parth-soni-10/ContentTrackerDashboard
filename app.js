@@ -3,22 +3,14 @@ const WATCHLIST_URL = '/.netlify/functions/watchlist';
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const ViewRoutes = window.ViewRoutes;
 const Shared = window.Shared;
+const ViewMeta = window.ViewMeta;
 const VIEW_PAGES = new Set(ViewRoutes.PAGES);
-// Kept in step with VIEW_META in functions/_documents.js. The server writes
-// these values into a direct load; this copy updates them when the reader
-// navigates between views without a page request.
-const PAGE_META = {
-  readme: { title: 'Content Tracker - media watchlist & analytics dashboard', description: 'Content Tracker is a personal media watchlist and analytics dashboard: films and series tracked by genre, platform, screentime and watch date, with year-over-year viewing trends.' },
-  current: { title: 'Current Year - Content Tracker', description: "This year's viewing at a glance: titles, hours, platforms, genres and the monthly trend." },
-  alltime: { title: 'All Time - Content Tracker', description: 'The complete viewing history: hours, titles, platforms and genres across every year.' },
-  data: { title: 'Data - Content Tracker', description: 'The full watchlist as a searchable, sortable table with filters and CSV export.' },
-  timeline: { title: 'Timeline - Content Tracker', description: 'The watchlist month by month, grouped by year, with each title and its watch date.' },
-  calendar: { title: 'Release Calendar - Content Tracker', description: 'Upcoming film releases and TV episodes on tracked streaming services, day by day.' },
-  perhour: { title: 'Per Hour - Content Tracker', description: 'Value per hour for every logged title: its 0-10 rating multiplied by episode count (a film counts as one) and divided by runtime hours, with episodes per hour beside it and rows without a rating shown as unknown.' },
-  suggestions: { title: 'Random Pick - Content Tracker', description: 'A random title from the watchlist, filterable by genre and type.' },
-  submit: { title: 'Submit a Title - Content Tracker', description: 'Suggest a film or series that is not on the watchlist yet.' },
-  admin: { title: 'Admin - Content Tracker', description: 'Protected admin panel for direct watchlist writes.' },
-};
+// One source for a view's title and description: view-meta.js. The server
+// writes the same values into a direct load (functions/_documents.js imports
+// the same file), so a navigation and a page request cannot disagree about
+// what the page says it is.
+const PAGE_META = {};
+for (const page of ViewRoutes.PAGES) PAGE_META[page] = ViewMeta.forPath(ViewRoutes.pagePath(page));
 
 // ── KIT SCRIPTS ───────────────────────────────────────────────────────────
 // The interactive widgets the page draws with - the custom select, the swipe
@@ -64,21 +56,8 @@ function loadObserverKits() {
 // What each view's own markup needs before it can be drawn: a kit the render
 // calls (TimeUndo.mount, SlideCommit.ask) must be there, and the ones that scan
 // the page for their own data attributes have to find the markup already in the
-// document. Everything else arrives afterwards - the readme's goal card needs
-// one script, not twelve, and no view is held for a widget it does not show.
-const KITS_BY_PAGE = {
-  readme: ['stepper'],
-  current: ['analytics-chart', 'glide-select'],
-  alltime: ['analytics-chart', 'glide-select'],
-  data: ['glide-select', 'time-undo', 'dynamic-button'],
-  timeline: ['timeline-calendar', 'analytics-chart'],
-  calendar: ['glide-select', 'rubber-segment', 'jelly-radio', 'dynamic-button'],
-  perhour: ['glide-select'],
-  suggestions: ['glide-select', 'dynamic-button'],
-  submit: ['glide-select'],
-  // Admin embeds the calendar, so it loads the calendar's own filter widgets too.
-  admin: ['glide-select', 'swipe-row', 'slide-commit', 'stepper', 'inline-table', 'inline-menu', 'jelly-radio', 'rubber-segment', 'dynamic-button'],
-};
+// document. The list is view-routes.js's, so a view is described in one place.
+const KITS_BY_PAGE = ViewRoutes.kitsByPage();
 function kitsForFirstPaint(page) {
   // An unknown view gets all of them: a wrong list must over-fetch, never draw
   // a view with a widget missing.
@@ -1629,8 +1608,29 @@ function viewFn(name) {
   return typeof fn === 'function' ? fn : null;
 }
 
-// Read the live bindings, so a reassignment of any filter object is picked up.
-const filterByName = () => ({ curFilters, allFilters, datFilters, calFilters });
+/* ── THE SHELL -> VIEW CONTRACT ─────────────────────────────────────────
+   A view's markup names a filter object by string - data-filter="calFilters
+   .scope" - and a view reads the same object as a global. That is the whole
+   contract between the shell and a view, so it is declared once here, with a
+   live binding for each entry: the getter reads the variable on every access,
+   so a reassignment (the Data tab's reset replaces datFilters wholesale) is
+   still seen, and a rename in this file without the view fails
+   tests/view-contract.test.mjs instead of leaving a control that does nothing
+   and says nothing. A view may read window.ViewContract too, rather than
+   reaching for a bare global. */
+const VIEW_CONTRACT = {
+  filters: {
+    get curFilters() { return curFilters; },
+    set curFilters(value) { curFilters = value; },
+    get allFilters() { return allFilters; },
+    set allFilters(value) { allFilters = value; },
+    get datFilters() { return datFilters; },
+    set datFilters(value) { datFilters = value; },
+    get calFilters() { return calFilters; },
+    set calFilters(value) { calFilters = value; },
+  },
+};
+window.ViewContract = VIEW_CONTRACT;
 
 // The view that owns the section has already loaded (its page is on screen),
 // so its redraw is on the global object by the time a filter fires.
@@ -1643,7 +1643,7 @@ function rebuildSection(which) {
 function applyDelegated(el, event, attr) {
   if (attr === 'data-filter') {
     const [objName, key] = String(el.dataset.filter).split('.');
-    const target = filterByName()[objName];
+    const target = VIEW_CONTRACT.filters[objName];
     if (!target || !(key in target)) return;
     target[key] = el.value;
     if (el.hasAttribute('data-page-reset')) dataPageNum = 1;

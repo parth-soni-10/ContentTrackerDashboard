@@ -10,6 +10,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import ViewRoutes from '../view-routes.js';
+
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 const app = read('app.js');
@@ -31,17 +33,16 @@ test('every widget app.js asks for is a file in the repository', async () => {
 
 test('every view asks only for widgets that are in the list', async () => {
   const sources = new Set([...listBlock('KIT_SOURCES').matchAll(/'([^']+\.js)'/g)].map(m => m[1].replace(/\.js$/, '')));
-  const pages = [...listBlock('KITS_BY_PAGE').matchAll(/^\s*(\w+):\s*\[([^\]]*)\]/gm)];
+  const pages = Object.entries(ViewRoutes.kitsByPage());
   assert.ok(pages.length >= 10, 'every view is listed');
-  for (const [, page, names] of pages) {
-    for (const name of [...names.matchAll(/'([^']+)'/g)].map(m => m[1])) {
+  for (const [page, names] of pages) {
+    for (const name of names) {
       assert.ok(sources.has(name), `${page} asks for ${name}, which is loaded`);
     }
   }
   // The home view is the one held to its first screen: it must not wait for a
   // chart, a table or a radio group it never shows.
-  const readme = pages.find(([, page]) => page === 'readme');
-  assert.deepEqual([...readme[2].matchAll(/'([^']+)'/g)].map(m => m[1]), ['stepper']);
+  assert.deepEqual(pages.find(([page]) => page === 'readme')[1], ['stepper']);
 });
 
 test('the shell loads no widget itself and preloads no data', async () => {
@@ -102,8 +103,7 @@ test('every view waits for the widgets its own markup uses', async () => {
     perhour: 'renderPerHour', suggestions: 'renderSuggestions', submit: 'renderSubmit',
     admin: 'renderAdmin',
   };
-  const pages = new Map([...listBlock('KITS_BY_PAGE').matchAll(/^\s*(\w+):\s*\[([^\]]*)\]/gm)]
-    .map(([, page, names]) => [page, [...names.matchAll(/'([^']+)'/g)].map(m => m[1])]));
+  const pages = new Map(Object.entries(ViewRoutes.kitsByPage()));
   for (const [page, fn] of Object.entries(views)) {
     const file = `views/${page}.js`;
     const view = read(file);

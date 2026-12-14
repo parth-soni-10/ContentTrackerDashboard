@@ -320,6 +320,8 @@
 <script src="shared.js?v=shared" defer></script>
 <!-- One owner for the view path/hash mapping, shared with app.js and app-states.js. -->
 <script src="view-routes.js?v=view-routes" defer></script>
+<!-- One owner for each view's title and description, read by the server too. -->
+<script src="view-meta.js?v=view-meta" defer></script>
 <script src="per-hour.js?v=perhour" defer></script>
 <!-- The one script the first paint waits for. fetchpriority says so to the
      browser: the deferred scripts default to low priority, so app.js used to

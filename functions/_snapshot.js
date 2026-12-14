@@ -34,18 +34,15 @@ import PerHour from "../per-hour.js";
 import { loadFeedItems } from "./_feeds.js";
 import { VIEW_META } from "./_documents.js";
 import { archiveHref, archiveMonths } from "./_calendar-archive.js";
+import { stampFor } from "./_rules.js";
+import ViewRoutes from "../view-routes.js";
 
-/** The views with a data snapshot. The homepage and /admin are not among them. */
-export const SNAPSHOT_VIEWS = [
-  "/current",
-  "/alltime",
-  "/data",
-  "/timeline",
-  "/calendar",
-  "/perhour",
-  "/suggestions",
-  "/submit",
-];
+/**
+ * The views with a data snapshot. The homepage and /admin are not among them.
+ * The list is view-routes.js's, so a view cannot be a snapshot page here and
+ * not on the page itself.
+ */
+export const SNAPSHOT_VIEWS = ViewRoutes.snapshotViews();
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const cache = new Map();
@@ -96,9 +93,6 @@ export function isoDayOf(row) {
 }
 
 const isoOf = date => date.toISOString().slice(0, 10);
-const startOfDay = date => `${isoOf(date)}T00:00:00.000Z`;
-const startOfYear = date => `${date.getUTCFullYear()}-01-01T00:00:00.000Z`;
-const later = (a, b) => (String(a || "") >= String(b || "") ? a : b);
 
 /** The minutes a set of rows accounts for. */
 const sumMinutes = rows => rows.reduce((total, row) => total + toInt(row.Screentime), 0);
@@ -479,21 +473,9 @@ export function renderView(canonical, { rows = [], suggestions = [], calendar = 
   }
 }
 
-/** The modification time a view's content depends on, as an ISO string or "". */
-export function stampFor(canonical, stamps, now = new Date()) {
-  switch (canonical) {
-    case "/current": return later(stamps.entries, startOfYear(now));
-    case "/alltime":
-    case "/data":
-    case "/timeline":
-    case "/perhour": return stamps.entries || "";
-    case "/calendar": return later(stamps.calendar, startOfDay(now));
-    case "/suggestions":
-    case "/submit": return later(stamps.suggestions, startOfYear(now));
-    case "/status": return stamps.entries || "";
-    default: return "";
-  }
-}
+// The freshness rule lives in functions/_rules.js, so the sitemap can read it
+// without importing this presenter. Re-exported: this module still answers it.
+export { stampFor };
 
 /**
  * The snapshot for a view, or null when it cannot be built.

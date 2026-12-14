@@ -27,7 +27,13 @@
 import calendarModule from "../netlify/functions/calendar.js";
 import { readUpcomingSnapshot } from "./_calendar-store.js";
 
-export const SITE_URL = "https://contenttrackerdashboard.pages.dev";
+import { SITE_URL, imdbUrlOf, isDay, itemsFromCalendar, platformSlug } from "./_rules.js";
+
+// The feed builder keeps its public names, but the rules behind them are in
+// functions/_rules.js, where a build tool reaches them without this module and
+// the calendar handler it imports.
+export { SITE_URL, imdbUrlOf, itemsFromCalendar, platformSlug };
+
 export const FEED_WINDOW_DAYS = 60;
 export const FEED_TIME_ZONE = "UTC";
 export const FEED_LANGUAGE = "en-GB";
@@ -54,106 +60,12 @@ export const PLATFORM_SLUGS = [
   "other",
 ];
 
-/** "Disney+" → "disney-plus", "Apple TV+" → "apple-tv-plus". */
-export function platformSlug(value) {
-  return String(value || "")
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/\+/g, " plus ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const isDay = value => DAY.test(String(value || ""));
-
 function isoDay(date) {
   return date.toISOString().slice(0, 10);
 }
 
 function addDays(date, days) {
   return new Date(date.getTime() + days * 86400000);
-}
-
-/** An IMDb title URL from a full URL or a bare id; null when there is neither. */
-export function imdbUrlOf(value) {
-  const raw = String(value || "").trim();
-  if (/^https?:\/\/[^/\s]+\.imdb\.com\/title\/tt\d+/i.test(raw)) return raw;
-  const id = raw.replace(/^tt/i, "");
-  return /^\d{5,}$/.test(id) ? `https://www.imdb.com/title/tt${id}/` : null;
-}
-
-/**
- * Turn the calendar's films and episodes into one list of feed items.
- *
- * A feed item is a *release*, not a title: the same show appearing on two days
- * is two items, and the same film listed by three platforms is one item that
- * carries all three labels (the calendar already merged it; this only keeps
- * them). Dates outside the window, and rows with no usable date, are dropped -
- * a feed reader cannot place an undated item on a calendar.
- */
-export function itemsFromCalendar(data, { platform = "" } = {}) {
-  const wanted = platform ? platformSlug(platform) : "";
-  const items = [];
-  const seen = new Set();
-
-  const push = item => {
-    const key = `${item.kind}:${item.id}:${item.date}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    items.push(item);
-  };
-
-  for (const film of (data && data.movies) || []) {
-    if (!isDay(film.date)) continue;
-    const platforms = (film.providers || []).filter(Boolean);
-    if (wanted && !platforms.some(name => platformSlug(name) === wanted)) continue;
-    const title = String(film.title || "").trim();
-    if (!title) continue;
-    push({
-      kind: "film",
-      id: `tmdb-movie-${film.tmdbId || platformSlug(title)}`,
-      title,
-      date: film.date,
-      platforms,
-      platform: platforms[0] || "Other",
-      rating: Number(film.rating) || 0,
-      genres: (film.genres || []).filter(Boolean).slice(0, 3),
-      url: imdbUrlOf(film.imdb) || `${SITE_URL}/calendar`,
-      description:
-        `${title} releases ${film.date}` +
-        (platforms.length ? ` on ${platforms.join(", ")}` : "") +
-        (film.rating ? ` · rated ${film.rating}/10` : ""),
-    });
-  }
-
-  for (const episode of (data && data.episodes) || []) {
-    if (!isDay(episode.date)) continue;
-    if (wanted && platformSlug(episode.platform) !== wanted) continue;
-    const show = String(episode.title || "").trim();
-    if (!show) continue;
-    const code = episode.season && episode.number
-      ? `S${episode.season}E${episode.number}`
-      : String(episode.episode || "New episode");
-    const label = episode.episode ? `${show} · ${episode.episode}` : `${show} · ${code}`;
-    push({
-      kind: "episode",
-      id: `tvmaze-episode-${episode.id || platformSlug(show)}`,
-      title: label,
-      date: episode.date,
-      platforms: episode.platform ? [episode.platform] : [],
-      platform: episode.platform || "Other",
-      rating: Number(episode.rating) || 0,
-      genres: (episode.genres || []).filter(Boolean).slice(0, 3),
-      url: imdbUrlOf(episode.imdb) || `${SITE_URL}/calendar`,
-      description:
-        `${show} ${code} airs ${episode.date}` +
-        (episode.platform ? ` on ${episode.platform}` : "") +
-        (episode.rating ? ` · rated ${episode.rating}/10` : ""),
-    });
-  }
-
-  return items.sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 }
 
 /**
