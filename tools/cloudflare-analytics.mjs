@@ -48,6 +48,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API = "https://api.cloudflare.com/client/v4";
 const GRAPHQL = `${API}/graphql`;
 const SITE_HOST = process.env.PERF_HOST || "contenttrackerdashboard.pages.dev";
+/** Cloudflare's "token was rejected" answers; the GraphQL endpoint uses 400 + 9106. */
+const AUTH_ERROR_CODES = new Set([9106, 10000]);
 
 export const MIN_SESSIONS = 50;
 /** Google's bands: [good, poor]. Above `poor` is Poor. */
@@ -191,6 +193,34 @@ export function unmeasuredRows(deviceRows = [], pathRows = []) {
   return notes;
 }
 
+/** A row the gate can judge: enough sessions and at least one vitals sample. */
+export function measuredRow(row) {
+  const sessions = Number(row && row.sessions) || 0;
+  return sessions >= MIN_SESSIONS &&
+    GATED_METRICS.some(metric => typeof row[metricKey(metric, "p75")] === "number");
+}
+
+/**
+ * The one line the gate ends with when nothing failed. A window with no
+ * measurement is a gap and says so, because "passed" on no evidence is the
+ * false pass this line exists to prevent: Cloudflare answers -1 for a window
+ * it has no quantiles for, and a row under the session minimum has no p75 to
+ * judge.
+ */
+export function fieldVerdict(deviceRows = [], pathRows = [], { mode = "readiness" } = {}) {
+  if (!GATE_MODES.includes(mode)) throw new Error(`Unknown gate mode: ${mode}`);
+  const measured = [...deviceRows, ...pathRows].filter(measuredRow).length;
+  const unmeasured = unmeasuredRows(deviceRows, pathRows).length;
+  if (!measured) {
+    return `Field gate (${mode}): gap - nothing was measured. ` +
+      `No row has a vitals sample above the ${MIN_SESSIONS}-session minimum. ` +
+      `${unmeasured} row(s) unmeasured. This is not a pass.`;
+  }
+  return `Field gate (${mode}): passed - ${measured} measured row(s), ` +
+    `none outside the Good band at p75 or p95.` +
+    (unmeasured ? ` ${unmeasured} row(s) unmeasured.` : "");
+}
+
 function readArgument(args, name, fallback) {
   const prefix = `--${name}=`;
   const found = args.find(value => value.startsWith(prefix));
@@ -239,9 +269,17 @@ async function request(url, token, init = {}) {
   try { body = JSON.parse(text); } catch { body = null; }
   if (!response.ok || (body && body.success === false)) {
     // A rejected token is the one failure a reader can fix without reading a
-    // stack trace, so it says what to do in one line.
-    if (response.status === 401 || response.status === 403) {
-      throw new Error(`the Cloudflare API token was rejected (HTTP ${response.status}). ` +
+    // stack trace, so it says what to do in one line. The GraphQL endpoint
+    // answers an invalid token with HTTP 400 and code 9106, not 401, so the
+    // status alone does not catch it.
+    const authError = body && Array.isArray(body.errors)
+      ? body.errors.find(error => AUTH_ERROR_CODES.has(error.code))
+      : null;
+    if (response.status === 401 || response.status === 403 || authError) {
+      const reason = authError
+        ? `${authError.code} ${String(authError.message || "").replace(/\s*\(status: \d+\)\s*$/, "")}`
+        : `HTTP ${response.status}`;
+      throw new Error(`the Cloudflare API token was rejected (${reason}). ` +
         "Create a token with Account Analytics: Read, set it as CLOUDFLARE_API_TOKEN, and re-run.");
     }
     const detail = body && Array.isArray(body.errors) && body.errors.length
@@ -534,21 +572,8 @@ async function main() {
     }
     if (unmeasured.length > 20) console.log(`  ...and ${unmeasured.length - 20} more.`);
   }
-  // A row with enough sessions but no vitals sample is still no measurement:
-  // Cloudflare answers -1 for a window it has no quantiles for, and calling
-  // that "Good" would report a pass on no evidence at all.
-  const measuredRows = [...deviceRows, ...pathRows].filter(row =>
-    GATED_METRICS.some(metric => typeof row[metricKey(metric, "p75")] === "number"));
   if (!failures.length) {
-    if (!measuredRows.length) {
-      console.log(`\nField gate (${mode}): gap - nothing was measured. ` +
-        `No row has a vitals sample above the ${MIN_SESSIONS}-session minimum. ` +
-        `${unmeasured.length} row(s) unmeasured. This is not a pass.`);
-    } else {
-      console.log(`\nField gate (${mode}): passed - ${measuredRows.length} measured row(s), ` +
-        `none outside the Good band at p75 or p95.` +
-        (unmeasured.length ? ` ${unmeasured.length} row(s) unmeasured.` : ""));
-    }
+    console.log(`\n${fieldVerdict(deviceRows, pathRows, { mode })}`);
     return 0;
   }
   console.error(`\nField gate (${mode}): ${failures.length} failure(s).`);

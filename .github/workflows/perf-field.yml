@@ -151,4 +151,5 @@ jobs:
           path: |
             perf/field-*.json
             field-report.txt
+            field-error.txt
           if-no-files-found: warn
