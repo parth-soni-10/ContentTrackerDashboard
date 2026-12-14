@@ -18,6 +18,7 @@ import {
   gateFailures,
   measuredRow,
   overallStatus,
+  readCoverageGap,
   reportNotes,
 } from "../tools/cloudflare-analytics.mjs";
 
@@ -89,6 +90,14 @@ test("a window Cloudflare answers with -1 is a gap, not a pass", () => {
     cls_p95: null,
   });
   assert.match(fieldVerdict([empty], [], { mode: "enforce" }), /gap/);
+});
+
+test("a device with pageviews and no sessions is a partial read, not a pass", () => {
+  // The 03:59 read of the real window: 70 desktop pageviews, 0 sessions.
+  assert.equal(readCoverageGap([row({ sessions: 0, pageviews: 70 })], []).length, 1);
+  assert.equal(readCoverageGap([row()], [row({ sessions: 0, pageviews: 50 })]).length, 0);
+  assert.equal(readCoverageGap([], [row({ sessions: 50, pageviews: 50 })]).length, 1);
+  assert.equal(readCoverageGap([], []).length, 0, "an empty window is a gap, not a broken read");
 });
 
 test("a row with no INP sample reads good, not 'needs work'", () => {

@@ -200,6 +200,22 @@ export function unmeasuredRows(deviceRows = [], pathRows = []) {
   return notes;
 }
 
+/**
+ * A read that cannot be a measurement: a device with pageviews and no
+ * sessions is an impossible pair, so one of the two datasets came back
+ * partial. Path rows without any device row are the same sign. The gate must
+ * not call that a pass.
+ */
+export function readCoverageGap(deviceRows = [], pathRows = []) {
+  if (!deviceRows.length) {
+    return pathRows.some(row => (Number(row && row.pageviews) || 0) > 0)
+      ? [{ device: "(no device rows)" }]
+      : [];
+  }
+  return deviceRows.filter(row =>
+    (Number(row && row.pageviews) || 0) > 0 && (Number(row && row.sessions) || 0) === 0);
+}
+
 /** A row the gate can judge: enough sessions and at least one vitals sample. */
 export function measuredRow(row) {
   const sessions = Number(row && row.sessions) || 0;
@@ -585,11 +601,27 @@ async function main() {
       body: JSON.stringify({ query: botQuery(), variables: filters }),
     }),
   ]);
-  const deviceRows = attachSessions(groupsOf(deviceBody).map(toRow), sessionRows(deviceSessionsBody, false));
+  let deviceRows = attachSessions(groupsOf(deviceBody).map(toRow), sessionRows(deviceSessionsBody, false));
+  // A partial sessions response has happened (a window answered 70 pageviews
+  // and 0 sessions), so a missing cover gets one more read before it is a gap.
+  if (readCoverageGap(deviceRows).length) {
+    const retryBody = await request(GRAPHQL, token, {
+      method: "POST",
+      body: JSON.stringify({ query: pageloadQuery(false), variables: filters }),
+    });
+    deviceRows = attachSessions(groupsOf(deviceBody).map(toRow), sessionRows(retryBody, false));
+  }
   const pathRows = mergePathSessions(
     groupsOf(pathBody).map(toRow).filter(row => row.path),
     sessionRows(pathSessionsBody, true),
   );
+  // A total the sessions dataset did not cover cannot be a measurement.
+  const uncovered = readCoverageGap(deviceRows, pathRows);
+  if (uncovered.length) {
+    console.error(`Field read incomplete: ${uncovered.map(row => row.device).join(", ")}. ` +
+      "A device with pageviews and no sessions is a partial read, not a measurement. Re-run the job.");
+    return 4;
+  }
 
   const botGroup = groupsOf(botBody, "rumPageloadEventsAdaptiveGroups")[0];
   const bots = {
