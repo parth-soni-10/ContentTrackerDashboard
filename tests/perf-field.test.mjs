@@ -116,16 +116,21 @@ test("the report names the bot count and is honest about lab visits", () => {
   assert.match(notes[0], /12 pageview\(s\), 8 session\(s\) excluded \(bot = 1\)/);
   assert.match(notes[1], /weekly lab workflow blocks the analytics beacon/);
   assert.match(notes[1], /manual Lighthouse or throttled run .* cannot be identified/);
-  assert.equal(notes[2], "p75 decides the verdict; p95 is context only.");
+  // A route change is a pageview without a document load, so its LCP cannot be
+  // read as a first-visit paint - the exact trap the /suggestions tail set.
+  assert.match(notes[2], /routing-apis/);
+  assert.match(notes[2], /no document load/);
+  assert.equal(notes[3], "p75 decides the verdict; p95 is context only.");
 });
 
-test("a tail row keeps its vitals samples apart from its sessions", () => {
+test("a tail row counts pageviews, keeps both TTFB percentiles, and has no sessions", () => {
   const row = tailRow({
     count: 3,
     dimensions: { requestPath: "/suggestions", deviceType: "Desktop" },
     quantiles: {
       largestContentfulPaintP75: 15338000,
       largestContentfulPaintP95: 15338000,
+      timeToFirstByteP75: 90000,
       timeToFirstByteP95: 122000,
       lcpResourceLoadDelayP95: 2000,
       lcpResourceLoadTimeP95: 14000000,
@@ -133,17 +138,20 @@ test("a tail row keeps its vitals samples apart from its sessions", () => {
       cumulativeLayoutShiftP95: 0.02,
     },
   });
-  // Cloudflare's -1 means no sample; it must not read as -0.001 s.
-  assert.equal(row.samples, 3);
+  // The group count is pageviews, not LCP values, and it is not a session count.
+  assert.equal(row.pageviews, 3);
+  assert.equal(row.sessions, undefined);
   assert.equal(row.lcp_ms, 15338);
   assert.equal(row.lcp_p95_ms, 15338);
+  assert.equal(row.ttfb_ms, 90);
   assert.equal(row.ttfb_p95_ms, 122);
   assert.equal(row.resource_load_p95_ms, 14000);
   assert.equal(row.cls_p95, 0.02);
+  // Cloudflare's -1 means no sample; it must not read as -0.001 s.
   assert.equal(tailRow({ count: 20, quantiles: { largestContentfulPaintP95: -1 } }).lcp_p95_ms, null);
 });
 
-test("a percentile under five samples is marked as thin", () => {
+test("a percentile under five pageviews is marked as thin", () => {
   assert.equal(TAIL_MIN_SAMPLES, 5);
   assert.equal(thinTail(2), true);
   assert.equal(thinTail(5), false);

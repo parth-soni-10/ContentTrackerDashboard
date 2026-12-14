@@ -48,8 +48,11 @@
  * version, country, the LCP element and its four phases, the CLS element, and
  * the connection/DNS/TLS timings. RUM has no connection-type dimension - the
  * beacon does not record it - so the connection timings stand in for it, and
- * the report says so. Each row prints the number of vitals samples behind its
- * percentiles, because a p95 from two samples is one visit, not a trend.
+ * the report says so. Each row prints the number of pageviews behind its
+ * percentiles, because a p95 from two samples is one visit, not a trend. A
+ * client-side route change is its own pageview ('routing-apis', or
+ * 'soft-navigation' on Chrome 151+); it has no document load, so its LCP is
+ * not a first-visit paint.
  *
  * Web Analytics is enabled on the Pages project. `--check` verifies the token
  * and, when the token can read account settings, whether the site is
@@ -267,6 +270,9 @@ export function reportNotes({ bots = {} } = {}) {
     "Lab visits: the weekly lab workflow blocks the analytics beacon, so its runs never enter these " +
       "figures. A manual Lighthouse or throttled run that does not block it cannot be identified - RUM " +
       "records the parsed browser and OS, not the user agent string, and has no automation flag.",
+    "Soft navigations: a client-side route change (Cloudflare's 'routing-apis', or 'soft-navigation' " +
+      "on Chrome 151+) is counted as its own pageview but has no document load, so its LCP is not a " +
+      "first-visit paint.",
     "p75 decides the verdict; p95 is context only.",
   ];
 }
@@ -459,14 +465,20 @@ function tailConnectionQuery() {
 }`;
 }
 
-/** One vitals group as a tail row: samples stay separate from sessions. */
+/**
+ * One vitals group as a tail row. `pageviews` is the group's count, which is
+ * not the number of LCP values: Cloudflare answers a percentile from the
+ * pageviews that reported the metric. Keep both TTFB percentiles, because with
+ * two pageviews p75 and p95 are the two values and the tail has to be read.
+ */
 export function tailRow(group, extra = {}) {
   const q = group.quantiles || {};
   return {
     ...extra,
-    samples: Number(group.count) || 0,
+    pageviews: Number(group.count) || 0,
     lcp_ms: microsToMs(q.largestContentfulPaintP75),
     lcp_p95_ms: microsToMs(q.largestContentfulPaintP95),
+    ttfb_ms: microsToMs(q.timeToFirstByteP75),
     ttfb_p95_ms: microsToMs(q.timeToFirstByteP95),
     resource_delay_p95_ms: microsToMs(q.lcpResourceLoadDelayP95),
     resource_load_p95_ms: microsToMs(q.lcpResourceLoadTimeP95),
@@ -475,9 +487,9 @@ export function tailRow(group, extra = {}) {
   };
 }
 
-/** A percentile this thin is one or two visits, so it marks the row. */
-export function thinTail(samples) {
-  return !(Number(samples) >= TAIL_MIN_SAMPLES);
+/** A percentile this thin is one or two pageviews, so it marks the row. */
+export function thinTail(pageviews) {
+  return !(Number(pageviews) >= TAIL_MIN_SAMPLES);
 }
 
 function tailGroups(body, extraOf) {
@@ -495,82 +507,116 @@ function attachPageSessions(rows, pathRows) {
   return rows.map(row => ({ ...row, sessions: sessions.get(key(row)) ?? null }));
 }
 
+/**
+ * The slices read in one pass, in table order. The combined 'slow' slice is the
+ * one row that answers "who is in the tail": page, device, browser, OS,
+ * country, navigation type and the 5-minute bucket together, instead of three
+ * tables a reader has to join by eye.
+ */
+const TAIL_SLICES = [
+  {
+    name: "page",
+    dimensions: ["requestPath", "deviceType"],
+    extra: dims => ({
+      path: dims.requestPath || "(none)",
+      device: String(dims.deviceType || "unknown").toLowerCase(),
+    }),
+  },
+  {
+    name: "slow",
+    dimensions: [
+      "requestPath", "deviceType", "userAgentBrowser", "browserVersion",
+      "userAgentOS", "osVersion", "countryName", "navigationType", "datetimeFiveMinutes",
+    ],
+    limit: 500,
+    extra: dims => ({
+      path: dims.requestPath || "(none)",
+      device: String(dims.deviceType || "unknown").toLowerCase(),
+      browser: dims.userAgentBrowser || "(unknown)",
+      browser_version: dims.browserVersion || "",
+      os: dims.userAgentOS || "(unknown)",
+      os_version: dims.osVersion || "",
+      country: dims.countryName || "(unknown)",
+      navigation: dims.navigationType || "(none)",
+      time: dims.datetimeFiveMinutes || "(unknown)",
+    }),
+  },
+  {
+    name: "navigation",
+    dimensions: ["requestPath", "navigationType"],
+    extra: dims => ({ path: dims.requestPath || "(none)", navigation: dims.navigationType || "(none)" }),
+  },
+  {
+    name: "browser",
+    dimensions: ["requestPath", "userAgentBrowser", "browserVersion"],
+    extra: dims => ({
+      path: dims.requestPath || "(none)",
+      browser: dims.userAgentBrowser || "(unknown)",
+      version: dims.browserVersion || "",
+    }),
+  },
+  {
+    name: "os",
+    dimensions: ["requestPath", "userAgentOS", "osVersion"],
+    extra: dims => ({
+      path: dims.requestPath || "(none)",
+      os: dims.userAgentOS || "(unknown)",
+      version: dims.osVersion || "",
+    }),
+  },
+  {
+    name: "country",
+    dimensions: ["requestPath", "countryName"],
+    extra: dims => ({ path: dims.requestPath || "(none)", country: dims.countryName || "(unknown)" }),
+  },
+  {
+    name: "lcp",
+    dimensions: ["requestPath", "lcpInitiatorType", "largestContentfulPaintObjectHost", "largestContentfulPaintObjectPath"],
+    extra: dims => ({
+      path: dims.requestPath || "(none)",
+      initiator: dims.lcpInitiatorType || "(unknown)",
+      object: [dims.largestContentfulPaintObjectHost, dims.largestContentfulPaintObjectPath].filter(Boolean).join("") || "(none)",
+    }),
+  },
+  {
+    name: "cls",
+    dimensions: ["requestPath", "cumulativeLayoutShiftElement"],
+    extra: dims => ({ path: dims.requestPath || "(none)", element: dims.cumulativeLayoutShiftElement || "(unknown)" }),
+  },
+];
+
 async function readTail(filters, token, pathRows) {
-  const slices = [
-    ["page", ["requestPath", "deviceType"]],
-    ["navigation", ["requestPath", "navigationType"]],
-    ["browser", ["requestPath", "userAgentBrowser", "browserVersion"]],
-    ["os", ["requestPath", "userAgentOS", "osVersion"]],
-    ["country", ["requestPath", "countryName"]],
-    ["lcp", ["requestPath", "lcpInitiatorType", "largestContentfulPaintObjectHost", "largestContentfulPaintObjectPath"]],
-    ["cls", ["requestPath", "cumulativeLayoutShiftElement"]],
-    ["when", ["requestPath", "datetimeFiveMinutes"], 500],
-  ];
   const send = query => request(GRAPHQL, token, {
     method: "POST",
     body: JSON.stringify({ query, variables: filters }),
   });
   // Promise.allSettled: one slice Cloudflare cannot answer is a named gap in
-  // the diagnosis, not a reason to lose the other seven.
+  // the diagnosis, not a reason to lose the other seven. None of it can change
+  // the gate: readTail() runs after the gate's rows are read and its errors are
+  // printed as notes.
   const results = await Promise.allSettled([
-    ...slices.map(([, dimensions, limit]) => send(tailVitalsQuery(dimensions, limit))),
+    ...TAIL_SLICES.map(slice => send(tailVitalsQuery(slice.dimensions, slice.limit))),
     send(tailConnectionQuery()),
   ]);
   const tail = { slices: {}, errors: [] };
-  const [pageBody, navigationBody, browserBody, osBody, countryBody, lcpBody, clsBody, whenBody, connBody] = results;
-  const collect = (result, name, extraOf) => {
+  TAIL_SLICES.forEach((slice, index) => {
+    const result = results[index];
     if (result.status === "rejected") {
-      tail.errors.push(`${name}: ${result.reason && result.reason.message ? result.reason.message : result.reason}`);
-      tail.slices[name] = [];
+      tail.errors.push(`${slice.name}: ${result.reason && result.reason.message ? result.reason.message : result.reason}`);
+      tail.slices[slice.name] = [];
       return;
     }
-    tail.slices[name] = tailGroups(result.value, extraOf);
-  };
-
-  collect(pageBody, "page", dims => ({
-    path: dims.requestPath || "(none)",
-    device: String(dims.deviceType || "unknown").toLowerCase(),
-  }));
-  tail.slices.page = attachPageSessions(tail.slices.page, pathRows).sort(byP95);
-  collect(navigationBody, "navigation", dims => ({
-    path: dims.requestPath || "(none)",
-    navigation: dims.navigationType || "(none)",
-  }));
-  collect(browserBody, "browser", dims => ({
-    path: dims.requestPath || "(none)",
-    browser: dims.userAgentBrowser || "(unknown)",
-    version: dims.browserVersion || "",
-  }));
-  collect(osBody, "os", dims => ({
-    path: dims.requestPath || "(none)",
-    os: dims.userAgentOS || "(unknown)",
-    version: dims.osVersion || "",
-  }));
-  collect(countryBody, "country", dims => ({
-    path: dims.requestPath || "(none)",
-    country: dims.countryName || "(unknown)",
-  }));
-  collect(lcpBody, "lcp", dims => ({
-    path: dims.requestPath || "(none)",
-    initiator: dims.lcpInitiatorType || "(unknown)",
-    object: [dims.largestContentfulPaintObjectHost, dims.largestContentfulPaintObjectPath].filter(Boolean).join("") || "(none)",
-  }));
-  collect(clsBody, "cls", dims => ({
-    path: dims.requestPath || "(none)",
-    element: dims.cumulativeLayoutShiftElement || "(unknown)",
-  }));
-  collect(whenBody, "when", dims => ({
-    path: dims.requestPath || "(none)",
-    time: dims.datetimeFiveMinutes || "(unknown)",
-  }));
-  tail.slices.page = tail.slices.page.filter(row => row.samples > 0).sort(byP95);
-  for (const name of ["navigation", "browser", "os", "country", "lcp"]) {
+    tail.slices[slice.name] = tailGroups(result.value, slice.extra);
+  });
+  tail.slices.page = attachPageSessions(tail.slices.page, pathRows).filter(row => row.pageviews > 0).sort(byP95);
+  for (const name of ["slow", "navigation", "browser", "os", "country", "lcp"]) {
     tail.slices[name] = tail.slices[name].sort(byP95);
   }
+  // Only the slow rows: a 45-row combined table hides the two that matter.
+  tail.slices.slow = tail.slices.slow
+    .filter(row => (row.lcp_p95_ms ?? 0) >= 2500 || (row.lcp_ms ?? 0) >= 2500);
   tail.slices.cls = tail.slices.cls.sort((a, b) => (b.cls_p95 ?? -1) - (a.cls_p95 ?? -1));
-  tail.slices.when = tail.slices.when
-    .filter(row => (row.lcp_p95_ms ?? 0) >= 2500 || (row.lcp_ms ?? 0) >= 2500)
-    .sort((a, b) => String(a.time).localeCompare(String(b.time)));
+  const connBody = results[TAIL_SLICES.length];
   if (connBody.status === "fulfilled") {
     tail.connection = groupsOf(connBody.value, "rumPerformanceEventsAdaptiveGroups").map(group => {
       const q = group.quantiles || {};
@@ -578,7 +624,7 @@ async function readTail(filters, token, pathRows) {
       return {
         device: String(dims.deviceType || "unknown").toLowerCase(),
         country: dims.countryName || "(unknown)",
-        samples: Number(group.count) || 0,
+        pageviews: Number(group.count) || 0,
         connection_ms: microsToMs(q.connectionTimeP75),
         connection_p95_ms: microsToMs(q.connectionTimeP95),
         dns_p95_ms: microsToMs(q.dnsTimeP95),
@@ -592,12 +638,11 @@ async function readTail(filters, token, pathRows) {
   return tail;
 }
 
-const col = (value, width) => String(value ?? "-").slice(0, width).padEnd(width);
-
 function printTail(tail, { since, until }) {
-  console.log(`\nSlow tail breakdown (${since} .. ${until}). samples = vitals samples behind the percentiles;`);
-  console.log(`~ marks a row under ${TAIL_MIN_SAMPLES} samples, where one visit sets the percentile.`);
+  console.log(`\nSlow tail breakdown (${since} .. ${until}). pageviews = pages viewed in the group;`);
+  console.log(`a percentile uses the pageviews that reported a value. ~ marks a row under ${TAIL_MIN_SAMPLES} pageviews.`);
   console.log("LCP phases are p95: TTFB + resource delay + resource load + render delay. RUM does not record a connection type.");
+  console.log("Groups are adaptively sampled, so a device p95 and a path p95 are different populations and need not match.");
 
   const table = (title, rows, columns) => {
     if (!rows.length) {
@@ -607,16 +652,18 @@ function printTail(tail, { since, until }) {
     console.log(`\n${title}`);
     console.log(columns.map(c => c.label).join("  "));
     for (const row of rows.slice(0, 14)) {
-      const mark = thinTail(row.samples) ? "~" : " ";
+      const mark = thinTail(row.pageviews) ? "~" : " ";
       console.log(mark + columns.map(c => c.cell(row)).join("  "));
     }
     if (rows.length > 14) console.log(`  ...and ${rows.length - 14} more.`);
   };
 
+  const views = { label: "views", cell: r => String(r.pageviews).padStart(5) };
   const phaseCols = [
-    { label: "samples", cell: r => String(r.samples).padStart(7) },
+    views,
     { label: "LCP75", cell: r => String(fixed(r.lcp_ms)).padStart(6) },
     { label: "LCP95", cell: r => String(fixed(r.lcp_p95_ms)).padStart(6) },
+    { label: "TTFB75", cell: r => String(fixed(r.ttfb_ms)).padStart(6) },
     { label: "TTFB95", cell: r => String(fixed(r.ttfb_p95_ms)).padStart(6) },
     { label: "delay95", cell: r => String(fixed(r.resource_delay_p95_ms)).padStart(7) },
     { label: "load95", cell: r => String(fixed(r.resource_load_p95_ms)).padStart(6) },
@@ -625,16 +672,35 @@ function printTail(tail, { since, until }) {
   ];
 
   table("By page and device (slowest p95 first):", tail.slices.page, [
-    { label: "samples", cell: r => String(r.samples).padStart(7) },
+    views,
     { label: "sessions", cell: r => String(r.sessions ?? "-").padStart(8) },
     { label: "LCP75", cell: r => String(fixed(r.lcp_ms)).padStart(6) },
     { label: "LCP95", cell: r => String(fixed(r.lcp_p95_ms)).padStart(6) },
+    { label: "TTFB75", cell: r => String(fixed(r.ttfb_ms)).padStart(6) },
     { label: "TTFB95", cell: r => String(fixed(r.ttfb_p95_ms)).padStart(6) },
     { label: "load95", cell: r => String(fixed(r.resource_load_p95_ms)).padStart(6) },
     { label: "render95", cell: r => String(fixed(r.render_delay_p95_ms)).padStart(8) },
     { label: "CLS95", cell: r => String(fixed(r.cls_p95, 3)).padStart(5) },
     { label: "page (device)", cell: r => `${r.path} (${r.device})` },
   ]);
+
+  if (!tail.slices.slow.length) {
+    console.log("\nSlow visits (LCP p75 or p95 at 2.5 s or more): none.");
+  } else {
+    console.log("\nSlow visits (LCP p75 or p95 at 2.5 s or more), one row each:");
+    for (const row of tail.slices.slow.slice(0, 20)) {
+      console.log(
+        `${thinTail(row.pageviews) ? "~" : " "}${row.time} ${row.path} (${row.device}) · ` +
+        `${row.browser} ${row.browser_version} · ${row.os} ${row.os_version} · ${row.country} · ${row.navigation}`
+      );
+      console.log(
+        `    views ${row.pageviews} · LCP ${fixed(row.lcp_ms)}/${fixed(row.lcp_p95_ms)} · ` +
+        `TTFB ${fixed(row.ttfb_ms)}/${fixed(row.ttfb_p95_ms)} · delay ${fixed(row.resource_delay_p95_ms)} · ` +
+        `load ${fixed(row.resource_load_p95_ms)} · render ${fixed(row.render_delay_p95_ms)} · CLS ${fixed(row.cls_p95, 3)}`
+      );
+    }
+    if (tail.slices.slow.length > 20) console.log(`  ...and ${tail.slices.slow.length - 20} more.`);
+  }
 
   table("By navigation type:", tail.slices.navigation, [
     ...phaseCols,
@@ -657,16 +723,12 @@ function printTail(tail, { since, until }) {
     { label: "page / initiator / object", cell: r => `${r.path} · ${r.initiator} · ${r.object}` },
   ]);
   table("CLS element:", tail.slices.cls, [
-    { label: "samples", cell: r => String(r.samples).padStart(7) },
+    views,
     { label: "CLS95", cell: r => String(fixed(r.cls_p95, 3)).padStart(5) },
     { label: "page / element", cell: r => `${r.path} · ${r.element}` },
   ]);
-  table("Slow visits by 5-minute bucket (LCP 2.5 s or more):", tail.slices.when, [
-    ...phaseCols,
-    { label: "time (page)", cell: r => `${r.time} (${r.path})` },
-  ]);
   table("Connection timings at p95 (no connection-type dimension exists):", tail.connection, [
-    { label: "samples", cell: r => String(r.samples).padStart(7) },
+    views,
     { label: "connect75", cell: r => String(fixed(r.connection_ms)).padStart(9) },
     { label: "connect95", cell: r => String(fixed(r.connection_p95_ms)).padStart(9) },
     { label: "dns95", cell: r => String(fixed(r.dns_p95_ms)).padStart(6) },
