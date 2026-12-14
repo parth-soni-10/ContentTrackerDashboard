@@ -30,6 +30,7 @@
  */
 
 import db from "../netlify/functions/lib/db.js";
+import PerHour from "../per-hour.js";
 import { loadFeedItems } from "./_feeds.js";
 import { VIEW_META } from "./_documents.js";
 import { archiveHref, archiveMonths } from "./_calendar-archive.js";
@@ -108,22 +109,17 @@ function ratingOf(row) {
   return Number.isFinite(n) && n > 0 && n <= 10 ? Math.round(n * 10) / 10 : null;
 }
 
-/** A row's runtime in hours, or null when there is none to divide by. */
-function runtimeOf(row) {
-  const minutes = Number(row.Screentime);
-  return Number.isFinite(minutes) && minutes > 0 ? minutes / 60 : null;
-}
-
 /**
- * Value per hour: the rating times the episode count, divided by runtime hours.
- * A rating of 0 (or none) has no figure; a film's 0 episodes score 0.
+ * Value per hour, from the one rule both sides use.
+ *
+ * `per-hour.js` is the browser's copy of the Per Hour numbers, and this page
+ * calls it instead of keeping a second copy of the rule. That is the whole
+ * point: one rule, so the snapshot's figures and the live table's figures
+ * cannot disagree for the same row. A film's 0 episodes counts as one unit, so
+ * a rated film scores its rating; a rating of 0 means no rating, not zero.
  */
 function valuePerHourOf(row) {
-  const rating = ratingOf(row);
-  const episodes = Number(row["Episode Count"]);
-  const hours = runtimeOf(row);
-  if (rating === null || !Number.isFinite(episodes) || episodes < 0 || hours === null) return null;
-  return (rating * episodes) / hours;
+  return PerHour.valuePerHour(row.Rating, row["Episode Count"], row.Screentime);
 }
 
 /** The middle value of a list of numbers, or null when the list is empty. */
@@ -432,8 +428,8 @@ function perHourView(rows) {
   const missing = rows.length - values.length;
   return [
     `<p class="static-lede">Per Hour ranks all <strong>${number(rows.length)}</strong> logged ` +
-    `titles by value per hour: the public 0-10 rating multiplied by the episode count, divided ` +
-    `by runtime hours. <strong>${number(values.length)}</strong> ` +
+    `titles by value per hour: the public 0-10 rating multiplied by the episode count, counted ` +
+    `as one for a film, divided by runtime hours. <strong>${number(values.length)}</strong> ` +
     `${values.length === 1 ? "title has" : "titles have"} a figure` +
     (median === null ? "" : `, with a median of <strong>${median.toFixed(2)}</strong>`) +
     (missing === 0 ? ""
@@ -451,7 +447,7 @@ function perHourView(rows) {
     section("What the figures mean", `<ul>` +
       `<li>Value score = rating × episode count; value per hour = value score ÷ hours watched</li>` +
       `<li>A rating of 0 or no rating is unknown, not a score of zero, so that row has no value figure</li>` +
-      `<li>A film has 0 episodes, so its value score is 0; a row with no runtime has no per-hour figure</li>` +
+      `<li>A film has no episodes, so it counts as one and scores its rating; a row with no runtime has no per-hour figure</li>` +
       `</ul>`),
     `<p>The <a href="/perhour">live Per Hour view</a> ranks every row with the same figures and ` +
     `sorts by value per hour or by episodes per hour. The ratings are public 0-10 ratings from ` +
