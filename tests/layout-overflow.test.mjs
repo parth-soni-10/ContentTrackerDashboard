@@ -113,7 +113,7 @@ function apiResponse(pathname, search, state, body) {
   if (pathname === "/.netlify/functions/watchlist") {
     if (params.get("goal") === "1") return { hrs: 0, year: "2026" };
     if (params.get("sheet") === "Suggestions") return state.suggestions;
-    return ROWS;
+    return state.rows;
   }
   if (pathname === "/.netlify/functions/calendar") return CALENDAR;
   if (pathname === "/.netlify/functions/suggestions") {
@@ -129,7 +129,7 @@ function apiResponse(pathname, search, state, body) {
 }
 
 function startServer() {
-  const state = { suggestions: [] };
+  const state = { suggestions: [], rows: ROWS };
   // What the router reads through the asset binding: the shell it turns into an
   // archive, and the committed snapshots it renders into it.
   const assets = {
@@ -189,6 +189,9 @@ function startServer() {
     if (req.method === "HEAD") { res.end(); return; }
     createReadStream(file).on("error", () => { res.writeHead(404); res.end("not found"); }).pipe(res);
   });
+  // One test changes the fixture rows and puts them back, so the state travels
+  // with the server it belongs to.
+  server.state = state;
   return new Promise(ready => server.listen(0, "127.0.0.1", () => ready(server)));
 }
 
@@ -242,8 +245,17 @@ async function startBrowser() {
 
   let nextId = 0;
   const pending = new Map();
+  // The page's own console lines are kept so a test can read what it said about
+  // a row it could not show. Nothing else listens to them.
+  const consoleLog = [];
   ws.addEventListener("message", event => {
     const message = JSON.parse(event.data);
+    if (message.method === "Runtime.consoleAPICalled") {
+      consoleLog.push(message.params.args
+        .map(arg => (arg.value !== undefined ? arg.value : arg.description || ""))
+        .join(" "));
+      return;
+    }
     if (!message.id || !pending.has(message.id)) return;
     const { resolve, reject } = pending.get(message.id);
     pending.delete(message.id);
@@ -290,6 +302,8 @@ async function startBrowser() {
 
   return {
     evaluate, waitFor, navigate, width,
+    consoleLines: () => consoleLog.slice(),
+    clearConsole: () => { consoleLog.length = 0; },
     async close() {
       try { ws.close(); } catch {}
       try { child.kill(); } catch {}
@@ -711,5 +725,52 @@ test("the calendar loads only the widgets it draws", async () => {
   }
   for (const used of ["glide-select.js", "jelly-radio.js", "rubber-segment.js", "dynamic-button.js"]) {
     assert.ok(scripts.some(url => url.endsWith(used)), `the calendar loads ${used}`);
+  }
+});
+
+test("a row with no title or no year is said in one line, and no figure changes", async () => {
+  // The fixture gains one row that cannot be drawn: no year. mapRows drops it
+  // and always did; what it did not do was say so. The six readable rows must
+  // still be the six rows the Data view shows.
+  const noteLine = `(() => {
+    const el = document.getElementById('dropped-note');
+    return el ? { hidden: el.hidden, text: el.textContent.trim() } : null;
+  })()`;
+  server.state.rows = [...ROWS, {
+    _row: 99, Name: "Broken Row", Season: "", Type: "Series", "Details/Genre": "Drama",
+    Platform: "Netflix", "Episode Count": "5", Screentime: "200", "Watch Date": "1-May-26",
+    Month: "May", Year: "",
+  }];
+  try {
+    await browser.width(390, true, 900);
+    browser.clearConsole();
+    await browser.navigate(base + "/data");
+    const ready = await browser.waitFor("!!document.querySelector('#dat-table')", 15000);
+    assert.ok(ready, "the Data view painted");
+
+    const note = await browser.evaluate(noteLine);
+    assert.ok(note, "the shell carries the one line");
+    assert.equal(note.hidden, false, "the line shows when a row was dropped");
+    assert.equal(
+      note.text,
+      "1 row is not shown: it has no title or no year. The browser console names it.",
+      "the line gives the count and the reason",
+    );
+    const shown = await browser.evaluate("document.querySelectorAll('#dat-table tbody tr').length");
+    assert.equal(shown, ROWS.length, "the readable rows are still the rows the table shows");
+    assert.ok(
+      browser.consoleLines().some(line => line.includes("Watchlist rows not shown (no title or no year): 1")),
+      `the console names the drop; it said ${JSON.stringify(browser.consoleLines().slice(0, 5))}`,
+    );
+
+    // The same six rows, with nothing dropped: the line has nothing to say.
+    server.state.rows = ROWS;
+    await browser.navigate(base + "/data");
+    await browser.waitFor("!!document.querySelector('#dat-table')", 15000);
+    const quiet = await browser.evaluate(noteLine);
+    assert.equal(quiet.hidden, true, "a complete list shows no line");
+    assert.equal(quiet.text, "", "the line is empty");
+  } finally {
+    server.state.rows = ROWS;
   }
 });

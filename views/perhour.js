@@ -62,7 +62,7 @@ function updatePerHourSummary() {
   if (count) {
     count.innerHTML = '<strong>' + summary.total + '</strong> titles · <strong>' + summary.withValue +
       '</strong> with a value · <strong>' + summary.withoutValue + '</strong> without · ' +
-      fmtCount(Math.round(summary.hours)) + ' hrs logged';
+      Shared.number(Math.round(summary.hours)) + ' hrs logged';
   }
   const btn = document.getElementById('ph-load');
   if (btn) {

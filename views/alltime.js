@@ -66,8 +66,8 @@ function updateAllTime() {
       </div>
       <div class="kpi-card accent-gold a2">
         <div class="kpi-label">Screentime All Time</div>
-        <div class="kpi-val">${fmtCount(Math.round(st / 60))}<small> hrs</small></div>
-        <div class="kpi-sub">≈ ${fmtCount(Math.round(st / 60 / 24))} days of screen time</div>
+        <div class="kpi-val">${Shared.number(Math.round(st / 60))}<small> hrs</small></div>
+        <div class="kpi-sub">≈ ${Shared.number(Math.round(st / 60 / 24))} days of screen time</div>
       </div>
       <div class="kpi-card a3">
         <div class="kpi-label">Shows (All Time)</div>

@@ -180,7 +180,7 @@ function showSuggResult(item, animate = true, note = '') {
     <span class="rm-badge plat">${escapeHTML(item.platform)}</span>
     <span class="rm-badge type">${escapeHTML(item.type)}</span>
     <span class="rm-badge genre">${escapeHTML(item.genre)}</span>
-    <span class="rm-badge time">${escapeHTML(fmtHours(item.screentime))}</span>`;
+    <span class="rm-badge time">${escapeHTML(Shared.hours(item.screentime))}</span>`;
   const similar = document.getElementById('sugg-similar');
   if (similar) similar.disabled = false;
   setSuggNote(note);

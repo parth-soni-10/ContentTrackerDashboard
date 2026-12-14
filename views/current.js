@@ -60,7 +60,7 @@ function updateCurrentYear() {
   const yoyRange = yoyMonths.length
     ? (yoyMonths.length === 1 ? yoyMonths[0] : yoyMonths[0].slice(0, 3) + '–' + yoyMonths[yoyMonths.length - 1].slice(0, 3))
     : '';
-  const yoyTip   = 'Same months compared with ' + (cy - 1) + ' (' + (yoyRange || 'no months yet') + '), not year-to-date against a full year. Full ' + (cy - 1) + ': ' + fmtHours(prevFullST) + '.';
+  const yoyTip   = 'Same months compared with ' + (cy - 1) + ' (' + (yoyRange || 'no months yet') + '), not year-to-date against a full year. Full ' + (cy - 1) + ': ' + Shared.hours(prevFullST) + '.';
 
   const platCounts = countBy(d, 'platform').slice(0, 8);
   const genCounts  = countBy(d, 'genre').slice(0, 5);
@@ -98,7 +98,7 @@ function updateCurrentYear() {
       </div>
       <div class="kpi-card a3">
         <div class="kpi-label">Screentime This Year</div>
-        <div class="kpi-val">${fmtHours(st)}</div>
+        <div class="kpi-val">${Shared.hours(st)}</div>
         <div class="kpi-sub">Across ${d.length} titles</div>
       </div>
       <div class="${diffCardClass}">

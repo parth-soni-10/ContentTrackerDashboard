@@ -156,7 +156,7 @@ function dataVal(r, key) {
     // Same for dates the sheet never gave us a usable value for (the helper
     // reports those as 0, which is otherwise the oldest possible timestamp).
     case 'watchDate': {
-      const t = watchDateTimestamp(r.watchDate);
+      const t = Shared.dateStamp(r.watchDate);
       return t > 0 ? t : '';
     }
     default: return r[key] == null ? '' : String(r[key]);
@@ -344,7 +344,7 @@ function updateDataTable() {
     if (!s) return '-';
     var clean = String(s).trim();
     if (/^\d{1,2}\s+[A-Za-z]{3}\s+\d{4}$/.test(clean)) return clean;
-    var dt = parseLocalDate(clean);
+    var dt = Shared.parseDate(clean);
     return dt ? dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : clean;
   };
 
