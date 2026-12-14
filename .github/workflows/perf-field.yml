@@ -26,6 +26,11 @@ name: Field Core Web Vitals
 # Metrics -> Web Analytics), and its cookieless beacon is injected at deploy
 # time. Without credentials the job says so and skips; a scheduled job that
 # fails every week because nobody added a secret is noise, not a gate.
+#
+# Every ending leaves one line in the run summary: skipped for a missing secret,
+# a rejected token or an unreadable API, a gate verdict with the rows behind it,
+# or the gap when nothing was measured. The tool prints the cause on stderr and
+# the summary quotes it - never a stack trace.
 
 on:
   schedule:
@@ -85,8 +90,9 @@ jobs:
             {
               echo "### Field Core Web Vitals skipped"
               echo ""
-              echo "Set CLOUDFLARE_API_TOKEN (Account Analytics: Read) and CLOUDFLARE_ACCOUNT_ID as repository secrets, then re-run."
-              echo "Also enable Web Analytics once in the Cloudflare dashboard for contenttrackerdashboard.pages.dev."
+              echo "**No credentials:** CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not both set, so there was nothing to read the field data with."
+              echo ""
+              echo "Add both as repository secrets (token scope: Account Analytics: Read) and re-run. Web Analytics must also be enabled once on the Pages project (Workers & Pages -> project -> Metrics -> Web Analytics)."
             } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "available=true" >> "$GITHUB_OUTPUT"
@@ -101,27 +107,40 @@ jobs:
           SINCE: ${{ inputs.since }}
           ENFORCE: ${{ inputs.enforce }}
         run: |
-          set -o pipefail
           GATE="--gate"
           if [ "$ENFORCE" = "true" ]; then GATE="--enforce"; fi
+          # stderr is kept apart so the summary can quote the cause when there
+          # is no report to show, and appended to the report when there is one.
+          STATUS=0
           if [ -n "$SINCE" ]; then
-            node tools/cloudflare-analytics.mjs --since="$SINCE" "$GATE" --markdown --write-field | tee field-report.txt
+            node tools/cloudflare-analytics.mjs --since="$SINCE" "$GATE" --markdown --write-field > field-report.txt 2> field-error.txt || STATUS=$?
           else
-            node tools/cloudflare-analytics.mjs --days=7 "$GATE" --markdown --write-field | tee field-report.txt
+            node tools/cloudflare-analytics.mjs --days=7 "$GATE" --markdown --write-field > field-report.txt 2> field-error.txt || STATUS=$?
           fi
+          cat field-report.txt
+          if [ -s field-error.txt ]; then cat field-error.txt >&2; fi
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+          exit "$STATUS"
 
       - name: Write the run summary
         if: always() && steps.creds.outputs.available == 'true'
         env:
           SINCE: ${{ inputs.since }}
+          STATUS: ${{ steps.field.outputs.status }}
         run: |
           if [ -n "$SINCE" ]; then WINDOW="since $SINCE"; else WINDOW="7-day"; fi
           {
             echo "### Field Core Web Vitals ($WINDOW p75 + p95)"
             echo ""
-            echo '```'
-            cat field-report.txt 2>/dev/null || echo 'No report was produced.'
-            echo '```'
+            if [ -s field-report.txt ]; then
+              echo '```'
+              cat field-report.txt field-error.txt 2>/dev/null
+              echo '```'
+            elif [ -s field-error.txt ]; then
+              echo "**Read failed (exit ${STATUS:-unknown}):** \`$(tail -n 1 field-error.txt)\`"
+            else
+              echo "**Read failed (exit ${STATUS:-unknown}):** the tool printed nothing."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the field snapshot
