@@ -238,6 +238,12 @@ async function request(url, token, init = {}) {
   let body = null;
   try { body = JSON.parse(text); } catch { body = null; }
   if (!response.ok || (body && body.success === false)) {
+    // A rejected token is the one failure a reader can fix without reading a
+    // stack trace, so it says what to do in one line.
+    if (response.status === 401 || response.status === 403) {
+      throw new Error(`the Cloudflare API token was rejected (HTTP ${response.status}). ` +
+        "Create a token with Account Analytics: Read, set it as CLOUDFLARE_API_TOKEN, and re-run.");
+    }
     const detail = body && Array.isArray(body.errors) && body.errors.length
       ? body.errors.map(error => `${error.code ? `${error.code} ` : ""}${error.message || "unknown error"}`).join("; ")
       : `HTTP ${response.status}`;
@@ -528,9 +534,21 @@ async function main() {
     }
     if (unmeasured.length > 20) console.log(`  ...and ${unmeasured.length - 20} more.`);
   }
+  // A row with enough sessions but no vitals sample is still no measurement:
+  // Cloudflare answers -1 for a window it has no quantiles for, and calling
+  // that "Good" would report a pass on no evidence at all.
+  const measuredRows = [...deviceRows, ...pathRows].filter(row =>
+    GATED_METRICS.some(metric => typeof row[metricKey(metric, "p75")] === "number"));
   if (!failures.length) {
-    console.log(`\nField gate (${mode}): measured rows are Good at p75 and p95.` +
-      (unmeasured.length ? ` ${unmeasured.length} row(s) unmeasured.` : ""));
+    if (!measuredRows.length) {
+      console.log(`\nField gate (${mode}): gap - nothing was measured. ` +
+        `No row has a vitals sample above the ${MIN_SESSIONS}-session minimum. ` +
+        `${unmeasured.length} row(s) unmeasured. This is not a pass.`);
+    } else {
+      console.log(`\nField gate (${mode}): passed - ${measuredRows.length} measured row(s), ` +
+        `none outside the Good band at p75 or p95.` +
+        (unmeasured.length ? ` ${unmeasured.length} row(s) unmeasured.` : ""));
+    }
     return 0;
   }
   console.error(`\nField gate (${mode}): ${failures.length} failure(s).`);
