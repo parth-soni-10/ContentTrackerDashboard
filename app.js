@@ -162,20 +162,6 @@ function restLabel(button, label) {
   else button.textContent = label;
 }
 
-// Converts a sheet display date like "29-Aug-26" into the yyyy-mm-dd format
-// expected by <input type="date">. The parser itself is in admin-write.js: the
-// duplicate keys and the payload merge compare dates with the same one, and a
-// second copy here is exactly how the page and its writes drift apart.
-function toISOFromDisplay(value) {
-  return AdminWrite.toISODate(value);
-}
-
-// A watch date, and its sort key. Both are shared.js's: a stored date has one
-// reading (local midnight, so the day never shifts by a timezone) and one
-// caller here.
-const parseLocalDate = Shared.parseDate;
-const watchDateTimestamp = Shared.dateStamp;
-
 // Canonical platform labels so duplicate spellings merge into one bar/group.
 const PLATFORM_MAP = {
   'apple tv': 'Apple TV+',
@@ -818,7 +804,7 @@ async function loadAllRatings() {
 
 
 function shortDate(value) {
-  const d = parseLocalDate(value);
+  const d = Shared.parseDate(value);
   return d ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '';
 }
 
@@ -856,8 +842,39 @@ function dataFreshUntil() {
   try { return parseInt(localStorage.getItem(DATA_FRESH_KEY), 10) || 0; } catch (e) { return 0; }
 }
 
+// A row with no title or no year cannot be drawn: nothing labels it and no year
+// holds it, so mapRows drops it. The drop is not new; saying nothing about it
+// was. A short list then read as a complete one - the totals were smaller than
+// the store's and the page still reported success - so the count is kept, the
+// console names every dropped row, and the shell shows one line when there is
+// at least one. What is kept and what is dropped does not change, and no figure
+// changes: the same rows still count.
+function noteDroppedRows(mapped) {
+  const kept = mapped.filter(r => r.name && r.year > 0);
+  const dropped = mapped.filter(r => !(r.name && r.year > 0));
+  if (dropped.length) {
+    console.warn('Watchlist rows not shown (no title or no year): ' + dropped.length, dropped.map(r => ({
+      row: r.row, title: r.stored.name, year: r.year, watchDate: r.stored.watchDate
+    })));
+  }
+  showDroppedNote(dropped.length);
+  return kept;
+}
+
+// One line in the shell, outside #app so a view repaint cannot remove it. A list
+// with nothing dropped stays quiet: the line is for a gap, not a status bar.
+function showDroppedNote(count) {
+  const el = document.getElementById('dropped-note');
+  if (!el) return;
+  if (!count) { el.hidden = true; el.textContent = ''; return; }
+  el.textContent = count === 1
+    ? '1 row is not shown: it has no title or no year. The browser console names it.'
+    : count + ' rows are not shown: they have no title or no year. The browser console names them.';
+  el.hidden = false;
+}
+
 function mapRows(json) {
-  return (json || []).map(r => ({
+  const mapped = (json || []).map(r => ({
     name:       smartCaseName(r.Name || r.name || ''),
     season:     r.Season     || r.season     || '',
     type:       normalizeType(r.Type || r.type || ''),
@@ -869,7 +886,10 @@ function mapRows(json) {
     // has no rating; it is not a title worth nothing.
     rating:     Number(r.Rating || r.rating || 0) || 0,
     // Unify stored date formats into ISO (dd-MMM-yy stays as-is when unparsable).
-    watchDate:  toISOFromDisplay(r['Watch Date'] || r.watchDate || '') || (r['Watch Date'] || r.watchDate || ''),
+    // admin-write.js's parser, the same one the duplicate keys and the payload
+    // merge compare dates with: a second copy here is how a page and its writes
+    // drift apart.
+    watchDate:  AdminWrite.toISODate(r['Watch Date'] || r.watchDate || '') || (r['Watch Date'] || r.watchDate || ''),
     month:      r.Month      || r.month      || '',
     row:        Number(r._row || r.row || 0),
     year:       parseInt(r.Year || r.year || 0) || 0,
@@ -889,7 +909,8 @@ function mapRows(json) {
       screentime: r.Screentime || r.screentime || 0,
       watchDate:  r['Watch Date'] || r.watchDate || ''
     }
-  })).filter(r => r.name && r.year > 0);
+  }));
+  return noteDroppedRows(mapped);
 }
 
 // Cheap signature of the current dataset (rows + goal) used to tell whether a
@@ -1037,9 +1058,6 @@ async function loadData(skipRerender, bust) {
 // Year filters compare against this value), and after 1 January the dashboard
 // - and the yearly goal lock - roll over even before the first new entry.
 const maxYear = () => new Date().getFullYear();
-// One number formatter and one hours formatter, from shared.js.
-const fmtHours = Shared.hours;
-const fmtCount = Shared.number;
 
 // ── PROVIDER MARKS ────────────────────────────────────────────────────────
 // A small flat brand mark beside a platform name. Paths are the CC0 Simple
@@ -1494,7 +1512,7 @@ function drawTasteMap(el, canvasId, rows) {
       genre: row.genre || '-',
       platform: row.platform || '',
       when: row.month ? row.month.slice(0, 3) + ' ' + row.year : String(row.year),
-      hours: fmtHours(st),
+      hours: Shared.hours(st),
       kind: isMovie ? 'Movie' : 'Series',
       backgroundColor: hexToRgba(color, .5),
       borderColor: color

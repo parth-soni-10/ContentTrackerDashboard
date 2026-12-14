@@ -24,7 +24,7 @@ function renderReadme() {
   const avgMo    = distinctMonths ? (total / distinctMonths).toFixed(1) : '-';
 
   // ── Insights + watch goal ────────────────────────────────────────────────
-  const dayList = [...new Set(rawData.map(r => r.watchDate ? watchDateTimestamp(r.watchDate) : 0).filter(t => t > 0))].sort((a, b) => a - b);
+  const dayList = [...new Set(rawData.map(r => r.watchDate ? Shared.dateStamp(r.watchDate) : 0).filter(t => t > 0))].sort((a, b) => a - b);
   let streak = 0, curStreak = 0, prevDay = 0;
   dayList.forEach(t => { curStreak = (!prevDay || t - prevDay <= 90000000) ? curStreak + 1 : 1; prevDay = t; if (curStreak > streak) streak = curStreak; });
   // Shared yearly goal: stored server-side so every device sees the same
@@ -62,7 +62,7 @@ function renderReadme() {
     const monthRunning = cy === calNow.getFullYear() && latestMoIdx === calNow.getMonth();
     if (monthRunning) {
       const cutoff = calNow.getDate();
-      pr = pr.filter(r => { const dt = parseLocalDate(r.watchDate); return !!dt && dt.getDate() <= cutoff; });
+      pr = pr.filter(r => { const dt = Shared.parseDate(r.watchDate); return !!dt && dt.getDate() <= cutoff; });
     }
     yoyMonth = { name: latestMo, monthRunning: monthRunning, curTitles: cur.length, prevTitles: pr.length, curST: cur.reduce((s, r) => s + r.screentime, 0), prevST: pr.reduce((s, r) => s + r.screentime, 0) };
   }
@@ -91,7 +91,7 @@ function renderReadme() {
   const paceDiff = Math.round((cyrST / 60) - (goalHrs / 12) * elapsed);
   const paceNote = goalError
     ? goalError
-    : (paceDiff >= 0 ? 'On track' : 'Behind') + ' by ' + Math.abs(paceDiff) + ' hrs · on pace for ' + projectedHrs + ' hrs/yr (last year ' + fmtHours(prevST) + ').';
+    : (paceDiff >= 0 ? 'On track' : 'Behind') + ' by ' + Math.abs(paceDiff) + ' hrs · on pace for ' + projectedHrs + ' hrs/yr (last year ' + Shared.hours(prevST) + ').';
   // ── Year over year, like for like ───────────────────────────────────────
   // Comparing year-to-date against a whole previous year (9 months vs 12) made
   // the change look several points worse than it is, so both sides use the same
@@ -127,21 +127,21 @@ function renderReadme() {
     var clean = String(s).trim();
     var pre = clean.match(/^(\d{1,2}\s+[A-Za-z]{3})\s+\d{4}$/);
     if (pre) return pre[1];
-    var dt = parseLocalDate(clean);
+    var dt = Shared.parseDate(clean);
     return dt ? dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '';
   };
   // "Recently watched" means actually watched - future-dated entries are
   // planned, so they don't appear here (they still show in Data/Timeline).
   const recent = rawData
-    .filter(r => r.watchDate && watchDateTimestamp(r.watchDate) <= Date.now())
-    .sort((a, b) => watchDateTimestamp(b.watchDate) - watchDateTimestamp(a.watchDate))
+    .filter(r => r.watchDate && Shared.dateStamp(r.watchDate) <= Date.now())
+    .sort((a, b) => Shared.dateStamp(b.watchDate) - Shared.dateStamp(a.watchDate))
     .slice(0, 7);
   const isMovieRow = r => String((r && r.type) || '').toLowerCase() === 'movie';
   const seasonOf = r => isMovieRow(r) ? '' : ' S' + (r.season || '1');
   // Honest hero stamp: the newest date actually watched (future-dated rows are
   // planned, so they don't count), not whatever today happens to be.
   const lastWatchedTs = rawData.reduce((max, r) => {
-    const t = r.watchDate ? watchDateTimestamp(r.watchDate) : 0;
+    const t = r.watchDate ? Shared.dateStamp(r.watchDate) : 0;
     return (t > 0 && t <= Date.now() && t > max) ? t : max;
   }, 0);
   const lastWatched = lastWatchedTs
@@ -212,8 +212,8 @@ function renderReadme() {
         </div>
         <div class="readme-stat">
           <div class="rs-label">All Time Screentime</div>
-          <div class="rs-val">${fmtCount(Math.round(allST / 60))}<small> hrs</small></div>
-          <div class="rs-sub">≈ <span class="rs-count rs-count-alt">${fmtCount(Math.round(allST / 60 / 24))} days</span> of screen time</div>
+          <div class="rs-val">${Shared.number(Math.round(allST / 60))}<small> hrs</small></div>
+          <div class="rs-sub">≈ <span class="rs-count rs-count-alt">${Shared.number(Math.round(allST / 60 / 24))} days</span> of screen time</div>
         </div>
         <div class="readme-stat">
           <div class="rs-label">This Year (${cy})</div>
@@ -244,7 +244,7 @@ function renderReadme() {
           <div class="recap-head"><span class="recap-kicker">Your Year in Screens</span><span class="recap-year">${cy}</span></div>
           <div class="recap-grid">
             <div class="recap-cell"><div class="recap-val">${cyrData.length}</div><div class="recap-lbl">titles</div></div>
-            <div class="recap-cell"><div class="recap-val">${fmtCount(Math.round(cyrST / 60))}</div><div class="recap-lbl">hours</div></div>
+            <div class="recap-cell"><div class="recap-val">${Shared.number(Math.round(cyrST / 60))}</div><div class="recap-lbl">hours</div></div>
             <div class="recap-cell"><div class="recap-val recap-name">${escapeHTML(String(cyTopGenre[0]))}</div><div class="recap-lbl">top genre</div></div>
             <div class="recap-cell"><div class="recap-val recap-name">${cyTopPlat[0] !== '-' ? providerMark(cyTopPlat[0]) : ''}${escapeHTML(String(cyTopPlat[0]))}</div><div class="recap-lbl">top platform</div></div>
             <div class="recap-cell"><div class="recap-val">${escapeHTML(String(cyBestMo[0]))}</div><div class="recap-lbl">best month</div></div>
@@ -256,12 +256,12 @@ function renderReadme() {
         <div class="yoy-card">
           <div class="yoy-title">Year on Year</div>
           <div class="yoy-row">
-            <div><div class="yoy-label">${yoyRange || 'This year'} so far</div><div class="yoy-val">${fmtHours(yoyCurST)}</div></div>
+            <div><div class="yoy-label">${yoyRange || 'This year'} so far</div><div class="yoy-val">${Shared.hours(yoyCurST)}</div></div>
             <span class="${diffBadgeClass}" title="${yoyTip}">${diffBadge}</span>
           </div>
           <div class="yoy-bar-track"><div class="yoy-bar-fill" data-w="${yoyBarWidth}"></div></div>
-          <div class="yoy-note">vs ${fmtHours(yoyPrevST)} in the same months of ${cy - 1}</div>
-          <div class="yoy-note">full ${cy - 1}: ${fmtHours(prevST)}</div>
+          <div class="yoy-note">vs ${Shared.hours(yoyPrevST)} in the same months of ${cy - 1}</div>
+          <div class="yoy-note">full ${cy - 1}: ${Shared.hours(prevST)}</div>
         </div>
       </div>
       <div class="readme-sidebar">
@@ -277,13 +277,13 @@ function renderReadme() {
           <div class="fact-title">Insights</div>
           <div class="ins-row"><div class="ins-l">Longest binge streak</div><div class="ins-r">${streak} day${streak === 1 ? '' : 's'}</div></div>
           <div class="ins-row"><div class="ins-l">Screen-time split</div><div class="ins-r">${stShowsPct}%<span class="ins-sub"> shows / ${100 - stShowsPct}% movies</span></div></div>
-          <div class="ins-row"><div class="ins-l">Most time per title</div><div class="ins-r">${escapeHTML(String(bingePlat[0]))}<span class="ins-sub"> ${fmtHours(bingePlat[1])}/title</span></div></div>
+          <div class="ins-row"><div class="ins-l">Most time per title</div><div class="ins-r">${escapeHTML(String(bingePlat[0]))}<span class="ins-sub"> ${Shared.hours(bingePlat[1])}/title</span></div></div>
           ${yoyMonth ? `<div class="ins-row"><div class="ins-l">${escapeHTML(yoyMonth.name)}${yoyMonth.monthRunning ? ' so far' : ' ytd'}</div><div class="ins-r">${yoyMonth.curTitles}<span class="ins-sub"> vs ${yoyMonth.prevTitles} ${yoyMonth.monthRunning ? 'by this day last yr' : 'last yr'}</span></div></div>` : ''}
-          <div class="ins-row"><div class="ins-l">Deepest franchise</div><div class="ins-r">${escapeHTML(String(deepFranchise[0]) || '-')}<span class="ins-sub"> ${fmtHours(deepFranchise[1])} · ${deepCount}×</span></div></div>
+          <div class="ins-row"><div class="ins-l">Deepest franchise</div><div class="ins-r">${escapeHTML(String(deepFranchise[0]) || '-')}<span class="ins-sub"> ${Shared.hours(deepFranchise[1])} · ${deepCount}×</span></div></div>
           <div class="ins-cta"><a href="/suggestions" data-page="suggestions">Open Random Pick <span aria-hidden="true">→</span></a></div>
         </div>
         <div class="fact-card">
-          <div class="goal-top"><div class="fact-title fact-title-flush">Watch Goal · ${cy}</div><div class="goal-count"><strong>${fmtHours(cyrST)}</strong> / ${goalHrs} hrs</div></div>
+          <div class="goal-top"><div class="fact-title fact-title-flush">Watch Goal · ${cy}</div><div class="goal-count"><strong>${Shared.hours(cyrST)}</strong> / ${goalHrs} hrs</div></div>
           <div class="goal-track"><div class="goal-fill" data-w="${goalPct}"></div></div>
           ${goalLocked ? '' : `<div class="goal-edit">
             <input id="goal-input" class="sf-input" type="number" aria-label="Target hours" inputmode="numeric" min="0" max="9999" placeholder="Target hrs" value="${goalHint || goalHrs}">

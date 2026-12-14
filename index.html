@@ -216,6 +216,12 @@
   </button>
 </nav>
 
+<!-- One line, written by app.js, when a watchlist row cannot be shown: a row
+     with no title or no year is dropped before any view is drawn. It sits
+     outside #app so a view repaint cannot remove it, and it is hidden until
+     there is something to say. -->
+<p class="page-note" id="dropped-note" role="status" hidden></p>
+
 <main id="app" tabindex="-1">
   <!-- The static representation of the Readme page. app.js replaces this
        section when it paints the live dashboard, so it is what a crawler, an

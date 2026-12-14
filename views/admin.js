@@ -488,7 +488,7 @@ function startAdminEdit(rowNumber) {
   setSelect('admin-platform', item.platform);
   document.getElementById('admin-episodes').value = item.episodes || 0;
   document.getElementById('admin-screentime').value = item.screentime || 0;
-  document.getElementById('admin-date').value = toISOFromDisplay(item.watchDate);
+  document.getElementById('admin-date').value = AdminWrite.toISODate(item.watchDate);
   resetAdminCustomFields();
 
   document.getElementById('admin-form-heading').textContent = 'Edit a Title';
@@ -643,7 +643,7 @@ let dupScanGroups = [];
 // date slightly differently; these are the names this file reads them by.
 
 function dupFmtDate(value) {
-  const dt = parseLocalDate(value);
+  const dt = Shared.parseDate(value);
   return dt ? dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : String(value || '-');
 }
 
@@ -1049,7 +1049,7 @@ function zeroEntries() {
   rawData.forEach(row => {
     if (Number(row.screentime) > 0) return;
     out.zeros++;
-    const at = parseLocalDate(row.watchDate);
+    const at = Shared.parseDate(row.watchDate);
     const state = !at ? 'nodate' : at.getTime() > today ? 'upcoming' : 'ready';
     out.list.push({ row, state });
     if (state === 'nodate') out.noDate++;

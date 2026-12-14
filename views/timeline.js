@@ -9,7 +9,7 @@
 // ── TIMELINE ──────────────────────────────────────────────────────────────
 
 function renderTimeline() {
-  const dated = rawData.filter(r => r.watchDate).slice().sort((a, b) => watchDateTimestamp(b.watchDate) - watchDateTimestamp(a.watchDate));
+  const dated = rawData.filter(r => r.watchDate).slice().sort((a, b) => Shared.dateStamp(b.watchDate) - Shared.dateStamp(a.watchDate));
   const byKey = {};
   dated.forEach(r => { const k = (r.year || '?') + '|' + (r.month || ''); (byKey[k] = byKey[k] || []).push(r); });
   const keys = Object.keys(byKey);

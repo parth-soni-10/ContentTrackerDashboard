@@ -153,6 +153,11 @@ body:has(#admin-entry-form) .page-header { --ph-bg: var(--green-pale); --ph-acce
 
 /* ── MAIN ── */
 .main { max-width: 1440px; width: 100%; margin: 0 auto; padding: 26px 32px 56px; }
+/* The one line that says a watchlist row is not shown (app.js). It sits outside
+   #app so a repaint cannot remove it, and it is hidden when nothing was
+   dropped, so a complete list says nothing at all. */
+.page-note { max-width: 1440px; width: 100%; margin: 0 auto; padding: 14px 32px 0; color: var(--text-mid); font-size: .86rem; }
+@media (max-width: 720px) { .page-note { padding: 12px 16px 0; } }
 
 /* ── KPI ROW ── */
 .kpi-card { --kpi-accent: var(--green); --kpi-pale: var(--green-pale); position: relative; overflow: visible; animation: none; }
