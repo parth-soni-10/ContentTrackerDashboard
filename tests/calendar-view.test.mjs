@@ -1,0 +1,126 @@
+// Calendar view behaviour that does not need a browser.
+//
+// views/calendar.js runs in the page with the shell's helpers on the global
+// object. These tests load the real file in a VM with small stubs for those
+// helpers, so the checks exercise the view's own state and functions.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const SOURCE = readFileSync(new URL("../views/calendar.js", import.meta.url), "utf8");
+
+const PROBE = `
+globalThis.__calTest = {
+  get state() { return calState; },
+  get filters() { return calFilters; },
+  set filters(value) { calFilters = value; },
+  get loadSeq() { return typeof calLoadSeq === "undefined" ? 0 : calLoadSeq; },
+  setFetchWindow(fn) { calFetchWindow = fn; },
+  setUpdateCalendar(fn) { updateCalendar = fn; },
+  setLoadCalendar(fn) { loadCalendar = fn; },
+  loadCalendar: function (...args) { return loadCalendar(...args); },
+  calTick: function () { return calTick(); },
+  calMonthBarHTML: function (...args) { return calMonthBarHTML(...args); },
+  calDirectSearch: function (...args) { return calDirectSearch(...args); },
+  calDirectHTML: function () { return calDirectHTML(); },
+  windowKey: function (win) { return calWindowKey(win); }
+};
+`;
+
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+function loadCalendarView({ now = new Date(2026, 11, 15, 12), fetchImpl, setTimeoutImpl } = {}) {
+  let fakeNow = now;
+  class FakeDate extends Date {
+    constructor(...args) {
+      if (args.length === 0) super(fakeNow.getTime());
+      else super(...args);
+    }
+    static now() {
+      return fakeNow.getTime();
+    }
+  }
+  const timeouts = [];
+  const sandbox = {
+    Date: FakeDate,
+    URLSearchParams,
+    MONTHS,
+    rawData: [],
+    calAdminAdd: false,
+    Shared: {},
+    bindViewFilters() {},
+    escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    },
+    ic() { return ""; },
+    providerMark() { return ""; },
+    genreTokens() { return []; },
+    dupNormTitle(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); },
+    titleKey(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); },
+    localStorage: { getItem() { return null; }, setItem() {} },
+    document: {
+      hidden: false,
+      addEventListener() {},
+      getElementById() { return null; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      documentElement: { classList: { add() {}, remove() {} } },
+      body: { appendChild() {} },
+    },
+    console,
+    fetch: fetchImpl || (async () => { throw new Error("unexpected fetch"); }),
+    setTimeout: setTimeoutImpl || ((fn, ms) => { timeouts.push({ fn, ms }); return timeouts.length; }),
+    clearTimeout() {},
+    setInterval() { return 0; },
+    clearInterval() {},
+  };
+  sandbox.globalThis = sandbox;
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(SOURCE + PROBE, sandbox, { filename: "views/calendar.js" });
+  return {
+    api: sandbox.__calTest,
+    timeouts,
+    setNow(value) { fakeNow = value; },
+  };
+}
+
+test("a slow first calendar load cannot overwrite a newer one", async () => {
+  const pending = [];
+  const view = loadCalendarView();
+  const { api } = view;
+  api.setUpdateCalendar(() => {});
+  api.setFetchWindow(win => new Promise(resolve => { pending.push({ win, resolve }); }));
+
+  api.state.scope = "year";
+  api.state.month = 0;
+  const first = api.loadCalendar("fresh");
+  api.state.scope = "next";
+  const second = api.loadCalendar("fresh");
+  assert.equal(pending.length, 2, "both loads are in flight");
+  const oldKey = api.windowKey(pending[0].win);
+  const newKey = api.windowKey(pending[1].win);
+  assert.notEqual(oldKey, newKey, "the two loads ask for different windows");
+
+  pending[1].resolve({
+    movies: [{ id: 2, title: "Newer Film", date: pending[1].win.from, providers: [] }],
+    episodes: [],
+  });
+  await second;
+  assert.equal(api.state.key, newKey);
+  assert.equal(api.state.data.movies[0].title, "Newer Film");
+
+  pending[0].resolve({
+    movies: [{ id: 1, title: "Older Film", date: pending[0].win.from, providers: [] }],
+    episodes: [],
+  });
+  await first;
+  assert.equal(api.loadSeq, 2, "both loads advanced the sequence");
+  assert.equal(api.state.key, newKey, "the newer window stays on screen");
+  assert.equal(api.state.data.movies[0].title, "Newer Film", "the older response does not replace it");
+  assert.equal(api.state.cache.has(oldKey), false, "the stale answer is not stored");
+});

@@ -162,6 +162,7 @@ let calState = {
 };
 let calTracked = new Set();
 let calTimers = [];
+let calLoadSeq = 0;
 // True while the calendar is painted inside the Admin page: every listing then
 // carries one extra button that adds it straight to the watchlist. Only one
 // page exists at a time, so this is set on each calendar-bearing render and
@@ -878,6 +879,7 @@ function calDirectHTML() {
 }
 
 async function loadCalendar(mode) {
+  const seq = ++calLoadSeq;
   const win = calScopeWindow();
   const key = calWindowKey(win);
   const cached = calState.cache.get(key);
@@ -905,6 +907,7 @@ async function loadCalendar(mode) {
       loadedAt: Date.now(),
       updatedAt: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
     };
+    if (seq !== calLoadSeq) return;
     calState.cache.set(key, entry);
     calPruneCache(calISO(new Date()));
     calAdopt(entry, key);
@@ -912,6 +915,7 @@ async function loadCalendar(mode) {
     // not hold what the search is for.
     if (calFilters.search) calDirectSearch(calFilters.search);
   } catch (error) {
+    if (seq !== calLoadSeq) return;
     // A refresh that fails keeps the window that is already on screen and says
     // so; only a failure with nothing to show is an error state.
     if (painting) {
