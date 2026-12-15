@@ -81,11 +81,25 @@
     return { ok: response.ok, status: response.status, data: data };
   }
 
+  /* ── READ STATE ──────────────────────────────────────────────────────────
+     What one read is doing, as one value instead of two booleans that can
+     disagree: waiting while a read is in flight, failed when the last read did
+     not answer, empty when it answered with no rows, loaded otherwise. A failed
+     read is never an empty read. */
+  function readState(input) {
+    var read = input || {};
+    if (read.loading) return 'waiting';
+    if (read.failed) return 'failed';
+    if (!Array.isArray(read.rows) || !read.rows.length) return 'empty';
+    return 'loaded';
+  }
+
   return {
     number: number,
     hours: hours,
     parseDate: parseDate,
     dateStamp: dateStamp,
     requestJSON: requestJSON,
+    readState: readState,
   };
 });

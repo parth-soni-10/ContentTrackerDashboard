@@ -57,6 +57,19 @@ test('an unreadable date sorts as zero, so undated rows sink', () => {
   assert.equal(Shared.dateStamp('not a date'), 0);
 });
 
+test('a read gives one state from loading, failed and rows', () => {
+  assert.equal(Shared.readState({ loading: true, failed: false, rows: [] }), 'waiting');
+  assert.equal(Shared.readState({ loading: false, failed: true, rows: [] }), 'failed');
+  assert.equal(Shared.readState({ loading: false, failed: false, rows: [] }), 'empty');
+  assert.equal(Shared.readState({ loading: false, failed: false, rows: [{ Title: 'Dune' }] }), 'loaded');
+  // One state, not two flags: waiting wins while a retry is in flight, a failed
+  // read stays failed even with old rows, and missing rows are empty.
+  assert.equal(Shared.readState({ loading: true, failed: true, rows: [] }), 'waiting');
+  assert.equal(Shared.readState({ loading: false, failed: true, rows: [{ Title: 'Dune' }] }), 'failed');
+  assert.equal(Shared.readState({ loading: false, failed: false, rows: null }), 'empty');
+  assert.equal(Shared.readState(), 'empty');
+});
+
 test('a request answers with what the service said, refusals included', async () => {
   const realFetch = globalThis.fetch;
   let sent = null;

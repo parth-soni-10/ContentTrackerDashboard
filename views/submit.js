@@ -9,7 +9,7 @@
 // ── SUBMIT SUGGESTIONS ───────────────────────────────────────────────────
 // A read that failed is not an empty inbox. suggData alone cannot say which of
 // the two it is, and the sidebar renders a joke about nobody submitting anything
-// - so the distinction is kept here, the way loadData keeps loadFailed.
+// - so the shared read keeps one state (suggState) for the sidebar to branch on.
 
 // `bust` reads past the CDN's (and the browser's) five-minute copy. A submit
 // just wrote to the store, so the cached list is the one from before it.
@@ -101,7 +101,14 @@ function renderSubmit() {
 function renderSubmitSidebar() {
   const box = document.getElementById('submit-sidebar-content');
   if (!box) return; // user navigated away before the suggestions loaded
-  if (suggLoadFailed) {
+  if (suggState === 'waiting') {
+    box.innerHTML =
+      '<div class="submit-side-card">' +
+        '<div class="submit-side-title">Loading suggestions…</div>' +
+      '</div>';
+    return;
+  }
+  if (suggState === 'failed') {
     box.innerHTML =
       '<div class="submit-side-card">' +
         '<div class="submit-side-title">Recent Suggestions</div>' +
@@ -192,10 +199,10 @@ async function submitSuggestion() {
     // from a copy taken up to five minutes before the write.
     await loadSuggestions(true);
     renderSubmitSidebar();
-    const landed = !suggLoadFailed && suggData.some(r => String(r.Title || '').trim().toLowerCase() === title.toLowerCase());
+    const landed = suggState !== 'failed' && suggData.some(r => String(r.Title || '').trim().toLowerCase() === title.toLowerCase());
     msg.innerHTML = landed
       ? '<div class="sf-success">✓ Suggestion submitted! It\'s now in the suggestions list.</div>'
-      : '<div class="sf-success">✓ Suggestion saved.' + (suggLoadFailed
+      : '<div class="sf-success">✓ Suggestion saved.' + (suggState === 'failed'
         ? ' The list below could not be refreshed - reload the page to see it.</div>'
         : ' It is not in the list just read back, which may be a moment behind - reload to check.</div>');
   } catch (e) {

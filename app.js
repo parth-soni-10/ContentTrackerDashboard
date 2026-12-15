@@ -647,13 +647,14 @@ async function loadGoal() {
 
 let suggData = []; // loaded Suggestions rows
 
-// A read that failed is not an empty inbox. suggData alone cannot say which of
-// the two it is, so the distinction is kept beside it (the rule loadData
-// follows with loadFailed).
-let suggLoadFailed = false;
+// One state for the suggestions read: waiting, failed, empty or loaded, from
+// Shared.readState. A failed read is not an empty inbox, and the views branch on
+// this one value rather than on two flags that can disagree.
+let suggState = Shared.readState({ loading: true, failed: false, rows: suggData });
 
 async function loadSuggestions(bust) {
   const url = WATCHLIST_URL + '?sheet=Suggestions' + (bust ? '&fresh=' + Date.now() : '');
+  suggState = Shared.readState({ loading: true, failed: false, rows: suggData });
   try {
     const res = await fetch(url, { redirect: 'follow', mode: 'cors', cache: bust ? 'no-store' : 'default' });
     if (!res.ok) throw new Error('Suggestion list returned ' + res.status);
@@ -662,10 +663,10 @@ async function loadSuggestions(bust) {
     // unexpected response can never render as fake suggestions.
     if (!Array.isArray(json)) throw new Error('Unexpected suggestion list');
     suggData = json.filter(r => r.Title !== undefined);
-    suggLoadFailed = false;
+    suggState = Shared.readState({ loading: false, failed: false, rows: suggData });
   } catch (e) {
     suggData = [];
-    suggLoadFailed = true;
+    suggState = Shared.readState({ loading: false, failed: true, rows: [] });
   }
 }
 
