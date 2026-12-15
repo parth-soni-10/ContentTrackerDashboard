@@ -9,12 +9,15 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const SOURCE = readFileSync(new URL("../views/calendar.js", import.meta.url), "utf8");
+const APP = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const ADMIN = readFileSync(new URL("../views/admin.js", import.meta.url), "utf8");
 
 const PROBE = `
 globalThis.__calTest = {
   get state() { return calState; },
   get filters() { return calFilters; },
   set filters(value) { calFilters = value; },
+  get defaults() { return CAL_FILTER_DEFAULTS; },
   get loadSeq() { return typeof calLoadSeq === "undefined" ? 0 : calLoadSeq; },
   setFetchWindow(fn) { calFetchWindow = fn; },
   setUpdateCalendar(fn) { updateCalendar = fn; },
@@ -24,6 +27,9 @@ globalThis.__calTest = {
   calMonthBarHTML: function (...args) { return calMonthBarHTML(...args); },
   calDirectSearch: function (...args) { return calDirectSearch(...args); },
   calDirectHTML: function () { return calDirectHTML(); },
+  calDropDrawer: function () { return calDropDrawer(); },
+  calStopAuto: function () { return calStopAuto(); },
+  calStartAuto: function () { return calStartAuto(); },
   windowKey: function (win) { return calWindowKey(win); }
 };
 `;
@@ -45,6 +51,35 @@ function loadCalendarView({ now = new Date(2026, 11, 15, 12), fetchImpl, setTime
     }
   }
   const timeouts = [];
+  const classes = new Set();
+  const elements = new Map();
+  const intervals = new Map();
+  let nextInterval = 1;
+  const document = {
+    hidden: false,
+    addEventListener() {},
+    getElementById(id) { return elements.get(id) || null; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    documentElement: {
+      dataset: {},
+      classList: {
+        add(name) { classes.add(name); },
+        remove(name) { classes.delete(name); },
+        contains(name) { return classes.has(name); },
+        toggle(name, force) {
+          const on = force === undefined ? !classes.has(name) : Boolean(force);
+          if (on) classes.add(name);
+          else classes.delete(name);
+          return on;
+        },
+      },
+    },
+    body: {
+      dataset: {},
+      appendChild(node) { if (node && node.id) elements.set(node.id, node); },
+    },
+  };
   const sandbox = {
     Date: FakeDate,
     URLSearchParams,
@@ -62,21 +97,17 @@ function loadCalendarView({ now = new Date(2026, 11, 15, 12), fetchImpl, setTime
     dupNormTitle(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); },
     titleKey(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); },
     localStorage: { getItem() { return null; }, setItem() {} },
-    document: {
-      hidden: false,
-      addEventListener() {},
-      getElementById() { return null; },
-      querySelector() { return null; },
-      querySelectorAll() { return []; },
-      documentElement: { classList: { add() {}, remove() {} } },
-      body: { appendChild() {} },
-    },
+    document,
     console,
     fetch: fetchImpl || (async () => { throw new Error("unexpected fetch"); }),
     setTimeout: setTimeoutImpl || ((fn, ms) => { timeouts.push({ fn, ms }); return timeouts.length; }),
     clearTimeout() {},
-    setInterval() { return 0; },
-    clearInterval() {},
+    setInterval(fn, ms) {
+      const id = nextInterval++;
+      intervals.set(id, { fn, ms });
+      return id;
+    },
+    clearInterval(id) { intervals.delete(id); },
   };
   sandbox.globalThis = sandbox;
   sandbox.window = sandbox;
@@ -85,6 +116,11 @@ function loadCalendarView({ now = new Date(2026, 11, 15, 12), fetchImpl, setTime
   return {
     api: sandbox.__calTest,
     timeouts,
+    window: sandbox,
+    document,
+    nodes: elements,
+    classes,
+    intervals,
     setNow(value) { fakeNow = value; },
   };
 }
@@ -196,4 +232,120 @@ test("a direct result outside the active filters is not shown", () => {
   assert.equal(api.calDirectHTML(), "", "the strip is hidden when the active platform excludes it");
   api.filters = { scope: "all", type: "all", platform: "all", search: "", forYou: false };
   assert.match(api.calDirectHTML(), /Found Film/, "the strip shows when the filters include it");
+});
+
+function openCalendarWork(view) {
+  const drawer = {
+    id: "cal-drawer",
+    remove() { view.nodes.delete("cal-drawer"); },
+  };
+  view.nodes.set("cal-drawer", drawer);
+  view.api.state.openDay = "2026-12-15";
+  view.classes.add("cal-lock");
+  view.api.calStartAuto();
+  assert.equal(view.intervals.size, 2, "the calendar timers are running");
+}
+
+function loadNavigateTo(view) {
+  const start = APP.indexOf("function navigateTo(page)");
+  const end = APP.indexOf("// ── SHARED PAGE-CHROME HELPERS", start);
+  assert.ok(start > 0 && end > start, "app.js still defines navigateTo before the page-chrome helpers");
+  const app = { innerHTML: "", focus() {} };
+  const document = {
+    body: { dataset: {} },
+    documentElement: { dataset: {}, classList: view.document.documentElement.classList },
+    getElementById(id) { return id === "app" ? app : view.nodes.get(id) || null; },
+    querySelectorAll() { return []; },
+  };
+  const window = view.window;
+  window.renderCalendar = () => {};
+  window.dispatchEvent = () => {};
+  const CustomEvent = class {
+    constructor(type, init) { this.type = type; this.detail = init && init.detail; }
+  };
+  const source = "let navToken = 0; let firstPaintDone = false; const VIEW_RENDER = { calendar: 'renderCalendar' };\n" +
+    APP.slice(start, end) + "\nreturn navigateTo;";
+  return new Function(
+    "document", "destroyCharts", "viewFn", "syncViewHead", "window", "CustomEvent", "loadView", "centerActiveTab", "loadAfterPaintKits",
+    source,
+  )(
+    document,
+    () => {},
+    name => (typeof window[name] === "function" ? window[name] : null),
+    () => {},
+    window,
+    CustomEvent,
+    () => Promise.resolve(),
+    () => {},
+    () => {},
+  );
+}
+
+function loadRenderAdmin(view) {
+  const start = ADMIN.indexOf("function renderAdmin()");
+  const end = ADMIN.indexOf("// The custom genre/platform inputs", start);
+  assert.ok(start > 0 && end > start, "admin.js still defines renderAdmin before the form helpers");
+  const app = { innerHTML: "" };
+  const loginForm = { addEventListener() {} };
+  const document = {
+    getElementById(id) {
+      if (id === "app") return app;
+      if (id === "admin-login-form") return loginForm;
+      return view.nodes.get(id) || null;
+    },
+  };
+  const sessionStorage = { getItem() { return null; }, setItem() {}, removeItem() {} };
+  const source = "let adminAuthenticated = false; let calAdminAdd = false;\n" +
+    ADMIN.slice(start, end) + "\nreturn renderAdmin;";
+  return new Function(
+    "document", "sessionStorage", "ic", "escapeHTML", "fetch", "calDropDrawer", "calStopAuto", "renderAdminForm",
+    source,
+  )(
+    document,
+    sessionStorage,
+    () => "",
+    value => String(value ?? ""),
+    async () => { throw new Error("unexpected fetch"); },
+    view.window.calDropDrawer,
+    view.window.calStopAuto,
+    () => { throw new Error("the admin form must not render while locked"); },
+  );
+}
+
+test("Admin to Calendar leaves no open drawer, scroll lock or timers", async () => {
+  const view = loadCalendarView();
+  openCalendarWork(view);
+  const navigateTo = loadNavigateTo(view);
+  navigateTo("calendar");
+  await Promise.resolve();
+  assert.equal(view.nodes.has("cal-drawer"), false, "the embedded drawer is removed");
+  assert.equal(view.classes.has("cal-lock"), false, "the scroll lock is removed");
+  assert.equal(view.api.state.openDay, "", "the open day is cleared");
+  assert.equal(view.intervals.size, 0, "the calendar timers are stopped before Calendar starts them again");
+});
+
+test("Lock Admin stops the calendar timers and closes the embedded drawer", () => {
+  const view = loadCalendarView();
+  openCalendarWork(view);
+  const renderAdmin = loadRenderAdmin(view);
+  renderAdmin();
+  assert.equal(view.nodes.has("cal-drawer"), false, "the embedded drawer is removed");
+  assert.equal(view.classes.has("cal-lock"), false, "the scroll lock is removed");
+  assert.equal(view.intervals.size, 0, "the calendar timers are stopped");
+});
+
+test("changing a filter on a fresh device does not change CAL_FILTER_DEFAULTS", () => {
+  const view = loadCalendarView();
+  const { api } = view;
+  assert.notEqual(api.filters, api.defaults, "a fresh device gets its own filter object");
+  api.filters.scope = "episodes";
+  api.filters.type = "movie";
+  api.filters.platform = "Netflix";
+  api.filters.search = "Dune";
+  api.filters.forYou = true;
+  assert.equal(api.defaults.scope, "all");
+  assert.equal(api.defaults.type, "all");
+  assert.equal(api.defaults.platform, "all");
+  assert.equal(api.defaults.search, "");
+  assert.equal(api.defaults.forYou, false);
 });

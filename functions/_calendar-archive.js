@@ -250,6 +250,9 @@ export function renderArchiveBody(month, items, now = new Date(), daily = {}, { 
         `<a href="${esc(dailyHref)}">daily strips in ${esc(month.label)}</a>, and they are in the ` +
         `<a href="/data/calendar.json">calendar data</a>.</p>`
       : "";
+  const emptyBlock = dailyPage
+    ? `<h2>No daily-strip episodes recorded</h2>\n<p>No show in this month airs on more than a third of its days.</p>`
+    : `<h2>No releases recorded</h2>\n<p>The sources returned nothing for this month.</p>`;
   return [
     dailyPage
       ? `<p class="static-lede">${esc(month.label)}: <strong>${items.length}</strong> ` +
@@ -259,7 +262,7 @@ export function renderArchiveBody(month, items, now = new Date(), daily = {}, { 
         `<span class="static-unit">releases</span> on the streaming services this watchlist follows, ` +
         `for the US release calendar.</p>`,
     dailyNote,
-    blocks || `<h2>No releases recorded</h2>\n<p>The sources returned nothing for this month.</p>`,
+    blocks || emptyBlock,
     `<p class="static-note">${neighbours}</p>`,
     `<p>This month is a fixed archive: the dates do not change, so the page does not either. ` +
     `The <a href="/calendar">live calendar</a> shows the rolling window, and ` +

@@ -65,7 +65,7 @@ function renderTimeline() {
       '<div class="tl-trend" id="tlTrend" data-ac-label="titles watched"></div>' +
       jumpBar +
       '<div data-tl-header data-tl-caption="Timeline" data-tl-noun="month"></div>' +
-      sections +
+      (sections || '<div class="empty-state"><span>' + ic('calendar') + '</span>No dated titles yet</div>') +
     '</div>';
 
   bindTimelineNav();

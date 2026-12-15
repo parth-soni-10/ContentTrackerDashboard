@@ -1216,13 +1216,12 @@ function navigateTo(page) {
   destroyCharts();
   // The calendar keeps work outside the page container: its day drawer lives on
   // <body>, and its auto-update timers would otherwise keep polling from a page
-  // nobody is looking at.
-  if (page !== 'calendar') {
-    const closeDrawer = viewFn('calDropDrawer');
-    const stopAuto = viewFn('calStopAuto');
-    if (closeDrawer) closeDrawer();
-    if (stopAuto) stopAuto();
-  }
+  // nobody is looking at. Clean both every time, including when Calendar opens
+  // from Admin - calInitShell() starts the timers again.
+  const closeDrawer = viewFn('calDropDrawer');
+  const stopAuto = viewFn('calStopAuto');
+  if (closeDrawer) closeDrawer();
+  if (stopAuto) stopAuto();
   document.querySelectorAll('.nav-tab').forEach(t => {
     const active = t.dataset.page === page;
     t.classList.toggle('active', active);

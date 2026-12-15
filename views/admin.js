@@ -11,6 +11,8 @@ import './calendar.js';
 
 // ── ADMIN ─────────────────────────────────────────────────────────────────
 function renderAdmin() {
+  if (typeof calDropDrawer === 'function') calDropDrawer();
+  if (typeof calStopAuto === 'function') calStopAuto();
   // Keep the admin session across page refreshes (sessionStorage is per-tab,
   // so it survives reloads but is cleared when the tab closes).
   if (!adminAuthenticated && sessionStorage.getItem('ct_admin_session') === '1') adminAuthenticated = true;
