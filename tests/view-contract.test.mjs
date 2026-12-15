@@ -9,11 +9,14 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = name => readFileSync(join(root, name), "utf8");
 
 const app = read("app.js");
+const viewFilters = read("view-filters.js");
+const shellHtml = read("index.html");
 const views = readdirSync(join(root, "views")).filter(name => name.endsWith(".js"));
 
 const FILTER_VIEWS = [
@@ -25,13 +28,17 @@ const FILTER_VIEWS = [
 
 const keysOf = block => [...block.matchAll(/(\w+)\s*:/g)].map(match => match[1]);
 
-test("the shell keeps no filter globals and looks no filter name up by string", () => {
+test("the small view-filters script owns the registry and app.js no longer does", () => {
   assert.doesNotMatch(app, /\b(?:let|const|var)\s+(?:curFilters|allFilters|datFilters|calFilters)\b/, "the views own the filter objects");
   assert.doesNotMatch(app, /filterByName|VIEW_CONTRACT/, "the global name table is gone");
-  assert.match(app, /function bindViewFilters\(section, readFilters, onChange\)/, "the shell accepts a view's filter object");
-  assert.match(app, /const entry = VIEW_FILTERS\[el\.dataset\.rebuild\]/, "dispatch finds the owning view by its redraw section");
-  assert.match(app, /const target = entry && entry\.readFilters\(\)/, "the shell reads the view's live object");
-  assert.match(app, /target\[key\] = el\.value/, "the shell writes the key on the object the view gave it");
+  assert.doesNotMatch(app, /function bindViewFilters|const VIEW_FILTERS|VIEW_FILTERS\[/, "app.js no longer holds the filter registry");
+  assert.match(viewFilters, /function bindViewFilters\(section, readFilters, onChange\)/, "the small script accepts a view's filter object");
+  assert.match(viewFilters, /const entry = VIEW_FILTERS\[el\.dataset\.rebuild\]/, "dispatch finds the owning view by its redraw section");
+  assert.match(viewFilters, /const target = entry && entry\.readFilters\(\)/, "the small script reads the view's live object");
+  assert.match(viewFilters, /target\[key\] = el\.value/, "the small script writes the key on the object the view gave it");
+  const scripts = [...shellHtml.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"[^>]*>/g)].map(match => match[1]);
+  assert.ok(scripts.includes("view-filters.js"), "the shell loads the small view-filters script");
+  assert.ok(scripts.indexOf("view-filters.js") < scripts.indexOf("app.js"), "view-filters.js loads before app.js");
 });
 
 test("no data-filter attribute names a global object", () => {
@@ -64,7 +71,7 @@ test("each filter view owns its object, registers it and uses only its keys", ()
 });
 
 test("every registered filter section has a redraw, and every data-rebuild is registered", () => {
-  const map = /const name = \{([^}]*)\}\[which\]/.exec(app);
+  const map = /const name = \{([^}]*)\}\[which\]/.exec(viewFilters);
   assert.ok(map, "rebuildSection maps a section to its view redraw");
   const sections = new Set(keysOf(map[1]));
   const registered = new Set();
@@ -78,4 +85,50 @@ test("every registered filter section has a redraw, and every data-rebuild is re
       assert.ok(registered.has(match[1]), `${file} redraws ${match[1]}, which a view registers a filter for`);
     }
   }
+});
+
+test("the delegated filter handler updates Data, All Time and Calendar keys", () => {
+  const handlers = {};
+  const sandbox = {
+    dataPageNum: 7,
+    document: { addEventListener(type, fn) { handlers[type] = fn; } },
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(viewFilters, sandbox, { filename: "view-filters.js" });
+
+  const dataFilters = { year: "all", platform: "all", type: "all", genre: "all", month: "all", search: "" };
+  const allFilters = { year: "all", platform: "all", genre: "all" };
+  const calFilters = { scope: "all", type: "all", platform: "all", search: "", forYou: false };
+  const redraws = [];
+  const calChanges = [];
+  sandbox.updateDataTable = () => redraws.push("dataTable");
+  sandbox.updateAllTime = () => redraws.push("allTime");
+  sandbox.updateCalendar = () => redraws.push("calendar");
+  sandbox.bindViewFilters("dataTable", () => dataFilters);
+  sandbox.bindViewFilters("allTime", () => allFilters);
+  sandbox.bindViewFilters("calendar", () => calFilters, (key, value) => calChanges.push([key, value]));
+
+  const fire = (type, rebuild, key, value, reset = false) => {
+    const el = {
+      dataset: { rebuild, filter: key },
+      value,
+      hasAttribute(name) { return reset && name === "data-page-reset"; },
+    };
+    handlers[type]({ target: { closest(selector) { return selector === "[data-filter]" ? el : null; } } });
+  };
+
+  fire("change", "dataTable", "platform", "Netflix", true);
+  assert.equal(dataFilters.platform, "Netflix");
+  assert.equal(sandbox.dataPageNum, 1, "a data-page-reset filter resets the table page");
+  fire("input", "dataTable", "search", "dune");
+  assert.equal(dataFilters.search, "dune");
+  fire("change", "allTime", "year", "2025");
+  assert.equal(allFilters.year, "2025");
+  fire("change", "calendar", "platform", "CBS");
+  assert.equal(calFilters.platform, "CBS");
+  fire("input", "calendar", "search", "severance");
+  assert.equal(calFilters.search, "severance");
+  assert.deepEqual(calChanges, [["platform", "CBS"], ["search", "severance"]], "the calendar's onChange still runs");
+  assert.deepEqual(redraws, ["dataTable", "dataTable", "allTime", "calendar", "calendar"]);
 });

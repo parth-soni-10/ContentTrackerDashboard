@@ -1581,13 +1581,7 @@ function drawTasteMap(el, canvasId, rows) {
    document-level listener stepped the Data table's page counter on every tab
    click - you would return to Data on page 1 with nothing to explain it.
 
-   Two details are load-bearing:
-     * each view owns its filter object and hands it to the shell with
-       bindViewFilters(). The view passes a getter, not the object once, because
-       the Data tab's reset replaces datFilters wholesale - a captured reference
-       would silently stop applying filters after a reset, and that failure
-       would read as a broken table, not as a detached object. Markup names only
-       the key it edits, never a global variable.
+   Details are load-bearing:
      * the call mirrors the inline handler it replaced, argument for argument: an
        on* attribute received whatever its string passed, and its `this` was the
        element, so the event is passed first and `this` is bound to the element.
@@ -1603,33 +1597,7 @@ function viewFn(name) {
   return typeof fn === 'function' ? fn : null;
 }
 
-// Each view hands the shell its own filter object and the redraw it wants after
-// a change. The getter reads the live binding, so a reassignment is picked up.
-const VIEW_FILTERS = {};
-function bindViewFilters(section, readFilters, onChange) {
-  VIEW_FILTERS[section] = { readFilters, onChange: onChange || null };
-}
-
-// The view that owns the section has already loaded (its page is on screen),
-// so its redraw is on the global object by the time a filter fires.
-function rebuildSection(which) {
-  const name = { currentYear: 'updateCurrentYear', allTime: 'updateAllTime', dataTable: 'updateDataTable', suggCount: 'updateSuggCount', calendar: 'updateCalendar' }[which];
-  const fn = name && viewFn(name);
-  if (fn) fn();
-}
-
 function applyDelegated(el, event, attr) {
-  if (attr === 'data-filter') {
-    const key = el.dataset.filter;
-    const entry = VIEW_FILTERS[el.dataset.rebuild];
-    const target = entry && entry.readFilters();
-    if (!target || !(key in target)) return;
-    target[key] = el.value;
-    if (el.hasAttribute('data-page-reset')) dataPageNum = 1;
-    rebuildSection(el.dataset.rebuild);
-    if (entry.onChange) entry.onChange(key, el.value);
-    return;
-  }
   if (attr === 'data-page-step') {
     const forward = el.dataset.pageStep === 'next';
     dataPageNum += forward ? 1 : -1;
@@ -1674,8 +1642,8 @@ function applyDelegated(el, event, attr) {
 // from the click that precedes its change.
 const DELEGATED = {
   click: ['data-act', 'data-page-step'],
-  change: ['data-filter', 'data-change'],
-  input: ['data-filter', 'data-chars'],
+  change: ['data-change'],
+  input: ['data-chars'],
 };
 
 function onDelegated(event) {
