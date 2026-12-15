@@ -409,7 +409,7 @@ test("llms.txt names the new pages and every feed", async () => {
   }
   assert.match(text, /ETag/);
   assert.match(text, /FAQPage/);
-  assert.match(text, /the written pages, the seven dashboard views and the data status page/);
+  assert.match(text, /the written pages, the eight dashboard views and the data status page/);
   assert.match(text, /\/calendar\/2026-12/, "llms.txt names the month-archive address shape");
   assert.match(text, /Feeds, JSON endpoints and per-service `\.ics` files are deliberately not sitemap items/);
 });

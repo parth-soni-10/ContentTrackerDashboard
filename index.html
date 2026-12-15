@@ -323,6 +323,9 @@
 <!-- One owner for each view's title and description, read by the server too. -->
 <script src="view-meta.js?v=view-meta" defer></script>
 <script src="per-hour.js?v=perhour" defer></script>
+<!-- The view filter registry and its delegated handler, loaded before app.js
+     so each view module can call bindViewFilters when it loads. -->
+<script src="view-filters.js?v=view-filters" defer></script>
 <!-- The one script the first paint waits for. fetchpriority says so to the
      browser: the deferred scripts default to low priority, so app.js used to
      arrive last while the kits it does not need took the bandwidth. -->

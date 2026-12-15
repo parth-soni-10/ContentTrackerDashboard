@@ -11,6 +11,9 @@ import { renderArchiveBody, withoutDailyStrips } from "../functions/_calendar-ar
 
 const DATA = readFileSync(new URL("../views/data.js", import.meta.url), "utf8");
 const TIMELINE = readFileSync(new URL("../views/timeline.js", import.meta.url), "utf8");
+const SUBMIT = readFileSync(new URL("../views/submit.js", import.meta.url), "utf8");
+const ADMIN = readFileSync(new URL("../views/admin.js", import.meta.url), "utf8");
+const APP = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -117,6 +120,126 @@ test("a normal empty month keeps the source-failure wording", () => {
   assert.ok(html.includes("<h2>No releases recorded</h2>"));
   assert.ok(html.includes("<p>The sources returned nothing for this month.</p>"));
   assert.doesNotMatch(html, /No daily-strip episodes recorded/);
+});
+
+function loadSubmitView() {
+  const elements = new Map([["submit-sidebar-content", { innerHTML: "" }]]);
+  const sandbox = {
+    suggState: "waiting",
+    suggData: [],
+    escapeHTML: value => String(value ?? ""),
+    ic: () => "<svg></svg>",
+    document: {
+      getElementById(id) { return elements.get(id) || null; },
+      addEventListener() {},
+    },
+    console,
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(SUBMIT, sandbox, { filename: "views/submit.js" });
+  return {
+    render(state, rows = []) {
+      sandbox.suggState = state;
+      sandbox.suggData = rows;
+      vm.runInContext("renderSubmitSidebar();", sandbox);
+      return elements.get("submit-sidebar-content").innerHTML;
+    },
+  };
+}
+
+function loadAdminView() {
+  const results = { innerHTML: "" };
+  const count = { textContent: "" };
+  const elements = new Map([["admin-sugg-results", results], ["admin-sugg-count", count]]);
+  const sandbox = {
+    suggState: "waiting",
+    suggData: [],
+    rawData: [],
+    escapeHTML: value => String(value ?? ""),
+    titleKey: value => String(value || "").toLowerCase(),
+    document: {
+      getElementById(id) { return elements.get(id) || null; },
+    },
+    console,
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(ADMIN.replace(/^import\s+['"][^'"]+['"];?\s*$/m, ""), sandbox, { filename: "views/admin.js" });
+  return {
+    render(state, rows = []) {
+      sandbox.suggState = state;
+      sandbox.suggData = rows;
+      vm.runInContext("renderAdminSuggestions();", sandbox);
+      return { count: count.textContent, box: results.innerHTML };
+    },
+  };
+}
+
+test("the Submit suggestions panel keeps its words and buttons in every read state", () => {
+  const view = loadSubmitView();
+  const waiting = view.render("waiting");
+  assert.ok(waiting.includes('<div class="submit-side-title">Loading suggestions…</div>'));
+  assert.doesNotMatch(waiting, /<button|sr-empty/);
+
+  const failed = view.render("failed");
+  assert.ok(failed.includes('<div class="submit-side-title">Recent Suggestions</div>'));
+  assert.ok(failed.includes("Couldn't load the suggestions just now - this is a failed read, not an empty list."));
+  assert.ok(failed.includes('<button class="try-btn" type="button" data-act="suggRetry">↻ Try again</button>'));
+  assert.doesNotMatch(failed, /Apparently nobody wants me to watch anything/);
+
+  const empty = view.render("empty", []);
+  assert.ok(empty.includes("Apparently nobody wants me to watch anything. Rude."));
+  assert.ok(empty.includes('<span class="sr-stat-l">Total suggestions</span><span class="sr-stat-r">0</span>'));
+  assert.ok(empty.includes("Top genre") && empty.includes("Top platform"));
+  assert.doesNotMatch(empty, /<button|Couldn't load the suggestions/);
+
+  const loaded = view.render("loaded", [{ Title: "Dune", Type: "Movie", Genre: "Sci-Fi", Platform: "Netflix" }]);
+  assert.ok(loaded.includes('<div class="sr-name">Dune</div>'));
+  assert.ok(loaded.includes('<div class="sr-meta">Movie · Sci-Fi · Netflix</div>'));
+  assert.ok(loaded.includes('<span class="sr-stat-l">Total suggestions</span><span class="sr-stat-r">1</span>'));
+  assert.ok(loaded.includes('<span class="sr-stat-l">Top genre</span><span class="sr-stat-r">Sci-Fi</span>'));
+  assert.ok(loaded.includes('<span class="sr-stat-l">Top platform</span><span class="sr-stat-r">Netflix</span>'));
+  assert.doesNotMatch(loaded, /Apparently nobody|<button/);
+});
+
+test("the Admin suggestions panel keeps its words and buttons in every read state", () => {
+  const view = loadAdminView();
+  const waiting = view.render("waiting", []);
+  assert.equal(waiting.count, "Reading the suggestion box…");
+  assert.equal(waiting.box, "");
+
+  const failed = view.render("failed", []);
+  assert.equal(failed.count, "");
+  assert.equal(failed.box, '<div class="admin-edit-empty">The suggestion box could not be read. <button class="try-btn admin-sugg-retry" type="button">Retry</button></div>');
+
+  const empty = view.render("empty", []);
+  assert.equal(empty.count, "0 suggestions");
+  assert.equal(empty.box, '<div class="admin-edit-empty">No suggestions yet - the Submit tab is where a visitor asks for a title.</div>');
+
+  const row = { _row: 7, Title: "Dune", Type: "Movie", Genre: "Sci-Fi", Platform: "Netflix", Date: "15-Dec-26", Note: "watch it" };
+  const loaded = view.render("loaded", [row]);
+  assert.equal(loaded.count, "1 suggestion");
+  assert.ok(loaded.box.includes('<div class="admin-sugg-title">Dune</div>'));
+  assert.ok(loaded.box.includes('<div class="admin-sugg-meta">Movie · Sci-Fi · Netflix · 15-Dec-26</div>'));
+  assert.ok(loaded.box.includes('<div class="admin-sugg-note">"watch it"</div>'));
+  assert.ok(loaded.box.includes('<button class="try-btn admin-sugg-use" type="button" data-sugg-id="7">Use</button>'));
+  assert.doesNotMatch(loaded.box, /already logged|could not be read|No suggestions yet/);
+
+  const waitingWithRows = view.render("waiting", [row]);
+  assert.equal(waitingWithRows.count, "1 suggestion");
+  assert.ok(waitingWithRows.box.includes('<div class="admin-sugg-title">Dune</div>'), "a refresh with rows already on screen keeps them visible");
+});
+
+test("the suggestions read keeps one state, not two flags", () => {
+  assert.match(APP, /let suggState = Shared\.readState\(\{ loading: true, failed: false, rows: suggData \}\);/);
+  assert.ok((APP.match(/Shared\.readState\(/g) || []).length >= 4, "the suggestions read computes its state with Shared.readState");
+  assert.doesNotMatch(APP, /\bsuggLoadFailed\b/);
+  assert.doesNotMatch(ADMIN, /\badminSuggReading\b/);
+  assert.match(SUBMIT, /suggState ===/);
+  assert.match(ADMIN, /suggState ===/);
 });
 
 test("January 2027 has 231 releases and an empty daily page that says so", () => {

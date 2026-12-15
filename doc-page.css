@@ -137,7 +137,7 @@ html.archive.no-js .nav-tabs {
 
 
 /* ── DATA SNAPSHOT TABLES ─────────────────────────────────────────────────
-   The server-rendered snapshots of the seven views print real rows, so they
+   The server-rendered snapshots of the eight views print real rows, so they
    need a table. It follows the written pages' type scale rather than the
    application's: this is a document, not the dashboard. */
 .static-lede { font-size: 15px !important; line-height: 1.7; color: var(--text) !important; margin-bottom: 4px; }

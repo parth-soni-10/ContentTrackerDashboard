@@ -204,12 +204,9 @@ function renderAdminForm() {
   paintZeroCount(true);
   // The suggestion box is read fresh: the admin is looking at what has arrived
   // since the last visit, and the endpoint caches for five minutes.
-  adminSuggReading = true;
+  const suggestionsRead = loadSuggestions(true);
   renderAdminSuggestions();
-  loadSuggestions(true).then(() => {
-    adminSuggReading = false;
-    renderAdminSuggestions();
-  });
+  suggestionsRead.then(renderAdminSuggestions);
   // The release calendar, embedded: the same shell the Calendar tab mounts,
   // with the one-click Add button on every listing.
   calInitShell(true);
@@ -221,7 +218,6 @@ function renderAdminForm() {
 // form above. The list is the same public read the Submit page makes
 // (?sheet=Suggestions), so the admin sees exactly what visitors wrote and there
 // is no second copy of the data and no new endpoint to keep in step.
-let adminSuggReading = false;
 let adminSuggPicked = null;
 
 // A suggestion's Type is the Submit form's "Show"/"Movie"; the admin form's
@@ -237,12 +233,12 @@ function renderAdminSuggestions() {
   const count = document.getElementById('admin-sugg-count');
   if (!box || !count) return;
   const rows = (Array.isArray(suggData) ? suggData : []).slice().reverse();
-  if (adminSuggReading && !rows.length) {
+  if (suggState === 'waiting' && !rows.length) {
     count.textContent = 'Reading the suggestion box…';
     box.innerHTML = '';
     return;
   }
-  if (suggLoadFailed) {
+  if (suggState === 'failed') {
     // A failed read is not an empty inbox - the rule the Submit sidebar follows.
     count.textContent = '';
     box.innerHTML = '<div class="admin-edit-empty">The suggestion box could not be read. ' +
@@ -321,10 +317,9 @@ function useAdminSuggestion(id) {
 function refreshAdminSuggestions(button) {
   const label = button ? button.textContent : '';
   if (button) { button.disabled = true; button.textContent = 'Refreshing…'; }
-  adminSuggReading = true;
+  const reading = loadSuggestions(true);
   renderAdminSuggestions();
-  loadSuggestions(true).then(() => {
-    adminSuggReading = false;
+  reading.then(() => {
     renderAdminSuggestions();
     if (button) { button.disabled = false; button.textContent = label || 'Refresh'; }
   });
