@@ -90,7 +90,7 @@ const CAL_FILTER_DEFAULTS = { scope: 'all', type: 'all', platform: 'all', search
 // opening on it, which reads as the new default never having taken effect.
 const CAL_FILTERS_VERSION = 2;
 function calStoredFilters() {
-  const fallback = CAL_FILTER_DEFAULTS;
+  const fallback = { ...CAL_FILTER_DEFAULTS };
   try {
     const saved = JSON.parse(localStorage.getItem(CAL_FILTERS_KEY) || 'null');
     if (!saved || typeof saved !== 'object' || saved.v !== CAL_FILTERS_VERSION) return fallback;

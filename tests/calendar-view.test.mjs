@@ -17,6 +17,7 @@ globalThis.__calTest = {
   get state() { return calState; },
   get filters() { return calFilters; },
   set filters(value) { calFilters = value; },
+  get defaults() { return CAL_FILTER_DEFAULTS; },
   get loadSeq() { return typeof calLoadSeq === "undefined" ? 0 : calLoadSeq; },
   setFetchWindow(fn) { calFetchWindow = fn; },
   setUpdateCalendar(fn) { updateCalendar = fn; },
@@ -331,4 +332,20 @@ test("Lock Admin stops the calendar timers and closes the embedded drawer", () =
   assert.equal(view.nodes.has("cal-drawer"), false, "the embedded drawer is removed");
   assert.equal(view.classes.has("cal-lock"), false, "the scroll lock is removed");
   assert.equal(view.intervals.size, 0, "the calendar timers are stopped");
+});
+
+test("changing a filter on a fresh device does not change CAL_FILTER_DEFAULTS", () => {
+  const view = loadCalendarView();
+  const { api } = view;
+  assert.notEqual(api.filters, api.defaults, "a fresh device gets its own filter object");
+  api.filters.scope = "episodes";
+  api.filters.type = "movie";
+  api.filters.platform = "Netflix";
+  api.filters.search = "Dune";
+  api.filters.forYou = true;
+  assert.equal(api.defaults.scope, "all");
+  assert.equal(api.defaults.type, "all");
+  assert.equal(api.defaults.platform, "all");
+  assert.equal(api.defaults.search, "");
+  assert.equal(api.defaults.forYou, false);
 });
