@@ -464,7 +464,7 @@ function releasesNode(items, canonical) {
 /**
  * Rewrite a page's head and main element for one address.
  *
- * The seven SPA views share one HTML shell, and an archive borrows it too -
+ * The SPA views share one HTML shell, and an archive borrows it too -
  * after archiveShell() has turned it into a document. A direct request must not
  * keep the home page's title, description or canonical URL: that is what makes
  * /current and /data index as the same page. Only the head tags, the static
@@ -559,7 +559,7 @@ function viewMain(meta, markdown, snapshotHtml) {
     `</div></div>`;
 }
 
-/** The seven views: their head, their static body and their place in the graph. */
+/** Each view: its head, its static body and its place in the graph. */
 function applyViewHead(body, canonical, snapshot) {
   const meta = viewMetaFor(canonical);
   if (!meta) return body;
@@ -1005,9 +1005,9 @@ export default {
         return noindex(await calendarResponse(env, { platform: platform[1], head }));
       }
 
-      // The sitemap is generated rather than static, because the seven data
-      // views have to carry the date their *data* changed, not the date their
-      // source file was committed. It still reads the static file as its base.
+      // The sitemap is generated rather than static, because the views stamped
+      // at runtime have to carry the date their *data* changed, not the date
+      // their source file was committed. It still reads the static file as its base.
       if (pathname === "/sitemap.xml") {
         wireBindings(env);
         return sitemapResponse(env, request);

@@ -10,7 +10,8 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { renderSitemap as renderWithBuild, RUNTIME_STAMPED } from "../tools/build-meta.mjs";
+import ViewRoutes from "../view-routes.js";
+import { renderSitemap as renderWithBuild } from "../tools/build-meta.mjs";
 import { renderSitemap as renderAtRequest } from "../functions/_sitemap.js";
 import { writeLastmod } from "../functions/_sitemap-stamp.js";
 
@@ -43,9 +44,10 @@ test("the build tool leaves sitemap.xml exactly as it is", () => {
   const before = blocks(sitemap);
   const after = blocks(written);
   assert.equal(before.size, after.size, "no URL is added or dropped");
+  const runtimeStamped = new Set(ViewRoutes.runtimeStampedPaths());
   for (const [loc, block] of before) {
     const path = new URL(loc).pathname.replace(/\/$/, "") || "/";
-    if (RUNTIME_STAMPED.has(path)) assert.equal(after.get(loc), block, `${path} is untouched`);
+    if (runtimeStamped.has(path)) assert.equal(after.get(loc), block, `${path} is untouched`);
   }
   assert.equal(written, sitemap, "with the file's own stamps, the writer changes nothing");
 });
@@ -58,7 +60,42 @@ test("the build tool does not write a data view's stamp", () => {
   );
   assert.notEqual(stale, sitemap, "the fixture really changed a data view");
   assert.equal(dayOf(renderWithBuild(stale, meta), "/perhour"), "2001-01-01", "the build tool leaves the data view alone");
-  for (const path of RUNTIME_STAMPED) assert.ok(sitemap.includes(`<loc>${SITE}${path}</loc>`), `${path} is a sitemap page`);
+  for (const path of ViewRoutes.runtimeStampedPaths()) assert.ok(sitemap.includes(`<loc>${SITE}${path}</loc>`), `${path} is a sitemap page`);
+});
+
+test("both sitemap writers read the one runtime-stamped list and see an added entry", async () => {
+  const build = await readFile(join(root, "tools/build-meta.mjs"), "utf8");
+  const router = await readFile(join(root, "functions/_sitemap.js"), "utf8");
+  assert.match(build, /ViewRoutes\.runtimeStampedPaths\(\)/, "the build tool reads the shared list");
+  assert.match(router, /ViewRoutes\.runtimeStampedPaths\(\)/, "the router reads the shared list");
+  assert.doesNotMatch(build, /RUNTIME_STAMPED/, "the build tool keeps no second list");
+  assert.doesNotMatch(router, /DATA_VIEWS/, "the router keeps no second list");
+  assert.ok(ViewRoutes.runtimeStampedPaths().includes("/status"), "the written status page is in the shared list");
+
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    `  <url><loc>${SITE}/probe</loc><lastmod>2001-01-01</lastmod></url>`,
+    "</urlset>",
+  ].join("\n");
+  const meta = { builtAt: "", pages: { "/probe": "2026-02-03T00:00:00.000Z" } };
+  const stamps = { entries: "2026-12-02T09:15:00.000Z", suggestions: "", calendar: "" };
+  const now = new Date("2026-12-15T12:00:00Z");
+  assert.equal(dayOf(renderWithBuild(xml, meta), "/probe"), "2026-02-03", "before the entry, the build tool stamps the path");
+  assert.equal(dayOf(renderAtRequest(xml, stamps, now, {}), "/probe"), "2001-01-01", "before the entry, the router leaves the path alone");
+
+  const probe = {
+    page: "probe", path: "/probe", kits: ["glide-select"], markdown: "/probe.md",
+    snapshot: true, dataStamped: true, sources: null,
+  };
+  ViewRoutes.VIEWS.push(probe);
+  try {
+    assert.ok(ViewRoutes.runtimeStampedPaths().includes("/probe"), "adding a data-stamped view adds its path to the shared list");
+    assert.equal(dayOf(renderWithBuild(xml, meta), "/probe"), "2001-01-01", "the build tool now leaves the added path alone");
+    assert.equal(dayOf(renderAtRequest(xml, stamps, now, {}), "/probe"), null, "the router now owns the added path's date");
+  } finally {
+    ViewRoutes.VIEWS.pop();
+  }
 });
 
 test("a written page is still stamped by the build tool", () => {
