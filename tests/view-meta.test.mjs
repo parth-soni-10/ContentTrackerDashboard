@@ -88,3 +88,16 @@ test("the server and the shell read that one file, and neither keeps a copy", as
   const html = await read("index.html");
   assert.match(html, /<script src="view-meta\.js\?v=view-meta" defer><\/script>/, "the shell loads the file");
 });
+
+test("the static home head and the server copy stay in step with the one source", async () => {
+  const html = await read("index.html");
+  const head = headOf(html);
+  const home = ViewMeta.forPath("/");
+  assert.equal(head.title, home.title, "index.html title is the one source's home title");
+  assert.equal(head.description, home.description, "index.html description is the one source's home description");
+
+  const documents = await read("functions/_documents.js");
+  const copy = /const VIEW_COPY = \{([\s\S]*?)\n\};/.exec(documents);
+  assert.ok(copy, "the server keeps only the heading and detail copy");
+  assert.doesNotMatch(copy[1], /\b(title|description):/, "the server copy holds no title or description");
+});
