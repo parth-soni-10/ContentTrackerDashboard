@@ -340,7 +340,8 @@ function updateDataTable() {
   if (countEl) countEl.innerHTML = '<strong>' + d.length + '</strong> title' + (d.length !== 1 ? 's' : '') + ' found';
 
   if (!d.length) {
-    el('dat-table').innerHTML = '<div class="empty-state"><span>' + ic('search') + '</span>No titles match your filters</div>';
+    el('dat-table').innerHTML = '<div class="empty-state"><span>' + ic('search') + '</span>' +
+      (rawData.length === 0 ? 'No titles in the watchlist yet' : 'No titles match your filters') + '</div>';
     el('dat-pag').innerHTML = '';
     return;
   }
