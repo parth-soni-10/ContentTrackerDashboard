@@ -6,9 +6,10 @@
 // neither caller imports the presenter it used to reach through.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { itemsFromCalendar, stampFor } from "../functions/_rules.js";
 
@@ -60,6 +61,12 @@ test("no caller reaches through a presenter to get a rule", () => {
   assert.doesNotMatch(tool, /^import calendarModule from/m, "the build tool does not import the server handler at load");
   assert.match(tool, /await import\("\.\.\/netlify\/functions\/calendar\.js"\)/, "the handler loads only for local mode");
 
+  const archive = read("functions/_calendar-archive.js");
+  assert.match(archive, /import \{ itemsFromCalendar \} from "\.\/_rules\.js"/, "the archive imports the rule from the rules module");
+  assert.doesNotMatch(archive, /from "\.\/_feeds\.js"/, "the archive no longer imports the feed presenter");
+  assert.doesNotMatch(archive, /^import calendarModule from/m, "the archive does not import the server handler at load");
+  assert.match(archive, /const \{ default: calendarModule \} = await import\("\.\.\/netlify\/functions\/calendar\.js"\)/, "the archive loads the handler only in its fallback");
+
   const feeds = read("functions/_feeds.js");
   assert.match(feeds, /export \{ SITE_URL, imdbUrlOf, itemsFromCalendar, platformSlug \};/, "the feed builder keeps its public names");
   assert.doesNotMatch(feeds, /^export function itemsFromCalendar/m, "the rule is not defined twice");
@@ -67,4 +74,25 @@ test("no caller reaches through a presenter to get a rule", () => {
   const snapshot = read("functions/_snapshot.js");
   assert.match(snapshot, /export \{ stampFor \};/, "the presenter keeps answering for its callers");
   assert.doesNotMatch(snapshot, /^export function stampFor/m, "the rule is not defined twice");
+});
+
+test("the snapshot tool does not load the calendar handler before a local call", () => {
+  const tool = pathToFileURL(join(root, "tools/build-calendar-snapshot.mjs")).href;
+  const script = `
+    import { registerHooks } from "node:module";
+    const loaded = [];
+    registerHooks({
+      resolve(specifier, context, nextResolve) {
+        const result = nextResolve(specifier, context);
+        if (result.url.includes("/netlify/functions/calendar.js")) loaded.push(result.url);
+        return result;
+      },
+    });
+    await import(${JSON.stringify(tool)});
+    if (loaded.length) {
+      console.error("calendar handler loaded: " + loaded.join(", "));
+      process.exit(1);
+    }
+  `;
+  execFileSync(process.execPath, ["--input-type=module", "-e", script], { cwd: root, stdio: "pipe" });
 });

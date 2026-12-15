@@ -22,9 +22,8 @@
  * not published as an empty month; the caller answers with a retryable error.
  */
 
-import calendarModule from "../netlify/functions/calendar.js";
 import { readArchiveSnapshot } from "./_calendar-store.js";
-import { itemsFromCalendar } from "./_feeds.js";
+import { itemsFromCalendar } from "./_rules.js";
 
 /** A month needs at least this many releases to be worth indexing. */
 export const MIN_RELEASES = 3;
@@ -179,6 +178,7 @@ export async function loadArchive(month, env = null) {
     return { items, dailyItems, range: { from, to }, warnings: [], snapshot: true, dailyShows, dailyEpisodes };
   }
 
+  const { default: calendarModule } = await import("../netlify/functions/calendar.js");
   const result = await calendarModule.handler({
     httpMethod: "GET",
     headers: {},

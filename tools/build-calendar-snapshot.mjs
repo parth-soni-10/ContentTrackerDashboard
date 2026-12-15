@@ -31,7 +31,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { itemsFromCalendar } from "../functions/_rules.js";
 import { archiveMonths, monthLabel } from "../functions/_calendar-archive.js";
@@ -267,7 +267,10 @@ async function main() {
   if (strict && failures.length) process.exitCode = 1;
 }
 
-main().catch(error => {
-  console.error(error && error.stack ? error.stack : error);
-  process.exitCode = 1;
-});
+const invokedDirectly = Boolean(process.argv[1]) && pathToFileURL(process.argv[1]).href === import.meta.url;
+if (invokedDirectly) {
+  main().catch(error => {
+    console.error(error && error.stack ? error.stack : error);
+    process.exitCode = 1;
+  });
+}
