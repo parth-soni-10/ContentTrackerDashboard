@@ -716,6 +716,41 @@ test("a title asked for by name is attributed when TMDB lists no service", async
   }
 });
 
+test("a TV name-search result is not returned as a film", async () => {
+  const { impl, calls } = stubFetch(url => {
+    if (String(url).includes("/search/multi")) {
+      return { body: { results: [{
+        id: 9001,
+        media_type: "tv",
+        name: "Only a Show",
+        first_air_date: "2026-10-12",
+        poster_path: "/show.jpg",
+        vote_average: 8,
+        popularity: 20,
+      }] } };
+    }
+    return { body: {} };
+  });
+  const original = globalThis.fetch;
+  globalThis.fetch = impl;
+  try {
+    const response = await withEnv({ TMDB_API_KEY: "tmdb-test", WATCHMODE_API_KEY: undefined }, () =>
+      calendar.handler({
+        httpMethod: "GET",
+        headers: {},
+        queryStringParameters: { title: "Only a Show", region: "US", include: "search" },
+      }),
+    );
+    assert.equal(response.statusCode, 200);
+    const body = JSON.parse(response.body);
+    assert.deepEqual(body.movies, [], "a TV result is not returned as a film");
+    assert.ok(calls.some(call => call.url.includes("/search/multi")), "TMDB's title search was asked");
+    assert.ok(!calls.some(call => call.url.includes("/watch/providers")), "no film providers were fetched for a TV result");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("a film record TMDB does not have is a fallback, not a warning", async () => {
   // The measured case: the feed names a film TMDB has no /movie record for, so
   // the record call answers 404. The feed's own row still carries a title, a
