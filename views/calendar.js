@@ -941,6 +941,7 @@ function calTick() {
   const today = calISO(new Date());
   if (today === calState.dateKey) return false;
   calState.dateKey = today;
+  calState.month = 0;
   calState.expanded.clear();
   loadCalendar('refresh');
   return true;

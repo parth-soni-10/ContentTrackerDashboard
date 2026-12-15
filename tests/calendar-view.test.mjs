@@ -124,3 +124,18 @@ test("a slow first calendar load cannot overwrite a newer one", async () => {
   assert.equal(api.state.data.movies[0].title, "Newer Film", "the older response does not replace it");
   assert.equal(api.state.cache.has(oldKey), false, "the stale answer is not stored");
 });
+
+test("the active month tab survives a shorter month list", () => {
+  const view = loadCalendarView({ now: new Date(2026, 10, 30, 12) });
+  const { api } = view;
+  api.state.scope = "year";
+  api.state.dateKey = "2026-11-30";
+  api.state.month = 1; // December in November's November-December list
+  api.setLoadCalendar(() => Promise.resolve());
+
+  view.setNow(new Date(2026, 11, 1, 0, 5)); // December now has a one-month list
+  api.calTick();
+  const bar = api.calMonthBarHTML({}, true);
+  assert.equal((bar.match(/class="cal-month-tab active"/g) || []).length, 1, "one month tab is active after the list shrank");
+  assert.match(bar, /class="cal-month-tab active"[^>]*data-index="0"[^>]*>Dec<\/button>/, "the active tab is December");
+});
