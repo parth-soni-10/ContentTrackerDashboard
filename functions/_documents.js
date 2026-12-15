@@ -692,24 +692,31 @@ Every row shows its rating, episode count, hours, episodes per hour and value pe
 [Open the live Per Hour view](${SITE_URL}/perhour) or [read the watchlist JSON](${SITE_URL}/data/watchlist.json).
 `;
 
+/** The Markdown document of each view, keyed by page name. */
+const VIEW_MARKDOWN = {
+  readme: HOME_MARKDOWN,
+  current: CURRENT_MARKDOWN,
+  alltime: ALLTIME_MARKDOWN,
+  data: DATA_MARKDOWN,
+  timeline: TIMELINE_MARKDOWN,
+  calendar: CALENDAR_MARKDOWN,
+  perhour: PERHOUR_MARKDOWN,
+  suggestions: SUGGESTIONS_MARKDOWN,
+  submit: SUBMIT_MARKDOWN,
+  admin: ADMIN_MARKDOWN,
+};
+
 /** Markdown for the pages that have a representation, keyed by canonical path. */
 export const MARKDOWN_PAGES = {
-  "/": HOME_MARKDOWN,
   "/about": ABOUT_MARKDOWN,
   "/contact": CONTACT_MARKDOWN,
   "/privacy": PRIVACY_MARKDOWN,
   "/terms": TERMS_MARKDOWN,
   "/help": HELP_MARKDOWN,
   "/press": PRESS_MARKDOWN,
-  "/current": CURRENT_MARKDOWN,
-  "/alltime": ALLTIME_MARKDOWN,
-  "/data": DATA_MARKDOWN,
-  "/timeline": TIMELINE_MARKDOWN,
-  "/calendar": CALENDAR_MARKDOWN,
-  "/perhour": PERHOUR_MARKDOWN,
-  "/suggestions": SUGGESTIONS_MARKDOWN,
-  "/submit": SUBMIT_MARKDOWN,
-  "/admin": ADMIN_MARKDOWN,
+  ...Object.fromEntries(
+    Object.entries(VIEW_MARKDOWN).map(([page, body]) => [ViewRoutes.pagePath(page), body]),
+  ),
 };
 
 /**

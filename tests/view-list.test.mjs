@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import ViewRoutes from "../view-routes.js";
-import { HTML_ASSETS, MARKDOWN_ALIASES, SITE_URL, VIEW_META } from "../functions/_documents.js";
+import { HTML_ASSETS, MARKDOWN_ALIASES, MARKDOWN_PAGES, SITE_URL, VIEW_META } from "../functions/_documents.js";
 import { SNAPSHOT_VIEWS } from "../functions/_snapshot.js";
 import { PAGE_SOURCES } from "../tools/build-meta.mjs";
 
@@ -36,6 +36,7 @@ test("the Functions' address tables are the list's, not a second copy", () => {
   for (const view of ViewRoutes.VIEWS) {
     assert.equal(HTML_ASSETS[view.path], "/index.html", `${view.path} is the shell`);
     assert.equal(MARKDOWN_ALIASES[view.markdown], view.path, `${view.markdown} is its twin`);
+    assert.ok(MARKDOWN_PAGES[view.path], `${view.path} has its Markdown document`);
   }
   assert.equal(HTML_ASSETS["/about"], "/about.html", "the written pages stay literal");
   assert.match(documents, /ViewRoutes\.viewCanonicals\(\)/, "the canonical table is derived");
@@ -71,9 +72,23 @@ test("the prerendered homepage links every public view", async () => {
 
 test("every view address the router answers is in the one list", async () => {
   assert.doesNotMatch(documents, /"\/perhour": "\/index\.html"/, "the shell table is derived, not written out");
+  assert.doesNotMatch(documents, /"\/perhour": PERHOUR_MARKDOWN/, "the Markdown table is keyed from the list");
   const sitemap = await read("functions/_sitemap.js");
   assert.doesNotMatch(sitemap, /"\/perhour", "\/suggestions"/, "the sitemap's data views are derived");
   const snapshot = await read("functions/_snapshot.js");
   assert.match(snapshot, /export const SNAPSHOT_VIEWS = ViewRoutes\.snapshotViews\(\);/);
   assert.equal(SITE_URL, "https://contenttrackerdashboard.pages.dev");
+});
+
+test("the router's trailing-slash aliases and the state machine read the list too", async () => {
+  const router = await read("functions/_router.js");
+  assert.match(router, /ViewRoutes\.VIEWS/, "the router's view aliases come from the list");
+  assert.doesNotMatch(
+    router,
+    /"\/(?:current|alltime|data|timeline|calendar|perhour|suggestions|submit|admin)\/"/,
+    "no view alias is written out by hand",
+  );
+  const states = await read("app-states.js");
+  assert.match(states, /routes\.PAGES/, "app-states.js reads the one view list");
+  assert.doesNotMatch(states, /'readme', 'current'/, "app-states.js keeps no fallback copy of the view list");
 });
