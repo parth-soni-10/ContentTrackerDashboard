@@ -1096,7 +1096,9 @@ async function searchTitle(title, warnings, region, usage) {
   const searchUrl = new URL(TMDB_BASE + '/search/multi');
   searchUrl.search = new URLSearchParams({ api_key: key, query: text, include_adult: 'false', page: '1' });
   const search = await fetchJSON(searchUrl.toString(), warnings, 'TMDB search');
-  const candidates = ((search && search.results) || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv');
+  // Only films fit the movie shape this response returns; a TV result would be
+  // labelled as a film on the page, so it waits for a separate Series shape.
+  const candidates = ((search && search.results) || []).filter(item => item.media_type === 'movie');
   const match = pickMatch(candidates, text, '');
   if (!match) return null;
   const isMovie = match.media_type === 'movie';
