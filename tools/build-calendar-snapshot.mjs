@@ -33,7 +33,6 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import calendarModule from "../netlify/functions/calendar.js";
 import { itemsFromCalendar } from "../functions/_rules.js";
 import { archiveMonths, monthLabel } from "../functions/_calendar-archive.js";
 
@@ -94,6 +93,9 @@ async function callLive(params, label) {
 }
 
 async function callLocal(params, label) {
+  // Load the server handler only in local mode, so remote mode and the shared
+  // rules this tool reads do not pull the handler into the module graph.
+  const { default: calendarModule } = await import("../netlify/functions/calendar.js");
   const result = await calendarModule.handler({
     httpMethod: "GET",
     headers: {},

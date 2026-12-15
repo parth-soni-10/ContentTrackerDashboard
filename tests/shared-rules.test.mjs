@@ -57,6 +57,8 @@ test("no caller reaches through a presenter to get a rule", () => {
   const tool = read("tools/build-calendar-snapshot.mjs");
   assert.match(tool, /import \{ itemsFromCalendar \} from "\.\.\/functions\/_rules\.js"/, "the build tool imports the rule");
   assert.doesNotMatch(tool, /from "\.\.\/functions\/_feeds\.js"/, "the build tool no longer imports the feed builder");
+  assert.doesNotMatch(tool, /^import calendarModule from/m, "the build tool does not import the server handler at load");
+  assert.match(tool, /await import\("\.\.\/netlify\/functions\/calendar\.js"\)/, "the handler loads only for local mode");
 
   const feeds = read("functions/_feeds.js");
   assert.match(feeds, /export \{ SITE_URL, imdbUrlOf, itemsFromCalendar, platformSlug \};/, "the feed builder keeps its public names");
