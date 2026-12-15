@@ -123,6 +123,7 @@ const LEGACY_REDIRECTS = new Map([
   ["/readme/", "/"],
   ["/current-year", "/current"],
   ["/all-time", "/alltime"],
+  ["/all-time/", "/alltime"],
   ["/watchlist", "/data"],
   ...VIEW_REDIRECTS,
   ["/status/", "/status"],
