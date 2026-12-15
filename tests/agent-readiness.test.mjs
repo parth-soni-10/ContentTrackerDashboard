@@ -259,6 +259,7 @@ test("old view redirects point at the real paths", async () => {
   for (const [from, to] of [
     ["/current-year", "/current"],
     ["/all-time", "/alltime"],
+    ["/all-time/", "/alltime"],
     ["/watchlist", "/data"],
   ]) {
     const response = await fetchPath(from, "text/html");
