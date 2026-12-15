@@ -82,6 +82,17 @@ test("the router is the writer of a data view's stamp, and only that", () => {
   assert.equal(dayOf(served, "/about"), dayOf(sitemap, "/about"), "a written page keeps its build stamp");
 });
 
+test("month archives keep their month date through the one writer", () => {
+  const stamps = { entries: "2026-12-02T09:15:00.000Z", suggestions: "", calendar: "" };
+  const served = renderAtRequest(sitemap, stamps, new Date("2026-12-15T12:00:00Z"), null);
+  assert.equal(dayOf(served, "/calendar/2026-11"), "2026-11-01", "a normal month carries its month date");
+  assert.ok(
+    served.includes(`<url><loc>${SITE}/calendar/2026-11</loc><lastmod>2026-11-01</lastmod></url>`),
+    "the archive entry keeps the existing one-line format",
+  );
+  assert.equal(dayOf(served, "/calendar/2027-01"), null, "a future month carries no lastmod");
+});
+
 test("no data timestamp means no element, not a guessed day", () => {
   const served = renderAtRequest(sitemap, { entries: "", suggestions: "", calendar: "" }, new Date("2026-12-06T12:00:00Z"), {});
   assert.equal(dayOf(served, "/perhour"), null, "the element is dropped when the date is unknown");
@@ -93,7 +104,10 @@ test("both callers write through the one <lastmod> writer", async () => {
   const router = await readFile(join(root, "functions/_sitemap.js"), "utf8");
   assert.match(build, /writeLastmod\(xml,/, "the build tool writes through the shared writer");
   assert.match(router, /writeLastmod\(xml,/, "the router writes through the shared writer");
+  assert.match(router, /writeLastmod\(combined, pathname => archiveDays\.get\(pathname\) \|\| "keep"\)/, "archive days are written through the shared writer");
   assert.doesNotMatch(build, /replace\([^\n]*<lastmod>/, "the build tool keeps no element regex of its own");
+  const routerCode = router.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
+  assert.ok(!routerCode.includes("<lastmod>"), "the router contains no lastmod template of its own");
   assert.match(build, /from "\.\.\/functions\/_sitemap-stamp\.js"/, "the build tool imports the shared writer");
   assert.match(router, /from "\.\/_sitemap-stamp\.js"/, "the router imports the shared writer");
 });
@@ -112,4 +126,6 @@ test("the shared writer keeps, writes and drops one element", () => {
   assert.ok(written.includes('<lastmod>2026-02-03</lastmod>'), "a day replaces the element");
   assert.ok(written.includes('<loc>https://example.test/c</loc></url>'), "an unknown day drops the element");
   assert.ok(!written.includes("2026-01-02"), "the old day is gone");
+  const added = writeLastmod('<urlset>\n  <url><loc>https://example.test/d</loc></url>\n</urlset>\n', path => (path === "/d" ? "2026-03-04" : "keep"));
+  assert.ok(added.includes('<url><loc>https://example.test/d</loc><lastmod>2026-03-04</lastmod></url>'), "a new element stays on the URL line");
 });
