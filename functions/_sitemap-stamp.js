@@ -36,6 +36,6 @@ export function writeLastmod(xml, dayFor) {
     if (day === "keep" || day === undefined) return block;
     if (!day) return block.replace(/\s*<lastmod>[^<]*<\/lastmod>/, "");
     if (LASTMOD.test(block)) return block.replace(LASTMOD, `<lastmod>${day}</lastmod>`);
-    return block.replace(LOC, `$1\n    <lastmod>${day}</lastmod>`);
+    return block.replace(LOC, `$&<lastmod>${day}</lastmod>`);
   });
 }

@@ -63,6 +63,7 @@ export function renderSitemap(xml, stamps, now = new Date(), monthCounts = null)
   // future is one a crawler may not trust. Its page and structured data still
   // carry the month's date.
   const listed = new Set([...withDataStamps.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].trim()));
+  const archiveDays = new Map();
   const archives = archiveMonths(now)
     // A month below the quality floor is served `noindex,follow`; listing it
     // here would ask a crawler to index a page that tells it not to.
@@ -75,12 +76,14 @@ export function renderSitemap(xml, stamps, now = new Date(), monthCounts = null)
       };
     })
     .filter(({ url }) => !listed.has(url))
-    .map(({ url, day }) => (day
-      ? `  <url><loc>${url}</loc><lastmod>${day}</lastmod></url>`
-      : `  <url><loc>${url}</loc></url>`))
+    .map(({ url, day }) => {
+      if (day) archiveDays.set(new URL(url).pathname, day);
+      return `  <url><loc>${url}</loc></url>`;
+    })
     .join("\n");
   if (!archives) return withDataStamps;
-  return withDataStamps.replace(/\s*<\/urlset>\s*$/, `\n${archives}\n</urlset>\n`);
+  const combined = withDataStamps.replace(/\s*<\/urlset>\s*$/, `\n${archives}\n</urlset>\n`);
+  return writeLastmod(combined, pathname => archiveDays.get(pathname) || "keep");
 }
 
 /**

@@ -95,6 +95,10 @@ test("the static home head and the server copy stay in step with the one source"
   const home = ViewMeta.forPath("/");
   assert.equal(head.title, home.title, "index.html title is the one source's home title");
   assert.equal(head.description, home.description, "index.html description is the one source's home description");
+  const ogDescription = decode((/<meta property="og:description" content="([^"]*)"/.exec(html) || [])[1] || "");
+  const twitterDescription = decode((/<meta name="twitter:description" content="([^"]*)"/.exec(html) || [])[1] || "");
+  assert.equal(ogDescription, home.description, "index.html og:description is the one source's home description");
+  assert.equal(twitterDescription, home.description, "index.html twitter:description is the one source's home description");
 
   const documents = await read("functions/_documents.js");
   const copy = /const VIEW_COPY = \{([\s\S]*?)\n\};/.exec(documents);
