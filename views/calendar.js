@@ -857,7 +857,11 @@ function calDirectSearch(query) {
       calState.direct = item;
       updateCalendar();
     } catch (error) {
-      calState.direct = null;
+      if (String(calFilters.search || '').trim().toLowerCase() !== text.toLowerCase()) return;
+      if (calState.direct) {
+        calState.direct = null;
+        updateCalendar();
+      }
     }
   }, 450);
 }
@@ -866,6 +870,7 @@ function calDirectHTML() {
   // In the window, it is already in the grid on its own day (see calFilteredDays),
   // so the strip would be a second copy of one release.
   if (!item || calDirectOnScreen()) return '';
+  if (!calMatches(item, calFilters)) return '';
   const day = new Date(item.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
   return '<div class="cal-direct">' +
     '<div class="cal-direct-label">Found by name &mdash; not in this month&rsquo;s list</div>' +
