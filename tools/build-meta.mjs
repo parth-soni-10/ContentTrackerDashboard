@@ -19,6 +19,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { writeLastmod } from "../functions/_sitemap-stamp.js";
 import ViewRoutes from "../view-routes.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -98,12 +99,6 @@ export function buildMeta() {
   return { builtAt, pages };
 }
 
-/** The canonical page a sitemap URL belongs to. */
-function canonicalOf(loc) {
-  const pathname = new URL(loc).pathname.replace(/\/$/, "") || "/";
-  return pathname;
-}
-
 /**
  * The URLs whose `<lastmod>` the router writes from the data
  * (functions/_sitemap.js). One element has one writer: this tool must not
@@ -115,21 +110,14 @@ export const RUNTIME_STAMPED = new Set([...ViewRoutes.dataStampedViews(), "/stat
 /**
  * Rewrite the `<lastmod>` of page URLs from the page stamps. A feed has no
  * page of its own and changes without a page commit, so it carries no lastmod
- * rather than a misleading one. A data view is left exactly as it is.
+ * rather than a misleading one. A data view is left exactly as it is. The
+ * element itself is written by functions/_sitemap-stamp.js, the one writer.
  */
 export function renderSitemap(xml, meta) {
-  return xml.replace(/<url>([\s\S]*?)<\/url>/g, (block) => {
-    const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
-    if (!loc) return block;
-    const canonical = canonicalOf(loc);
-    if (RUNTIME_STAMPED.has(canonical)) return block;
+  return writeLastmod(xml, canonical => {
+    if (RUNTIME_STAMPED.has(canonical)) return "keep";
     const stamp = meta.pages[canonical];
-    if (!stamp) return block.replace(/<lastmod>[^<]*<\/lastmod>/, "").replace(/\s+<\/url>/, "</url>");
-    const day = stamp.slice(0, 10);
-    if (/<lastmod>[^<]*<\/lastmod>/.test(block)) {
-      return block.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${day}</lastmod>`);
-    }
-    return block.replace(/(<loc>[^<]+<\/loc>)/, `$1\n    <lastmod>${day}</lastmod>`);
+    return stamp ? stamp.slice(0, 10) : "";
   });
 }
 
