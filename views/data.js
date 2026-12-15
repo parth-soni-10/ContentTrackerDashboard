@@ -6,6 +6,11 @@
  * The names the shell calls are published on window at the end: a module's
  * top-level declarations are private, and the shell asks a loaded view by name.
  */
+// The view owns its filter state and gives the shell the live object, so the
+// markup only names the key it edits.
+let datFilters = { year: 'all', platform: 'all', type: 'all', genre: 'all', month: 'all', search: '' };
+bindViewFilters('dataTable', () => datFilters);
+
 // ── DATA TAB ──────────────────────────────────────────────────────────────
 function renderData() {
   const years     = ['all', ...[...new Set(rawData.map(r => r.year))].sort((a, b) => b - a).map(y => y.toString())];
@@ -30,15 +35,15 @@ function renderData() {
       </div>
     </div>
     <div class="data-filters data-filters--data">
-      <div class="df-select"><select id="df-year" aria-label="Year" data-glide data-glide-menu-width="150"  data-filter="datFilters.year" data-rebuild="dataTable" data-page-reset>${yearOpts}</select></div>
-      <div class="df-select"><select id="df-plat" aria-label="Platform" data-glide data-glide-menu-width="180"  data-filter="datFilters.platform" data-rebuild="dataTable" data-page-reset>${platOpts}</select></div>
-      <div class="df-select"><select id="df-type" aria-label="Type" data-glide data-glide-menu-width="150"  data-filter="datFilters.type" data-rebuild="dataTable" data-page-reset>${typeOpts}</select></div>
-      <div class="df-select"><select id="df-genre" aria-label="Genre" data-glide data-glide-menu-width="180" data-filter="datFilters.genre" data-rebuild="dataTable" data-page-reset>${genreOpts}</select></div>
-      <div class="df-select"><select id="df-month" aria-label="Month" data-glide data-glide-menu-width="150" data-filter="datFilters.month" data-rebuild="dataTable" data-page-reset>${monthOpts}</select></div>
+      <div class="df-select"><select id="df-year" aria-label="Year" data-glide data-glide-menu-width="150"  data-filter="year" data-rebuild="dataTable" data-page-reset>${yearOpts}</select></div>
+      <div class="df-select"><select id="df-plat" aria-label="Platform" data-glide data-glide-menu-width="180"  data-filter="platform" data-rebuild="dataTable" data-page-reset>${platOpts}</select></div>
+      <div class="df-select"><select id="df-type" aria-label="Type" data-glide data-glide-menu-width="150"  data-filter="type" data-rebuild="dataTable" data-page-reset>${typeOpts}</select></div>
+      <div class="df-select"><select id="df-genre" aria-label="Genre" data-glide data-glide-menu-width="180"  data-filter="genre" data-rebuild="dataTable" data-page-reset>${genreOpts}</select></div>
+      <div class="df-select"><select id="df-month" aria-label="Month" data-glide data-glide-menu-width="150"  data-filter="month" data-rebuild="dataTable" data-page-reset>${monthOpts}</select></div>
       <div class="df-divider"></div>
       <div class="df-search">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <input id="df-search" type="text" aria-label="Search by name" placeholder="Search by name…" data-filter="datFilters.search" data-rebuild="dataTable" data-page-reset>
+        <input id="df-search" type="text" aria-label="Search by name" placeholder="Search by name…" data-filter="search" data-rebuild="dataTable" data-page-reset>
       </div>
     </div>
     <div class="data-main">

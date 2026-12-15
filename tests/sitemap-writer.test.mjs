@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { renderSitemap as renderWithBuild, RUNTIME_STAMPED } from "../tools/build-meta.mjs";
 import { renderSitemap as renderAtRequest } from "../functions/_sitemap.js";
+import { writeLastmod } from "../functions/_sitemap-stamp.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sitemap = await readFile(join(root, "sitemap.xml"), "utf8");
@@ -85,4 +86,30 @@ test("no data timestamp means no element, not a guessed day", () => {
   const served = renderAtRequest(sitemap, { entries: "", suggestions: "", calendar: "" }, new Date("2026-12-06T12:00:00Z"), {});
   assert.equal(dayOf(served, "/perhour"), null, "the element is dropped when the date is unknown");
   assert.equal(dayOf(served, "/about"), dayOf(sitemap, "/about"));
+});
+
+test("both callers write through the one <lastmod> writer", async () => {
+  const build = await readFile(join(root, "tools/build-meta.mjs"), "utf8");
+  const router = await readFile(join(root, "functions/_sitemap.js"), "utf8");
+  assert.match(build, /writeLastmod\(xml,/, "the build tool writes through the shared writer");
+  assert.match(router, /writeLastmod\(xml,/, "the router writes through the shared writer");
+  assert.doesNotMatch(build, /replace\([^\n]*<lastmod>/, "the build tool keeps no element regex of its own");
+  assert.match(build, /from "\.\.\/functions\/_sitemap-stamp\.js"/, "the build tool imports the shared writer");
+  assert.match(router, /from "\.\/_sitemap-stamp\.js"/, "the router imports the shared writer");
+});
+
+test("the shared writer keeps, writes and drops one element", () => {
+  const xml = [
+    "<urlset>",
+    '  <url><loc>https://example.test/a</loc><lastmod>2026-01-01</lastmod></url>',
+    '  <url><loc>https://example.test/b</loc>',
+    "    <lastmod>2026-01-02</lastmod></url>",
+    '  <url><loc>https://example.test/c</loc></url>',
+    "</urlset>",
+  ].join("\n");
+  const written = writeLastmod(xml, path => (path === "/a" ? "keep" : path === "/b" ? "2026-02-03" : ""));
+  assert.ok(written.includes('<loc>https://example.test/a</loc><lastmod>2026-01-01</lastmod>'), "keep leaves the element");
+  assert.ok(written.includes('<lastmod>2026-02-03</lastmod>'), "a day replaces the element");
+  assert.ok(written.includes('<loc>https://example.test/c</loc></url>'), "an unknown day drops the element");
+  assert.ok(!written.includes("2026-01-02"), "the old day is gone");
 });

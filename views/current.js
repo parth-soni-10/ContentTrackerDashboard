@@ -6,6 +6,11 @@
  * The names the shell calls are published on window at the end: a module's
  * top-level declarations are private, and the shell asks a loaded view by name.
  */
+// The view owns its filter state and gives the shell the live object, so the
+// markup only names the key it edits.
+let curFilters = { platform: 'all', genre: 'all' };
+bindViewFilters('currentYear', () => curFilters);
+
 function renderCurrentYear() {
   const cy        = maxYear();
   const platforms = ['all', ...uniqueVals('platform')];
@@ -19,8 +24,8 @@ function renderCurrentYear() {
       <div class="ph-left"><h1>Current Year Numbers</h1><p>${cy} · All months so far</p></div>
     </div>
     <div class="filter-bar" role="group" aria-label="Filters">
-      ${phFilter('Platform', 'cf-plat', 'curFilters.platform', 'currentYear', platOptions)}
-      ${phFilter('Genre', 'cf-genre', 'curFilters.genre', 'currentYear', genreOptions)}
+      ${phFilter('Platform', 'cf-plat', 'platform', 'currentYear', platOptions)}
+      ${phFilter('Genre', 'cf-genre', 'genre', 'currentYear', genreOptions)}
     </div>
     <div class="main" id="cy-main"></div>`;
 

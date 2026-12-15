@@ -73,6 +73,7 @@ import {
   renderArchiveBody,
 } from "./_calendar-archive.js";
 import { sitemapResponse } from "./_sitemap.js";
+import ViewRoutes from "../view-routes.js";
 import {
   STATUS_JSON_PATH,
   STATUS_MARKDOWN_PATH,
@@ -108,6 +109,11 @@ const DATA_ALIASES = new Map([
   ["/data/calendar.json", calendarModule],
 ]);
 
+// The trailing-slash form of each view address redirects to the view itself.
+const VIEW_REDIRECTS = ViewRoutes.VIEWS
+  .filter(view => view.path !== "/")
+  .map(view => [`${view.path}/`, view.path]);
+
 // Legacy addresses the page or an old link may still use. A fragment is part of
 // a URL, never a request, so these point at the real path the router serves.
 const LEGACY_REDIRECTS = new Map([
@@ -118,15 +124,7 @@ const LEGACY_REDIRECTS = new Map([
   ["/current-year", "/current"],
   ["/all-time", "/alltime"],
   ["/watchlist", "/data"],
-  ["/current/", "/current"],
-  ["/alltime/", "/alltime"],
-  ["/data/", "/data"],
-  ["/timeline/", "/timeline"],
-  ["/calendar/", "/calendar"],
-  ["/perhour/", "/perhour"],
-  ["/suggestions/", "/suggestions"],
-  ["/submit/", "/submit"],
-  ["/admin/", "/admin"],
+  ...VIEW_REDIRECTS,
   ["/status/", "/status"],
   ["/status.html", "/status"],
   ["/terms/", "/terms"],

@@ -23,6 +23,7 @@ import db from "../netlify/functions/lib/db.js";
 import { MIN_RELEASES, archiveDate, archiveHref, archiveMonths } from "./_calendar-archive.js";
 import { readCalendarIndex } from "./_calendar-store.js";
 import { stampFor } from "./_rules.js";
+import { writeLastmod } from "./_sitemap-stamp.js";
 import ViewRoutes from "../view-routes.js";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -39,36 +40,18 @@ export function clearSitemapCache() {
   cache.clear();
 }
 
-/** The one element a URL block describes. */
-function locOf(block) {
-  const match = /<loc>([^<]+)<\/loc>/.exec(block);
-  return match ? match[1].trim() : "";
-}
-
 const dayOf = stamp => (stamp ? String(stamp).slice(0, 10) : "");
 
 /**
  * Rewrite the sitemap XML: data-aware `<lastmod>` for the dynamic views, an
- * entry per month archive, and no `<lastmod>` where the date is unknown.
+ * entry per month archive, and no `<lastmod>` where the date is unknown. The
+ * element itself is written by functions/_sitemap-stamp.js, the one writer.
  */
 export function renderSitemap(xml, stamps, now = new Date(), monthCounts = null) {
-  const withDataStamps = xml.replace(/<url>([\s\S]*?)<\/url>/g, block => {
-    const loc = locOf(block);
-    if (!loc) return block;
-    let pathname = "/";
-    try {
-      pathname = new URL(loc).pathname.replace(/\/$/, "") || "/";
-    } catch {
-      return block;
-    }
-    if (!DATA_VIEWS.has(pathname)) return block;
-    const day = dayOf(stampFor(pathname, stamps, now));
-    if (!day) {
-      // Unknown is not "today": drop the element rather than guess.
-      return block.replace(/\s*<lastmod>[^<]*<\/lastmod>/, "");
-    }
-    if (/<lastmod>/.test(block)) return block.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${day}</lastmod>`);
-    return block.replace(/(<loc>[^<]+<\/loc>)/, `$1\n    <lastmod>${day}</lastmod>`);
+  const withDataStamps = writeLastmod(xml, pathname => {
+    if (!DATA_VIEWS.has(pathname)) return "keep";
+    // Unknown is not "today": drop the element rather than guess.
+    return dayOf(stampFor(pathname, stamps, now));
   });
 
   // Month archives are generated, so they are listed here rather than in the

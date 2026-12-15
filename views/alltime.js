@@ -6,6 +6,11 @@
  * The names the shell calls are published on window at the end: a module's
  * top-level declarations are private, and the shell asks a loaded view by name.
  */
+// The view owns its filter state and gives the shell the live object, so the
+// markup only names the key it edits.
+let allFilters = { year: 'all', platform: 'all', genre: 'all' };
+bindViewFilters('allTime', () => allFilters);
+
 // ── ALL TIME ──────────────────────────────────────────────────────────────
 function renderAllTime() {
   const years     = ['all', ...[...new Set(rawData.map(r => r.year))].sort((a, b) => b - a).map(y => y.toString())];
@@ -21,9 +26,9 @@ function renderAllTime() {
       <div class="ph-left"><h1>All Time Numbers</h1><p>Complete viewing history · all years</p></div>
     </div>
     <div class="filter-bar" role="group" aria-label="Filters">
-      ${phFilter('Year', 'af-year', 'allFilters.year', 'allTime', yearOptions)}
-      ${phFilter('Platform', 'af-plat', 'allFilters.platform', 'allTime', platOptions)}
-      ${phFilter('Genre', 'af-genre', 'allFilters.genre', 'allTime', genreOptions)}
+      ${phFilter('Year', 'af-year', 'year', 'allTime', yearOptions)}
+      ${phFilter('Platform', 'af-plat', 'platform', 'allTime', platOptions)}
+      ${phFilter('Genre', 'af-genre', 'genre', 'allTime', genreOptions)}
     </div>
     <div class="main" id="at-main"></div>`;
 

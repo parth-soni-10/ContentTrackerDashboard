@@ -118,7 +118,16 @@ function calSaveFilters() {
     }));
   } catch (e) { /* private mode */ }
 }
-calFilters = calStoredFilters();
+let calFilters = calStoredFilters();
+bindViewFilters('calendar', () => calFilters, (key, value) => {
+  // The calendar keeps its filters across visits, so a change has to reach the
+  // device it was made on.
+  calSaveFilters();
+  // A search that finds nothing in the month is looked up by name instead
+  // (see calDirectSearch) - the month is built from TMDB's discover index, and
+  // a title can exist without being in it.
+  if (key === 'search') calDirectSearch(value);
+});
 // Movies release on a per-country schedule, so the region decides what the film
 // half of the calendar contains - and the default is every region at once: a
 // release calendar that quietly dropped everything outside one country was the
@@ -1793,19 +1802,19 @@ function calShellHTML() {
   const regionOptions = '<option value="' + CAL_REGION_ALL + '">All regions</option>' +
     CAL_REGIONS.map(region => '<option value="' + region[0] + '">' + escapeHTML(region[1]) + '</option>').join('');
   return '<div class="data-filters cal-filters">' +
-      '<div class="df-select"><select id="cal-scope" aria-label="Show" data-glide data-glide-menu-width="200" data-filter="calFilters.scope" data-rebuild="calendar">' +
+      '<div class="df-select"><select id="cal-scope" aria-label="Show" data-glide data-glide-menu-width="200" data-filter="scope" data-rebuild="calendar">' +
         '<option value="new">New &amp; notable</option>' +
         '<option value="episodes" title="Every episode releasing. Left out: films, news and talk shows, and anything that airs every day">Episode releases</option>' +
         '<option value="all">Everything</option></select></div>' +
-      '<div class="df-select"><select id="cal-type" aria-label="Type" data-glide data-glide-menu-width="180" data-filter="calFilters.type" data-rebuild="calendar">' +
+      '<div class="df-select"><select id="cal-type" aria-label="Type" data-glide data-glide-menu-width="180" data-filter="type" data-rebuild="calendar">' +
         '<option value="all">Films &amp; TV</option><option value="movie">Films only</option><option value="episode">TV only</option></select></div>' +
-      '<div class="df-select"><select id="cal-plat" aria-label="Platform" data-glide data-glide-menu-width="220" data-filter="calFilters.platform" data-rebuild="calendar">' +
+      '<div class="df-select"><select id="cal-plat" aria-label="Platform" data-glide data-glide-menu-width="220" data-filter="platform" data-rebuild="calendar">' +
         '<option value="all">All platforms</option></select></div>' +
       '<div class="df-select"><select id="cal-region" aria-label="Film release region" data-glide data-glide-menu-width="220">' + regionOptions + '</select></div>' +
       '<div class="df-divider"></div>' +
       '<div class="df-search">' +
         '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' +
-        '<input id="cal-search" type="text" aria-label="Search titles" placeholder="Search titles…" data-filter="calFilters.search" data-rebuild="calendar">' +
+        '<input id="cal-search" type="text" aria-label="Search titles" placeholder="Search titles…" data-filter="search" data-rebuild="calendar">' +
       '</div>' +
       '<button class="tool-btn cal-fy' + (calFilters.forYou ? ' active' : '') + '" id="cal-fy" type="button" data-act="calendarAction" data-cal="foryou" aria-pressed="' + String(Boolean(calFilters.forYou)) + '" title="Rank this month by the genres you watch most">✦ For you</button>' +
       '<button class="tool-btn" type="button" data-act="calendarAction" data-cal="refresh" title="Fetch the calendar again, bypassing the cache">↻ Refresh</button>' +
