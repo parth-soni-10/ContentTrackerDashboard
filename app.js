@@ -78,9 +78,6 @@ function loadAfterPaintKits() {
 // ── STATE ─────────────────────────────────────────────────────────────────
 let rawData = [];
 let charts = {};
-let curFilters = { platform: 'all', genre: 'all' };
-let allFilters = { year: 'all', platform: 'all', genre: 'all' };
-let datFilters = { year: 'all', platform: 'all', type: 'all', genre: 'all', month: 'all', search: '' };
 let dataSort = { key: 'watchDate', dir: 'desc' };
 let perHourSort = 'value-desc';
 let dataFiltered = [];
@@ -92,9 +89,6 @@ let adminAuthenticated = false;
 // Set by the Admin page before it embeds the calendar, read by the calendar's
 // own markup: one implementation, with its add buttons gated by this flag.
 let calAdminAdd = false;
-// Filled from storage by the calendar module when it loads. Declared here because
-// the delegated filter dispatcher reads it from any page.
-let calFilters = null;
 let adminEditRow = null;
 let adminForceAdd = false;   // set by the duplicate warning's "Add anyway"
 let adminCleanupRows = [];   // last Database Cleanup scan (rows with no date and no watch time)
@@ -1280,11 +1274,12 @@ function optTags(items, allLabel) {
   return items.map(v => `<option value="${escapeHTML(v)}">${v === 'all' ? allLabel : escapeHTML(v)}</option>`).join('');
 }
 // Build a page-header filter control (label + select).
-// `target` is "<object>.<key>" and `rebuild` names the section to redraw;
-// both are read by the delegated dispatcher at the end of this file.
-function phFilter(label, id, target, rebuild, optionsHtml) {
+// `key` names the field on the view's filter object and `rebuild` names the
+// section to redraw; both are read by the delegated dispatcher at the end of
+// this file.
+function phFilter(label, id, key, rebuild, optionsHtml) {
   return `<div class="ph-filter"><label class="ph-filter-label" for="${id}">${label}</label>`
-       + `<select id="${id}" data-glide data-glide-size="sm" data-glide-menu-width="190" data-filter="${target}" data-rebuild="${rebuild}">${optionsHtml}</select></div>`;
+       + `<select id="${id}" data-glide data-glide-size="sm" data-glide-menu-width="190" data-filter="${key}" data-rebuild="${rebuild}">${optionsHtml}</select></div>`;
 }
 
 // Re-select a persisted filter value in a rebuilt <select>; if that option
@@ -1588,11 +1583,12 @@ function drawTasteMap(el, canvasId, rows) {
    click - you would return to Data on page 1 with nothing to explain it.
 
    Two details are load-bearing:
-     * filter objects are looked up by NAME on each dispatch rather than captured
-       in a table at load time. datFilters is reassigned wholesale by the Data
-       tab's reset, so a captured reference would silently stop applying filters
-       after a reset - and that failure would read as a broken table, not as a
-       detached object.
+     * each view owns its filter object and hands it to the shell with
+       bindViewFilters(). The view passes a getter, not the object once, because
+       the Data tab's reset replaces datFilters wholesale - a captured reference
+       would silently stop applying filters after a reset, and that failure
+       would read as a broken table, not as a detached object. Markup names only
+       the key it edits, never a global variable.
      * the call mirrors the inline handler it replaced, argument for argument: an
        on* attribute received whatever its string passed, and its `this` was the
        element, so the event is passed first and `this` is bound to the element.
@@ -1608,29 +1604,12 @@ function viewFn(name) {
   return typeof fn === 'function' ? fn : null;
 }
 
-/* ── THE SHELL -> VIEW CONTRACT ─────────────────────────────────────────
-   A view's markup names a filter object by string - data-filter="calFilters
-   .scope" - and a view reads the same object as a global. That is the whole
-   contract between the shell and a view, so it is declared once here, with a
-   live binding for each entry: the getter reads the variable on every access,
-   so a reassignment (the Data tab's reset replaces datFilters wholesale) is
-   still seen, and a rename in this file without the view fails
-   tests/view-contract.test.mjs instead of leaving a control that does nothing
-   and says nothing. A view may read window.ViewContract too, rather than
-   reaching for a bare global. */
-const VIEW_CONTRACT = {
-  filters: {
-    get curFilters() { return curFilters; },
-    set curFilters(value) { curFilters = value; },
-    get allFilters() { return allFilters; },
-    set allFilters(value) { allFilters = value; },
-    get datFilters() { return datFilters; },
-    set datFilters(value) { datFilters = value; },
-    get calFilters() { return calFilters; },
-    set calFilters(value) { calFilters = value; },
-  },
-};
-window.ViewContract = VIEW_CONTRACT;
+// Each view hands the shell its own filter object and the redraw it wants after
+// a change. The getter reads the live binding, so a reassignment is picked up.
+const VIEW_FILTERS = {};
+function bindViewFilters(section, readFilters, onChange) {
+  VIEW_FILTERS[section] = { readFilters, onChange: onChange || null };
+}
 
 // The view that owns the section has already loaded (its page is on screen),
 // so its redraw is on the global object by the time a filter fires.
@@ -1642,25 +1621,14 @@ function rebuildSection(which) {
 
 function applyDelegated(el, event, attr) {
   if (attr === 'data-filter') {
-    const [objName, key] = String(el.dataset.filter).split('.');
-    const target = VIEW_CONTRACT.filters[objName];
+    const key = el.dataset.filter;
+    const entry = VIEW_FILTERS[el.dataset.rebuild];
+    const target = entry && entry.readFilters();
     if (!target || !(key in target)) return;
     target[key] = el.value;
     if (el.hasAttribute('data-page-reset')) dataPageNum = 1;
     rebuildSection(el.dataset.rebuild);
-    // The calendar keeps its filters across visits, so a change has to reach the
-    // device it was made on.
-    if (objName === 'calFilters') {
-      const save = viewFn('calSaveFilters');
-      if (save) save();
-    }
-    // A search that finds nothing in the month is looked up by name instead
-    // (see calDirectSearch) - the month is built from TMDB's discover index,
-    // and a title can exist without being in it.
-    if (objName === 'calFilters' && key === 'search') {
-      const search = viewFn('calDirectSearch');
-      if (search) search(el.value);
-    }
+    if (entry.onChange) entry.onChange(key, el.value);
     return;
   }
   if (attr === 'data-page-step') {
