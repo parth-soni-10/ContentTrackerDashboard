@@ -6,10 +6,11 @@
  * changed because its *source file* was committed, while its numbers moved
  * yesterday, teaches the crawler that the hint is noise. The static
  * `sitemap.xml` still carries the honest source-commit stamps for the written
- * pages; for the seven data views this module replaces those stamps with the
- * data's own timestamps and drops the element entirely when the data has no
- * timestamp to give. A month archive is dated by the month it covers, which the
- * page and its structured data also carry - see `archiveDate()`.
+ * pages; for the views stamped at runtime from data, this module replaces
+ * those stamps with the data's own timestamps and drops the element entirely
+ * when the data has no timestamp to give. A month archive is dated by the month
+ * it covers, which the page and its structured data also carry - see
+ * `archiveDate()`.
  *
  * It reads the same `stamps` the router's `Last-Modified` uses, so the two
  * cannot disagree about when /current changed.
@@ -29,13 +30,6 @@ import ViewRoutes from "../view-routes.js";
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const cache = new Map();
 
-/**
- * The view URLs whose date comes from the data, not from git. The views come
- * from view-routes.js, the one view list; /status is a written page whose
- * content the data decides, so it is named here.
- */
-const DATA_VIEWS = new Set([...ViewRoutes.dataStampedViews(), "/status"]);
-
 export function clearSitemapCache() {
   cache.clear();
 }
@@ -48,8 +42,9 @@ const dayOf = stamp => (stamp ? String(stamp).slice(0, 10) : "");
  * element itself is written by functions/_sitemap-stamp.js, the one writer.
  */
 export function renderSitemap(xml, stamps, now = new Date(), monthCounts = null) {
+  const runtimeStamped = new Set(ViewRoutes.runtimeStampedPaths());
   const withDataStamps = writeLastmod(xml, pathname => {
-    if (!DATA_VIEWS.has(pathname)) return "keep";
+    if (!runtimeStamped.has(pathname)) return "keep";
     // Unknown is not "today": drop the element rather than guess.
     return dayOf(stampFor(pathname, stamps, now));
   });

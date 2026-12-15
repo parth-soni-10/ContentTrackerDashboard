@@ -1,11 +1,11 @@
 /**
  * The crawlable content behind each dashboard view.
  *
- * A direct request for /current, /alltime, /data, /timeline, /calendar, /perhour,
- * /suggestions or /submit used to get one shared shell and a paragraph called
- * "About this view": real text, but not the page's own subject, and identical
- * in shape for all seven addresses. Google can render the application, Bing and
- * AI crawlers mostly do not, and a visitor without JavaScript got the paragraph.
+ * A direct request for a dashboard view used to get one shared shell and a
+ * paragraph called "About this view": real text, but not the page's own
+ * subject, and identical in shape for every view address. Google can render the
+ * application, Bing and AI crawlers mostly do not, and a visitor without
+ * JavaScript got the paragraph.
  *
  * This module renders a compact snapshot of what the view is about from the
  * data the site already owns - the watchlist rows, the suggestions table and the

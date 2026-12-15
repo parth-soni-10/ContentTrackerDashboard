@@ -100,22 +100,19 @@ export function buildMeta() {
 }
 
 /**
- * The URLs whose `<lastmod>` the router writes from the data
- * (functions/_sitemap.js). One element has one writer: this tool must not
- * stamp them, or a build that ran before the data moved would strip or
- * contradict the date the data itself gives.
- */
-export const RUNTIME_STAMPED = new Set([...ViewRoutes.dataStampedViews(), "/status"]);
-
-/**
  * Rewrite the `<lastmod>` of page URLs from the page stamps. A feed has no
  * page of its own and changes without a page commit, so it carries no lastmod
- * rather than a misleading one. A data view is left exactly as it is. The
- * element itself is written by functions/_sitemap-stamp.js, the one writer.
+ * rather than a misleading one. A path whose `<lastmod>` the router writes from
+ * the data (functions/_sitemap.js) is left exactly as it is: one element has
+ * one writer, so a build that ran before the data moved cannot strip or
+ * contradict the date the data itself gives. Both callers read the one list in
+ * view-routes.js. The element itself is written by functions/_sitemap-stamp.js,
+ * the one writer.
  */
 export function renderSitemap(xml, meta) {
+  const runtimeStamped = new Set(ViewRoutes.runtimeStampedPaths());
   return writeLastmod(xml, canonical => {
-    if (RUNTIME_STAMPED.has(canonical)) return "keep";
+    if (runtimeStamped.has(canonical)) return "keep";
     const stamp = meta.pages[canonical];
     return stamp ? stamp.slice(0, 10) : "";
   });

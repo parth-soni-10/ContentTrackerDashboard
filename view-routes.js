@@ -122,6 +122,15 @@
     return VIEWS.filter(function (view) { return view.dataStamped; }).map(function (view) { return view.path; });
   }
 
+  /**
+   * The paths whose <lastmod> is written at runtime from data rather than from
+   * git: the data-stamped views plus the written status page. The sitemap router
+   * and the metadata builder both read this one list.
+   */
+  function runtimeStampedPaths() {
+    return dataStampedViews().concat("/status");
+  }
+
   /** The views that are sitemap pages, and the files that decide their content. */
   function pageSources() {
     var out = {};
@@ -154,6 +163,7 @@
     viewMarkdownAliases: viewMarkdownAliases,
     snapshotViews: snapshotViews,
     dataStampedViews: dataStampedViews,
+    runtimeStampedPaths: runtimeStampedPaths,
     pageSources: pageSources,
   };
 });
