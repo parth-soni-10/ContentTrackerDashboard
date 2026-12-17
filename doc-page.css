@@ -198,6 +198,7 @@ html.archive.no-js .nav-tabs {
 .doc-error { min-height: calc(100dvh - var(--nav-h)) !important; }
 .doc-error .doc-card { max-width: 560px !important; text-align: left !important; }
 .doc-error .doc-code { font-family: var(--ui) !important; font-size: 64px !important; color: var(--green) !important; }
+.doc-error .doc-actions a { color: var(--accent-ink) !important; }
 
 /* ============================================================================
    THE LEDGER - written-page tables
