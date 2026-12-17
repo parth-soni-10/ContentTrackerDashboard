@@ -56,6 +56,7 @@ function fakeD1({ rows, failQuery = "", shortAt = -1 } = {}) {
       return [
         { type: "table", name: "entries", sql: 'CREATE TABLE entries (id INTEGER PRIMARY KEY, name TEXT)' },
         { type: "table", name: "settings", sql: "CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)" },
+        { type: "table", name: "_cf_KV", sql: "CREATE TABLE _cf_KV (key TEXT PRIMARY KEY, value BLOB)" },
         { type: "index", name: "entries_name_idx", sql: "CREATE INDEX entries_name_idx ON entries (name)" },
       ];
     }
@@ -123,6 +124,9 @@ test("exportDatabase writes schema, all paginated rows and quoted/encoded values
   assert.match(sql, /INSERT INTO "entries" \("id", "name", "dup_key", "screentime", "watch_date"\) VALUES \(\d+, 'O''Brien', CAST\(X'[0-9A-F]+' AS TEXT\), 90, NULL\);/);
   assert.match(sql, /'watch-goal', '\{"hrs":120,"year":"2026"\}'/);
   assert.match(sql, /-- Row counts: entries=205, settings=1/);
+  assert.ok(!/INSERT INTO "_cf_KV"/.test(sql), "D1 internal tables are not exported");
+  assert.ok(!/CREATE TABLE _cf_KV/.test(sql), "D1 internal table schema is not exported");
+  assert.ok(requests.some((request) => request.sql.includes("NOT LIKE '\\_cf\\_%' ESCAPE '\\'")));
   assert.equal(client._called, undefined);
 });
 

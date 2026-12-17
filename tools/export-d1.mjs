@@ -100,10 +100,14 @@ export async function exportDatabase({ client, databaseName = "content-tracker-w
   const master = await client.query(
     "SELECT type, name, tbl_name, sql FROM sqlite_master " +
       "WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' " +
+      "AND name NOT LIKE '\\_cf\\_%' ESCAPE '\\' " +
       "ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 WHEN 'trigger' THEN 2 WHEN 'view' THEN 3 ELSE 4 END, name",
   );
-  const tables = master.filter((row) => row.type === "table");
-  const others = master.filter((row) => row.type !== "table");
+  // D1 keeps its own internal tables (such as _cf_KV) beside the app's tables.
+  // They are not readable through the query API (SQLITE_AUTH), so skip them.
+  const isD1Internal = (name) => /^_cf_/i.test(String(name));
+  const tables = master.filter((row) => row.type === "table" && !isD1Internal(row.name));
+  const others = master.filter((row) => row.type !== "table" && !isD1Internal(row.name));
   for (const table of tables) {
     if (/^\s*CREATE\s+VIRTUAL\s+TABLE\b/i.test(table.sql || "")) {
       throw new Error(`D1 export does not support virtual table ${table.name}.`);
