@@ -38,8 +38,9 @@ const dayOf = stamp => (stamp ? String(stamp).slice(0, 10) : "");
 
 /**
  * Rewrite the sitemap XML: data-aware `<lastmod>` for the dynamic views, an
- * entry per month archive, and no `<lastmod>` where the date is unknown. The
- * element itself is written by functions/_sitemap-stamp.js, the one writer.
+ * entry per substantive month archive and its substantive daily page, and no
+ * `<lastmod>` where the date is unknown. The element itself is written by
+ * functions/_sitemap-stamp.js, the one writer.
  */
 export function renderSitemap(xml, stamps, now = new Date(), monthCounts = null) {
   const runtimeStamped = new Set(ViewRoutes.runtimeStampedPaths());
@@ -60,15 +61,20 @@ export function renderSitemap(xml, stamps, now = new Date(), monthCounts = null)
   const listed = new Set([...withDataStamps.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].trim()));
   const archiveDays = new Map();
   const archives = archiveMonths(now)
-    // A month below the quality floor is served `noindex,follow`; listing it
-    // here would ask a crawler to index a page that tells it not to.
-    .filter(month => !monthCounts || Number(monthCounts[month.key] && monthCounts[month.key].count) >= MIN_RELEASES)
-    .map(month => {
+    .flatMap(month => {
+      const counts = monthCounts && monthCounts[month.key];
       const day = archiveDate(month.key);
-      return {
-        url: `https://contenttrackerdashboard.pages.dev${archiveHref(month.key)}`,
-        day: day > dayOf(now.toISOString()) ? "" : day,
-      };
+      const stamp = day > dayOf(now.toISOString()) ? "" : day;
+      const entries = [];
+      // A month or daily page below the quality floor is served `noindex,follow`;
+      // listing it here would ask a crawler to index a page that tells it not to.
+      if (!monthCounts || Number(counts && counts.count) >= MIN_RELEASES) {
+        entries.push({ url: `https://contenttrackerdashboard.pages.dev${archiveHref(month.key)}`, day: stamp });
+      }
+      if (monthCounts && Number(counts && counts.dailyCount) >= MIN_RELEASES) {
+        entries.push({ url: `https://contenttrackerdashboard.pages.dev${archiveHref(month.key)}/daily`, day: stamp });
+      }
+      return entries;
     })
     .filter(({ url }) => !listed.has(url))
     .map(({ url, day }) => {

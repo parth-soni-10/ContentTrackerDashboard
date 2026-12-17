@@ -179,6 +179,7 @@ test("the Markdown addresses serve Markdown without negotiation", async () => {
       const response = await fetchPath(pathname, accept);
       assert.equal(response.status, 200, `${pathname} should exist`);
       assert.match(header(response, "content-type"), /^text\/markdown/, `${pathname} ${accept}`);
+      assert.equal(header(response, "x-robots-tag"), "noindex", `${pathname} is not indexed as a duplicate`);
       assert.equal(await response.text(), markdownFor(canonical));
     }
   }
@@ -191,9 +192,11 @@ test("every written page negotiates both ways", async () => {
     assert.match(header(html, "content-type"), /^text\/html/);
     assert.match(header(html, "vary"), /\baccept\b/i);
 
+    assert.equal(header(html, "x-robots-tag"), "", `${path} HTML stays indexable`);
     const markdown = await fetchPath(path, "text/markdown");
     assert.equal(markdown.status, 200, `${path} Markdown`);
     assert.match(header(markdown, "content-type"), /^text\/markdown/);
+    assert.equal(header(markdown, "x-robots-tag"), "noindex", `${path} Markdown is not indexed`);
     assert.equal(await markdown.text(), MARKDOWN_PAGES[path]);
   }
 });
@@ -214,10 +217,12 @@ test("every SPA view is a direct HTML address with its own head metadata", async
     assert.ok(body.includes(`<link rel="canonical" href="${SITE_URL}${path}">`), `${path} is canonical`);
     assert.ok(body.includes(`<meta property="og:url" content="${SITE_URL}${path}">`), `${path} has its own Open Graph URL`);
     assert.ok(body.includes(`<link rel="alternate" type="text/markdown" href="${path}.md"`), `${path} advertises its Markdown alternate`);
+    assert.equal(header(html, "x-robots-tag"), "", `${path} HTML stays indexable`);
 
     const markdown = await fetchPath(path, "text/markdown");
     assert.equal(markdown.status, 200, `${path} Markdown`);
     assert.match(header(markdown, "content-type"), /^text\/markdown/);
+    assert.equal(header(markdown, "x-robots-tag"), "noindex", `${path} Markdown is not indexed`);
     assert.equal(await markdown.text(), MARKDOWN_PAGES[path]);
   }
 });
@@ -323,6 +328,12 @@ test("an unknown .md address is a Markdown 404 even without an Accept header", a
   const response = await fetchPath("/nope.md");
   assert.equal(response.status, 404);
   assert.match(header(response, "content-type"), /^text\/markdown/);
+  assert.equal(header(response, "x-robots-tag"), "noindex");
+});
+
+test("the header policy also keeps Markdown alternates out of search", async () => {
+  const headers = await read("_headers");
+  assert.match(headers, /\/\*\.md\n  Cache-Control: no-cache, must-revalidate, max-age=0\n  X-Robots-Tag: noindex/);
 });
 
 test("the 404 body cannot be injected into by a crafted path", () => {
@@ -441,6 +452,16 @@ test("the homepage serves real content in raw HTML, under one H1", async () => {
       `heading ${all[index].level} follows ${all[index - 1].level}: ${all[index].text}`,
     );
   }
+});
+
+test("the homepage H1 reads as a sentence when its markup is stripped", async () => {
+  const html = await read("index.html");
+  const raw = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html);
+  assert.ok(raw, "there is an H1");
+  const text = decode(raw[1].replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+  assert.equal(text, "Content Tracker Every hour, kept honestly.");
+  const readme = await read("views/readme.js");
+  assert.ok(readme.includes(`<h1>${raw[1]}</h1>`), "the live hero keeps the same H1 markup as the static page");
 });
 
 test("the homepage carries Organization, WebSite, Person and SoftwareApplication JSON-LD", async () => {

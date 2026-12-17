@@ -199,7 +199,7 @@ function renderReadme() {
     <div class="readme-hero">
       <div class="readme-top">
         <div>
-          <h1><em>Content Tracker</em>Every hour, kept honestly.</h1>
+          <h1><em>Content Tracker</em> Every hour, kept honestly.</h1>
           <p class="readme-desc">Parth Shirish Soni's personal media watchlist and analytics dashboard. Explore films and series by genre, platform, screentime and year.</p>
         </div>
         ${heroLatest}

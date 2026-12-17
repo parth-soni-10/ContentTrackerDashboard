@@ -34,7 +34,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { itemsFromCalendar } from "../functions/_rules.js";
-import { archiveMonths, monthLabel } from "../functions/_calendar-archive.js";
+import { archiveMonths, monthLabel, withoutDailyStrips } from "../functions/_calendar-archive.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "data", "calendar");
@@ -204,6 +204,8 @@ async function main() {
       const previous = existsSync(existing) ? JSON.parse(await readFile(existing, "utf8")) : null;
       const count = items.length || (previous && previous.count) || 0;
       const compacted = compact(items);
+      const snapshotItems = items.length ? compacted : (previous && Array.isArray(previous.items) ? previous.items : []);
+      const dailyCount = withoutDailyStrips(snapshotItems).dailyItems.length;
       // `generatedAt` records when this file was last written, so a month whose
       // releases did not change keeps the date it already carries and a rebuilt
       // snapshot leaves the tree unchanged. It is provenance, not the archive's
@@ -224,21 +226,25 @@ async function main() {
           items: compacted,
         }), "utf8");
       }
-      months[key] = { label: monthLabel(key), count, ...(generatedAt ? { generatedAt } : {}) };
+      months[key] = { label: monthLabel(key), count, dailyCount, ...(generatedAt ? { generatedAt } : {}) };
       console.log(`${key}  ${count} items`);
     } catch (error) {
       failures.push(key);
       const existing = join(OUT, `${key}.json`);
       if (existsSync(existing)) {
         const previous = JSON.parse(await readFile(existing, "utf8"));
+        const previousDaily = typeof previous.dailyCount === "number"
+          ? previous.dailyCount
+          : withoutDailyStrips(previous.items || []).dailyItems.length;
         months[key] = {
           label: monthLabel(key),
           count: previous.count || (previous.items || []).length,
+          dailyCount: previousDaily,
           ...(previous.generatedAt ? { generatedAt: previous.generatedAt } : {}),
         };
         console.warn(`${key}  kept the previous snapshot (${months[key].count} items): ${error.message}`);
       } else {
-        months[key] = { label: monthLabel(key), count: 0 };
+        months[key] = { label: monthLabel(key), count: 0, dailyCount: 0 };
         console.warn(`${key}  no snapshot: ${error.message}`);
       }
     }
@@ -248,7 +254,7 @@ async function main() {
   // The archive manifest only needs the months the site publishes, not the
   // extra feed-only months.
   const manifest = {};
-  for (const month of archive) manifest[month.key] = months[month.key] || { label: month.label, count: 0 };
+  for (const month of archive) manifest[month.key] = months[month.key] || { label: month.label, count: 0, dailyCount: 0 };
   await writeFile(join(OUT, "index.json"), JSON.stringify({
     generatedAt: new Date().toISOString(),
     months: manifest,

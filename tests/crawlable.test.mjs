@@ -394,6 +394,39 @@ test("every month archive is dated by its month, not by the build", async () => 
   }
 });
 
+test("the sitemap lists only substantive daily archive pages, with the month's date", async () => {
+  const now = new Date();
+  const keyOf = date => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+  const listed = keyOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)));
+  const thin = keyOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1)));
+  const ahead = keyOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)));
+  const buildDay = now.toISOString();
+  const months = {
+    [listed]: { count: 10, dailyCount: 4, generatedAt: buildDay },
+    [thin]: { count: 12, dailyCount: 2, generatedAt: buildDay },
+    [ahead]: { count: 10, dailyCount: 5, generatedAt: buildDay },
+  };
+  const env = await harness(undefined, {
+    "/data/calendar/index.json": { body: JSON.stringify({ generatedAt: buildDay, months }), type: "application/json" },
+  });
+  clearSitemapCache();
+  clearCalendarSnapshotCache();
+  const xml = await (await get(env, "/sitemap.xml")).text();
+  const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
+  const blockFor = path => blocks.filter(block => block.includes(`<loc>${SITE_URL}${path}</loc>`));
+
+  const daily = blockFor(`/calendar/${listed}/daily`);
+  assert.equal(daily.length, 1, "a substantive daily page is listed once");
+  assert.match(daily[0], new RegExp(`<lastmod>${listed}-01</lastmod>`), "the daily page carries the month's date");
+
+  assert.equal(blockFor(`/calendar/${thin}/daily`).length, 0, "a thin daily page is not listed");
+  assert.equal(blockFor(`/calendar/${thin}`).length, 1, "the thin month still lists its own page");
+
+  const aheadDaily = blockFor(`/calendar/${ahead}/daily`);
+  assert.equal(aheadDaily.length, 1, "a future daily page is listed");
+  assert.doesNotMatch(aheadDaily[0], /<lastmod>/, "a future daily page has no lastmod yet");
+});
+
 test("a month archive carries one date and one canonical URL, and its sitemap entry agrees", async () => {
   // The three places a date can appear - the visible <time>, the JSON-LD and the
   // sitemap <lastmod> - are one value: the first day of the month the page
