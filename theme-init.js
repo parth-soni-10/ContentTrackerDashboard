@@ -27,3 +27,10 @@ try {
 } catch (e) {
   /* storage disabled - fall through to the default theme */
 }
+
+// Keep the browser UI colour in step with the applied theme before first paint.
+{
+  const dark = document.documentElement.classList.contains('dark');
+  const themeColor = dark ? '#171512' : '#f1eee6';
+  document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute('content', themeColor));
+}

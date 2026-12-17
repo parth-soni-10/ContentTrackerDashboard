@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f1eee6">
+  <meta name="theme-color" content="#f1eee6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
   <title>Privacy - what Content Tracker stores and what it does not</title>
   <meta name="description" content="What Content Tracker stores: local storage keys, watchlist and suggestion data in D1, the admin cookie, cookieless analytics, rate limits and metadata sources.">
   <link rel="canonical" href="https://contenttrackerdashboard.pages.dev/privacy">
@@ -97,7 +98,7 @@
   </div>
 </header>
 
-<main id="doc" class="doc-main">
+<main id="doc" tabindex="-1" class="doc-main">
   <div class="doc-card">
     <h2>The short version</h2>
     <p class="doc-lead">Content Tracker is a personal dashboard. It has no visitor accounts, no advertising and no cross-site tracking scripts. It uses Cloudflare Web Analytics, a cookieless service that reports aggregate page views, referrers and Core Web Vitals without profiling individual visitors. It stores the watchlist itself, the suggestions visitors choose to submit, a small amount of state in your own browser, and standard request data at the hosting layer.</p>
@@ -107,7 +108,7 @@
     <h2>What is stored in your browser</h2>
     <p>The application keeps a little state on your own device so a reload does not lose your place. None of this browser state is sent to the site as analytics.</p>
     <ul>
-      <li><strong>localStorage:</strong> <code>ct-theme</code> (light or dark preference), <code>ct-media-cache</code> (title metadata and poster lookups, so the same title is not looked up twice), <code>ct-imdb</code> (resolved IMDb ids), <code>ct-cal-filters</code> and <code>ct-cal-region</code> (the release calendar's last filters), and <code>ct-goal</code> / <code>ct-goal-year</code> (a device-local fallback for the yearly watch goal).</li>
+      <li><strong>localStorage:</strong> <code>ct-theme</code> (light or dark preference), <code>ct-media-cache</code> (title metadata and poster lookups, so the same title is not looked up twice), <code>ct-imdb</code> (resolved IMDb ids), <code>ct-cal-filters</code> and <code>ct-cal-region</code> (the release calendar's last filters), and <code>ct-goal</code> / <code>ct-goal-year</code> (a device-local fallback for the yearly watch goal), and <code>ct-data-snap-v1</code> / <code>ct-data-fresh-until</code> (the cached watchlist snapshot and when it expires).</li>
       <li><strong>sessionStorage:</strong> <code>ct_admin_session</code> marks an unlocked admin tab. It is cleared when the tab closes.</li>
       <li><strong>Cookie:</strong> <code>ct_admin</code> is set only after a successful admin sign-in. It is HttpOnly, Secure, SameSite=Strict and expires when the browser session ends. Visitors who never sign in never receive it.</li>
     </ul>
@@ -147,7 +148,7 @@
       <li>Because there are no accounts, there is no profile to delete: nothing is tied to your identity unless you chose to put it in a suggestion note.</li>
     </ul>
     <p>The site is a personal media log rather than a service aimed at children, and it collects no information from visitors beyond what is described here. If this policy changes, the date below changes with it; there is no mailing list, so this page is the notice.</p>
-    <p class="doc-meta">Last updated: 11 December 2026. Questions: <a href="/contact">contact page</a>.</p>
+    <p class="doc-meta">Last updated: 17 December 2026. Questions: <a href="/contact">contact page</a>.</p>
   </div>
 </main>
 

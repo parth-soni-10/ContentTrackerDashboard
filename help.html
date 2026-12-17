@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f1eee6">
+  <meta name="theme-color" content="#f1eee6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
   <title>Help &amp; FAQ - Content Tracker</title>
   <meta name="description" content="Answers about Content Tracker: how hours are calculated, why a season appears twice, missing releases, ratings and how to report a correction.">
   <link rel="canonical" href="https://contenttrackerdashboard.pages.dev/help">
@@ -167,7 +168,7 @@
   </div>
 </header>
 
-<main id="doc" class="doc-main">
+<main id="doc" tabindex="-1" class="doc-main">
   <div class="doc-card">
     <h2>How are viewing hours calculated?</h2>
     <p>Every title stores its screentime in minutes. A film is one row; a series is one row per season, so a show watched across four seasons is four rows and its total is the sum of them. The dashboard adds the rows, so a title that was rewatched on two dates contributes both viewings.</p>

@@ -1376,6 +1376,7 @@ function calScopeBarHTML() {
   const tab = (scope, year, note) => {
     const active = calState.scope === scope;
     return '<button class="cal-scope-tab' + (active ? ' active' : '') + '" type="button" role="tab" aria-selected="' + String(active) + '"' +
+      ' aria-controls="cal-main" id="cal-scope-' + scope + '"' +
       ' data-act="calendarAction" data-cal="scope" data-scope="' + scope + '">' +
       '<span class="cal-scope-year">' + year + '</span><span class="cal-scope-note">' + note + '</span></button>';
   };
@@ -1400,7 +1401,7 @@ function calMonthBarHTML(days, shell) {
     // see (and Lighthouse flags the mismatch). "Dec 2026" is the same month in
     // the same words the tab actually shows.
     return '<button class="cal-month-tab' + (active ? ' active' : '') + '" type="button" role="tab" aria-selected="' + String(active) + '"' +
-      ' aria-label="' + escapeHTML(month.short + ' ' + month.year) + '" data-act="calendarAction" data-cal="month" data-index="' + index + '">' +
+      ' aria-label="' + escapeHTML(month.short + ' ' + month.year) + '" aria-controls="cal-main" id="cal-month-' + index + '" data-act="calendarAction" data-cal="month" data-index="' + index + '">' +
       escapeHTML(month.short) + '</button>';
   }).join('');
   const month = months[Math.min(calState.month, months.length - 1)] || months[0];
@@ -1462,7 +1463,7 @@ function calYearHTML(days) {
       : (unfiltered.length ? 'nothing matches these filters' : 'nothing announced yet');
     const toggle = (label, text) => '<button class="cal-more" type="button" data-act="calendarAction" data-cal="expand" data-month="' + month + '">' + label + '</button>';
     sections.push('<section class="cal-year-month' + (list.length ? '' : ' empty') + '">' +
-      '<div class="cal-year-head"><h3>' + escapeHTML(MONTHS[month]) + '</h3>' +
+      '<div class="cal-year-head"><h2>' + escapeHTML(MONTHS[month]) + '</h2>' +
         '<span class="cal-year-meta">' + escapeHTML(meta) + '</span></div>' +
       (shown.length ? '<div class="cal-year-items">' + shown.map(entry => calYearRowHTML(entry.item, entry.date)).join('') + '</div>' : '') +
       (hidden > 0 ? toggle('Show all ' + list.length, 'more') : '') +
@@ -1560,12 +1561,28 @@ function updateCalendar() {
 
   const days = calFilteredDays();
 
+  // The tab strip is rebuilt on every filter change, so keep the keyboard focus
+  // on the scope or month tab the reader was using before the rebuild.
+  const focusedEl = document.activeElement;
+  const focusedCal = focusedEl && typeof focusedEl.closest === 'function' ? focusedEl.closest('[data-cal]') : null;
+  const focusKey = focusedCal && (focusedCal.dataset.cal === 'scope' || focusedCal.dataset.cal === 'month')
+    ? { cal: focusedCal.dataset.cal, scope: focusedCal.dataset.scope || '', index: focusedCal.dataset.index || '' }
+    : null;
   const bar = document.getElementById('cal-months');
   if (bar) bar.innerHTML = calScopeBarHTML() + (calState.scope === 'year' ? calMonthBarHTML(days) : calYearSummaryHTML(days));
+  if (bar && focusKey) {
+    const selector = focusKey.cal === 'month'
+      ? '.cal-month-tab[data-index="' + focusKey.index + '"]'
+      : '.cal-scope-tab[data-scope="' + focusKey.scope + '"]';
+    const target = bar.querySelector(selector);
+    if (target) target.focus({ preventScroll: true });
+  }
   // The phone's two lines are the filter and the counts; the title keeps the
   // full line reachable.
   const summary = document.getElementById('cal-summary');
   if (summary) summary.title = summary.textContent.trim();
+  const live = document.getElementById('cal-live');
+  if (live) live.textContent = summary ? summary.textContent.replace(/\s+/g, ' ').trim() : '';
   // When the month strip has to scroll (phones), the selected month is the one
   // that matters - and after a rebuild it can be sitting off-screen behind the
   // strip's own scroll position.
@@ -1835,8 +1852,9 @@ function calShellHTML() {
     // whole calendar down and cost 0.39 CLS on a phone.
     '<div id="cal-months">' + calScopeBarHTML() +
       (calState.scope === 'year' ? calMonthBarHTML({}, true) : calYearSummaryHTML({}, true)) + '</div>' +
-    '<div class="cal-main" id="cal-main"></div>' +
-    '<div class="footer cal-credits">Release data: <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA) and <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a></div>';
+    '<div class="cal-main" id="cal-main" role="tabpanel" aria-label="Release calendar"></div>' +
+    '<div class="sr-only" id="cal-live" role="status" aria-live="polite" aria-atomic="true"></div>' +
+    '<div class="footer cal-credits">Release data: <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA), <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> and the <a href="https://www.watchmode.com" target="_blank" rel="noopener">Watchmode</a> service feed.</div>';
 }
 // The selects are rebuilt by the page render, so a filter kept across a tab
 // switch has to be put back into them - on the calendar page and in the Admin
@@ -1894,5 +1912,5 @@ function renderCalendar() {
 // The app and the other views reach this one through the global object: a module's
 // declarations are private to it, and navigateTo calls a view by name.
 Object.assign(window, {
-  renderCalendar, updateCalendar, calDropDrawer, calStopAuto, calSaveFilters, calDirectSearch, calShellHTML, calInitShell, calendarAction
+  renderCalendar, updateCalendar, calDropDrawer, calStopAuto, calDirectSearch, calShellHTML, calInitShell, calendarAction
 });

@@ -31,6 +31,7 @@ const KIT_SOURCES = [
   'jelly-radio.js',
   'swipe-row.js',
   'slide-commit.js',
+  'per-hour.js',
 ];
 const kitLoads = new Map();
 function loadScript(src) {
@@ -213,6 +214,9 @@ function initTheme() {
     btn.setAttribute('aria-checked', String(dark));
     btn.querySelector('.icon-sun')?.classList.toggle('show', dark);
     btn.querySelector('.icon-moon')?.classList.toggle('show', !dark);
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.setAttribute('content', dark ? '#171512' : '#f1eee6');
+    });
   };
   btn.addEventListener('click', () => {
     const dark = document.documentElement.classList.toggle('dark');
@@ -1251,7 +1255,7 @@ function navigateTo(page) {
     document.getElementById('app').focus({ preventScroll: true });
     // The first paint is the shell being filled in, not a navigation. Scrolling
     // to the top there would yank a reader who had started on the static page.
-    if (firstPaintDone) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (firstPaintDone) window.scrollTo({ top: 0 });
     else loadAfterPaintKits();
     firstPaintDone = true;
     document.documentElement.dataset.boot = 'ready';

@@ -30,6 +30,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -54,3 +56,6 @@ jobs:
             echo "::error::a test was skipped; the D1 suite must run, not skip"
             exit 1
           fi
+
+      - name: Check build metadata
+        run: node tools/build-meta.mjs --check

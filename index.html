@@ -7,7 +7,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f1eee6">
+  <meta name="theme-color" content="#f1eee6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
   <meta name="google-site-verification" content="rMJwu8nMy93VQ4XmpsnjZ4ssIM8n52YLyu6-655mA6s" />
   <title>Content Tracker - media watchlist &amp; analytics dashboard</title>
   <meta name="description" content="Content Tracker is a personal media watchlist and analytics dashboard: films and series by genre, platform, screentime and watch date, with yearly trends.">
@@ -237,7 +238,7 @@
     <div class="readme-top">
       <div>
         <h1><em>Content Tracker</em>Every hour, kept honestly.</h1>
-        <p class="readme-desc">Track and analyse my media consumption across streaming platforms. See genre trends, platform habits, and how my viewing changes over time.</p>
+        <p class="readme-desc">Parth Shirish Soni's personal media watchlist and analytics dashboard. Explore films and series by genre, platform, screentime and year.</p>
       </div>
     </div>
   </div>
@@ -255,7 +256,7 @@
         <li>Which genres dominate the watchlist, and which months were the heaviest?</li>
         <li>How does this year compare with the <em>same months</em> of the previous year?</li>
         <li>Which films and episodes are releasing on the streaming services the watchlist follows?</li>
-        <li>Which unwatched title should come next, picked at random from the list?</li>
+        <li>Which logged title should come next, picked at random from the list?</li>
       </ul>
 
       <h2>The pages</h2>
@@ -322,7 +323,6 @@
 <script src="view-routes.js?v=view-routes" defer></script>
 <!-- One owner for each view's title and description, read by the server too. -->
 <script src="view-meta.js?v=view-meta" defer></script>
-<script src="per-hour.js?v=perhour" defer></script>
 <!-- The view filter registry and its delegated handler, loaded before app.js
      so each view module can call bindViewFilters when it loads. -->
 <script src="view-filters.js?v=view-filters" defer></script>

@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f1eee6">
+  <meta name="theme-color" content="#f1eee6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
   <title>Data status - Content Tracker</title>
   <meta name="description" content="How current the Content Tracker watchlist is: row count, years and watch dates covered, the last store update, and the machine-readable status JSON.">
   <link rel="canonical" href="https://contenttrackerdashboard.pages.dev/status">
@@ -92,7 +93,7 @@
   </div>
 </header>
 
-<main id="doc" class="doc-main">
+<main id="doc" tabindex="-1" class="doc-main">
   <div class="doc-card">
     <h2>The short version</h2>
     <p class="doc-lead">The dashboard shows the figures; this page says what produced them. It is the place to check before quoting a total, because a total without its date is a claim about nothing in particular. Every number below is read from the store when the page is requested - nothing is cached into the HTML and nothing is estimated.</p>

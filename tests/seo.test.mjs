@@ -349,7 +349,8 @@ test("the Press page carries the figures, citation and licence it promises", asy
   for (const expected of ["395", "3,090+", "44.3%", "MIT licence", "Soni, Parth Shirish"]) {
     assert.ok(text.includes(expected), `the press page says ${expected}`);
   }
-  assert.match(html, /<img src="\/press-chart\.svg"[^>]*alt="[^"]+"/, "the chart is an image with alt text");
+  assert.match(html, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 640 96"[^>]*role="img"[^>]*aria-labelledby="press-chart-title press-chart-desc"/, "the chart is an inline SVG with a title and description");
+  assert.match(html, /fill="var\(--green\)"/, "the chart uses theme tokens");
   assert.match(html, /<table class="press-table">/, "the chart has a data-table fallback");
   assert.match(html, /href="\/press-chart\.svg" download/, "the chart is downloadable");
   const svg = await read("press-chart.svg");
@@ -567,6 +568,18 @@ test("the status addresses answer HTML, Markdown and JSON without a database", a
     assert.equal(response.status, path === "/status.json" ? 503 : 200, path);
     assert.match(response.headers.get("content-type"), type, path);
   }
+});
+
+test("status negotiates Accept like a document", async () => {
+  const md = await get("/status", { Accept: "text/markdown" });
+  assert.equal(md.status, 200);
+  assert.match(md.headers.get("content-type"), /^text\/markdown/);
+  assert.match(md.headers.get("vary"), /\baccept\b/i);
+  assert.match(await md.text(), /^# Data status/);
+  const none = await get("/status", { Accept: "text/markdown;q=0" });
+  assert.equal(none.status, 406);
+  assert.match(none.headers.get("vary"), /\baccept\b/i);
+  assert.match(await none.text(), /Not acceptable/);
 });
 
 /* ── THE FIELD GATE ──────────────────────────────────────────────────────── */

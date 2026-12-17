@@ -23,7 +23,7 @@ const FEED_TITLE = "Content Tracker - Upcoming Releases";
 const FEED_DESCRIPTION =
   "Upcoming film and television releases on the streaming services this watchlist follows.";
 
-export function escapeXml(value) {
+function escapeXml(value) {
   return String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -33,7 +33,7 @@ export function escapeXml(value) {
 }
 
 /** RFC 822 date for RSS, at UTC midnight of the release day. */
-export function rssDate(day) {
+function rssDate(day) {
   return new Date(`${day}T00:00:00Z`).toUTCString();
 }
 

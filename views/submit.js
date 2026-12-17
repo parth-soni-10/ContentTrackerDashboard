@@ -39,7 +39,7 @@ function renderSubmit() {
 
           <div class="sf-field">
             <label class="sf-lbl" for="sf-title">Title <span class="sf-req">*</span></label>
-            <input id="sf-title" type="text" class="sf-input" placeholder="e.g. Severance, Dune: Part Two…" required aria-required="true" maxlength="120">
+            <input id="sf-title" type="text" class="sf-input" placeholder="e.g. Severance, Dune: Part Two…" aria-describedby="sf-msg" required aria-required="true" maxlength="120">
           </div>
 
           <div class="sf-row">
@@ -162,12 +162,15 @@ async function submitSuggestion() {
   const plat  = document.getElementById('sf-plat').value;
   const why   = document.getElementById('sf-why').value.trim();
   const msg   = document.getElementById('sf-msg');
+  const titleField = document.getElementById('sf-title');
 
   if (!title) {
+    titleField.setAttribute('aria-invalid', 'true');
     msg.innerHTML = '<div class="sf-error">Please enter a title.</div>';
-    document.getElementById('sf-title').focus();
+    titleField.focus();
     return;
   }
+  titleField.removeAttribute('aria-invalid');
 
   btn.disabled = true;
   btn.innerHTML = '<span>⏳</span> Submitting…';

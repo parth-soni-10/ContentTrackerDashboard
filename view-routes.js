@@ -33,7 +33,7 @@
     { page: 'data', path: '/data', kits: ['glide-select', 'time-undo', 'dynamic-button'], markdown: '/data.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     { page: 'timeline', path: '/timeline', kits: ['timeline-calendar', 'analytics-chart'], markdown: '/timeline.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     { page: 'calendar', path: '/calendar', kits: ['glide-select', 'rubber-segment', 'jelly-radio', 'dynamic-button'], markdown: '/calendar.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
-    { page: 'perhour', path: '/perhour', kits: ['glide-select'], markdown: '/perhour.md', snapshot: true, dataStamped: true, trailingSlash: true, sources: ['index.html', 'app.js', 'view-routes.js', 'per-hour.js'] },
+    { page: 'perhour', path: '/perhour', kits: ['glide-select', 'per-hour'], markdown: '/perhour.md', snapshot: true, dataStamped: true, trailingSlash: true, sources: ['index.html', 'app.js', 'view-routes.js', 'per-hour.js'] },
     { page: 'suggestions', path: '/suggestions', kits: ['glide-select', 'dynamic-button'], markdown: '/suggestions.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     { page: 'submit', path: '/submit', kits: ['glide-select'], markdown: '/submit.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     // Admin embeds the calendar, so it loads the calendar's own filter widgets too.

@@ -200,7 +200,7 @@ function renderReadme() {
       <div class="readme-top">
         <div>
           <h1><em>Content Tracker</em>Every hour, kept honestly.</h1>
-          <p class="readme-desc">Track and analyse my media consumption across streaming platforms. See genre trends, platform habits, and how my viewing changes over time.</p>
+          <p class="readme-desc">Parth Shirish Soni's personal media watchlist and analytics dashboard. Explore films and series by genre, platform, screentime and year.</p>
         </div>
         ${heroLatest}
       </div>
