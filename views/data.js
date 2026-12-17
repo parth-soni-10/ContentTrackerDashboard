@@ -67,6 +67,7 @@ function renderData() {
       <p class="table-hint" aria-hidden="false">Swipe sideways to see every column <span aria-hidden="true">→</span></p>
       <div id="dat-table"></div>
       <div class="pagination" id="dat-pag"></div>
+      <div class="sr-only" id="dat-live" role="status" aria-live="polite" aria-atomic="true"></div>
     </div>`;
 
   // Reset filters is the table's destructive control: it throws away every
@@ -338,6 +339,8 @@ function updateDataTable() {
 
   const countEl = el('dat-count');
   if (countEl) countEl.innerHTML = '<strong>' + d.length + '</strong> title' + (d.length !== 1 ? 's' : '') + ' found';
+  const live = el('dat-live');
+  if (live) live.textContent = d.length + ' title' + (d.length === 1 ? '' : 's') + ' found';
 
   if (!d.length) {
     el('dat-table').innerHTML = '<div class="empty-state"><span>' + ic('search') + '</span>' +

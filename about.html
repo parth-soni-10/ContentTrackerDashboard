@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f1eee6">
+  <meta name="theme-color" content="#f1eee6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
   <title>About Content Tracker - a personal media analytics dashboard</title>
   <meta name="description" content="About Content Tracker: why this personal media watchlist and analytics dashboard exists, what it tracks, how it is built, and who maintains it.">
   <link rel="canonical" href="https://contenttrackerdashboard.pages.dev/about">
@@ -97,7 +98,7 @@
   </div>
 </header>
 
-<main id="doc" class="doc-main">
+<main id="doc" tabindex="-1" class="doc-main">
   <div class="doc-card">
     <h2>What this site is</h2>
     <p class="doc-lead">Content Tracker is a personal media watchlist and analytics dashboard. It exists to answer a simple question honestly: what have I actually been watching, and what does the pattern look like once it is measured? One person's viewing history is recorded properly, then turned into titles, hours, genres, platforms and year-over-year comparisons.</p>
@@ -118,7 +119,7 @@
 
   <div class="doc-card">
     <h2>How it is built</h2>
-    <p>The site is a static HTML shell, a vanilla JavaScript application and a stylesheet, served by Cloudflare Pages. A Pages Function under <code>/.netlify/functions/*</code> answers the data reads and the admin writes, backed by a D1 database. Film and episode metadata come from TMDB and TVmaze, streaming arrivals from the Watchmode release feed, and ratings from OMDb; each is fetched server-side and cached. Charts are drawn with Chart.js, which is vendored rather than loaded from a CDN. There is no build step, and the only third-party script is Cloudflare's analytics beacon.</p>
+    <p>The site is a static HTML shell, a vanilla JavaScript application and a stylesheet, served by Cloudflare Pages. A Pages Function under <code>/.netlify/functions/*</code> answers the data reads and the admin writes, backed by a D1 database. Film and episode metadata come from TMDB and TVmaze, streaming arrivals from the Watchmode release feed, and ratings from OMDb; each is fetched server-side and cached. Charts are drawn with Chart.js, which is vendored rather than loaded from a CDN. The deploy script stages, bundles and hashes the assets before upload, and the only third-party script is Cloudflare's analytics beacon.</p>
     <p>Every page also has a Markdown representation for agents and crawlers, and a public JSON endpoint exposes the watchlist. The <a href="/llms.txt">llms.txt</a> file explains when the site is worth using and how to call it.</p>
   </div>
 

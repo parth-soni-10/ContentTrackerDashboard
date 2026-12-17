@@ -5,15 +5,15 @@
  *   node tools/deploy-pages.mjs --assets . --out .pages-dist   (calls this)
  *   node tools/bundle-assets.mjs .pages-dist                   (by hand)
  *
- * The page loads seventeen stylesheets and eighteen scripts, every one of them
+ * The page loads fifteen stylesheets and eight scripts, every one of them
  * a separate request, and every one of them cached for five minutes under a
  * fixed name - so a deploy is invisible for five minutes and a cold visit pays
- * seventeen round trips for a document.
+ * fifteen stylesheet round trips for a document.
  *
  * This runs on the *staged copy* only (`.pages-dist`), never on the repository:
  *
  *   css     the stylesheets referenced by index.html, in document order, are
- *           concatenated into one `bundle.<hash>.css` and the seventeen links
+ *           concatenated into one `bundle.<hash>.css` and the fifteen links
  *           become one. Comments are stripped; declarations are not rewritten,
  *           because a CSS minifier that guesses wrong is a visual bug that no
  *           test in this repo would catch.
@@ -77,7 +77,7 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
   const written = [];
   const addedHeaders = [];
 
-  /* ── CSS: seventeen links become one ──────────────────────────────────── */
+  /* ── CSS: fifteen links become one ───────────────────────────────────── */
   const styles = [];
   const seen = new Set();
   for (const match of html.matchAll(CSS_LINK)) {
@@ -144,6 +144,7 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
     let rules = readFileSync(headersPath, "utf8").replace(/^\/\*\.(?:css|js)\r?\n(?:[ \t]+[^\r\n]*\r?\n?)*/gm, "");
     const plain = [
       "doc-page.css", "styles.css", "theme-init.js", "archive-nav.js", "vendor/chart.umd.js",
+      "state-machine.js", "app-states.js",
       // app.js loads these by name after the first paint (KIT_SOURCES), so they
       // cannot carry a content hash: the list is in the script, not the markup.
       ...kitScripts(dir),

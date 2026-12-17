@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The dashboard, the seven public SPA views and the written pages.
+<!-- The dashboard, the eight public SPA views and the written pages.
 
      This file is the base of the served sitemap, not the whole of it: the
      router (functions/_sitemap.js) parses it and rewrites the lastmod element of the

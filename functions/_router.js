@@ -771,13 +771,30 @@ async function serveStatus(request, env, pathname) {
     });
   }
 
-  if (pathname === STATUS_MARKDOWN_PATH) {
+  const mdAddress = pathname === STATUS_MARKDOWN_PATH;
+  const choice = mdAddress ? "markdown" : negotiateRepresentation(request.headers.get("accept"));
+  if (mdAddress || choice === "markdown") {
     return documentResponse(request, renderStatusMarkdown(facts), {
       type: MARKDOWN_TYPE,
       canonical: STATUS_PATH,
-      seed: { "Cache-Control": "public, max-age=0, must-revalidate" },
+      seed: {
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        "X-Content-Type-Options": "nosniff",
+      },
       extra: { Link: `</llms.txt>; rel="describedby"` },
       lastModified: stamp,
+    });
+  }
+  if (choice === "none") {
+    const headers = new Headers({
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    });
+    addVary(headers);
+    return new Response(request.method === "HEAD" ? null : notAcceptableBody(pathname), {
+      status: 406,
+      headers,
     });
   }
 

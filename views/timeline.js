@@ -97,7 +97,7 @@ function bindTimelineNav() {
   document.querySelectorAll('.tl-jump-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = document.getElementById('tl-y' + btn.dataset.year);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (target) target.scrollIntoView({ block: 'start' });
     });
   });
   document.querySelectorAll('.tl-more').forEach(btn => {

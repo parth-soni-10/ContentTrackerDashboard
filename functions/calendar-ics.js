@@ -66,7 +66,7 @@ function icsTimestamp(date) {
  * Fold one content line to 75 octets, splitting on character boundaries so a
  * multi-byte title is never cut in half.
  */
-export function foldICSLine(line) {
+function foldICSLine(line) {
   const bytes = new TextEncoder().encode(String(line));
   if (bytes.length <= 75) return String(line);
   const parts = [];

@@ -90,11 +90,11 @@ function renderAdminForm() {
     <div class="submit-page"><div class="submit-left"><div class="submit-form-card">
       <h2 class="submit-heading" id="admin-form-heading">Add a Title</h2><p class="submit-sub" id="admin-form-sub">Saved through the protected admin service.</p>
       <form id="admin-entry-form">
-        <div class="sf-field"><label class="sf-lbl" for="admin-name">Name <span class="sf-req">*</span></label><div class="admin-name-row"><input id="admin-name" name="name" class="sf-input" maxlength="160" required><button id="admin-check-name" class="try-btn admin-check-btn" type="button">Check watchlist</button><button id="admin-autofill" class="try-btn admin-autofill-btn" type="button">Autofill</button></div><div id="admin-name-result" class="admin-name-result" aria-live="polite"></div><div id="admin-autofill-results" class="admin-autofill-results" aria-live="polite"></div></div>
-        <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-type">Type <span class="sf-req">*</span></label><select id="admin-type" name="type" class="sf-input" data-glide data-glide-menu-width="200"><option>Movie</option><option>Series/Show</option></select></div><div class="sf-field"><label class="sf-lbl" for="admin-season">Season</label><input id="admin-season" name="season" class="sf-input" maxlength="20"></div></div>
+        <div class="sf-field"><label class="sf-lbl" for="admin-name">Name <span class="sf-req">*</span></label><div class="admin-name-row"><input id="admin-name" name="name" class="sf-input" maxlength="160" required aria-describedby="admin-entry-msg"><button id="admin-check-name" class="try-btn admin-check-btn" type="button">Check watchlist</button><button id="admin-autofill" class="try-btn admin-autofill-btn" type="button">Autofill</button></div><div id="admin-name-result" class="admin-name-result" aria-live="polite"></div><div id="admin-autofill-results" class="admin-autofill-results" aria-live="polite"></div></div>
+        <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-type">Type <span class="sf-req">*</span></label><select id="admin-type" name="type" class="sf-input" aria-describedby="admin-entry-msg" data-glide data-glide-menu-width="200"><option>Movie</option><option>Series/Show</option></select></div><div class="sf-field"><label class="sf-lbl" for="admin-season">Season</label><input id="admin-season" name="season" class="sf-input" maxlength="20"></div></div>
         <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-genre">Genre</label><select id="admin-genre" name="genre" class="sf-input" data-glide data-glide-menu-width="240" data-glide-placeholder="Select genre"><option value="">Select genre</option>${genreOpts}<option value="Other">Other</option></select><input id="admin-genre-custom" class="sf-input sf-custom-value" type="text" maxlength="80" placeholder="Enter a genre" aria-label="Custom genre" hidden></div><div class="sf-field"><label class="sf-lbl" for="admin-platform">Platform</label><select id="admin-platform" name="platform" class="sf-input" data-glide data-glide-menu-width="240" data-glide-placeholder="Select platform"><option value="">Select platform</option>${platOpts}<option value="Other">Other</option></select><input id="admin-platform-custom" class="sf-input sf-custom-value" type="text" maxlength="160" placeholder="Enter a platform" aria-label="Custom platform" hidden></div></div>
         <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-episodes">Episodes</label><input id="admin-episodes" name="episodes" class="sf-input" type="number" min="0" max="9999" inputmode="numeric"></div><div class="sf-field"><label class="sf-lbl" for="admin-screentime">Screentime (mins)</label><input id="admin-screentime" name="screentime" class="sf-input" type="number" min="0" max="100000" inputmode="numeric"></div></div>
-        <div class="sf-field"><label class="sf-lbl" for="admin-date">Watch Date <span class="sf-req">*</span></label><input id="admin-date" name="watchDate" class="sf-input" type="date" required></div>
+        <div class="sf-field"><label class="sf-lbl" for="admin-date">Watch Date <span class="sf-req">*</span></label><input id="admin-date" name="watchDate" class="sf-input" type="date" required aria-describedby="admin-entry-msg"></div>
         <div id="admin-edit-bar" class="admin-edit-bar" hidden><span>Editing row <strong id="admin-edit-row"></strong></span><button class="try-btn admin-edit-cancel" id="admin-cancel-edit" type="button">Cancel edit</button></div>
         <div id="admin-entry-msg" aria-live="polite"></div><button class="sf-submit-btn" type="submit" id="admin-submit-btn">Add to Watchlist</button>
       </form>
@@ -307,8 +307,8 @@ function useAdminSuggestion(id) {
   });
   document.getElementById('admin-form-sub').textContent =
     'From the suggestion box: "' + title + '". Add the watch date and screentime, then save.';
-  document.getElementById('admin-entry-msg').textContent = '';
-  document.getElementById('admin-entry-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  clearAdminEntryFeedback();
+  document.getElementById('admin-entry-form').scrollIntoView({ block: 'start' });
   const date = document.getElementById('admin-date');
   if (date) setTimeout(() => date.focus({ preventScroll: true }), 320);
   renderAdminSuggestions();
@@ -464,6 +464,15 @@ function setAdminEditStatus(text, tone) {
   box.className = 'admin-edit-status' + (tone ? ' is-' + tone : '');
 }
 
+function clearAdminEntryFeedback() {
+  const msg = document.getElementById('admin-entry-msg');
+  if (msg) msg.textContent = '';
+  ['admin-name', 'admin-type', 'admin-date'].forEach(id => {
+    const field = document.getElementById(id);
+    if (field) field.removeAttribute('aria-invalid');
+  });
+}
+
 function startAdminEdit(rowNumber) {
   const item = rawData.find(item => item.row === rowNumber);
   if (!item) return;
@@ -493,8 +502,8 @@ function startAdminEdit(rowNumber) {
   document.getElementById('admin-edit-row').textContent = rowNumber;
   document.getElementById('admin-edit-bar').hidden = false;
   document.getElementById('admin-submit-btn').textContent = 'Update Title';
-  document.getElementById('admin-entry-msg').textContent = '';
-  document.getElementById('admin-entry-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  clearAdminEntryFeedback();
+  document.getElementById('admin-entry-form').scrollIntoView({ block: 'start' });
 }
 
 function cancelAdminEdit() {
@@ -505,7 +514,7 @@ function cancelAdminEdit() {
   document.getElementById('admin-form-sub').textContent = 'Saved through the protected admin service.';
   document.getElementById('admin-edit-bar').hidden = true;
   document.getElementById('admin-submit-btn').textContent = 'Add to Watchlist';
-  document.getElementById('admin-entry-msg').textContent = '';
+  clearAdminEntryFeedback();
 }
 
 async function deleteAdminEntry(rowNumber, button) {
@@ -1305,7 +1314,7 @@ async function submitAdminEntry(event) {
       return;
     }
   }
-  button.disabled = true; button.textContent = 'Saving…'; msg.textContent = '';
+  button.disabled = true; button.textContent = 'Saving…'; clearAdminEntryFeedback();
   try {
     const outcome = await AdminWrite.send(payload);
     if (outcome.expired) {

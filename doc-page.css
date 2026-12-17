@@ -186,6 +186,7 @@ html.archive.no-js .nav-tabs {
 .press-stat span { font-family: var(--ui) !important; font-size: 10px !important; color: var(--text-soft) !important; }
 .press-figure { border: 0 !important; border-top: 1px solid var(--border) !important; border-radius: 0 !important; background: transparent !important; padding: 14px 0 !important; }
 .press-figure img { border-radius: 0 !important; }
+.press-figure svg { display: block; width: 100%; height: auto; }
 .press-table { font-family: var(--sans) !important; }
 .press-table th { font-family: var(--ui) !important; font-size: 10px !important; color: var(--text-soft) !important; border-bottom: 1px solid var(--text) !important; }
 .press-table td { border-bottom: 1px solid var(--border) !important; }
@@ -261,6 +262,7 @@ html.archive.no-js .nav-tabs {
 }
 @media (max-width: 600px) {
   .doc-foot { padding: 16px 16px 28px !important; }
+  .doc-foot a { display: inline-flex; align-items: center; min-height: 40px; }
 }
 
 /* Six written-page tabs are wider than a 390px strip once the vertical

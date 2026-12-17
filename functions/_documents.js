@@ -224,7 +224,7 @@ Each row records a title, its season, whether it is a film or a series, its genr
 
 ## How it is built
 
-The site is a static HTML shell, a vanilla JavaScript application and a stylesheet, served by Cloudflare Pages. A Pages Function at \`/.netlify/functions/*\` answers the data reads and the admin writes, backed by a D1 database. Film and episode metadata come from TMDB and TVmaze, streaming arrivals from the Watchmode release feed, and ratings from OMDb; each is fetched server-side and cached. The charts are Chart.js. There is no build step, and the only third-party script is Cloudflare's analytics beacon.
+The site is a static HTML shell, a vanilla JavaScript application and a stylesheet, served by Cloudflare Pages. A Pages Function at \`/.netlify/functions/*\` answers the data reads and the admin writes, backed by a D1 database. Film and episode metadata come from TMDB and TVmaze, streaming arrivals from the Watchmode release feed, and ratings from OMDb; each is fetched server-side and cached. The charts are Chart.js. The deploy script stages, bundles and hashes the assets before upload, and the only third-party script is Cloudflare's analytics beacon.
 
 ## What it is not
 
@@ -283,7 +283,7 @@ Content Tracker is a personal dashboard. It has no visitor accounts, no advertis
 
 The application keeps a small amount of state on your own device so that a reload does not lose your place:
 
-- **localStorage**: \`ct-theme\` (light or dark preference), \`ct-media-cache\` (title metadata and poster lookups, kept so the same title is not looked up twice), \`ct-imdb\` (resolved IMDb ids), \`ct-cal-filters\` and \`ct-cal-region\` (the release calendar's last filters), and \`ct-goal\` / \`ct-goal-year\` (a device-local fallback for the yearly watch goal).
+- **localStorage**: \`ct-theme\` (light or dark preference), \`ct-media-cache\` (title metadata and poster lookups, kept so the same title is not looked up twice), \`ct-imdb\` (resolved IMDb ids), \`ct-cal-filters\` and \`ct-cal-region\` (the release calendar's last filters), and \`ct-goal\` / \`ct-goal-year\` (a device-local fallback for the yearly watch goal), and \`ct-data-snap-v1\` / \`ct-data-fresh-until\` (the cached watchlist snapshot and when it expires).
 - **sessionStorage**: \`ct_admin_session\` marks an unlocked admin tab. It is cleared when the tab closes.
 - **Cookie**: \`ct_admin\` is set only after a successful admin sign-in. It is HttpOnly, Secure, SameSite=Strict and expires when the browser session ends. Visitors who never sign in never receive it.
 
@@ -322,7 +322,7 @@ The site is a personal media log rather than a service aimed at children, and it
 
 If this policy changes, the date below changes with it. The site has no mailing list, so the page itself is the notice.
 
-Last updated: 11 December 2026.
+Last updated: 17 December 2026.
 
 ## Contact
 
@@ -426,12 +426,12 @@ Public reads carry a strong \`ETag\`; send \`If-None-Match\` and an unchanged re
 
 ## Reuse terms
 
-- **Code**: MIT licence, at ${AUTHOR.repository}.
-- **Text and charts**: quote or reproduce with attribution to Content Tracker and a link to the page.
-- **Watchlist data**: one person's viewing history, published for transparency. Do not present it as audience, industry or box-office data, and do not redistribute the full list as a dataset without asking first.
-- **Third-party metadata**: posters, ratings and release dates belong to TMDB, TVmaze, Watchmode and OMDb and carry their own terms.
+- **Code**: released under the MIT licence. The repository is ${AUTHOR.repository}.
+- **Text and charts**: quote or reproduce them with attribution to Content Tracker and a link to the page, as in the citation above.
+- **Watchlist data**: this is one person's viewing history, published for transparency. Do not present it as audience, industry or box-office data, and do not redistribute the full list as a dataset without asking first.
+- **Third-party metadata**: posters, ratings and release dates belong to TMDB, TVmaze, Watchmode and OMDb and carry their own terms; this site's licence does not extend to them.
 
-Last updated: 2 December 2026.
+Reuse terms on this page last updated 13 December 2026. The figures above are from 2 December 2026. The full conditions, including what not to do with the data, are on the [terms of use](${SITE_URL}/terms) page, last updated 6 December 2026.
 
 ## Contact
 
@@ -479,17 +479,17 @@ Last updated: 6 December 2026. Related: [About](${SITE_URL}/about) · [Press & c
 
 export const CURRENT_MARKDOWN = `# Current Year - Content Tracker
 
-This page shows this year's viewing data: titles and hours split by show and film, with platform, genre and monthly viewing charts.
+This page shows this year's viewing data: shows, films, screentime and the year-over-year difference, with a platform breakdown, a titles-by-month chart and a genre treemap.
 
 ## What it shows
 
-- **Total titles and hours** for the current year
-- **Show vs Film split** with counts and screentime
-- **Top platform** by hours watched
-- **Monthly viewing chart** - hours per month
-- **Platform distribution chart** - hours by streaming service
-- **Genre distribution chart** - hours by genre
-- **Recently watched** - last 5 titles with dates
+- **This year's KPIs** - shows, films, screentime and the difference against last year
+- **Filters** - platform and genre
+- **By Platform** - titles per streaming service
+- **Titles by Month** - titles logged in each month of the year
+- **By Genre** - titles per genre
+- **Summary cards** - top platform, top genre, best month and total watched
+- **Year-over-year comparison** - the same months on both sides, current month excluded
 
 ## Machine-readable access
 
@@ -506,16 +506,18 @@ Screentime is stored in minutes per row. A series is stored one season at a time
 
 export const ALLTIME_MARKDOWN = `# All Time - Content Tracker
 
-This page shows the complete viewing history across every year, filterable by year, platform, genre and type.
+This page shows the complete viewing history across every year, filterable by year, platform and genre.
 
 ## What it shows
 
 - **Year selector** - choose a specific year or "all" for complete history
 - **Platform filter** - filter by streaming service
 - **Genre filter** - filter by genre
-- **Type filter** - filter by Movie or Series/Show
-- **Searchable table** - all titles with sorting and CSV export
-- **Year-over-year comparison** - same months compared across years
+- **Totals** - total titles, total screentime, and separate show and film counts
+- **By Platform** and **By Genre** - title counts by streaming service and genre
+- **Total Count by Month (All Years)** - titles logged in each calendar month across the whole history
+- **Top platform, top genre, best month and average per month** - summary cards
+- **Taste Map** - a bubble per title by watch year and genre, sized by screentime; click one to open it in Data
 
 ## Machine-readable access
 
@@ -546,7 +548,7 @@ The full watchlist as a searchable, sortable table with CSV export.
 
 ## Fields
 
-Each title: \`_row\` (row id), \`Name\`, \`Season\`, \`Type\`, \`Details/Genre\`, \`Platform\`, \`Episode Count\`, \`Screentime\` (minutes), \`Watch Date\`, \`Month\`, \`Year\`.
+Each title: \`_row\` (row id), \`Name\`, \`Season\`, \`Type\`, \`Details/Genre\`, \`Platform\`, \`Episode Count\`, \`Screentime\` (minutes), \`Watch Date\`, \`Month\`, \`Year\`, \`Rating\`.
 
 [Back to dashboard](${SITE_URL}/)
 `;
@@ -557,9 +559,9 @@ The history month by month, grouped by year.
 
 ## What it shows
 
-- **Monthly bars** - hours watched per month
+- **Monthly bars** - titles watched per month
 - **Year groups** - expandable by year
-- **Monthly detail** - titles and hours for each month
+- **Monthly detail** - titles grouped by month
 - **Empty months** - shown as gaps, not zeros
 
 ## Machine-readable access

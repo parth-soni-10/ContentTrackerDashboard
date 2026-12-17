@@ -6,33 +6,6 @@
    Motion: transform/opacity only; prefers-reduced-motion honored.
    ===================================================== */
 
-:root {
-  /* Brand accent - Fresh Sage scheme */
-  --green: #1f6049;
-  /* Provider tiles: --p-* is the glyph, --p-*-bg the paper tint behind it. */
-  --p-netflix: #a3322b; --p-netflix-bg: #f5e1de;
-  --p-prime: #2f6f8f; --p-prime-bg: #e2edf2;
-  --p-apple: #4b4a45; --p-apple-bg: #eeece5;
-  --p-max: #6d4a7e; --p-max-bg: #efe4ef;
-  --p-disney: #3f5a9e; --p-disney-bg: #e4e9f5;
-  --p-peacock: #8a641c; --p-peacock-bg: #f5ead3;
-  --p-hulu: #3f7a4a; --p-hulu-bg: #e3eee4;
-  --p-theater: #8a5a2a; --p-theater-bg: #f1e7d8;
-  --p-paramount: #3468a8; --p-paramount-bg: #e2eaf5;
-  --p-youtube: #a5352c; --p-youtube-bg: #f5e1de;
-  --p-crunchy: #b5651d; --p-crunchy-bg: #f6e7d8;
-  --p-mubi: #2f6f5f; --p-mubi-bg: #e0ece8;
-  /* Text - green-neutral palette */
-  --text: #17201a;
-
-  /* Slide Commit - the sheet that replaced confirm() on row deletion. The
-     accent is --red: every host for this control is destructive. */
-  --sc-sheet-bg: var(--surface);
-
-  /* Swipe Row - admin rows reveal their actions behind the row. */
-  --sr-surface-bg: var(--surface-soft);
-}
-
 /* Dark theme - same variables re-scoped so every component flips automatically */
 html.dark {
   --p-netflix: #e08b82; --p-netflix-bg: #33201d;
@@ -75,6 +48,7 @@ html.dark select option { background: var(--surface); color: var(--text); }
 .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .skip-link { position: fixed; left: 16px; top: 8px; z-index: 1000; padding: 8px 12px; background: var(--surface); color: var(--text); border: 2px solid var(--green); transform: translateY(-150%); }
 .skip-link:focus { transform: translateY(0); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 html { scroll-behavior: smooth; color-scheme: light; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 button, a, select, input, textarea { touch-action: manipulation; }
@@ -1090,6 +1064,7 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   --tlc-menu-bg: var(--surface);
   --tlc-line: var(--border);
   --tlc-top: calc(var(--nav-h) + 10px);
+  --tlc-z: 3;
 }
 .timeline.has-jump { --tlc-top: calc(var(--nav-h) + 48px); }
 
@@ -1245,23 +1220,23 @@ a.name-link:hover .title-cell { color: var(--green-mid); text-decoration: underl
 
 .df-select .glide-select__trigger {
   height: 34px;
-  border: 1px solid var(--border-mid);
+  border: 1px solid var(--text-soft);
   background: var(--surface-soft);
   color: var(--text-mid);
-  font-family: "Inter", sans-serif;
+  font-family: var(--ui);
   font-size: 13px;
   font-weight: 500;
 }
 
 html.dark .df-select .glide-select__trigger {
   background: var(--surface-soft);
-  border-color: var(--border-mid);
+  border-color: var(--text-soft);
   color: var(--text-mid);
 }
 
 
 .glide-select__option {
-  font-family: "Inter", sans-serif;
+  font-family: var(--ui);
   font-size: 13px;
   font-weight: 500;
 }
@@ -1327,18 +1302,18 @@ html.dark .df-select .glide-select__trigger {
 .tool-select .glide-select__trigger {
   height: 28px;
   padding: 0 8px 0 10px;
-  border: 1px solid var(--border-mid);
-  font-family: "Inter", sans-serif;
+  border: 1px solid var(--text-soft);
+  font-family: var(--ui);
   font-size: 13px;
 }
 
 .sugg-filters .glide-select__trigger {
   height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--border-mid);
+  border: 1px solid var(--text-soft);
   background: var(--surface);
   color: var(--text);
-  font-family: "Inter", sans-serif;
+  font-family: var(--ui);
   font-size: 13px;
   font-weight: 500;
 }
@@ -1350,7 +1325,7 @@ html.dark .df-select .glide-select__trigger {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-family: "Inter", sans-serif;
+  font-family: var(--ui);
   font-size: 14px;
 }
 
@@ -1436,6 +1411,19 @@ html.dark .sf-field .glide-select__trigger {
   --serif: "Bricolage Grotesque", "Bricolage Fallback", Georgia, serif;
   --accent: var(--green);
   --accent-ink: #a83a22;
+  /* Provider tiles: --p-* is the glyph, --p-*-bg the paper tint behind it. */
+  --p-netflix: #a3322b; --p-netflix-bg: #f5e1de;
+  --p-prime: #2f6f8f; --p-prime-bg: #e2edf2;
+  --p-apple: #4b4a45; --p-apple-bg: #eeece5;
+  --p-max: #6d4a7e; --p-max-bg: #efe4ef;
+  --p-disney: #3f5a9e; --p-disney-bg: #e4e9f5;
+  --p-peacock: #8a641c; --p-peacock-bg: #f5ead3;
+  --p-hulu: #3f7a4a; --p-hulu-bg: #e3eee4;
+  --p-theater: #8a5a2a; --p-theater-bg: #f1e7d8;
+  --p-paramount: #3468a8; --p-paramount-bg: #e2eaf5;
+  --p-youtube: #a5352c; --p-youtube-bg: #f5e1de;
+  --p-crunchy: #b5651d; --p-crunchy-bg: #f6e7d8;
+  --p-mubi: #2f6f5f; --p-mubi-bg: #e0ece8;
   --paper-deep: #e8e3d6;
   --on-green: #fff;
   --sc-sheet-bg: var(--bg);
@@ -1787,7 +1775,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .cal-year { gap: 0 !important; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important; }
 .cal-year-month { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; padding: 12px 14px 14px 0 !important; }
 .cal-year-month.empty { border-top-style: solid !important; }
-.cal-year-head h3 { font-family: var(--ui) !important; font-size: 12px !important; font-weight: 500 !important; color: var(--text-soft) !important; }
+.cal-year-head h2 { font-family: var(--ui) !important; font-size: 12px !important; font-weight: 500 !important; color: var(--text-soft) !important; }
 .cal-year-meta, .cal-year-date { color: var(--text-soft) !important; }
 .cal-grid-head { gap: 0 !important; margin-bottom: 0 !important; border-left: 1px solid var(--border) !important; }
 .cal-grid-head span { font-family: var(--ui) !important; font-size: 9.5px !important; font-weight: 500 !important; letter-spacing: .02em !important; color: var(--text-soft) !important; padding: 6px 0 !important; border-right: 1px solid var(--border) !important; border-bottom: 1px solid var(--border) !important; }
@@ -1834,7 +1822,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .cal-row-add { border-radius: 0 !important; border: 1px solid var(--border-mid) !important; background: transparent !important; font-family: var(--ui) !important; font-size: 10.5px !important; color: var(--text) !important; }
 .cal-row-add:hover:not(:disabled), .cal-row-add.done { background: var(--green) !important; border-color: var(--green) !important; color: var(--on-green) !important; }
 .cal-row-head { background: var(--bg) !important; border-bottom: 1px solid var(--border) !important; font-size: 9.5px !important; font-weight: 500 !important; color: var(--text-soft) !important; }
-.cal-row-head.mine { background: var(--paper-deep) !important; border-bottom-color: var(--border) !important; color: var(--green) !important; }
+.cal-row-head.mine { background: var(--paper-deep) !important; border-bottom-color: var(--border) !important; color: var(--text-mid) !important; }
 .cal-row-empty { font-family: var(--ui) !important; font-size: 11px !important; color: var(--text-soft) !important; }
 
 /* ── ADMIN ───────────────────────────────────────────────────────────────── */
@@ -3054,7 +3042,7 @@ html body .data-filters .df-search input { height: var(--control-h) !important; 
 .submit-sub { color: var(--text-mid) !important; }
 .submit-right { gap: var(--space-3) !important; }
 .sf-field { margin-bottom: var(--space-3) !important; }
-.sf-input, .sf-select { min-height: var(--control-h) !important; border-radius: 0 !important; border: 1px solid var(--border-mid) !important; background: transparent !important; }
+.sf-input, .sf-select { min-height: var(--control-h) !important; border-radius: 0 !important; border: 1px solid var(--text-soft) !important; background: transparent !important; }
 .note-card { border-radius: 0 !important; }
 
 /* ── TIMELINE ──────────────────────────────────────────────────────────────
@@ -3178,6 +3166,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   .ph-right { display: none !important; }
   .ph-left p { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .tl-jump-btn { min-height: var(--control-h) !important; padding: 8px 12px !important; }
+  .timeline.has-jump { --tlc-top: calc(var(--nav-h) + 68px); }
   .tl-more { min-height: var(--control-h) !important; }
   .sugg-filters .glide-select__trigger { height: var(--control-h) !important; }
   .sugg-inner {
@@ -3227,6 +3216,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   .ph-left p { font-size: 14px !important; }
   .ph-right { display: none !important; }
   .ph-left p { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  html body[data-page="calendar"] .ph-left p { -webkit-line-clamp: 3 !important; }
   .page-header { min-height: 144px !important; justify-content: flex-end !important; }
   .filter-bar { flex-direction: column !important; align-items: stretch !important; gap: 10px !important; }
   .filter-bar .ph-filter { width: 100% !important; }
@@ -3235,6 +3225,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   .pag-btn { min-height: var(--control-h) !important; }
   .cal-more { min-height: var(--control-h) !important; display: flex !important; align-items: center !important; justify-content: center !important; }
   .cal-item-title { min-height: var(--control-h) !important; }
+  .cal-drawer-close, .cal-row-link { width: var(--control-h) !important; height: var(--control-h) !important; }
   #dat-table .title-cell { -webkit-line-clamp: 4; }
   .rw-head a { min-height: var(--control-h); display: inline-flex; align-items: center; }
 
@@ -3290,6 +3281,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   .cal-scopes { gap: var(--space-2) !important; }
   .cal-month-bar { padding-top: var(--space-2) !important; }
   .result-card { min-height: 300px !important; padding: var(--space-4) var(--space-2) !important; }
+  html body .doc-foot a, html body[data-page] .doc-foot a, .doc-foot a { display: inline-flex !important; align-items: center !important; min-height: 40px !important; }
   .doc-foot { gap: 6px 12px !important; }
 }
 

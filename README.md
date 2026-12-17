@@ -29,7 +29,7 @@ The pages are readable without JavaScript, and every page also has a Markdown re
 
 ## The files, and when each one runs
 
-The first screen waits for seven scripts and one stylesheet. Everything else is
+The first screen waits for eight scripts and one stylesheet. Everything else is
 started by `app.js` after the shell has painted, because nothing below the fold
 should delay what is above it.
 
@@ -40,8 +40,10 @@ should delay what is above it.
 | `doc-page.css` | The shell and the written pages (`/about`, `/help`, …) | Every page |
 | `theme-init.js` | Applies the saved light/dark choice | Before the first paint, on purpose |
 | `shared.js` | One number formatter, one date parser, one JSON request | Before `app.js` |
-| `view-routes.js` | Path → view mapping, shared with the router's tests | Before `app.js` |
-| `per-hour.js` | The Per Hour figures (score, value per hour, episodes per hour) | Before `app.js` |
+| `view-routes.js` | Path → view mapping and each view's widget list, shared with the router's tests | Before `app.js` |
+| `view-meta.js` | One title and description per view, shared with the server | Before `app.js` |
+| `view-filters.js` | The view filter registry and its delegated handler | Before `app.js` |
+| `per-hour.js` | The Per Hour figures (score, value per hour, episodes per hour) | With the Per Hour view (`KITS_BY_PAGE`) |
 | `admin-write.js` | The admin form's one write path: payload merge, duplicate gate, POST | Before `app.js` |
 | `app.js` | The app: reads the watchlist, renders every view, binds every handler | Before `app.js`'s first paint |
 | `gooey-nav.js` | The nav tab highlight | With the shell, because the nav is on screen |

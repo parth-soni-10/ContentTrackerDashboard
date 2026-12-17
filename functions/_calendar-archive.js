@@ -40,7 +40,7 @@ const keyOf = (year, month) => `${year}-${pad(month)}`;
 const lastDayOf = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
 
 /** True for `2026-12`; false for `2026-13`, `26-12` and `2026-1`. */
-export function isMonthKey(key) {
+function isMonthKey(key) {
   return /^\d{4}-\d{2}$/.test(String(key || "")) &&
     Number(String(key).slice(5, 7)) >= 1 &&
     Number(String(key).slice(5, 7)) <= 12;
@@ -262,6 +262,7 @@ export function renderArchiveBody(month, items, now = new Date(), daily = {}, { 
         `<span class="static-unit">releases</span> on the streaming services this watchlist follows, ` +
         `for the US release calendar.</p>`,
     dailyNote,
+    `<p class="static-note">${neighbours}</p>`,
     blocks || emptyBlock,
     `<p class="static-note">${neighbours}</p>`,
     `<p>This month is a fixed archive: the dates do not change, so the page does not either. ` +

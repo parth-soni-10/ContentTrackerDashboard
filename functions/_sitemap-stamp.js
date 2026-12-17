@@ -12,7 +12,7 @@ const LOC = /<loc>([^<]+)<\/loc>/;
 const LASTMOD = /<lastmod>[^<]*<\/lastmod>/;
 
 /** The canonical path a sitemap URL names, or "" when the URL is unusable. */
-export function sitemapPath(loc) {
+function sitemapPath(loc) {
   try {
     return new URL(String(loc).trim()).pathname.replace(/\/$/, "") || "/";
   } catch {
