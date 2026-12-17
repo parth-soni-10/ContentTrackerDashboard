@@ -320,6 +320,27 @@ test("every trust page and the homepage carries a BreadcrumbList", async () => {
   }
 });
 
+test("written pages resolve the WebSite and Organization nodes they reference", async () => {
+  for (const file of ["about.html", "help.html", "press.html", "privacy.html", "terms.html", "status.html", "contact.html"]) {
+    const graph = jsonLd(await read(file));
+    const website = graph.find(node => node["@type"] === "WebSite");
+    assert.ok(website, `${file} defines WebSite`);
+    assert.equal(website["@id"], SITE_URL + "/#website");
+    assert.equal(website.url, SITE_URL + "/");
+    const organization = graph.find(node => node["@type"] === "Organization");
+    assert.ok(organization, `${file} defines Organization`);
+    assert.equal(website.publisher["@id"], organization["@id"]);
+    for (const node of graph) {
+      for (const key of ["isPartOf", "about", "publisher"]) {
+        const ref = node[key];
+        if (ref && ref["@id"]) {
+          assert.ok(graph.some(entry => entry["@id"] === ref["@id"]), `${file}: ${key} resolves on the page`);
+        }
+      }
+    }
+  }
+});
+
 test("the Help page carries FAQPage whose questions match the visible headings", async () => {
   const html = await read("help.html");
   const faq = jsonLd(html).find(node => node["@type"] === "FAQPage");
@@ -567,6 +588,8 @@ test("the status addresses answer HTML, Markdown and JSON without a database", a
     const response = await get(path);
     assert.equal(response.status, path === "/status.json" ? 503 : 200, path);
     assert.match(response.headers.get("content-type"), type, path);
+    if (path === "/status.md") assert.equal(response.headers.get("x-robots-tag"), "noindex", "Markdown alternate is not indexed");
+    if (path === "/status") assert.equal(response.headers.get("x-robots-tag"), null, "HTML stays indexable");
   }
 });
 
@@ -576,6 +599,7 @@ test("status negotiates Accept like a document", async () => {
   assert.match(md.headers.get("content-type"), /^text\/markdown/);
   assert.match(md.headers.get("vary"), /\baccept\b/i);
   assert.match(await md.text(), /^# Data status/);
+  assert.equal(md.headers.get("x-robots-tag"), "noindex", "negotiated Markdown is not indexed");
   const none = await get("/status", { Accept: "text/markdown;q=0" });
   assert.equal(none.status, 406);
   assert.match(none.headers.get("vary"), /\baccept\b/i);

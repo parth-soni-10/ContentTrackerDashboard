@@ -48,7 +48,7 @@
     },
     '/perhour': {
       title: 'Per Hour - Content Tracker',
-      description: 'Value per hour for every logged title: its public 0-10 rating multiplied by episode count (a film counts as one) and divided by runtime hours, with episodes per hour, the value score and rows without a rating shown as unknown.'
+      description: 'Value per hour for every logged title: public 0-10 rating times episode count (a film counts as one) divided by runtime hours, plus episodes per hour.'
     },
     '/suggestions': {
       title: 'Random Pick - Content Tracker',

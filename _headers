@@ -95,9 +95,11 @@
 /.netlify/functions/calendar
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0
 
-# Markdown alternates: revalidate on every visit
+# Markdown alternates: revalidate on every visit and stay out of search
+# results; the HTML page is the canonical, indexable surface.
 /*.md
   Cache-Control: no-cache, must-revalidate, max-age=0
+  X-Robots-Tag: noindex
 
 # Machine endpoints are for scripts and monitors, not search results. The
 # router sets the same header on a function response, because `_headers` is

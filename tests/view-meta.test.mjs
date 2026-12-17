@@ -89,6 +89,16 @@ test("the server and the shell read that one file, and neither keeps a copy", as
   assert.match(html, /<script src="view-meta\.js\?v=view-meta" defer><\/script>/, "the shell loads the file");
 });
 
+test("every public view description fits a search snippet", () => {
+  for (const [path, meta] of Object.entries(ViewMeta.VIEW_META)) {
+    if (path === "/admin") continue;
+    assert.ok(
+      meta.description.length >= 70 && meta.description.length <= 160,
+      `${path} description is ${meta.description.length} characters`,
+    );
+  }
+});
+
 test("the static home head and the server copy stay in step with the one source", async () => {
   const html = await read("index.html");
   const head = headOf(html);

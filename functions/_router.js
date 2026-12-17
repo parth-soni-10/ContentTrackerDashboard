@@ -781,7 +781,7 @@ async function serveStatus(request, env, pathname) {
         "Cache-Control": "public, max-age=0, must-revalidate",
         "X-Content-Type-Options": "nosniff",
       },
-      extra: { Link: `</llms.txt>; rel="describedby"` },
+      extra: { Link: `</llms.txt>; rel="describedby"`, "X-Robots-Tag": "noindex" },
       lastModified: stamp,
     });
   }
@@ -846,7 +846,7 @@ async function serveDocument(request, env, url) {
         "Cache-Control": "public, max-age=0, must-revalidate",
         "X-Content-Type-Options": "nosniff",
       },
-      extra: { Link: `</llms.txt>; rel="describedby"` },
+      extra: { Link: `</llms.txt>; rel="describedby"`, "X-Robots-Tag": "noindex" },
     });
   }
 
@@ -883,7 +883,7 @@ async function serveDocument(request, env, url) {
           "Cache-Control": "public, max-age=0, must-revalidate",
           "X-Content-Type-Options": "nosniff",
         },
-        extra: { Link: `</llms.txt>; rel="describedby"` },
+        extra: { Link: `</llms.txt>; rel="describedby"`, "X-Robots-Tag": "noindex" },
       });
     }
     return documentResponse(request, body, {
