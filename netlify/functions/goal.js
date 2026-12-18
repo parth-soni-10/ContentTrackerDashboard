@@ -43,6 +43,6 @@ exports.handler = async event => {
       : json(200, { status: 'error', message: result.message });
   } catch (error) {
     console.error('Goal write failed:', error);
-    return json(502, { error: error.message || 'Unable to save the goal' });
+    return json(502, { error: 'Unable to save the goal' });
   }
 };

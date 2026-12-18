@@ -64,7 +64,7 @@ async function handleDirect(body, action, id) {
     return json(200, { duplicate: false, rowNumber: created.id });
   } catch (error) {
     console.error('Entry write failed:', error);
-    return json(502, { error: error.message || 'Unable to save entry', code: 'DB_ERROR' });
+    return json(502, { error: 'Unable to save entry', code: 'DB_ERROR' });
   }
 }
 
@@ -88,7 +88,7 @@ exports.handler = async event => {
       return json(200, { rows: await db.listInvalidEntries() });
     } catch (error) {
       console.error('Invalid-row scan failed:', error);
-      return json(502, { error: error.message || 'Unable to scan for invalid rows', code: 'DB_ERROR' });
+      return json(502, { error: 'Unable to scan for invalid rows', code: 'DB_ERROR' });
     }
   }
 

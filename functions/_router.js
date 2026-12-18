@@ -999,7 +999,7 @@ export default {
           }));
         } catch (error) {
           console.error(`${pathname} failed:`, (error && error.stack) || error);
-          return jsonError(500, String((error && error.message) || error));
+          return jsonError(500, "The service is temporarily unavailable.");
         }
       }
 
@@ -1052,7 +1052,7 @@ export default {
       return isMachinePath(pathname) ? noindex(response) : response;
     } catch (error) {
       console.error(`${pathname} failed:`, (error && error.stack) || error);
-      return jsonError(500, String((error && error.message) || error));
+      return jsonError(500, "The service is temporarily unavailable.");
     }
   },
 };

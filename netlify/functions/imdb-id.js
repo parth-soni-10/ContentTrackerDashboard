@@ -16,6 +16,7 @@
 const { clientIp, lookupState, recordLookup } = require('./lib/throttle');
 
 const TMDB = 'https://api.themoviedb.org/3';
+const UPSTREAM_TIMEOUT_MS = 5000;
 
 const json = (statusCode, body, headers = {}) => ({
   statusCode,
@@ -52,8 +53,12 @@ exports.handler = async event => {
   }
   recordLookup(ip, 'light');
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   try {
-    const res = await fetch(`${TMDB}/${type}/${id}/external_ids?api_key=${encodeURIComponent(key)}`);
+    const res = await fetch(`${TMDB}/${type}/${id}/external_ids?api_key=${encodeURIComponent(key)}`, {
+      signal: controller.signal,
+    });
     if (!res.ok) {
       console.error('IMDb id lookup failed:', res.status, type, id);
       return json(502, { error: 'Could not look this title up', imdb: null }, { 'Cache-Control': 'no-store' });
@@ -68,5 +73,7 @@ exports.handler = async event => {
   } catch (error) {
     console.error('IMDb id lookup error:', error.message);
     return json(502, { error: 'Could not look this title up', imdb: null }, { 'Cache-Control': 'no-store' });
+  } finally {
+    clearTimeout(timer);
   }
 };
