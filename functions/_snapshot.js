@@ -403,7 +403,7 @@ function calendarView(items, now, failure) {
       `month by month pages below cover the rest of the year.</p>`,
     section("Month by month", `<ul>` + months.map(month =>
       `<li><a href="${escapeHTML(archiveHref(month.key))}">${escapeHTML(month.label)}</a></li>`).join("") + `</ul>`),
-    `<p>The calendar covers one region at a time and only the platforms the watchlist logs. ` +
+    `<p>The calendar shows all regions by default, or one region when you pick it, and only the platforms the watchlist logs. ` +
     `Subscribe to <a href="/calendar.ics">calendar.ics</a>, <a href="/feed.xml">RSS</a> or ` +
     `<a href="/calendar-feed.json">JSON Feed</a>, or read the ` +
     `<a href="/.netlify/functions/calendar">calendar JSON</a> for another window or region.</p>`,

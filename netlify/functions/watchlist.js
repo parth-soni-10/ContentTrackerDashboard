@@ -41,11 +41,16 @@ function allowedOrigin(event) {
  * handed to the next caller by a shared cache. */
 const cors = origin => (origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {});
 
+const LIST_CACHE = 'public, max-age=300, stale-while-revalidate=300';
+
 const json = (statusCode, body, extraHeaders) => ({
   statusCode,
   headers: {
     'Content-Type': 'application/json',
-    'Cache-Control': 'public, max-age=300, stale-while-revalidate=300',
+    // Only the successful plain list read is cached. Errors, method refusals
+    // and goal reads (including the combined rows+goal read) are never stored
+    // by a shared cache.
+    'Cache-Control': 'no-store',
     ...extraHeaders
   },
   body: JSON.stringify(body)
@@ -121,9 +126,9 @@ exports.handler = async event => {
     }
     const wantsSuggestions = event.queryStringParameters?.sheet === 'Suggestions';
     const rows = wantsSuggestions ? await db.listSuggestions() : await db.listEntries();
-    return json(200, rows, cors(origin));
+    return json(200, rows, { 'Cache-Control': LIST_CACHE, ...cors(origin) });
   } catch (error) {
     console.error('Watchlist read failed:', error);
-    return json(502, { error: error.message || 'Unable to load data' }, cors(origin));
+    return json(502, { error: 'Unable to load data' }, cors(origin));
   }
 };

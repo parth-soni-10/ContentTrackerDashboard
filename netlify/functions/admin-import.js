@@ -94,7 +94,7 @@ exports.handler = async event => {
     // Rows already written stay written - the import is additive and idempotent,
     // so answering with what did land and re-running is safe.
     console.error('Import failed part-way:', error);
-    return json(502, { ...report, error: error.message || 'Import failed', code: 'DB_ERROR' });
+    return json(502, { ...report, error: 'Import failed', code: 'DB_ERROR' });
   }
 
   // The store's own figures, so the run can be judged without a second request.

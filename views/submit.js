@@ -33,26 +33,26 @@ function renderSubmit() {
     </div>
     <div class="submit-page">
       <div class="submit-left">
-        <form class="submit-form-card" id="suggestion-form" novalidate>
+        <form class="submit-form-card" id="suggestion-form" method="POST" action="/.netlify/functions/suggestions" novalidate>
             <h2 class="submit-heading">New Suggestion</h2>
           <p class="submit-sub">Fill in the details below - all submissions are saved straight to the list.</p>
 
           <div class="sf-field">
             <label class="sf-lbl" for="sf-title">Title <span class="sf-req">*</span></label>
-            <input id="sf-title" type="text" class="sf-input" placeholder="e.g. Severance, Dune: Part Two…" aria-describedby="sf-msg" required aria-required="true" maxlength="120">
+            <input id="sf-title" name="Title" type="text" class="sf-input" placeholder="e.g. Severance, Dune: Part Two…" aria-describedby="sf-msg" required aria-required="true" maxlength="120">
           </div>
 
           <div class="sf-row">
             <div class="sf-field">
               <label class="sf-lbl" for="sf-type">Type <span class="sf-req">*</span></label>
-              <select id="sf-type" class="sf-input" required aria-required="true" data-glide data-glide-menu-width="180">
+              <select id="sf-type" name="Type" class="sf-input" required aria-required="true" data-glide data-glide-menu-width="180">
                 <option value="Show">Show</option>
                 <option value="Movie">Movie</option>
               </select>
             </div>
             <div class="sf-field">
               <label class="sf-lbl" for="sf-genre">Genre</label>
-              <select id="sf-genre" class="sf-input" data-glide data-glide-menu-width="220" data-glide-placeholder="Select genre">
+              <select id="sf-genre" name="Genre" class="sf-input" data-glide data-glide-menu-width="220" data-glide-placeholder="Select genre">
                 <option value="">- Select -</option>
                 ${genreOpts}
               </select>
@@ -61,7 +61,7 @@ function renderSubmit() {
 
           <div class="sf-field">
             <label class="sf-lbl" for="sf-plat">Platform</label>
-            <select id="sf-plat" class="sf-input" data-glide data-glide-menu-width="220" data-glide-placeholder="Select platform">
+            <select id="sf-plat" name="Platform" class="sf-input" data-glide data-glide-menu-width="220" data-glide-placeholder="Select platform">
               <option value="">- Select -</option>
               ${platOpts}
               <option value="Other">Other</option>
@@ -70,7 +70,7 @@ function renderSubmit() {
 
           <div class="sf-field">
             <label class="sf-lbl" for="sf-why">Why watch it?</label>
-            <textarea id="sf-why" class="sf-input sf-ta" placeholder="What makes this worth watching? Keep it short…" maxlength="200" data-chars="sf-chars"></textarea>
+            <textarea id="sf-why" name="Note" class="sf-input sf-ta" placeholder="What makes this worth watching? Keep it short…" maxlength="200" data-chars="sf-chars"></textarea>
             <div class="sf-chars"><span id="sf-chars">0</span> / 200</div>
           </div>
 

@@ -129,7 +129,7 @@ export async function calendarFeedResponse(env, request, pathname) {
   } catch (error) {
     console.error(`Release feed ${pathname} failed:`, (error && error.stack) || error);
     // No cached copy of a failure: the next request should try the source again.
-    return new Response(`The release feed is temporarily unavailable.\n${String((error && error.message) || error)}\n`, {
+    return new Response("The release feed is temporarily unavailable.\n", {
       status: 502,
       headers: {
         "Content-Type": "text/plain; charset=utf-8",

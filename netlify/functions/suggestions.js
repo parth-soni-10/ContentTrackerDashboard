@@ -9,6 +9,21 @@ const json = (statusCode, body, headers = {}) => ({
 
 const clean = (value, max) => String(value || '').trim().slice(0, max);
 
+function parseBody(event) {
+  const raw = event.body || '';
+  const type = String(event.headers?.['content-type'] || event.headers?.['Content-Type'] || '')
+    .split(';')[0].trim().toLowerCase();
+  if (type === 'application/x-www-form-urlencoded') {
+    return Object.fromEntries(new URLSearchParams(raw));
+  }
+  try {
+    const parsed = JSON.parse(raw || '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 exports.handler = async event => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
   if (!db.dbEnabled()) return json(500, { error: 'Suggestion service is not configured' });
@@ -27,8 +42,8 @@ exports.handler = async event => {
     );
   }
 
-  let body;
-  try { body = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Invalid request body' }); }
+  const body = parseBody(event);
+  if (!body) return json(400, { error: 'Invalid request body' });
 
   const title = clean(body.Title || body.title, 160);
   if (!title) return json(400, { error: 'Title is required' });
@@ -48,6 +63,6 @@ exports.handler = async event => {
     return json(200, { status: 'ok' });
   } catch (error) {
     console.error('Suggestion write failed:', error);
-    return json(502, { error: error.message || 'Unable to submit suggestion' });
+    return json(502, { error: 'Unable to submit suggestion' });
   }
 };

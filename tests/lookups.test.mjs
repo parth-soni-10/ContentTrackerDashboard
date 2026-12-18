@@ -141,6 +141,39 @@ test("a light lookup for a watchlist row still answers without a store bound", a
   });
 });
 
+test("the IMDb id lookup aborts a hung upstream after five seconds", async t => {
+  const saved = process.env.TMDB_API_KEY;
+  const originalFetch = globalThis.fetch;
+  const originalError = console.error;
+  process.env.TMDB_API_KEY = "tmdb-test";
+  let signal;
+  globalThis.fetch = async (url, options = {}) => {
+    signal = options.signal;
+    return new Promise((resolve, reject) => {
+      signal.addEventListener("abort", () => reject(new Error("aborted")));
+    });
+  };
+  console.error = () => {};
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    const pending = imdb.handler(request({ id: "438631" }, "203.0.113.50"));
+    assert.ok(signal, "the upstream fetch gets an AbortSignal");
+    assert.equal(signal.aborted, false);
+    t.mock.timers.tick(5000);
+    const response = await pending;
+    assert.equal(signal.aborted, true);
+    assert.equal(response.statusCode, 502);
+    assert.equal(response.headers["Cache-Control"], "no-store");
+    assert.deepEqual(JSON.parse(response.body), { error: "Could not look this title up", imdb: null });
+  } finally {
+    t.mock.timers.reset();
+    globalThis.fetch = originalFetch;
+    console.error = originalError;
+    if (saved === undefined) delete process.env.TMDB_API_KEY;
+    else process.env.TMDB_API_KEY = saved;
+  }
+});
+
 test("a call that names no title is refused before it costs anything", async () => {
   await withUpstream(async calls => {
     const ip = "203.0.113.40";

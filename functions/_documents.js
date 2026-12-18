@@ -292,7 +292,7 @@ None of this browser state is sent to the site as analytics. Clearing site data 
 ## What the server stores
 
 - **The watchlist**: the titles, seasons, genres, platforms, episode counts, screentime, watch dates and public rating (when one was found) shown on the dashboard, held in a Cloudflare D1 database.
-- **Suggestions**: if you use the Submit page, the title, type, genre, platform, note and date you enter are stored in the same database and shown publicly on the Submit page. Do not put personal information in a suggestion note; it is visible to everyone.
+- **Suggestions**: if you use the Submit page, the title, type, genre, platform, note and date you enter are stored in the same database and shown on the Submit page. The note is also shown in the Admin panel and is included in the public suggestions JSON. Do not put personal information in a suggestion note; it is visible to everyone.
 - **Admin writes**: changes made from the admin panel are stored in the watchlist with the time they were made.
 - **Server logs**: Cloudflare, as the host, processes standard request data (IP address, user agent, requested URL, response status) to deliver the site and protect it. The application itself does not write those logs to its database.
 
@@ -322,7 +322,7 @@ The site is a personal media log rather than a service aimed at children, and it
 
 If this policy changes, the date below changes with it. The site has no mailing list, so the page itself is the notice.
 
-Last updated: 17 December 2026.
+Last updated: 18 December 2026.
 
 ## Contact
 
@@ -351,7 +351,7 @@ It compares the same months on both sides. If this year has data through Septemb
 
 ## Why is a release missing from the calendar?
 
-The calendar is best-effort and covers one region at a time. It only keeps releases on the platforms the watchlist logs, and a streaming date can differ by country. A source that failed is reported in the response's warnings rather than turned into an empty day; pressing Refresh asks the sources again.
+The calendar shows all regions by default, or one region when you pick it. It only keeps releases on the platforms the watchlist logs, and a streaming date can differ by country. A source that failed is reported in the response's warnings rather than turned into an empty day; pressing Refresh asks the sources again.
 
 ## Which streaming services does the calendar cover?
 
@@ -416,7 +416,7 @@ For a figure, name the page it came from as well - Current Year, All Time, Data 
 
 The figures behind these pages are published as files a script can read. They need no key and no account.
 
-- **Watchlist**: ${SITE_URL}/data/watchlist.json - one JSON array, one object per title. Fields: \`_row\`, \`Name\`, \`Season\`, \`Type\`, \`Details/Genre\`, \`Platform\`, \`Episode Count\`, \`Screentime\` (minutes), \`Watch Date\` (D-Mon-YY), \`Month\` and \`Year\`. \`?goal=1\` includes the yearly goal; \`?sheet=Suggestions\` reads the public suggestion list instead.
+- **Watchlist**: ${SITE_URL}/data/watchlist.json - one JSON array, one object per title. Fields: \`_row\`, \`Name\`, \`Season\`, \`Type\`, \`Details/Genre\`, \`Platform\`, \`Episode Count\`, \`Screentime\` (minutes), \`Watch Date\` (D-Mon-YY), \`Month\`, \`Year\` and \`Rating\`. \`?goal=1\` includes the yearly goal; \`?sheet=Suggestions\` reads the public suggestion list instead.
 - **Release calendar**: ${SITE_URL}/data/calendar.json - the next 60 days by default, with \`from\`, \`to\`, \`region\` and \`include\` parameters. The same releases are at ${SITE_URL}/feed.xml (RSS), ${SITE_URL}/calendar-feed.json (JSON Feed) and ${SITE_URL}/calendar.ics (iCalendar), with one \`/calendar/<service>.ics\` subscription per service.
 - **Status**: ${SITE_URL}/status states the row count, coverage and last-updated dates; ${SITE_URL}/status.json is the same as JSON.
 
