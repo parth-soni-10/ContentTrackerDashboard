@@ -103,8 +103,8 @@ const VIEW_COPY = {
     detail: "Upcoming film releases and episodes, day by day, with per-service calendar feeds.",
   },
   suggestions: {
-    heading: "What Should I Watch?",
-    detail: "Filter by genre or type and draw a random title from the watchlist.",
+    heading: "What should I watch?",
+    detail: "Pick a mood, filter by genre or type, and spin the reel for a random title from the watchlist.",
   },
   submit: {
     heading: "Submit a Suggestion",

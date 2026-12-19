@@ -7,6 +7,19 @@
  * top-level declarations are private, and the shell asks a loaded view by name.
  */
 // ── SUGGESTIONS ───────────────────────────────────────────────────────────
+const SUGG_PROMPTS = [
+  'One spin, no second-guessing.',
+  'Let the watchlist surprise you.',
+  'Trust the dice and press play.',
+  'Your next favourite is already on the list.',
+  'A fresh pick is one spin away.',
+];
+let suggPromptIndex = 0;
+
+function prefersReducedMotion() {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 // Uniform pick excluding the current suggestion so re-spins try someone new.
 function pickFrom(pool, excludeName) {
   const filtered = pool.filter(r => r.name !== excludeName);
@@ -15,17 +28,30 @@ function pickFrom(pool, excludeName) {
 }
 
 function renderSuggestions() {
+  const hasRows = rawData.length > 0;
   const genres = [...new Set(rawData.map(r => r.genre).filter(Boolean))].sort();
   const types  = [...new Set(rawData.map(r => r.type).filter(Boolean))].sort();
 
   const genreOptions = genres.map(g => `<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join('');
   const typeOptions  = types.map(t  => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
+  const emptyIcon = hasRows ? ic('film') : ic('alert');
+  const emptyTitle = hasRows ? 'Your next watch is hiding in the list' : 'Nothing in the watchlist yet';
+  const emptyCopy = hasRows
+    ? 'Pick a mood and spin the reel. Let your watchlist choose.'
+    : 'Add a title in Admin, then come back and spin.';
+  suggPromptIndex = 0;
 
   document.getElementById('app').innerHTML = `
-    <div class="page-header"><div class="ph-left"><h1>What Should I Watch?</h1><p>Spin for a random pick from your own watchlist - the Submit tab is where you recommend a <em>new</em> title</p></div></div>
+    <div class="page-header sugg-header">
+      <div class="ph-left">
+        <span class="sugg-kicker">Random pick</span>
+        <h1>What should I watch?</h1>
+        <p>Let your watchlist choose. Pick a mood, spin the reel, or <a href="/submit" data-page="submit">suggest a missing title</a>.</p>
+      </div>
+    </div>
     <div class="sugg-page">
       <div class="sugg-inner">
-        <div class="sugg-filters">
+        <div class="sugg-filters" role="group" aria-label="Filter the pick">
           <div>
             <label class="sf-label" for="sg-genre">Genre</label>
             <select id="sg-genre" class="sf-select" data-glide data-glide-size="sm" data-glide-menu-width="200" data-change="updateSuggCount">
@@ -39,23 +65,76 @@ function renderSuggestions() {
             </select>
           </div>
         </div>
-        <div class="result-card" id="sugg-card">
-          <div class="result-tag">Your Pick</div>
-          <div class="result-name empty" id="sugg-name"><span>${ic('film')}</span>Hit spin to get a suggestion</div>
-          <div class="result-meta" id="sugg-meta"></div>
+        <div class="sugg-actions">
+          <button class="spin-btn" id="sugg-spin" type="button" data-act="suggSpin">
+            <span class="sbi" aria-hidden="true">${ic('dice')}</span><span class="spin-label">Spin for a suggestion</span>
+          </button>
+          <div class="sugg-subactions">
+            <button class="try-btn" id="sugg-try" type="button" data-act="suggTryAgain" disabled>
+              <span class="arr" aria-hidden="true">↻</span> Try another
+            </button>
+            <button class="try-btn sugg-similar-btn" id="sugg-similar" type="button" data-act="suggSimilar" disabled>
+              <span class="arr" aria-hidden="true">≈</span> More like this
+            </button>
+          </div>
         </div>
-        <button class="spin-btn" id="sugg-spin" data-act="suggSpin">
-          <span class="sbi">${ic('dice')}</span> Spin for a Suggestion
-        </button>
-        <button class="try-btn" id="sugg-try" data-act="suggTryAgain" disabled>
-          <span class="arr">↻</span> Not feeling it - try another
-        </button>
-        <button class="try-btn sugg-similar-btn" id="sugg-similar" type="button" data-act="suggSimilar" disabled>
-          <span class="arr">≈</span> More like this
-        </button>
-        <div class="sugg-similar-note" id="sugg-similar-note" hidden></div>
-        <div class="sugg-count" id="sugg-count"></div>
+        <p class="sugg-prompt">
+          <span class="sugg-prompt-label">Tonight's nudge</span>
+          <span class="sugg-prompt-text" id="sugg-prompt-text">${SUGG_PROMPTS[0]}</span>
+        </p>
+        <div class="result-card is-empty" id="sugg-card" aria-busy="false">
+          <div class="result-head">
+            <div class="result-tag">Your pick</div>
+            <div class="sugg-count" id="sugg-count"></div>
+          </div>
+          <div class="result-name empty" id="sugg-name">
+            <span class="empty-icon" aria-hidden="true">${emptyIcon}</span>
+            <span class="empty-title">${emptyTitle}</span>
+            <span class="empty-copy">${emptyCopy}</span>
+          </div>
+          <div class="result-meta" id="sugg-meta"></div>
+          <p class="sugg-similar-note" id="sugg-similar-note" hidden></p>
+        </div>
+        <section class="sugg-moods" aria-labelledby="sugg-moods-title">
+          <div class="sugg-moods-head">
+            <h2 id="sugg-moods-title">Need a nudge?</h2>
+            <p>Pick a mood and we'll set the filters for you.</p>
+          </div>
+          <div class="sugg-mood-grid">
+            <button class="sugg-mood" type="button" data-act="suggMood" data-genre="all" data-type="all">
+              <span class="sugg-mood-icon" aria-hidden="true">${ic('dice')}</span>
+              <span class="sugg-mood-text"><strong>Surprise me</strong><small>Anything goes</small></span>
+            </button>
+            <button class="sugg-mood" type="button" data-act="suggMood" data-genre="all" data-type="Movie">
+              <span class="sugg-mood-icon" aria-hidden="true">${ic('film')}</span>
+              <span class="sugg-mood-text"><strong>Movie night</strong><small>One film, no cliffhanger</small></span>
+            </button>
+            <button class="sugg-mood" type="button" data-act="suggMood" data-genre="all" data-type="Series">
+              <span class="sugg-mood-icon" aria-hidden="true">${ic('tv')}</span>
+              <span class="sugg-mood-text"><strong>Series night</strong><small>Just one more episode</small></span>
+            </button>
+          </div>
+          <div class="sugg-moods-foot">
+            <span>Every pick comes from your own watched list.</span>
+            <a href="/submit" data-page="submit">Missing a title? Suggest it <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section class="sugg-steps" aria-label="How the pick works">
+          <div class="sugg-step">
+            <span class="sugg-step-n" aria-hidden="true">1</span>
+            <div><strong>Pick a mood</strong><p>Choose a genre, a type, or tap a quick mood.</p></div>
+          </div>
+          <div class="sugg-step">
+            <span class="sugg-step-n" aria-hidden="true">2</span>
+            <div><strong>Spin the reel</strong><p>Every pick comes from your own watched list.</p></div>
+          </div>
+          <div class="sugg-step">
+            <span class="sugg-step-n" aria-hidden="true">3</span>
+            <div><strong>Not sold yet?</strong><p>Try another pick or ask for something more like it.</p></div>
+          </div>
+        </section>
       </div>
+      <span class="sr-only" id="sugg-live" role="status" aria-live="polite"></span>
     </div>`;
 
   updateSuggCount();
@@ -64,22 +143,77 @@ function renderSuggestions() {
 function getSuggFiltered() {
   const g = document.getElementById('sg-genre')?.value || 'all';
   const t = document.getElementById('sg-type')?.value  || 'all';
-  return rawData.filter(r => (g === 'all' || r.genre === g) && (t === 'all' || r.type === t));
+  return (rawData || []).filter(r => (g === 'all' || r.genre === g) && (t === 'all' || r.type === t));
 }
 
 function updateSuggCount() {
   const pool = getSuggFiltered();
   const el = document.getElementById('sugg-count');
-  if (el) el.innerHTML = `<strong>${pool.length}</strong> title${pool.length !== 1 ? 's' : ''} available`;
+  const empty = pool.length === 0;
+  if (el) {
+    if (!rawData.length) el.innerHTML = 'Nothing in the watchlist yet';
+    else if (empty) el.innerHTML = 'No titles match these filters';
+    else el.innerHTML = `<strong>${pool.length}</strong> title${pool.length !== 1 ? 's' : ''} in the hat`;
+    el.classList.toggle('is-empty', empty);
+  }
+  const spin = document.getElementById('sugg-spin');
+  if (spin) spin.disabled = empty;
+  const tryBtn = document.getElementById('sugg-try');
+  const similar = document.getElementById('sugg-similar');
+  if (tryBtn) tryBtn.disabled = empty || !suggLastPick;
+  if (similar) similar.disabled = empty || !suggLastPick;
+}
+
+function announceSugg(text) {
+  const live = document.getElementById('sugg-live');
+  if (live) live.textContent = text || '';
+}
+
+function setSuggPrompt(text) {
+  const el = document.getElementById('sugg-prompt-text');
+  if (el) el.textContent = text;
+}
+
+function rotateSuggPrompt() {
+  suggPromptIndex = (suggPromptIndex + 1) % SUGG_PROMPTS.length;
+  setSuggPrompt(SUGG_PROMPTS[suggPromptIndex]);
+}
+
+function setSuggLoading(on) {
+  const card = document.getElementById('sugg-card');
+  const btn = document.getElementById('sugg-spin');
+  const label = btn?.querySelector?.('.spin-label');
+  if (card) {
+    card.classList.toggle('is-loading', on);
+    card.setAttribute('aria-busy', on ? 'true' : 'false');
+  }
+  if (btn) btn.classList.toggle('spinning', on);
+  if (label) label.textContent = on ? 'Spinning the reel…' : 'Spin for a suggestion';
 }
 
 function suggSpin(e) {
   const btn  = document.getElementById('sugg-spin');
   const pool = getSuggFiltered();
   if (!pool.length) { showSuggResult(null); return; }
-  btn.disabled = true;
-  btn.classList.add('spinning');
-  addRipple(btn, e);
+  if (btn && btn.disabled) return;
+  if (btn) btn.disabled = true;
+  setSuggLoading(true);
+  setSuggNote('');
+  announceSugg('Spinning the reel for a suggestion.');
+  if (e) addRipple(btn, e);
+
+  const finish = () => {
+    const pick = pickFrom(pool, suggLastPick?.name);
+    suggLastPick = pick;
+    showSuggResult(pick);
+    if (btn) btn.disabled = false;
+  };
+
+  if (prefersReducedMotion()) {
+    finish();
+    return;
+  }
+
   let f = 0;
   const iv = setInterval(() => {
     const t  = pool[Math.floor(Math.random() * pool.length)];
@@ -90,13 +224,7 @@ function suggSpin(e) {
     setSuggPoster(null);
     if (++f >= 7) {
       clearInterval(iv);
-      const pick = pickFrom(pool, suggLastPick?.name);
-      suggLastPick = pick;
-      showSuggResult(pick);
-      btn.disabled = false;
-      btn.classList.remove('spinning');
-      const tryBtn = document.getElementById('sugg-try');
-      if (tryBtn) tryBtn.disabled = false;
+      finish();
     }
   }, 80);
 }
@@ -106,6 +234,22 @@ function suggTryAgain() {
   const pick  = pickFrom(pool, suggLastPick?.name);
   suggLastPick = pick;
   showSuggResult(pick, true);
+}
+
+function setSuggSelect(id, value) {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  const options = sel.options ? Array.from(sel.options) : [];
+  const allowed = !options.length || options.some(option => option.value === value);
+  sel.value = allowed ? value : 'all';
+  if (typeof sel.dispatchEvent === 'function') sel.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function suggMood(el) {
+  setSuggSelect('sg-genre', el?.dataset?.genre || 'all');
+  setSuggSelect('sg-type', el?.dataset?.type || 'all');
+  updateSuggCount();
+  suggSpin();
 }
 
 function genreLabel(key) {
@@ -131,6 +275,7 @@ function suggSimilar() {
 
   if (!ranked.length) {
     setSuggNote('No close match in this filtered list.');
+    announceSugg('No close match in this filtered list.');
     return;
   }
   const best = ranked[0].score;
@@ -154,10 +299,15 @@ function setSuggNote(text) {
 function showSuggResult(item, animate = true, note = '') {
   const ne = document.getElementById('sugg-name');
   const me = document.getElementById('sugg-meta');
+  const card = document.getElementById('sugg-card');
   if (!ne || !me) return;
+  setSuggLoading(false);
+  if (card) card.classList.toggle('is-empty', !item);
   if (!item) {
     ne.className = 'result-name empty';
-    ne.innerHTML = 'No matches. Try different filters';
+    ne.innerHTML = `<span class="empty-icon" aria-hidden="true">${ic('film')}</span>` +
+      '<span class="empty-title">No matches for that mix</span>' +
+      '<span class="empty-copy">Loosen a filter and spin again.</span>';
     me.innerHTML = '';
     setSuggPoster(null);
     setSuggNote('');
@@ -165,11 +315,16 @@ function showSuggResult(item, animate = true, note = '') {
     if (similar) similar.disabled = true;
     const tryBtn = document.getElementById('sugg-try');
     if (tryBtn) tryBtn.disabled = true;
+    const spin = document.getElementById('sugg-spin');
+    if (spin && !getSuggFiltered().length) spin.disabled = true;
     suggLastPick = null;
+    setSuggPrompt('Tough crowd. Loosen a filter and give the reel another go.');
+    announceSugg('No titles match these filters. Try looser filters.');
     return;
   }
-  ne.className = animate ? 'result-name spinning' : 'result-name';
-  if (animate) ne.addEventListener('animationend', () => ne.classList.remove('spinning'), { once: true });
+  const reduced = prefersReducedMotion();
+  ne.className = animate && !reduced ? 'result-name spinning' : 'result-name';
+  if (animate && !reduced) ne.addEventListener('animationend', () => ne.classList.remove('spinning'), { once: true });
   ne.textContent = item.name;
   setSuggPoster(item);
   // the type badge carries the type as text
@@ -183,7 +338,11 @@ function showSuggResult(item, animate = true, note = '') {
     <span class="rm-badge time">${escapeHTML(Shared.hours(item.screentime))}</span>`;
   const similar = document.getElementById('sugg-similar');
   if (similar) similar.disabled = false;
+  const tryBtn = document.getElementById('sugg-try');
+  if (tryBtn) tryBtn.disabled = false;
   setSuggNote(note);
+  rotateSuggPrompt();
+  announceSugg('Your pick is ' + item.name + (item.genre ? ', ' + item.genre : '') + '.');
   burstConfetti();
 }
 
@@ -210,6 +369,7 @@ function setSuggPoster(item) {
 }
 
 function burstConfetti() {
+  if (prefersReducedMotion()) return;
   const card = document.getElementById('sugg-card');
   if (!card) return;
   const cols = ['--green', '--gold', '--blue', '--rust', '--plum']
@@ -226,6 +386,7 @@ function burstConfetti() {
 }
 
 function addRipple(btn, e) {
+  if (!btn || !e || typeof e.clientX !== 'number' || prefersReducedMotion()) return;
   const r2 = btn.getBoundingClientRect();
   const rp = document.createElement('div');
   rp.className = 'ripple';
@@ -239,5 +400,5 @@ function addRipple(btn, e) {
 // The app and the other views reach this one through the global object: a module's
 // declarations are private to it, and navigateTo calls a view by name.
 Object.assign(window, {
-  renderSuggestions, updateSuggCount, suggSpin, suggTryAgain, suggSimilar
+  renderSuggestions, updateSuggCount, suggSpin, suggTryAgain, suggSimilar, suggMood
 });

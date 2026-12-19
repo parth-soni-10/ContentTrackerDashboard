@@ -3752,3 +3752,526 @@ html body .readme-stat:last-child { padding-right: 0 !important; }
   .treemap { height: auto !important; }
   .tm-cell { flex: none !important; }
 }
+
+/* ============================================================================
+   RANDOM PICK POLISH
+   A tighter two-column pick with a compact result panel, quick mood buttons,
+   and a rotating nudge. These rules sit last so they settle the older
+   Suggestions layout without changing the shared ledger components.
+   ========================================================================== */
+body[data-page="suggestions"] .sugg-header {
+  min-height: 128px !important;
+  padding-top: 20px !important;
+  padding-bottom: 16px !important;
+  justify-content: flex-end !important;
+}
+.sugg-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--green) !important;
+}
+.sugg-kicker::before { content: ''; width: 6px; height: 6px; flex: none; background: var(--gold); }
+body[data-page="suggestions"] .sugg-header .ph-left h1 { font-size: clamp(34px, 4vw, 48px) !important; }
+body[data-page="suggestions"] .sugg-header .ph-left p { max-width: 76ch !important; margin-top: 8px !important; }
+body[data-page="suggestions"] .sugg-header .ph-left p a {
+  color: var(--green) !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+body[data-page="suggestions"] .sugg-header .ph-left p a:hover { color: var(--text) !important; }
+
+body[data-page="suggestions"] .sugg-page {
+  padding-top: var(--space-3) !important;
+  padding-bottom: var(--space-5) !important;
+}
+body[data-page="suggestions"] .sugg-inner {
+  display: grid !important;
+  grid-template-columns: 320px minmax(0, 1fr) !important;
+  grid-template-areas:
+    "filters result"
+    "actions result"
+    "prompt result"
+    "moods moods"
+    "steps steps" !important;
+  gap: 12px var(--space-4) !important;
+  align-items: start !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+body[data-page="suggestions"] .sugg-filters {
+  grid-area: filters !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px !important;
+  border: 0 !important;
+  border-top: 2px solid var(--text) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 12px 0 0 !important;
+}
+body[data-page="suggestions"] .sugg-filters .glide-select__trigger {
+  height: 40px !important;
+  padding: 0 12px !important;
+  border: 1px solid var(--border-mid) !important;
+  background: var(--surface) !important;
+  font-family: var(--ui) !important;
+  font-size: 12.5px !important;
+  color: var(--text) !important;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+body[data-page="suggestions"] .sugg-filters .glide-select__trigger:hover { border-color: var(--green) !important; }
+body[data-page="suggestions"] .sf-label {
+  margin-bottom: 5px;
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: var(--text-soft);
+}
+
+body[data-page="suggestions"] .sugg-actions {
+  grid-area: actions !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* The older Suggestions grid named these buttons as grid areas; inside the new
+   action stack that would drop both secondary buttons into the same implicit
+   cell, so release them back to normal flow. */
+body[data-page="suggestions"] #sugg-spin,
+body[data-page="suggestions"] #sugg-try,
+body[data-page="suggestions"] #sugg-similar { grid-area: auto !important; }
+body[data-page="suggestions"] .sugg-subactions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+body[data-page="suggestions"] .spin-btn {
+  height: 50px !important;
+  min-height: 50px !important;
+  border-radius: 0 !important;
+  font-family: var(--ui) !important;
+  font-size: 13.5px !important;
+  letter-spacing: .02em !important;
+  transition: background-color .15s ease, transform .15s ease, filter .15s ease;
+}
+body[data-page="suggestions"] .spin-btn .sbi svg { width: 20px; height: 20px; }
+body[data-page="suggestions"] .spin-btn:hover:not(:disabled) { transform: translateY(-1px); }
+body[data-page="suggestions"] .sugg-subactions .try-btn {
+  height: 42px !important;
+  padding: 0 8px !important;
+  gap: 6px !important;
+  border-radius: 0 !important;
+  font-family: var(--ui) !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+body[data-page="suggestions"] .sugg-subactions .try-btn:hover:not(:disabled) { transform: translateY(-1px); }
+body[data-page="suggestions"] .spin-btn:disabled,
+body[data-page="suggestions"] .try-btn:disabled { opacity: .62 !important; }
+
+body[data-page="suggestions"] .sugg-prompt {
+  grid-area: prompt !important;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 9px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--gold);
+  background: var(--gold-pale);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.sugg-prompt-label {
+  font-family: var(--ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--text-mid);
+}
+
+body[data-page="suggestions"] .result-card {
+  grid-area: result !important;
+  min-height: 260px !important;
+  padding: 16px 20px 20px !important;
+  border: 1px solid var(--border-mid) !important;
+  border-top: 2px solid var(--text) !important;
+  border-radius: 0 !important;
+  background: var(--surface) !important;
+  text-align: left !important;
+  display: grid !important;
+  grid-template-columns: 84px minmax(0, 1fr) !important;
+  grid-template-areas:
+    "head head"
+    "poster name"
+    "poster meta"
+    "note note" !important;
+  column-gap: 16px !important;
+  row-gap: 0 !important;
+  align-items: center !important;
+  align-content: start !important;
+  justify-content: stretch !important;
+  position: relative;
+  overflow: hidden;
+}
+body[data-page="suggestions"] .result-card.is-empty {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+body[data-page="suggestions"] .result-card.is-loading { border-top-color: var(--green) !important; }
+body[data-page="suggestions"] .result-card.is-loading .result-name { opacity: .65; }
+.result-head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+body[data-page="suggestions"] .result-card.is-empty .result-head { margin-bottom: 0; }
+body[data-page="suggestions"] .result-tag {
+  margin: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  font-family: var(--ui) !important;
+  font-size: var(--type-label) !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase;
+  color: var(--text-mid) !important;
+}
+body[data-page="suggestions"] .result-tag::before {
+  content: '';
+  display: inline-block !important;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--gold);
+}
+#sugg-count {
+  grid-area: auto !important;
+  text-align: right !important;
+  font-family: var(--ui) !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  letter-spacing: .02em !important;
+  color: var(--text-mid) !important;
+  white-space: nowrap;
+}
+#sugg-count strong { color: var(--text) !important; font-weight: 600; }
+#sugg-count.is-empty { color: var(--rust) !important; }
+
+body[data-page="suggestions"] #sugg-name { grid-area: name; align-self: end; text-align: left; }
+body[data-page="suggestions"] .result-name {
+  font-family: var(--serif) !important;
+  font-weight: 500 !important;
+  font-size: clamp(26px, 3vw, 38px) !important;
+  line-height: 1.05 !important;
+  letter-spacing: -.02em !important;
+  color: var(--text) !important;
+  overflow-wrap: anywhere;
+}
+body[data-page="suggestions"] .result-card.is-empty #sugg-name { align-self: flex-start; }
+body[data-page="suggestions"] .result-name.empty {
+  grid-area: auto;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  max-width: 480px;
+  margin: 26px 0 0 !important;
+  font-family: var(--sans) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+  color: var(--text-mid) !important;
+}
+body[data-page="suggestions"] .result-name.empty .empty-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin: 0 0 6px 0 !important;
+  background: var(--gold-pale);
+  color: var(--text);
+}
+body[data-page="suggestions"] .result-name.empty .empty-icon svg { width: 20px; height: 20px; }
+body[data-page="suggestions"] .result-name.empty .empty-title {
+  font-family: var(--serif) !important;
+  font-size: clamp(24px, 2.4vw, 31px) !important;
+  font-weight: 500 !important;
+  line-height: 1.1 !important;
+  color: var(--text) !important;
+}
+body[data-page="suggestions"] .result-name.empty .empty-copy {
+  font-family: var(--sans) !important;
+  font-size: 14.5px !important;
+  line-height: 1.5 !important;
+  color: var(--text-mid) !important;
+}
+body[data-page="suggestions"] .result-poster {
+  grid-area: poster;
+  width: 84px;
+  height: 126px;
+  margin: 8px 0 0 0 !important;
+  align-self: start;
+  border-radius: 0;
+  object-fit: cover;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+body[data-page="suggestions"] #sugg-meta {
+  grid-area: meta;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-self: start;
+  margin-top: 10px;
+}
+body[data-page="suggestions"] .rm-badge {
+  padding: 4px 9px !important;
+  font-family: var(--ui) !important;
+  font-size: 10.5px !important;
+  letter-spacing: .02em;
+}
+body[data-page="suggestions"] .rm-badge.plat { background: var(--green-pale) !important; color: var(--green) !important; }
+body[data-page="suggestions"] .rm-badge.type { background: var(--gold-pale) !important; color: var(--gold) !important; }
+body[data-page="suggestions"] .rm-badge.genre { background: var(--blue-pale) !important; color: var(--blue) !important; }
+body[data-page="suggestions"] .rm-badge.time { background: var(--surface-soft) !important; color: var(--text-mid) !important; }
+body[data-page="suggestions"] .sugg-similar-note {
+  grid-area: note;
+  margin: 12px 0 0 0 !important;
+  text-align: left !important;
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-mid);
+}
+
+body[data-page="suggestions"] .sugg-moods {
+  grid-area: moods !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 12px var(--space-4) !important;
+  margin-top: 4px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--text);
+}
+.sugg-moods-head { grid-column: 1; grid-row: 1; }
+.sugg-moods-head h2 {
+  margin: 0;
+  font-family: var(--serif) !important;
+  font-size: clamp(22px, 2vw, 28px) !important;
+  font-weight: 500 !important;
+  line-height: 1.1 !important;
+  color: var(--text);
+}
+.sugg-moods-head p {
+  margin: 6px 0 0;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-mid);
+}
+.sugg-mood-grid {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px;
+}
+.sugg-mood {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-mid);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: transform .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.sugg-mood:hover { background: var(--green-pale); border-color: var(--green); transform: translateY(-2px); }
+.sugg-mood:active { transform: translateY(0); }
+.sugg-mood:focus-visible { outline: 2px solid var(--green) !important; outline-offset: 2px !important; }
+.sugg-mood-icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold-pale);
+  color: var(--text);
+}
+.sugg-mood:nth-child(2) .sugg-mood-icon { background: var(--blue-pale); }
+.sugg-mood:nth-child(3) .sugg-mood-icon { background: var(--green-pale); }
+.sugg-mood-icon svg { width: 17px; height: 17px; }
+.sugg-mood-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sugg-mood-text strong {
+  font-family: var(--ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  line-height: 1.25;
+  color: var(--text);
+}
+.sugg-mood-text small { font-family: var(--sans); font-size: 12px; line-height: 1.3; color: var(--text-mid); }
+.sugg-moods-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text-mid);
+}
+.sugg-moods-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sugg-moods-foot a:hover { color: var(--text); }
+body[data-page="suggestions"] .sugg-steps {
+  grid-area: steps !important;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.sugg-step { display: flex; align-items: flex-start; gap: 10px; }
+.sugg-step-n {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-mid);
+  background: var(--surface-soft);
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+}
+.sugg-step strong {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--text);
+}
+.sugg-step p { margin: 0; font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--text-mid); }
+
+@media (max-width: 900px) {
+  body[data-page="suggestions"] .sugg-steps { display: none !important; }
+  body[data-page="suggestions"] .sugg-page {
+    padding-top: var(--space-2) !important;
+    padding-bottom: var(--space-4) !important;
+  }
+  body[data-page="suggestions"] .sugg-inner {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: "filters" "actions" "result" "prompt" "moods" !important;
+    gap: 12px !important;
+  }
+  body[data-page="suggestions"] .sugg-actions { flex-direction: row; align-items: stretch; }
+  body[data-page="suggestions"] .sugg-actions > .spin-btn { flex: 1 1 50%; }
+  body[data-page="suggestions"] .sugg-subactions { flex: 1 1 50%; }
+  body[data-page="suggestions"] .result-card { min-height: 220px !important; }
+}
+
+@media (max-width: 600px) {
+  body[data-page="suggestions"] .sugg-header {
+    min-height: 0 !important;
+    padding-top: 16px !important;
+    padding-bottom: 14px !important;
+  }
+  body[data-page="suggestions"] .sugg-header .ph-left h1 { font-size: 34px !important; }
+  body[data-page="suggestions"] .sugg-header .ph-left p {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+    font-size: 14px !important;
+  }
+  body[data-page="suggestions"] .sugg-filters { gap: 10px !important; padding-top: 10px !important; }
+  body[data-page="suggestions"] .sugg-actions { flex-direction: column !important; }
+  body[data-page="suggestions"] .sugg-subactions { grid-template-columns: 1fr 1fr !important; }
+  body[data-page="suggestions"] .result-card {
+    min-height: 200px !important;
+    padding: 14px 14px 16px !important;
+    grid-template-columns: 68px minmax(0, 1fr) !important;
+    column-gap: 12px !important;
+  }
+  body[data-page="suggestions"] .result-poster { width: 68px !important; height: 102px !important; margin-top: 6px !important; }
+  body[data-page="suggestions"] .result-name { font-size: clamp(24px, 7vw, 32px) !important; }
+  body[data-page="suggestions"] .result-name.empty { margin-top: 20px !important; }
+  body[data-page="suggestions"] .sugg-moods {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+    padding-top: 14px !important;
+  }
+  body[data-page="suggestions"] .sugg-moods-head,
+  body[data-page="suggestions"] .sugg-mood-grid,
+  body[data-page="suggestions"] .sugg-moods-foot { grid-column: 1 !important; grid-row: auto !important; }
+  body[data-page="suggestions"] .sugg-mood-grid { gap: 8px !important; }
+  body[data-page="suggestions"] .sugg-mood {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 72px;
+    padding: 8px 9px;
+  }
+  body[data-page="suggestions"] .sugg-mood-icon { width: 26px; height: 26px; }
+  body[data-page="suggestions"] .sugg-mood-text small { display: none; }
+  body[data-page="suggestions"] .sugg-mood-text strong { font-size: 11.5px; line-height: 1.2; }
+  body[data-page="suggestions"] .sugg-prompt { font-size: 13.5px; padding: 8px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="suggestions"] .spin-btn:hover:not(:disabled),
+  body[data-page="suggestions"] .sugg-subactions .try-btn:hover:not(:disabled),
+  .sugg-mood:hover { transform: none !important; }
+}
