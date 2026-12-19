@@ -397,7 +397,7 @@ test("the Data page injects an ItemList for the rows it shows", async () => {
 test("the sitemap lists only the real pages, not feeds or machine endpoints", async () => {
   const xml = await read("sitemap.xml");
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
-  assert.equal(urls.length, 16, "sixteen pages, nothing else");
+  assert.equal(urls.length, 15, "fifteen pages, nothing else");
   for (const block of urls) {
     const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
     assert.ok(loc, "every URL has a loc");
@@ -405,10 +405,11 @@ test("the sitemap lists only the real pages, not feeds or machine endpoints", as
   }
   for (const path of [
     "/", "/about", "/help", "/press", "/contact", "/privacy", "/terms", "/status",
-    "/current", "/alltime", "/data", "/timeline", "/calendar", "/perhour", "/suggestions", "/submit",
+    "/current", "/alltime", "/data", "/timeline", "/calendar", "/suggestions", "/submit",
   ]) {
     assert.ok(xml.includes(`<loc>${SITE_URL}${path}</loc>`), `the sitemap lists ${path}`);
   }
+  assert.ok(!xml.includes(`<loc>${SITE_URL}/perhour</loc>`), "the sitemap no longer lists Per Hour");
   for (const path of ["/feed.xml", "/calendar-feed.json", "/calendar.ics"]) {
     assert.ok(!xml.includes(`<loc>${SITE_URL}${path}</loc>`), `${path} is a feed, not a sitemap page`);
   }
@@ -434,6 +435,7 @@ test("llms.txt names the new pages and every feed", async () => {
   assert.match(text, /the written pages, the eight dashboard views and the data status page/);
   assert.match(text, /\/calendar\/2026-12/, "llms.txt names the month-archive address shape");
   assert.match(text, /Feeds, JSON endpoints and per-service `\.ics` files are deliberately not sitemap items/);
+  assert.ok(!text.includes("/perhour"), "llms.txt no longer lists Per Hour");
 });
 
 test("the shell's footer links every written page", async () => {

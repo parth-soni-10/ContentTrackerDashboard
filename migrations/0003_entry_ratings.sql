@@ -1,5 +1,5 @@
--- A public rating saved with a watchlist row, so the value-per-hour view does
--- not depend on one browser's cache.
+-- A public rating saved with a watchlist row, so ratings do not depend on one
+-- browser's cache.
 --
 -- One row per entry, and only for a rating the lookup actually returned. An
 -- absent row means "unknown": the page shows an em dash and never a zero.

@@ -134,34 +134,7 @@ test("each view is served with its own data, not the shared paragraph", async ()
   }
 });
 
-test("the Per Hour view is served with its own figures, not the shared paragraph", async () => {
-  // One rated season and one film with no rating: the season has a value per
-  // hour (8.4 × 10 ÷ 5 hours = 16.80) and the film has none, so only the season
-  // can be ranked. The paragraph has to count both and name the median.
-  const env = await harness(fakeDatabase({
-    entries: [
-      { id: 1, name: "Rated Season", season: "S1", type: "Series", genre: "Drama", platform: "Netflix", episodes: 10, screentime: 300, watch_date: "2026-03-02", rating: 8.4 },
-      { id: 2, name: "Unrated Film", season: "", type: "Movie", genre: "Drama", platform: "Netflix", episodes: 0, screentime: 120, watch_date: "2026-04-02", rating: null },
-    ],
-  }));
-  clearSnapshotCache();
-  const response = await get(env, "/perhour", { Accept: "text/html" });
-  assert.equal(response.status, 200);
-  const html = await response.text();
-  assert.doesNotMatch(html, /About this view/, "/perhour has a snapshot, not the fallback paragraph");
-  assert.match(html, /Per Hour ranks all <strong>2<\/strong> logged titles/, "the paragraph names the row count");
-  assert.match(html, /a median of <strong>16\.80<\/strong>/, "the median is the row's own value per hour");
-  assert.match(html, /; one row has no rating or no runtime and shows a dash/, "the unrated film is named as missing");
-  assert.match(html, /Rated Season/, "the ranked table lists the row with a figure");
-  assert.ok(!html.includes("Unrated Film"), "a row with no rating is not ranked as a figure");
-  assert.match(html, /watch dates from 2 March 2026 to 2 April 2026/, "the paragraph states the date range");
-  const lede = /<p class="static-lede">([\s\S]*?)<\/p>/.exec(html)[1].replace(/<[^>]+>/g, "");
-  const sentences = lede.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/);
-  assert.ok(sentences.length >= 2 && sentences.length <= 4, `the summary is 2 to 4 sentences, not ${sentences.length}`);
-  assert.ok(html.includes("at most ten minutes old"), "the paragraph states how often it updates");
-});
-
-test("each of the three routes keeps one h1, one title, one description and its own canonical", async () => {
+test("each route keeps one h1, one title, one description and its own canonical", async () => {
   const env = await harness();
   const original = calendarModule.handler;
   calendarModule.handler = async () => ({
@@ -175,7 +148,6 @@ test("each of the three routes keeps one h1, one title, one description and its 
   try {
     for (const [path, heading] of [
       ["/calendar", "Release Calendar"],
-      ["/perhour", "Per Hour"],
       ["/data", "All Shows &amp; Movies"],
     ]) {
       const html = await (await get(env, path, { Accept: "text/html" })).text();

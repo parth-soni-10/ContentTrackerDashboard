@@ -31,7 +31,6 @@ const KIT_SOURCES = [
   'jelly-radio.js',
   'swipe-row.js',
   'slide-commit.js',
-  'per-hour.js',
 ];
 const kitLoads = new Map();
 function loadScript(src) {
@@ -80,7 +79,6 @@ function loadAfterPaintKits() {
 let rawData = [];
 let charts = {};
 let dataSort = { key: 'watchDate', dir: 'desc' };
-let perHourSort = 'value-desc';
 let dataFiltered = [];
 let dataPageNum = 1;
 const PER_PAGE = 25;
@@ -644,10 +642,10 @@ async function loadGoal() {
 }
 
 // ── SUGGESTIONS READ AND RATING SCAN ─────────────────────────────────────
-// Both used to live in a view, but two views call each: Submit and the Admin
-// page read the same suggestion list, and Per Hour and Data share the rating
-// scan. Keeping one copy on the shared side is what stops a page downloading
-// another view just to call four functions.
+// Both used to live in a view, but more than one view calls each: Submit and the
+// Admin page read the same suggestion list, and the Data page uses the shared
+// rating scan. Keeping one copy on the shared side is what stops a page
+// downloading another view just to call four functions.
 
 let suggData = []; // loaded Suggestions rows
 
@@ -1198,7 +1196,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(centerActi
 // One module per view: the page downloads only the code it draws. The module
 // publishes its render function on the global object as it loads, so the shell
 // does not have to know which module holds which name.
-const VIEW_RENDER = { readme: 'renderReadme', current: 'renderCurrentYear', alltime: 'renderAllTime', data: 'renderData', timeline: 'renderTimeline', calendar: 'renderCalendar', perhour: 'renderPerHour', suggestions: 'renderSuggestions', submit: 'renderSubmit', admin: 'renderAdmin' };
+const VIEW_RENDER = { readme: 'renderReadme', current: 'renderCurrentYear', alltime: 'renderAllTime', data: 'renderData', timeline: 'renderTimeline', calendar: 'renderCalendar', suggestions: 'renderSuggestions', submit: 'renderSubmit', admin: 'renderAdmin' };
 const viewLoads = {};
 let navToken = 0;
 // A page's module, named by the routing table in view-routes.js so the path is

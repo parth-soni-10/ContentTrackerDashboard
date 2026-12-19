@@ -125,6 +125,8 @@ const LEGACY_REDIRECTS = new Map([
   ["/all-time", "/alltime"],
   ["/all-time/", "/alltime"],
   ["/watchlist", "/data"],
+  ["/perhour", "/data"],
+  ["/perhour/", "/data"],
   ...VIEW_REDIRECTS,
   ["/status/", "/status"],
   ["/status.html", "/status"],

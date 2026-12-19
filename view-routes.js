@@ -11,7 +11,6 @@
  *   snapshot   the server renders a summary of it from the data
  *   dataStamped its <lastmod> is the data's time, not the source commit's
  *   sources    the files that decide its content (null: not in the sitemap)
- *   trailingSlash  /perhour/ is an alias of /perhour, as it always was
  *
  * UMD: the browser gets window.ViewRoutes, while node:test and the Functions
  * can import the same object without a DOM.
@@ -33,7 +32,6 @@
     { page: 'data', path: '/data', kits: ['glide-select', 'time-undo', 'dynamic-button'], markdown: '/data.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     { page: 'timeline', path: '/timeline', kits: ['timeline-calendar', 'analytics-chart'], markdown: '/timeline.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     { page: 'calendar', path: '/calendar', kits: ['glide-select', 'rubber-segment', 'jelly-radio', 'dynamic-button'], markdown: '/calendar.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
-    { page: 'perhour', path: '/perhour', kits: ['glide-select', 'per-hour'], markdown: '/perhour.md', snapshot: true, dataStamped: true, trailingSlash: true, sources: ['index.html', 'app.js', 'view-routes.js', 'per-hour.js'] },
     { page: 'suggestions', path: '/suggestions', kits: ['glide-select', 'dynamic-button'], markdown: '/suggestions.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     { page: 'submit', path: '/submit', kits: ['glide-select'], markdown: '/submit.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     // Admin embeds the calendar, so it loads the calendar's own filter widgets too.
@@ -95,13 +93,10 @@
     return out;
   }
 
-  /** Each view's canonical address, plus the one trailing-slash alias. */
+  /** Each view's canonical address. */
   function viewCanonicals() {
     var out = {};
-    VIEWS.forEach(function (view) {
-      out[view.path] = view.path;
-      if (view.trailingSlash) out[view.path + '/'] = view.path;
-    });
+    VIEWS.forEach(function (view) { out[view.path] = view.path; });
     return out;
   }
 

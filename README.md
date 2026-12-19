@@ -43,7 +43,6 @@ should delay what is above it.
 | `view-routes.js` | Path → view mapping and each view's widget list, shared with the router's tests | Before `app.js` |
 | `view-meta.js` | One title and description per view, shared with the server | Before `app.js` |
 | `view-filters.js` | The view filter registry and its delegated handler | Before `app.js` |
-| `per-hour.js` | The Per Hour figures (score, value per hour, episodes per hour) | With the Per Hour view (`KITS_BY_PAGE`) |
 | `admin-write.js` | The admin form's one write path: payload merge, duplicate gate, POST | Before `app.js` |
 | `app.js` | The app: reads the watchlist, renders every view, binds every handler | Before `app.js`'s first paint |
 | `gooey-nav.js` | The nav tab highlight | With the shell, because the nav is on screen |

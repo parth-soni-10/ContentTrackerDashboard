@@ -55,11 +55,11 @@ test("the build tool leaves sitemap.xml exactly as it is", () => {
 test("the build tool does not write a data view's stamp", () => {
   const meta = metaFromFile(sitemap);
   const stale = sitemap.replace(
-    `<loc>${SITE}/perhour</loc><lastmod>${dayOf(sitemap, "/perhour")}</lastmod>`,
-    `<loc>${SITE}/perhour</loc><lastmod>2001-01-01</lastmod>`,
+    `<loc>${SITE}/data</loc><lastmod>${dayOf(sitemap, "/data")}</lastmod>`,
+    `<loc>${SITE}/data</loc><lastmod>2001-01-01</lastmod>`,
   );
   assert.notEqual(stale, sitemap, "the fixture really changed a data view");
-  assert.equal(dayOf(renderWithBuild(stale, meta), "/perhour"), "2001-01-01", "the build tool leaves the data view alone");
+  assert.equal(dayOf(renderWithBuild(stale, meta), "/data"), "2001-01-01", "the build tool leaves the data view alone");
   for (const path of ViewRoutes.runtimeStampedPaths()) assert.ok(sitemap.includes(`<loc>${SITE}${path}</loc>`), `${path} is a sitemap page`);
 });
 
@@ -113,7 +113,7 @@ test("the router is the writer of a data view's stamp, and only that", () => {
     calendar: "2026-12-01T08:00:00.000Z",
   };
   const served = renderAtRequest(sitemap, stamps, new Date("2026-12-01T12:00:00Z"), null);
-  assert.equal(dayOf(served, "/perhour"), "2026-12-02", "the data's date is written");
+  assert.equal(dayOf(served, "/data"), "2026-12-02", "the data's date is written");
   assert.equal(dayOf(served, "/current"), "2026-12-02");
   assert.equal(dayOf(served, "/calendar"), "2026-12-01");
   assert.equal(dayOf(served, "/about"), dayOf(sitemap, "/about"), "a written page keeps its build stamp");
@@ -132,7 +132,7 @@ test("month archives keep their month date through the one writer", () => {
 
 test("no data timestamp means no element, not a guessed day", () => {
   const served = renderAtRequest(sitemap, { entries: "", suggestions: "", calendar: "" }, new Date("2026-12-06T12:00:00Z"), {});
-  assert.equal(dayOf(served, "/perhour"), null, "the element is dropped when the date is unknown");
+  assert.equal(dayOf(served, "/data"), null, "the element is dropped when the date is unknown");
   assert.equal(dayOf(served, "/about"), dayOf(sitemap, "/about"));
 });
 

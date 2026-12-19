@@ -31,7 +31,6 @@
  */
 
 import db from "../netlify/functions/lib/db.js";
-import PerHour from "../per-hour.js";
 import { loadFeedItems } from "./_feeds.js";
 import { VIEW_META } from "./_documents.js";
 import { archiveHref, archiveMonths } from "./_calendar-archive.js";
@@ -97,33 +96,6 @@ const isoOf = date => date.toISOString().slice(0, 10);
 
 /** The minutes a set of rows accounts for. */
 const sumMinutes = rows => rows.reduce((total, row) => total + toInt(row.Screentime), 0);
-
-/** A row's public 0-10 rating, rounded once, or null when the store has none. */
-function ratingOf(row) {
-  const n = Number(row.Rating);
-  return Number.isFinite(n) && n > 0 && n <= 10 ? Math.round(n * 10) / 10 : null;
-}
-
-/**
- * Value per hour, from the one rule both sides use.
- *
- * `per-hour.js` is the browser's copy of the Per Hour numbers, and this page
- * calls it instead of keeping a second copy of the rule. That is the whole
- * point: one rule, so the snapshot's figures and the live table's figures
- * cannot disagree for the same row. A film's 0 episodes counts as one unit, so
- * a rated film scores its rating; a rating of 0 means no rating, not zero.
- */
-function valuePerHourOf(row) {
-  return PerHour.valuePerHour(row.Rating, row["Episode Count"], row.Screentime);
-}
-
-/** The middle value of a list of numbers, or null when the list is empty. */
-function medianOf(values) {
-  const sorted = values.filter(value => Number.isFinite(value)).sort((a, b) => a - b);
-  if (!sorted.length) return null;
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
 
 /** An ISO day as the page writes it: "14 December 2026". */
 function dayLabel(day) {
@@ -411,45 +383,6 @@ function calendarView(items, now, failure) {
   ].join("\n");
 }
 
-function perHourView(rows) {
-  const values = rows.map(valuePerHourOf).filter(value => value !== null);
-  const median = medianOf(values);
-  const span = spanOf(rows);
-  const ranked = rows
-    .map(row => ({ row, value: valuePerHourOf(row) }))
-    .filter(entry => entry.value !== null)
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 20);
-  const missing = rows.length - values.length;
-  return [
-    `<p class="static-lede">Per Hour ranks all <strong>${number(rows.length)}</strong> logged ` +
-    `titles by value per hour: the public 0-10 rating multiplied by the episode count, counted ` +
-    `as one for a film, divided by runtime hours. <strong>${number(values.length)}</strong> ` +
-    `${values.length === 1 ? "title has" : "titles have"} a figure` +
-    (median === null ? "" : `, with a median of <strong>${median.toFixed(2)}</strong>`) +
-    (missing === 0 ? ""
-      : missing === 1
-        ? "; one row has no rating or no runtime and shows a dash"
-        : `; ${number(missing)} rows have no rating or no runtime and show a dash`) + `. ` +
-    (span ? `The rows cover watch dates from ${escapeHTML(span.first)} to ${escapeHTML(span.last)}. ` : "") +
-    `The figures are read from the watchlist database and are at most ten minutes old.</p>`,
-    section("The twenty highest value per hour", table(
-      [["Title", false], ["Type", false], ["Rating", true], ["Episodes", true], ["Hours", true], ["Value per hour", true]],
-      ranked.map(({ row, value }) => [[row.Name, false], [row.Type || "-", false],
-        [ratingOf(row).toFixed(1), true], [number(row["Episode Count"]), true],
-        [hoursOf(row.Screentime), true], [value.toFixed(2), true]]),
-    )),
-    section("What the figures mean", `<ul>` +
-      `<li>Value score = rating × episode count; value per hour = value score ÷ hours watched</li>` +
-      `<li>A rating of 0 or no rating is unknown, not a score of zero, so that row has no value figure</li>` +
-      `<li>A film has no episodes, so it counts as one and scores its rating; a row with no runtime has no per-hour figure</li>` +
-      `</ul>`),
-    `<p>The <a href="/perhour">live Per Hour view</a> ranks every row with the same figures and ` +
-    `sorts by value per hour or by episodes per hour. The ratings are public 0-10 ratings from ` +
-    `TMDB and OMDb, stored with each watchlist row.</p>`,
-  ].join("\n");
-}
-
 /* ── THE SNAPSHOT ─────────────────────────────────────────────────────────── */
 
 /**
@@ -467,7 +400,6 @@ export function renderView(canonical, { rows = [], suggestions = [], calendar = 
     case "/data": return dataView(rows);
     case "/timeline": return timelineView(rows, now);
     case "/calendar": return calendarView(calendar || [], now, calendarFailure);
-    case "/perhour": return perHourView(rows);
     case "/suggestions": return suggestionsView(rows, suggestions);
     case "/submit": return submitView(rows, suggestions);
     default: return null;
