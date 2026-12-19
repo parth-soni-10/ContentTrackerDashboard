@@ -87,7 +87,7 @@ function renderAdminForm() {
 
   document.getElementById('app').innerHTML = `
     <div class="page-header"><div class="ph-left"><h1>Admin</h1><p>Add a title directly to the live watchlist</p></div></div>
-    <div class="submit-page"><div class="submit-left"><div class="submit-form-card">
+    <div class="submit-page admin-signedin-page"><div class="submit-left"><div class="submit-form-card">
       <h2 class="submit-heading" id="admin-form-heading">Add a Title</h2><p class="submit-sub" id="admin-form-sub">Saved through the protected admin service.</p>
       <form id="admin-entry-form">
         <div class="sf-field"><label class="sf-lbl" for="admin-name">Name <span class="sf-req">*</span></label><div class="admin-name-row"><input id="admin-name" name="name" class="sf-input" maxlength="160" required aria-describedby="admin-entry-msg"><button id="admin-check-name" class="try-btn admin-check-btn" type="button">Check watchlist</button><button id="admin-autofill" class="try-btn admin-autofill-btn" type="button">Autofill</button></div><div id="admin-name-result" class="admin-name-result" aria-live="polite"></div><div id="admin-autofill-results" class="admin-autofill-results" aria-live="polite"></div></div>
@@ -99,6 +99,7 @@ function renderAdminForm() {
         <div id="admin-entry-msg" aria-live="polite"></div><button class="sf-submit-btn" type="submit" id="admin-submit-btn">Add to Watchlist</button>
       </form>
     </div>
+    <div class="admin-panels">
     <div class="submit-form-card">
       <h2 class="submit-heading">Suggestions</h2>
       <p class="submit-sub">Every title a visitor has asked for, newest first. <strong>Use</strong> loads one into the form above - its name, type, genre and platform - so you only have to add the watch date and screentime.</p>
@@ -133,7 +134,7 @@ function renderAdminForm() {
       <div id="admin-zero-count" class="admin-zero-count" aria-live="polite"></div>
       <button class="try-btn admin-clean-btn" id="admin-zero-fill" type="button">Fill them in</button>
       <div id="admin-zero-results" class="admin-clean-results" aria-live="polite"></div>
-    </div></div><div class="submit-right"><div class="note-card"><div class="note-icon" aria-hidden="true">${ic('bulb')}</div><div class="note-body"><strong>Protected form</strong>The password is checked server-side and never leaves this site.</div></div><button class="try-btn" id="admin-lock" type="button">Lock Admin</button></div><div class="submit-form-card submit-wide"><h2 class="submit-heading">Release Calendar</h2><p class="submit-sub">The same releases as the Calendar tab - the + on a listing adds it straight to the watchlist, with its release day as the watch date.</p><div class="cal-embed">${calShellHTML()}</div></div></div>`;
+    </div></div></div><div class="submit-right"><div class="note-card"><div class="note-icon" aria-hidden="true">${ic('bulb')}</div><div class="note-body"><strong>Protected form</strong>The password is checked server-side and never leaves this site.</div></div><button class="try-btn" id="admin-lock" type="button">Lock Admin</button></div><div class="submit-form-card submit-wide"><h2 class="submit-heading">Release Calendar</h2><p class="submit-sub">The same releases as the Calendar tab - the + on a listing adds it straight to the watchlist, with its release day as the watch date.</p><div class="cal-embed">${calShellHTML()}</div></div></div>`;
   document.getElementById('admin-entry-form').addEventListener('submit', submitAdminEntry);
   ['genre', 'platform'].forEach(key => {
     const select = document.getElementById('admin-' + key);

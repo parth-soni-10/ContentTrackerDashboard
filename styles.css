@@ -2346,6 +2346,9 @@ body[data-page="timeline"] .doc-foot {
   /* Frame */
   --frame: 1360px;
   --gutter: 32px;
+  /* Page interior rhythm: one top and bottom padding for every view. */
+  --page-top: 24px;
+  --page-bottom: 48px;
   /* Controls */
   --control-h: 40px;
   --gap-control: 12px;
@@ -2371,8 +2374,8 @@ body[data-page="timeline"] .doc-foot {
   --ui: "Bricolage Grotesque", "Bricolage Fallback", "Helvetica Neue", Arial, sans-serif;
 }
 
-@media (max-width: 900px) { :root { --gutter: 20px; } }
-@media (max-width: 600px) { :root { --gutter: 16px; --type-stat: 32px; } }
+@media (max-width: 900px) { :root { --gutter: 20px; --page-top: 20px; --page-bottom: 40px; } }
+@media (max-width: 600px) { :root { --gutter: 16px; --type-stat: 32px; --page-top: 16px; --page-bottom: 32px; } }
 
 /* ── THE FRAME ─────────────────────────────────────────────────────────────
    Bands keep their own background and run edge to edge; their padding is
@@ -4274,4 +4277,141 @@ body[data-page="suggestions"] .sugg-steps {
   body[data-page="suggestions"] .spin-btn:hover:not(:disabled),
   body[data-page="suggestions"] .sugg-subactions .try-btn:hover:not(:disabled),
   .sugg-mood:hover { transform: none !important; }
+}
+
+/* ============================================================================
+   WHITESPACE AUDIT - SHARED RHYTHM AND TIGHTER FORMS
+   One top and bottom padding for every view, a shorter masthead, and compact
+   forms. The signed-in admin uses the full frame for its panels and calendar
+   instead of leaving the right column empty below the lock card.
+   ========================================================================== */
+html body .page-header {
+  min-height: 120px !important;
+  padding-top: 24px !important;
+  padding-bottom: 16px !important;
+}
+html body .main,
+html body .readme-main,
+html body .data-main,
+html body .cal-main,
+html body .timeline,
+html body .submit-page,
+html body .admin-page {
+  padding-top: var(--page-top) !important;
+  padding-bottom: var(--page-bottom) !important;
+}
+html body .main,
+html body .data-main,
+html body .cal-main { gap: var(--space-3) !important; }
+html body .readme-main { gap: var(--space-4) !important; }
+html body .cal-main { min-height: 320px !important; }
+html body .pagination { margin-top: 0 !important; }
+html body .taste-map-card { margin-top: 0 !important; }
+html body .timeline .tl-trend,
+html body .timeline .tl-section { margin-bottom: var(--space-3) !important; }
+
+/* Home: the hero opens 16px higher and the body starts on the shared rhythm. */
+html body .readme-hero {
+  padding-top: var(--space-5) !important;
+  padding-bottom: var(--space-3) !important;
+}
+
+/* Submit: narrower sidebar, closer columns, 16px field rhythm. */
+html body .submit-page {
+  grid-template-columns: minmax(0, 1fr) 340px !important;
+  gap: var(--space-3) !important;
+  align-items: start !important;
+}
+html body .submit-heading { margin-bottom: 4px !important; }
+html body .submit-sub { margin-bottom: var(--space-2) !important; line-height: 1.5 !important; }
+html body .submit-right { gap: var(--space-2) !important; }
+html body .sf-field { margin-bottom: var(--space-2) !important; }
+html body .sf-row { gap: 12px !important; }
+html body .sf-lbl { margin-bottom: 6px !important; }
+html body .sf-input { padding: 9px 12px !important; }
+html body .sf-ta { min-height: 84px !important; }
+html body .sf-chars { margin-top: 2px !important; }
+html body .sf-submit-btn { margin-top: var(--space-1) !important; padding: 12px 16px !important; }
+
+/* Admin login: compact card. Signed-in admin: panels span both columns in a
+   two-column grid, and the release calendar spans the full frame below them. */
+html body .admin-card { padding-top: var(--space-2) !important; }
+html body .admin-card h2 { margin-bottom: 4px !important; }
+html body .admin-icon { margin-bottom: 8px !important; }
+.submit-page.admin-signedin-page {
+  grid-template-columns: minmax(0, 1fr) 340px !important;
+  gap: var(--space-3) !important;
+  align-items: start !important;
+}
+.admin-signedin-page .submit-left { display: contents !important; }
+.admin-signedin-page .submit-left > .submit-form-card:first-child {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  align-self: start !important;
+}
+.admin-signedin-page > .submit-right {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: start !important;
+  gap: var(--space-2) !important;
+}
+.admin-signedin-page .admin-panels {
+  grid-column: 1 / -1 !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: var(--space-3) var(--space-4) !important;
+  align-items: start !important;
+}
+.admin-signedin-page .admin-panels > .submit-form-card:nth-child(5) { grid-column: 1 / -1 !important; }
+.admin-signedin-page > .submit-form-card.submit-wide { grid-column: 1 / -1 !important; }
+.admin-signedin-page .try-btn { height: auto !important; min-height: 40px !important; }
+.admin-signedin-page .admin-name-result { min-height: 0 !important; margin-top: 4px !important; }
+.admin-signedin-page .admin-name-result:empty { display: none !important; }
+.admin-signedin-page .admin-sugg-bar { margin: 4px 0 0 !important; }
+.admin-signedin-page .admin-sugg-results { margin-top: 0 !important; }
+.admin-signedin-page .admin-sugg-item { padding: 8px 0 !important; }
+.admin-signedin-page .admin-edit-results { margin-top: 8px !important; gap: 0 !important; }
+.admin-signedin-page .admin-edit-item { padding: 8px 10px !important; }
+.admin-signedin-page .admin-edit-empty { padding: 6px 0 !important; }
+.admin-signedin-page .admin-dup-results { margin-top: 4px !important; gap: 8px !important; }
+.admin-signedin-page .admin-clean-results { margin-top: 8px !important; gap: 6px !important; }
+.admin-signedin-page .admin-zero-count { margin: 6px 0 !important; }
+.admin-signedin-page .dup-clear,
+.admin-signedin-page .clean-clear { padding: 6px 0 !important; }
+
+@media (max-width: 1000px) {
+  .admin-signedin-page .admin-panels {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: var(--space-3) !important;
+  }
+  .admin-signedin-page .admin-panels > .submit-form-card:nth-child(5) { grid-column: auto !important; }
+}
+@media (max-width: 900px) {
+  html body .page-header {
+    min-height: 108px !important;
+    padding-top: 20px !important;
+    padding-bottom: 16px !important;
+  }
+  html body .submit-page { grid-template-columns: minmax(0, 1fr) !important; }
+  .submit-page.admin-signedin-page { grid-template-columns: minmax(0, 1fr) !important; }
+  .admin-signedin-page .submit-left > .submit-form-card:first-child,
+  .admin-signedin-page > .submit-right,
+  .admin-signedin-page .admin-panels,
+  .admin-signedin-page > .submit-form-card.submit-wide {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+}
+@media (max-width: 600px) {
+  html body .page-header {
+    min-height: 96px !important;
+    padding-top: 18px !important;
+    padding-bottom: 14px !important;
+  }
+  html body .readme-hero {
+    padding-top: var(--space-4) !important;
+    padding-bottom: var(--space-3) !important;
+  }
+  html body .readme-main { gap: var(--space-3) !important; }
+  html body .cal-main { min-height: 240px !important; }
 }
