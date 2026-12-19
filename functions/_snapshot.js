@@ -20,8 +20,9 @@
  *                  read that fails returns null, and the router falls back to
  *                  the static shell rather than rendering zero as fact.
  *   never cache wrongly  a snapshot is cached in the isolate for ten minutes,
- *                  keyed by the view and (where the view depends on the clock)
- *                  the day or the year, so a window cannot survive midnight.
+ *                  keyed by the view, the clock's day and the data's own write
+ *                  stamps, so a window cannot survive midnight and an admin
+ *                  add or edit cannot stay hidden behind an older snapshot.
  *   never date by the clock  the modification time a view reports is the newer
  *                  of the data's own timestamp and the calendar boundary the
  *                  view's content depends on (1 January for the current year,
@@ -488,8 +489,18 @@ export async function snapshotFor(canonical, { now = new Date(), env = null } = 
   if (!SNAPSHOT_VIEWS.includes(canonical)) return null;
   if (!db.dbEnabled()) return null;
 
+  // The stamps are part of the key: a write changes entries.updated_at (or the
+  // suggestions timestamp), so the next page request renders a fresh snapshot
+  // immediately instead of serving the previous one for up to ten minutes.
+  let stamps = { entries: "", suggestions: "", calendar: "" };
+  try {
+    stamps = await db.readDataStamps();
+  } catch (error) {
+    stamps = { entries: "", suggestions: "", calendar: "" };
+  }
+
   const day = isoOf(now);
-  const cacheKey = `${canonical}|${day}`;
+  const cacheKey = `${canonical}|${day}|${stamps.entries}|${stamps.suggestions}|${stamps.calendar}`;
   const cached = cache.get(cacheKey);
   if (cached && cached.expires > now.getTime()) return cached.value;
 
@@ -522,13 +533,6 @@ export async function snapshotFor(canonical, { now = new Date(), env = null } = 
       calendarFailure = true;
       calendar = [];
     }
-  }
-
-  let stamps = { entries: "", suggestions: "", calendar: "" };
-  try {
-    stamps = await db.readDataStamps();
-  } catch (error) {
-    stamps = { entries: "", suggestions: "", calendar: "" };
   }
 
   const html = renderView(canonical, { rows, suggestions, calendar, calendarFailure, now });

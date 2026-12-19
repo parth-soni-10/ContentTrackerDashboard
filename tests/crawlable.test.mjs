@@ -296,6 +296,57 @@ test("a data view dates itself from its data, and its tag follows the data", asy
   assert.ok((await after.text()).includes("Severance"));
 });
 
+test("an admin add or edit is visible on /data before the snapshot cache expires", async () => {
+  // The snapshot cache used to be keyed by view and day only. After /data had
+  // been rendered once, an admin write kept answering from the ten-minute copy,
+  // so the newly set title was missing from the page body. The data stamps are
+  // now part of the cache key, so the next request renders the written title.
+  let entries = ENTRIES.slice();
+  let stamps = { ...STAMPS };
+  const database = {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            async all() {
+              if (/MAX\(updated_at\) FROM wm_cache/.test(sql)) return { results: [{ at: CALENDAR_STAMP }] };
+              if (/FROM wm_cache/.test(sql)) return { results: [{ present: 1 }] };
+              if (/MAX\(updated_at\) FROM entries/.test(sql)) return { results: [stamps] };
+              if (/FROM suggestions/.test(sql)) return { results: SUGGESTIONS };
+              if (/FROM entries/.test(sql)) return { results: entries };
+              return { results: [] };
+            },
+          };
+        },
+      };
+    },
+  };
+  const env = await harness(database);
+  clearSnapshotCache();
+
+  const before = await get(env, "/data", { Accept: "text/html" });
+  const beforeHtml = await before.text();
+  assert.ok(beforeHtml.includes("The Bear"), "the cached page starts with the earlier rows");
+  assert.ok(!beforeHtml.includes("The Body"), "the new title is not there yet");
+
+  entries = [...entries, {
+    id: 4, name: "The Body", season: "1", type: "Series/Show", genre: "Mystery",
+    platform: "Netflix", episodes: 8, screentime: 446, watch_date: "2026-12-11",
+  }];
+  stamps = { ...STAMPS, entries_at: "2026-12-18T23:37:31.949Z" };
+
+  const after = await get(env, "/data", {
+    Accept: "text/html",
+    "If-None-Match": before.headers.get("etag"),
+  });
+  assert.equal(after.status, 200, "the write moved the body and its ETag");
+  assert.notEqual(after.headers.get("etag"), before.headers.get("etag"));
+  assert.equal(after.headers.get("last-modified"), "Fri, 18 Dec 2026 23:37:31 GMT");
+  const html = await after.text();
+  assert.ok(html.includes("The Body"), "the title set by the admin write is in /data immediately");
+  assert.ok(html.includes("The twenty most recent titles"));
+});
+
 test("a view with no data date omits Last-Modified rather than inventing one", async () => {
   const env = await harness(fakeDatabase({
     stamps: { entries_at: "", suggestions_at: "" },
