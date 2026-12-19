@@ -102,7 +102,7 @@ function updateAllTime() {
       </div>
       <div class="stat-sidebar">
         <div class="stat-card a1">
-          <div class="stat-info"><div class="stat-label">Top Platform</div><div class="stat-val">${topPlat[0] !== '-' ? providerMark(topPlat[0]) : ''}${escapeHTML(topPlat[0])}</div></div>
+          <div class="stat-info"><div class="stat-label">Top Platform</div><div class="stat-val">${escapeHTML(topPlat[0])}</div></div>
           <span class="stat-badge2">${topPlat[1]} titles</span>
         </div>
         <div class="stat-card a2">
@@ -124,18 +124,185 @@ function updateAllTime() {
       <div class="taste-map-legend">
         <span class="taste-map-key show"><i></i>Series</span>
         <span class="taste-map-key movie"><i></i>Movies</span>
-        <span class="taste-map-key size"><i></i>Bubble = screentime</span>
+        <span class="taste-map-key size"><i></i>Bubble size = screentime</span>
       </div>
       ${d.length
-        ? '<div class="taste-map-wrap"><canvas id="at-taste" role="img" aria-label="Map of ' + d.length + ' watched titles by watch year and genre"></canvas></div>' +
-          '<div class="taste-map-note">Each bubble is a title in this view; click one to open it in Data.</div>'
+        ? '<div class="taste-map-wrap"><div id="at-taste" class="taste-map" role="group" aria-label="Map of ' + d.length + ' watched titles by watch year and genre"></div></div>' +
+          '<div class="taste-map-readout" id="taste-readout" role="status" aria-live="polite">Focus or hover a bubble to see its title, year, genre, type and screentime. Click it to open it in Data.</div>'
         : '<div class="empty-state"><span>' + ic('search') + '</span>No titles match these filters</div>'}
     </div>`;
 
   paintTreemapWidths();
   const moData = countByMonth(d);
   initLineChart('at-monthly', MONTHS, MONTHS.map(m => moData[m]), '--blue');
-  if (d.length) initTasteMap('at-taste', d);
+  if (d.length) renderTasteMap(document.getElementById('at-taste'), d);
+}
+
+// ── TASTE MAP ──────────────────────────────────────────────────────────────
+// A DOM chart, not a canvas: bubbles are focusable buttons with a readable
+// label and a detail line, and their layout can be recalculated at the real
+// container width. Each genre is a row; bubbles are packed into non-overlapping
+// lanes, so a busy year grows the row instead of stacking circles on each other.
+let tasteMapObserver = null;
+
+function tastePointDate(row) {
+  const parsed = row.watchDate ? Shared.parseDate(row.watchDate) : null;
+  const year = parsed ? parsed.getFullYear() : Number(row.year) || 0;
+  const month = parsed ? parsed.getMonth() : MONTHS.indexOf(row.month);
+  return { year: year, month: month >= 0 ? month : 0 };
+}
+
+function layoutTasteMap(rows, width) {
+  const genreCounts = countBy(rows, 'genre').filter(entry => entry[0] && entry[0] !== '-');
+  const topGenres = genreCounts.slice(0, 8).map(entry => entry[0]);
+  const hasOther = rows.some(row => topGenres.indexOf(row.genre) === -1);
+  const labels = topGenres.concat(hasOther ? ['Other'] : []);
+  const dated = rows.map(row => {
+    const when = tastePointDate(row);
+    return { row: row, year: when.year, month: when.month };
+  }).filter(item => item.year > 0);
+  if (!dated.length) return { labels: [], rows: [], minYear: 0, maxYear: 0, ticks: [] };
+  const minYear = Math.min(...dated.map(item => item.year));
+  const maxYear = Math.max(...dated.map(item => item.year));
+  const span = Math.max(1, maxYear + 1 - minYear);
+  const compact = width < 520;
+  const labelW = compact ? 66 : 104;
+  const padX = compact ? 8 : 14;
+  const plotW = Math.max(120, width - labelW - padX * 2);
+  const minR = compact ? 4 : 5;
+  const maxR = compact ? 8.5 : 11.5;
+  const laneH = maxR * 2 + 6;
+  const maxST = Math.max(1, ...dated.map(item => Number(item.row.screentime) || 0));
+  const grouped = {};
+  dated.forEach(item => {
+    const genre = topGenres.indexOf(item.row.genre) === -1 ? 'Other' : item.row.genre;
+    (grouped[genre] = grouped[genre] || []).push(item);
+  });
+  const layoutRows = labels.map((label, rowIndex) => {
+    const points = (grouped[label] || []).map(item => {
+      const st = Math.max(0, Number(item.row.screentime) || 0);
+      const frac = Math.max(0, Math.min(1, (item.year + (item.month + 0.5) / 12 - minYear) / span));
+      const isMovie = String(item.row.type || '').toLowerCase() === 'movie';
+      return {
+        row: item.row,
+        x: padX + frac * plotW,
+        xPct: frac * 100,
+        r: minR + Math.sqrt(st / maxST) * (maxR - minR),
+        kind: isMovie ? 'Movie' : 'Series',
+        isMovie: isMovie,
+        hours: Shared.hours(st),
+        when: item.row.month ? item.row.month.slice(0, 3) + ' ' + item.year : String(item.year)
+      };
+    }).sort((a, b) => a.x - b.x);
+    const laneEnds = [];
+    points.forEach(point => {
+      let lane = laneEnds.findIndex(end => end <= point.x - point.r - 3);
+      if (lane === -1) { lane = laneEnds.length; laneEnds.push(0); }
+      laneEnds[lane] = point.x + point.r + 3;
+      point.lane = lane;
+    });
+    const laneCount = Math.max(1, laneEnds.length);
+    const height = Math.max(compact ? 34 : 42, laneCount * laneH + 8);
+    points.forEach(point => { point.top = 4 + (point.lane + 0.5) * laneH; });
+    return { label: label, index: rowIndex, height: height, points: points };
+  });
+  const ticks = [];
+  for (let year = minYear; year <= maxYear; year++) {
+    ticks.push({ year: year, pct: ((year + 0.5 - minYear) / span) * 100 });
+  }
+  return { labels: labels, rows: layoutRows, minYear: minYear, maxYear: maxYear, ticks: ticks, labelW: labelW, padX: padX, compact: compact };
+}
+
+function paintTasteMap(host, rows) {
+  if (!host || !host.isConnected) return;
+  const width = Math.max(280, Math.round(host.clientWidth || 900));
+  const layout = layoutTasteMap(rows, width);
+  host.textContent = '';
+  if (!layout.rows.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No dated titles match these filters';
+    host.appendChild(empty);
+    return;
+  }
+  const readout = document.getElementById('taste-readout');
+  const body = document.createElement('div');
+  body.className = 'taste-map-body';
+  body.style.setProperty('--tm-label-w', layout.labelW + 'px');
+  const yCol = document.createElement('div');
+  yCol.className = 'taste-map-ylabels';
+  yCol.setAttribute('aria-hidden', 'true');
+  const plot = document.createElement('div');
+  plot.className = 'taste-map-plot';
+  const axis = document.createElement('div');
+  axis.className = 'taste-map-xaxis';
+  axis.style.setProperty('--tm-label-w', layout.labelW + 'px');
+  axis.setAttribute('aria-hidden', 'true');
+  layout.ticks.forEach(tick => {
+    const line = document.createElement('span');
+    line.className = 'taste-map-gridline';
+    line.style.left = tick.pct.toFixed(3) + '%';
+    plot.appendChild(line);
+    const label = document.createElement('span');
+    label.className = 'taste-map-tick';
+    label.style.left = tick.pct.toFixed(3) + '%';
+    label.textContent = String(tick.year);
+    axis.appendChild(label);
+  });
+  layout.rows.forEach(layoutRow => {
+    const yLabel = document.createElement('div');
+    yLabel.className = 'taste-map-genre';
+    yLabel.style.height = layoutRow.height + 'px';
+    yLabel.textContent = layoutRow.label;
+    yCol.appendChild(yLabel);
+    const lane = document.createElement('div');
+    lane.className = 'taste-map-row';
+    lane.style.height = layoutRow.height + 'px';
+    layoutRow.points.forEach(point => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'taste-bubble ' + (point.isMovie ? 'is-movie' : 'is-series');
+      button.style.left = point.x.toFixed(1) + 'px';
+      button.style.top = point.top.toFixed(1) + 'px';
+      button.style.width = (point.r * 2).toFixed(1) + 'px';
+      button.style.height = (point.r * 2).toFixed(1) + 'px';
+      button.setAttribute('aria-label', point.row.name + (point.row.season ? ' S' + point.row.season : '') + ', ' + point.kind + ', ' + (point.row.genre || 'genre unknown') + ', ' + (point.row.platform || 'no platform') + ', ' + point.when + ', ' + point.hours + '. Open in Data');
+      const detail = point.row.name + (point.row.season ? ' · S' + point.row.season : '') + ' — ' + point.kind + ' · ' + (point.row.genre || 'Genre unknown') + ' · ' + (point.row.platform || 'No platform') + ' · ' + point.when + ' · ' + point.hours;
+      const showDetail = () => { if (readout) { readout.textContent = detail; readout.classList.add('is-active'); } };
+      button.addEventListener('mouseenter', showDetail);
+      button.addEventListener('pointerenter', showDetail);
+      button.addEventListener('mouseover', showDetail);
+      button.addEventListener('focus', showDetail);
+      button.addEventListener('click', () => goToDataTitle(point.row.name));
+      lane.appendChild(button);
+    });
+    plot.appendChild(lane);
+  });
+  body.appendChild(yCol);
+  body.appendChild(plot);
+  host.appendChild(body);
+  host.appendChild(axis);
+}
+
+function renderTasteMap(host, rows) {
+  if (tasteMapObserver) { tasteMapObserver.disconnect(); tasteMapObserver = null; }
+  if (!host) return;
+  let lastWidth = 0;
+  const draw = () => {
+    if (!host.isConnected) return;
+    const width = Math.round(host.clientWidth || 0);
+    if (width && Math.abs(width - lastWidth) < 2) return;
+    lastWidth = width;
+    paintTasteMap(host, rows);
+  };
+  draw();
+  if (window.ResizeObserver) {
+    tasteMapObserver = new ResizeObserver(() => {
+      if (!host.isConnected) { tasteMapObserver.disconnect(); tasteMapObserver = null; return; }
+      draw();
+    });
+    tasteMapObserver.observe(host);
+  }
 }
 
 // ── WHAT THE SHELL CALLS ─────────────────────────────────────────────────
