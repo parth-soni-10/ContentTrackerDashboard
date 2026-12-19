@@ -129,7 +129,7 @@ function updateCurrentYear() {
       </div>
       <div class="stat-sidebar">
         <div class="stat-card a1">
-          <div class="stat-info"><div class="stat-label">Top Platform</div><div class="stat-val">${topPlatName !== '-' ? providerMark(topPlatName) : ''}${escapeHTML(topPlatName)}</div></div>
+          <div class="stat-info"><div class="stat-label">Top Platform</div><div class="stat-val">${escapeHTML(topPlatName)}</div></div>
           <span class="stat-badge2">${topPlatCount}</span>
         </div>
         <div class="stat-card a2">

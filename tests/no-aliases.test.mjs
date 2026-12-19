@@ -37,12 +37,12 @@ test("each call site names the function it calls", () => {
   const app = read("app.js");
   assert.match(app, /AdminWrite\.toISODate\(r\['Watch Date'\]/, "mapRows converts a watch date with admin-write.js");
   assert.match(app, /Shared\.parseDate\(value\)/, "shortDate reads a date with shared.js");
-  assert.match(app, /hours: Shared\.hours\(st\)/, "the taste map prints hours with shared.js");
+  assert.match(read("views/alltime.js"), /hours: Shared\.hours\(st\)/, "the taste map prints hours with shared.js");
 
   const needs = {
     "views/admin.js": [/AdminWrite\.toISODate\(/, /Shared\.parseDate\(/],
     "views/data.js": [/Shared\.dateStamp\(/, /Shared\.parseDate\(/],
-    "views/timeline.js": [/Shared\.dateStamp\(/],
+    "views/timeline.js": [/Shared\.parseDate\(/],
     "views/readme.js": [/Shared\.parseDate\(/, /Shared\.dateStamp\(/, /Shared\.hours\(/, /Shared\.number\(/],
     "views/current.js": [/Shared\.hours\(/],
     "views/suggestions.js": [/Shared\.hours\(/],

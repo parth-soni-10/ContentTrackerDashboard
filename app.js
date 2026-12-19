@@ -1313,14 +1313,15 @@ function buildPlatBars(platCounts) {
 // One row of cells, each as wide as its share of the genre counts. The width
 // is a data attribute painted through CSSOM (style-src forbids a style= in the
 // markup), which is why paintTreemapWidths() runs after every render. One
-// palette only: the paper cell and an ink rule say "part of the whole", not
-// "selected".
+// Each genre gets one of five warm Ledger hues, and a bar sized against the
+// largest genre so the share reads at a glance on desktop and in the stacked
+// phone list.
 function buildTreemap(genCounts, totalGen) {
   const counts = genCounts.filter(g => g[1] > 0).slice(0, 5);
   if (!counts.length) return '<div class="tm-empty">No genre data for this view</div>';
-  return counts.map(g => {
+  return counts.map((g, i) => {
     const pct = totalGen ? (g[1] / totalGen * 100) : 0;
-    return `<div class="tm-cell" data-share="${pct.toFixed(2)}">
+    return `<div class="tm-cell tm-c${i}" data-share="${pct.toFixed(2)}">
       <span class="tm-name">${escapeHTML(g[0])}</span>
       <span class="tm-pct">${pct.toFixed(1)}% · ${g[1]}</span>
       <span class="tm-bar" aria-hidden="true"></span>
@@ -1328,13 +1329,15 @@ function buildTreemap(genCounts, totalGen) {
   }).join('');
 }
 function paintTreemapWidths() {
-  document.querySelectorAll('.treemap .tm-cell').forEach(cell => {
+  const cells = [...document.querySelectorAll('.treemap .tm-cell')];
+  const maxShare = Math.max(1, ...cells.map(cell => Number(cell.dataset.share) || 0));
+  cells.forEach(cell => {
     const share = Number(cell.dataset.share) || 0;
     // CSS owns the width (`flex-basis: calc(var(--share) - gap)`), so the
     // padding and the 1px rules cannot make the small cells relatively wider.
     cell.style.setProperty('--share', String(share));
     const bar = cell.querySelector('.tm-bar');
-    if (bar) bar.style.width = share + '%';
+    if (bar) bar.style.width = Math.max(4, Math.round(share / maxShare * 100)) + '%';
   });
 }
 
@@ -1394,7 +1397,8 @@ function initLineChart(canvasId, labels, data, colorVar) {
 function drawLineChart(el, canvasId, labels, data, colorVar) {
   const lineColor = cssVar(colorVar || '--green', '#1f6049');
   const gridColor = cssVar('--border', '#d6ddd2');
-  const tickColor = cssVar('--text-soft', '#5c675d');
+  const tickColor = cssVar('--text-mid', '#4a4439');
+  const tickFont = { family: 'Bricolage Grotesque, Arial, sans-serif', size: 12 };
   const pointFill = cssVar('--surface', '#ffffff');
   charts[canvasId] = new Chart(el, {
     type: 'line',
@@ -1434,8 +1438,8 @@ function drawLineChart(el, canvasId, labels, data, colorVar) {
         }
       },
       scales: {
-        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 }, color: tickColor, padding: 6 } },
-        y: { grid: { color: gridColor, lineWidth: 1 }, ticks: { font: { family: 'Inter', size: 11 }, color: tickColor, padding: 6, maxTicksLimit: 4 }, beginAtZero: true }
+        x: { grid: { display: false }, ticks: { font: tickFont, color: tickColor, padding: 7 } },
+        y: { grid: { color: gridColor, lineWidth: 1 }, ticks: { font: tickFont, color: tickColor, padding: 7, maxTicksLimit: 4 }, beginAtZero: true }
       }
     }
   });
@@ -1450,124 +1454,6 @@ function goToDataTitle(name) {
   try { history.replaceState(null, '', '/data?search=' + encodeURIComponent(title)); } catch (e) {}
   dataPageNum = 1;
   navigateTo('data');
-}
-
-// The All Time map uses the fields the store actually has: watch year and
-// genre position each title, screentime sizes it, and the type colours it. It
-// is deliberately not a semantic similarity map - there are no plot vectors in
-// the store - but it makes phases and clusters in the viewing history visible.
-function initTasteMap(canvasId, rows) {
-  const el = document.getElementById(canvasId);
-  if (!el || !rows.length) return;
-  if (charts[canvasId]) { try { charts[canvasId].destroy(); } catch (e) {} delete charts[canvasId]; }
-  ensureChartJS()
-    .then(() => { if (el.isConnected) drawTasteMap(el, canvasId, rows); })
-    .catch(() => {});
-}
-
-function drawTasteMap(el, canvasId, rows) {
-
-  const genreCounts = countBy(rows, 'genre').filter(entry => entry[0] && entry[0] !== '-');
-  const topGenres = genreCounts.slice(0, 8).map(entry => entry[0]);
-  const hasOther = rows.some(row => topGenres.indexOf(row.genre) === -1);
-  const labels = topGenres.concat(hasOther ? ['Other'] : []);
-  const maxST = Math.max(1, ...rows.map(row => Number(row.screentime) || 0));
-  const showColor = cssVar('--green', '#1f6049');
-  const movieColor = cssVar('--gold', '#8a5b18');
-
-  const points = rows.map(row => {
-    const month = MONTHS.indexOf(row.month);
-    const year = Number(row.year) || 0;
-    const isMovie = String(row.type || '').toLowerCase() === 'movie';
-    const st = Math.max(0, Number(row.screentime) || 0);
-    const color = isMovie ? movieColor : showColor;
-    return {
-      x: year + ((month >= 0 ? month : 0) + .5) / 12,
-      y: topGenres.indexOf(row.genre) === -1 ? 'Other' : row.genre,
-      r: 3.5 + Math.sqrt(st / maxST) * 8.5,
-      name: row.name,
-      season: row.season || '',
-      genre: row.genre || '-',
-      platform: row.platform || '',
-      when: row.month ? row.month.slice(0, 3) + ' ' + row.year : String(row.year),
-      hours: Shared.hours(st),
-      kind: isMovie ? 'Movie' : 'Series',
-      backgroundColor: hexToRgba(color, .5),
-      borderColor: color
-    };
-  });
-
-  const minYear = Math.min(...rows.map(row => row.year));
-  const maxYear = Math.max(...rows.map(row => row.year));
-  charts[canvasId] = new Chart(el, {
-    type: 'bubble',
-    data: {
-      datasets: [{
-        data: points,
-        backgroundColor: points.map(point => point.backgroundColor),
-        borderColor: points.map(point => point.borderColor),
-        borderWidth: 1
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      layout: { padding: 4 },
-      interaction: { mode: 'point', intersect: true },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: cssVar('--surface', '#ffffff'),
-          titleColor: cssVar('--text', '#17201a'),
-          bodyColor: cssVar('--text-soft', '#5c675d'),
-          borderColor: cssVar('--border', '#d6ddd2'),
-          borderWidth: 1,
-          padding: 10,
-          cornerRadius: 4,
-          displayColors: false,
-          callbacks: {
-            title: items => {
-              const point = items[0].raw;
-              return point.name + (point.season ? ' · S' + point.season : '');
-            },
-            label: item => {
-              const point = item.raw;
-              return [point.kind + ' · ' + point.genre, point.platform || 'No platform', point.when + ' · ' + point.hours];
-            }
-          }
-        }
-      },
-      scales: {
-        x: {
-          min: minYear - .4,
-          max: maxYear + .9,
-          grid: { color: cssVar('--border', '#d6ddd2') },
-          ticks: {
-            color: cssVar('--text-soft', '#5c675d'),
-            font: { family: 'Inter', size: 11 },
-            stepSize: 1,
-            callback: value => Math.abs(value - Math.round(value)) < .01 ? String(Math.round(value)) : ''
-          }
-        },
-        y: {
-          type: 'category',
-          labels,
-          offset: true,
-          grid: { display: false },
-          ticks: { color: cssVar('--text-soft', '#5c675d'), font: { family: 'Inter', size: 10 }, padding: 4 }
-        }
-      },
-      onClick: (event, elements, chart) => {
-        const point = elements && elements[0] ? chart.data.datasets[0].data[elements[0].index] : null;
-        if (point) goToDataTitle(point.name);
-      },
-      onHover: (event, elements) => {
-        const target = event.native ? event.native.target : null;
-        if (target) target.style.cursor = elements.length ? 'pointer' : 'default';
-      }
-    }
-  });
 }
 
 // ── INIT ──────────────────────────────────────────────────────────────────

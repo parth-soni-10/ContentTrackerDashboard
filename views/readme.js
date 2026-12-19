@@ -200,7 +200,7 @@ function renderReadme() {
       <div class="readme-top">
         <div>
           <h1><em>Content Tracker</em> Every hour, kept honestly.</h1>
-          <p class="readme-desc">Parth Shirish Soni's personal media watchlist and analytics dashboard. Explore films and series by genre, platform, screentime and year.</p>
+          <p class="readme-desc">Parth's personal media watchlist and analytics dashboard. Explore films and series by genre, platform, screentime and year.</p>
         </div>
         ${heroLatest}
       </div>
@@ -222,7 +222,7 @@ function renderReadme() {
         </div>
         <div class="readme-stat">
           <div class="rs-label">Top Platform</div>
-          <div class="rs-val">${topPlat && topPlat[0] !== '-' ? providerMark(topPlat[0]) : ''}${topPlat ? escapeHTML(topPlat[0]) : '-'}</div>
+          <div class="rs-val">${topPlat ? escapeHTML(topPlat[0]) : '-'}</div>
           <div class="rs-sub">${topPlat ? '<span class="rs-count">' + topPlat[1] + ' titles</span> all time' : ''}</div>
         </div>
       </div>
@@ -246,7 +246,7 @@ function renderReadme() {
             <div class="recap-cell"><div class="recap-val">${cyrData.length}</div><div class="recap-lbl">titles</div></div>
             <div class="recap-cell"><div class="recap-val">${Shared.number(Math.round(cyrST / 60))}</div><div class="recap-lbl">hours</div></div>
             <div class="recap-cell"><div class="recap-val recap-name">${escapeHTML(String(cyTopGenre[0]))}</div><div class="recap-lbl">top genre</div></div>
-            <div class="recap-cell"><div class="recap-val recap-name">${cyTopPlat[0] !== '-' ? providerMark(cyTopPlat[0]) : ''}${escapeHTML(String(cyTopPlat[0]))}</div><div class="recap-lbl">top platform</div></div>
+            <div class="recap-cell"><div class="recap-val recap-name">${escapeHTML(String(cyTopPlat[0]))}</div><div class="recap-lbl">top platform</div></div>
             <div class="recap-cell"><div class="recap-val">${escapeHTML(String(cyBestMo[0]))}</div><div class="recap-lbl">best month</div></div>
             <div class="recap-cell"><div class="recap-val">${streak}</div><div class="recap-lbl">day streak</div></div>
           </div>
@@ -283,7 +283,7 @@ function renderReadme() {
           <div class="ins-cta"><a href="/suggestions" data-page="suggestions">Open Random Pick <span aria-hidden="true">→</span></a></div>
         </div>
         <div class="fact-card">
-          <div class="goal-top"><div class="fact-title fact-title-flush">Watch Goal · ${cy}</div><div class="goal-count"><strong>${Shared.hours(cyrST)}</strong> / ${goalHrs} hrs</div></div>
+          <div class="goal-top"><div class="fact-title fact-title-flush">Watch Goal · ${cy}</div><div class="goal-count"><strong>${String(Shared.hours(cyrST)).replace(/ hrs$/, '')}</strong> of ${goalHrs} hrs</div></div>
           <div class="goal-track"><div class="goal-fill" data-w="${goalPct}"></div></div>
           ${goalLocked ? '' : `<div class="goal-edit">
             <input id="goal-input" class="sf-input" type="number" aria-label="Target hours" inputmode="numeric" min="0" max="9999" placeholder="Target hrs" value="${goalHint || goalHrs}">
