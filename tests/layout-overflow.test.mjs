@@ -408,6 +408,303 @@ test("the admin page after login does not scroll sideways at any phone width", a
   await assertNoSideways("/admin (signed in)");
 });
 
+test("the admin date picker opens, selects, clears and keeps the ISO value format", async () => {
+  await browser.width(1280, false, 900);
+  await browser.navigate(base + "/");
+  await browser.evaluate("sessionStorage.setItem('ct_admin_session', '1')");
+  await browser.navigate(base + "/admin");
+  assert.ok(
+    await browser.waitFor("!!document.querySelector('#admin-entry-form') && !!document.querySelector('#admin-date.ct-date__native') && !!document.querySelector('#admin-date-trigger')", 20000),
+    "the admin date picker never enhanced the Watch Date field",
+  );
+  await sleep(200);
+
+  const setup = await browser.evaluate(`(() => {
+    const el = document.getElementById('admin-date');
+    window.__dpEvents = [];
+    ['input', 'change'].forEach(type => el.addEventListener(type, () => window.__dpEvents.push(type)));
+    el.value = '2025-01-15';
+    const label = document.querySelector('label[for="admin-date-trigger"]');
+    return {
+      value: el.value,
+      name: el.name,
+      type: el.type,
+      required: el.required,
+      formValue: new FormData(document.getElementById('admin-entry-form')).get('watchDate'),
+      triggerText: document.querySelector('#admin-date-trigger .ct-date__value').textContent,
+      labelText: label ? label.textContent : '',
+    };
+  })()`);
+  assert.equal(setup.value, '2025-01-15', 'the native input keeps the ISO value');
+  assert.equal(setup.name, 'watchDate', 'the field name is unchanged');
+  assert.equal(setup.type, 'date', 'the native date input stays a date input');
+  assert.equal(setup.required, true, 'the native input stays required');
+  assert.equal(setup.formValue, '2025-01-15', 'FormData submits the native ISO format');
+  assert.equal(setup.triggerText, '15 Jan 2025', 'the trigger shows the readable date');
+  assert.match(setup.labelText, /Watch Date/, 'the label is associated with the trigger');
+
+  // Opening from the keyboard with Enter.
+  await browser.evaluate(`(() => {
+    const t = document.getElementById('admin-date-trigger');
+    t.focus();
+    t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    return true;
+  })()`);
+  assert.ok(await browser.waitFor("(() => { const p = document.querySelector('.ct-date__popover'); return !!p && !p.hidden; })()", 2000), "Enter on the trigger did not open the picker");
+  const opened = await browser.evaluate(`(() => {
+    const t = document.getElementById('admin-date-trigger');
+    const p = document.querySelector('.ct-date__popover');
+    return {
+      expanded: t.getAttribute('aria-expanded'),
+      role: p.getAttribute('role'),
+      modal: p.getAttribute('aria-modal'),
+      label: p.getAttribute('aria-label'),
+      focusInside: p.contains(document.activeElement),
+      active: document.activeElement ? document.activeElement.getAttribute('data-date') : '',
+      selected: p.querySelector('.ct-date__day.is-selected') ? p.querySelector('.ct-date__day.is-selected').getAttribute('data-date') : '',
+      selectedCell: p.querySelector('td[aria-selected="true"] .ct-date__day') ? p.querySelector('td[aria-selected="true"] .ct-date__day').getAttribute('data-date') : '',
+      month: p.querySelector('[data-role="month"]').value,
+      year: p.querySelector('[data-role="year"]').value,
+      todayMarked: p.querySelectorAll('.ct-date__day[aria-current="date"]').length,
+    };
+  })()`);
+  assert.equal(opened.expanded, 'true', 'the trigger reports expanded');
+  assert.equal(opened.role, 'dialog', 'the popover is a dialog');
+  assert.equal(opened.modal, 'false', 'the popover is non-modal');
+  assert.equal(opened.label, 'Choose Watch Date', 'the dialog has a readable label');
+  assert.equal(opened.focusInside, true, 'focus moves into the calendar');
+  assert.equal(opened.active, '2025-01-15', 'focus lands on the selected day');
+  assert.equal(opened.selected, '2025-01-15', 'the value day is marked selected');
+  assert.equal(opened.selectedCell, '2025-01-15', 'the selected grid cell is announced');
+  assert.equal(opened.month, '0', 'the picker opens on the value month');
+  assert.equal(opened.year, '2025', 'the picker opens on the value year');
+  assert.ok(opened.todayMarked <= 1, 'at most one day is marked as today');
+
+  // Jump by month and year with the header selects.
+  const jumped = await browser.evaluate(`(() => {
+    const p = document.querySelector('.ct-date__popover');
+    const m = p.querySelector('[data-role="month"]');
+    m.value = '11';
+    m.dispatchEvent(new Event('change', { bubbles: true }));
+    const y = p.querySelector('[data-role="year"]');
+    y.value = '2024';
+    y.dispatchEvent(new Event('change', { bubbles: true }));
+    return {
+      gridLabel: p.querySelector('.ct-date__table').getAttribute('aria-label'),
+      activeDay: p.querySelector('.ct-date__day[tabindex="0"]').getAttribute('data-date'),
+      month: m.value,
+      year: y.value,
+    };
+  })()`);
+  assert.equal(jumped.gridLabel, 'December 2024', 'the grid follows the month and year jump');
+  assert.equal(jumped.activeDay, '2024-12-15', 'jumping months keeps the day of month');
+  assert.equal(jumped.month, '11', 'the month select follows the view');
+  assert.equal(jumped.year, '2024', 'the year select follows the view');
+
+  // Day focus, arrows, Page Up/Down, Shift+Page Down and Enter.
+  const keyStep = async (key, shiftKey = false) => browser.evaluate(`(() => {
+    const el = document.activeElement;
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(key)}, shiftKey: ${shiftKey}, bubbles: true, cancelable: true }));
+    return document.activeElement ? document.activeElement.getAttribute('data-date') : '';
+  })()`);
+  await browser.evaluate("document.querySelector('.ct-date__day[tabindex=\"0\"]').focus(); true");
+  assert.equal(await keyStep('ArrowRight'), '2024-12-16', 'ArrowRight moves one day forward');
+  assert.equal(await keyStep('ArrowDown'), '2024-12-23', 'ArrowDown moves one week forward');
+  assert.equal(await keyStep('PageDown'), '2025-01-23', 'PageDown moves one month forward');
+  assert.equal(await keyStep('PageDown', true), '2026-01-23', 'Shift+PageDown moves one year forward');
+  assert.equal(await keyStep('PageUp'), '2025-12-23', 'PageUp moves one month back');
+
+  // Tab is contained in the dialog and wraps at both ends.
+  const tabState = await browser.evaluate(`(() => {
+    const p = document.querySelector('.ct-date__popover');
+    const last = p.querySelector('[data-action="today"]');
+    last.focus();
+    last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    const wrapped = document.activeElement;
+    const wrappedLabel = wrapped.getAttribute('aria-label');
+    wrapped.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+    return { wrappedLabel, backLabel: document.activeElement.getAttribute('data-action') || '' };
+  })()`);
+  assert.equal(tabState.wrappedLabel, 'Previous month', 'Tab from the last action wraps to the first control');
+  assert.equal(tabState.backLabel, 'today', 'Shift+Tab from the first control wraps to the last');
+
+  // Return to the active day and select it with Enter.
+  await browser.evaluate("document.querySelector('.ct-date__day[tabindex=\"0\"]').focus(); true");
+  await keyStep('Enter');
+  const selected = await browser.evaluate(`(() => {
+    const el = document.getElementById('admin-date');
+    const t = document.getElementById('admin-date-trigger');
+    const p = document.querySelector('.ct-date__popover');
+    return {
+      value: el.value,
+      formValue: new FormData(document.getElementById('admin-entry-form')).get('watchDate'),
+      triggerText: t.querySelector('.ct-date__value').textContent,
+      expanded: t.getAttribute('aria-expanded'),
+      hidden: p.hidden,
+      focusId: document.activeElement ? document.activeElement.id : '',
+      events: window.__dpEvents.slice(),
+      live: document.querySelector('.ct-date__live').textContent,
+    };
+  })()`);
+  assert.equal(selected.value, '2025-12-23', 'Enter selects the active ISO date');
+  assert.equal(selected.formValue, '2025-12-23', 'the form still submits the ISO date');
+  assert.equal(selected.triggerText, '23 Dec 2025', 'the trigger shows the selected date');
+  assert.equal(selected.expanded, 'false', 'the trigger reports collapsed after selection');
+  assert.equal(selected.hidden, true, 'selection closes the popover');
+  assert.equal(selected.focusId, 'admin-date-trigger', 'selection returns focus to the trigger');
+  assert.deepEqual(selected.events, ['input', 'change'], 'selection fires input and change once');
+  assert.equal(selected.live, 'Watch Date set to Tuesday, 23 December 2025', 'selection is announced');
+
+  // Escape closes without changing the value and returns focus.
+  await browser.evaluate("document.getElementById('admin-date-trigger').click(); true");
+  assert.ok(await browser.waitFor("!document.querySelector('.ct-date__popover').hidden", 2000), 'the picker did not reopen');
+  const escaped = await browser.evaluate(`(() => {
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    return {
+      value: document.getElementById('admin-date').value,
+      hidden: document.querySelector('.ct-date__popover').hidden,
+      expanded: document.getElementById('admin-date-trigger').getAttribute('aria-expanded'),
+      focusId: document.activeElement ? document.activeElement.id : '',
+    };
+  })()`);
+  assert.equal(escaped.value, '2025-12-23', 'Escape keeps the chosen value');
+  assert.equal(escaped.hidden, true, 'Escape closes the popover');
+  assert.equal(escaped.expanded, 'false', 'Escape resets the expanded state');
+  assert.equal(escaped.focusId, 'admin-date-trigger', 'Escape returns focus to the trigger');
+
+  // Clear resets the native value and keeps the ISO contract empty.
+  const beforeClear = await browser.evaluate("window.__dpEvents.length");
+  await browser.evaluate("document.getElementById('admin-date-trigger').click(); true");
+  assert.ok(await browser.waitFor("!document.querySelector('.ct-date__popover').hidden", 2000), 'the picker did not open for Clear');
+  const cleared = await browser.evaluate(`(() => {
+    document.querySelector('.ct-date__popover [data-action="clear"]').click();
+    return {
+      value: document.getElementById('admin-date').value,
+      formValue: new FormData(document.getElementById('admin-entry-form')).get('watchDate'),
+      triggerText: document.querySelector('#admin-date-trigger .ct-date__value').textContent,
+      hidden: document.querySelector('.ct-date__popover').hidden,
+      focusId: document.activeElement ? document.activeElement.id : '',
+      events: window.__dpEvents.length,
+      live: document.querySelector('.ct-date__live').textContent,
+    };
+  })()`);
+  assert.equal(cleared.value, '', 'Clear empties the native value');
+  assert.equal(cleared.formValue, '', 'Clear submits an empty value, not a formatted string');
+  assert.equal(cleared.triggerText, 'Select date', 'Clear restores the placeholder');
+  assert.equal(cleared.hidden, true, 'Clear closes the popover');
+  assert.equal(cleared.focusId, 'admin-date-trigger', 'Clear returns focus to the trigger');
+  assert.equal(cleared.events, beforeClear + 2, 'Clear fires input and change once');
+  assert.equal(cleared.live, 'Watch Date cleared', 'Clear is announced');
+
+  // Today selects the local calendar day in ISO format.
+  const todayISO = await browser.evaluate(`(() => {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  })()`);
+  await browser.evaluate("document.getElementById('admin-date-trigger').click(); true");
+  await browser.waitFor("!document.querySelector('.ct-date__popover').hidden", 2000);
+  const todayPicked = await browser.evaluate(`(() => {
+    document.querySelector('.ct-date__popover [data-action="today"]').click();
+    return {
+      value: document.getElementById('admin-date').value,
+      triggerText: document.querySelector('#admin-date-trigger .ct-date__value').textContent,
+      hidden: document.querySelector('.ct-date__popover').hidden,
+      focusId: document.activeElement ? document.activeElement.id : '',
+    };
+  })()`);
+  assert.equal(todayPicked.value, todayISO, 'Today selects the local date as ISO');
+  assert.match(todayPicked.triggerText, /^\d{1,2} [A-Z][a-z]{2} \d{4}$/, 'Today shows a readable date');
+  assert.equal(todayPicked.hidden, true, 'Today closes the popover');
+  assert.equal(todayPicked.focusId, 'admin-date-trigger', 'Today returns focus to the trigger');
+
+  // The real form handler posts watchDate in the native ISO format.
+  await browser.evaluate(`(() => {
+    const el = document.getElementById('admin-date');
+    el.value = '2025-01-15';
+    document.getElementById('admin-name').value = 'Picker Format Test';
+    window.AdminWrite.send = function (payload) {
+      window.__sentPayload = payload;
+      return new Promise(function () {});
+    };
+    document.getElementById('admin-entry-form').requestSubmit();
+    return true;
+  })()`);
+  assert.ok(await browser.waitFor("!!(window.__sentPayload && window.__sentPayload.watchDate)", 5000), "the admin form never reached AdminWrite.send");
+  const payload = await browser.evaluate("({ watchDate: window.__sentPayload.watchDate, name: window.__sentPayload.name, type: window.__sentPayload.type })");
+  assert.equal(payload.watchDate, '2025-01-15', 'the posted payload carries the ISO date');
+  assert.equal(payload.name, 'Picker Format Test', 'the posted payload keeps the form fields');
+  assert.equal(payload.type, 'Movie', 'the posted payload keeps the type');
+});
+
+test("the admin date picker stays inside the viewport at 390, 768 and 1280 in light and dark", async () => {
+  await browser.width(390, true, 900);
+  await browser.navigate(base + "/");
+  await browser.evaluate("sessionStorage.setItem('ct_admin_session', '1')");
+  await browser.navigate(base + "/admin");
+  assert.ok(await browser.waitFor("!!document.querySelector('#admin-date-trigger')", 20000), "the admin date picker never rendered");
+  await sleep(200);
+
+  for (const dark of [false, true]) {
+    for (const px of [390, 768, 1280]) {
+      await browser.width(px, px < 1000, 900);
+      const result = await browser.evaluate(`(() => {
+        document.documentElement.classList.toggle('dark', ${dark});
+        const trigger = document.getElementById('admin-date-trigger');
+        const pop = document.querySelector('.ct-date__popover');
+        trigger.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        trigger.click();
+        const rect = pop.getBoundingClientRect();
+        const cs = getComputedStyle(pop);
+        const report = {
+          hidden: pop.hidden,
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+          width: rect.width,
+          viewportW: document.documentElement.clientWidth,
+          viewportH: window.innerHeight,
+          scroll: document.documentElement.scrollWidth,
+          client: document.documentElement.clientWidth,
+          parent: pop.parentElement ? pop.parentElement.tagName : '',
+          position: cs.position,
+          background: cs.backgroundColor,
+          color: cs.color,
+          triggerHeight: trigger.getBoundingClientRect().height,
+          triggerWidth: trigger.getBoundingClientRect().width,
+          cardWidth: document.querySelector('#admin-entry-form').parentElement.getBoundingClientRect().width,
+        };
+        trigger.click();
+        return report;
+      })()`);
+      const label = `admin picker ${dark ? 'dark' : 'light'} at ${px}`;
+      assert.equal(result.hidden, false, `${label}: the popover did not open`);
+      assert.equal(result.parent, 'BODY', `${label}: the popover escapes the card on body`);
+      assert.equal(result.position, 'fixed', `${label}: the popover uses fixed placement`);
+      assert.ok(result.left >= -0.5 && result.right <= result.viewportW + 0.5, `${label}: horizontal clipping (${result.left.toFixed(1)}..${result.right.toFixed(1)} in ${result.viewportW})`);
+      assert.ok(result.top >= -0.5 && result.bottom <= result.viewportH + 0.5, `${label}: vertical clipping (${result.top.toFixed(1)}..${result.bottom.toFixed(1)} in ${result.viewportH})`);
+      assert.ok(result.scroll <= result.client + 1, `${label}: page scrolls sideways (${result.scroll} > ${result.client})`);
+      assert.ok(result.triggerHeight >= 38, `${label}: trigger height ${result.triggerHeight}`);
+      assert.ok(result.triggerWidth > 0 && result.triggerWidth <= result.cardWidth + 1, `${label}: trigger width ${result.triggerWidth} vs card ${result.cardWidth}`);
+      assert.match(result.background, /rgb\(/, `${label}: popover has a background`);
+    }
+  }
+  // The dark theme uses different resolved colours, not just the same light card.
+  const colors = await browser.evaluate(`(() => {
+    const pop = document.querySelector('.ct-date__popover');
+    document.documentElement.classList.remove('dark');
+    const lightBg = getComputedStyle(pop).backgroundColor;
+    const lightInk = getComputedStyle(pop).color;
+    document.documentElement.classList.add('dark');
+    const darkBg = getComputedStyle(pop).backgroundColor;
+    const darkInk = getComputedStyle(pop).color;
+    document.documentElement.classList.remove('dark');
+    return { lightBg, lightInk, darkBg, darkInk };
+  })()`);
+  assert.notEqual(colors.lightBg, colors.darkBg, 'the popover background flips with the theme');
+  assert.notEqual(colors.lightInk, colors.darkInk, 'the popover text flips with the theme');
+});
+
 test("the submit success state does not scroll sideways at any phone width", async () => {
   await browser.width(390);
   await browser.navigate(base + "/submit");

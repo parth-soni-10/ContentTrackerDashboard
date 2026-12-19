@@ -35,7 +35,7 @@
     { page: 'suggestions', path: '/suggestions', kits: ['glide-select', 'dynamic-button'], markdown: '/suggestions.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     { page: 'submit', path: '/submit', kits: ['glide-select'], markdown: '/submit.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     // Admin embeds the calendar, so it loads the calendar's own filter widgets too.
-    { page: 'admin', path: '/admin', kits: ['glide-select', 'swipe-row', 'slide-commit', 'stepper', 'inline-table', 'inline-menu', 'jelly-radio', 'rubber-segment', 'dynamic-button'], markdown: '/admin.md', snapshot: false, dataStamped: false, sources: null },
+    { page: 'admin', path: '/admin', kits: ['glide-select', 'date-picker', 'swipe-row', 'slide-commit', 'stepper', 'inline-table', 'inline-menu', 'jelly-radio', 'rubber-segment', 'dynamic-button'], markdown: '/admin.md', snapshot: false, dataStamped: false, sources: null },
   ];
 
   var PAGES = VIEWS.map(function (view) { return view.page; });

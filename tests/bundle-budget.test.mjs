@@ -63,8 +63,9 @@ const BUDGET = {
   // were uncounted until the idle all-kits prefetch was removed: they used to
   // arrive outside the budget, so the page's real JavaScript was ~240 KB while
   // this number read 140 KB. The cap now counts them and the page still loads
-  // ~100 KB less than before.
-  admin: 145000,
+  // ~100 KB less than before. Raised by 5 KB on 2026-12-19 for the shared
+  // dependency-free date picker on the Watch Date field (measured 146,831 B).
+  admin: 150000,
 };
 // app.js is what every page pays before its view starts; the split's whole
 // point is that this number stays small.
