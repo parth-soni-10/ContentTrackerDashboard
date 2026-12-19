@@ -426,7 +426,7 @@ function saveAdminRename(item, rawName) {
     setAdminEditStatus('That title is already saved for this date and screentime - nothing was changed.', 'error');
     return false;
   }
-  return AdminWrite.send(payload).then(outcome => {
+  return AdminWrite.send(payload).then(async outcome => {
     if (outcome.expired) { expireAdminSession('Your admin session has ended.'); return false; }
     if (!outcome.ok) { setAdminEditStatus(outcome.error, 'error'); return false; }
     if (outcome.duplicate) {
@@ -438,6 +438,10 @@ function saveAdminRename(item, rawName) {
     // agree straight away instead of after a reload.
     item.stored = Object.assign({}, item.stored, { name: name });
     item.name = smartCaseName(name);
+    // A rename is a write like the form save: keep the shared freshness window
+    // and the cached watchlist snapshot in step, so /data cannot paint the old
+    // title from the snapshot or the five-minute HTTP cache on the next visit.
+    await loadData(true, true);
     setAdminEditStatus('Renamed to ' + item.name + '.', 'ok');
     const search = document.getElementById('admin-edit-search');
     renderAdminEditResults(search ? search.value : '');
