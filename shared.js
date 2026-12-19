@@ -5,14 +5,13 @@
  * toLocaleString directly, and every endpoint call repeated the same fetch,
  * the same JSON parse and the same "did it answer" test. They live here once.
  *
- * UMD, like view-routes.js and per-hour.js: the browser gets window.Shared,
- * while node:test can require the same functions without a DOM. Loaded before
- * app.js, which reads window.Shared.
+ * UMD, like view-routes.js: the browser gets window.Shared, while node:test
+ * can require the same functions without a DOM. Loaded before app.js, which
+ * reads window.Shared.
  *
  * What is deliberately NOT here: the admin form's date-to-ISO parser and the
  * duplicate key built from it (admin-write.js - that is one rule with two
- * consumers, not formatting) and the Per Hour rounding (per-hour.js - the value
- * rule itself).
+ * consumers, not formatting).
  */
 (function (root, factory) {
   'use strict';

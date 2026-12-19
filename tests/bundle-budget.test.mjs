@@ -1,9 +1,9 @@
 /* The size budget for a page's JavaScript.
  *
  * app.js used to carry every view: 101.5 KB gzip before the first fetch on
- * /perhour, /calendar and /, whether the page drew those views or not. A slow
- * 4G profile spent ~1.65 s downloading it, which was most of the 2.6 s the
- * Per Hour page took to show its largest content.
+ * /calendar, /data and /, whether the page drew those views or not. A slow 4G
+ * profile spent ~1.65 s downloading it, which was most of the wait before the
+ * page could show its largest content.
  *
  * Each view is now views/<page>.js, imported when its route paints, and the
  * shell (app.js) holds only shared state and helpers. These budgets are the
@@ -56,7 +56,6 @@ const BUDGET = {
   data: 72500,
   timeline: 62000,
   calendar: 108000,
-  perhour: 60000,
   suggestions: 65000,
   submit: 60500,
   // Admin embeds the calendar, so its import and the calendar's own filter
@@ -77,7 +76,7 @@ test('the shell stays inside its own budget', () => {
 });
 
 test('every view is a module, and every module a file', () => {
-  assert.equal(VIEW_RENDER.length, 10, 'app.js lists ten views');
+  assert.equal(VIEW_RENDER.length, 9, 'app.js lists nine views');
   for (const page of VIEW_RENDER) {
     assert.ok(existsSync(join(root, 'views', page + '.js')), `views/${page}.js exists`);
     assert.ok(PAGE_KITS.has(page), `${page} has a kit list`);

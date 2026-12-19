@@ -34,7 +34,7 @@ test('every widget app.js asks for is a file in the repository', async () => {
 test('every view asks only for widgets that are in the list', async () => {
   const sources = new Set([...listBlock('KIT_SOURCES').matchAll(/'([^']+\.js)'/g)].map(m => m[1].replace(/\.js$/, '')));
   const pages = Object.entries(ViewRoutes.kitsByPage());
-  assert.ok(pages.length >= 10, 'every view is listed');
+  assert.ok(pages.length >= 9, 'every view is listed');
   for (const [page, names] of pages) {
     for (const name of names) {
       assert.ok(sources.has(name), `${page} asks for ${name}, which is loaded`);
@@ -100,7 +100,7 @@ test('every view waits for the widgets its own markup uses', async () => {
   const views = {
     readme: 'renderReadme', current: 'renderCurrentYear', alltime: 'renderAllTime',
     data: 'renderData', timeline: 'renderTimeline', calendar: 'renderCalendar',
-    perhour: 'renderPerHour', suggestions: 'renderSuggestions', submit: 'renderSubmit',
+    suggestions: 'renderSuggestions', submit: 'renderSubmit',
     admin: 'renderAdmin',
   };
   const pages = new Map(Object.entries(ViewRoutes.kitsByPage()));

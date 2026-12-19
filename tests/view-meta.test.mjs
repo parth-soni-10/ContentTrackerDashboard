@@ -78,7 +78,6 @@ test("the server and the shell read that one file, and neither keeps a copy", as
   // The values that used to be a second, drifted copy in app.js.
   for (const drifted of [
     "with year-over-year viewing trends",
-    "with episodes per hour beside it and rows without a rating shown as unknown",
     "A random title from the watchlist, filterable by genre and type.",
     "The full watchlist as a searchable, sortable table with filters and CSV export.",
   ]) {

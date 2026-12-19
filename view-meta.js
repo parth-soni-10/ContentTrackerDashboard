@@ -4,8 +4,8 @@
  * head from functions/_documents.js, and a navigation inside the app, where
  * app.js rewrites document.title and the meta tags. Both must say the same
  * thing, so both read this file: the server imports it and the browser gets it
- * as window.ViewMeta. Two hand-kept copies is how the /perhour description
- * drifted - the server promised the value score and the browser did not.
+ * as window.ViewMeta. Two hand-kept copies is how a route description drifted
+ * between the server and the browser.
  *
  * The text here is the text the server already sends. The homepage entry is the
  * one in index.html's head, character for character, so the two agree as well.
@@ -45,10 +45,6 @@
     '/calendar': {
       title: 'Release Calendar - Content Tracker',
       description: 'Upcoming film releases and TV episodes on the streaming services this watchlist follows, day by day, with per-service calendar feeds.'
-    },
-    '/perhour': {
-      title: 'Per Hour - Content Tracker',
-      description: 'Value per hour for every logged title: public 0-10 rating times episode count (a film counts as one) divided by runtime hours, plus episodes per hour.'
     },
     '/suggestions': {
       title: 'Random Pick - Content Tracker',

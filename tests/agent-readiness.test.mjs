@@ -250,7 +250,7 @@ test("a view request drops the asset's stale length and encoding", async () => {
 });
 
 test("trailing slashes on a view redirect to its canonical path", async () => {
-  for (const path of ["current", "alltime", "data", "timeline", "calendar", "perhour", "suggestions", "submit"]) {
+  for (const path of ["current", "alltime", "data", "timeline", "calendar", "suggestions", "submit"]) {
     const response = await fetchPath(`/${path}/`, "text/html");
     assert.equal(response.status, 301, `/${path}/ redirects`);
     assert.equal(header(response, "location"), `/${path}`, `/${path}/ has one address`);
@@ -266,19 +266,27 @@ test("old view redirects point at the real paths", async () => {
     ["/all-time", "/alltime"],
     ["/all-time/", "/alltime"],
     ["/watchlist", "/data"],
+    ["/perhour", "/data"],
+    ["/perhour/", "/data"],
   ]) {
     const response = await fetchPath(from, "text/html");
     assert.equal(response.status, 301, `${from} is a permanent redirect`);
     assert.equal(header(response, "location"), to, `${from} points at ${to}`);
+    assert.equal(await response.text(), "", `${from} does not serve stale content`);
   }
+  const filtered = await fetchPath("/perhour/?year=2026", "text/html");
+  assert.equal(filtered.status, 301);
+  assert.equal(header(filtered, "location"), "/data?year=2026", "the retired page keeps the query");
 });
 
 test("the shell links real paths, not hash views", async () => {
   const html = await read("index.html");
-  for (const page of ["current", "alltime", "data", "timeline", "calendar", "perhour", "suggestions", "submit"]) {
+  for (const page of ["current", "alltime", "data", "timeline", "calendar", "suggestions", "submit"]) {
     assert.ok(html.includes(`href="/${page}" data-page="${page}"`), `the nav links /${page}`);
     assert.ok(!html.includes(`href="#${page}"`), `the nav does not link #${page}`);
   }
+  assert.ok(!html.includes('href="/perhour"'), "the nav no longer links Per Hour");
+  assert.ok(!html.includes('data-page="perhour"'), "the nav has no Per Hour tab");
   const app = await read("app.js");
   assert.ok(app.includes("history.pushState"), "navigation pushes a path");
   assert.ok(app.includes("window.addEventListener('popstate'"), "Back/Forward re-renders from the path");

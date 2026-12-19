@@ -58,7 +58,7 @@ test("the sitemap lists exactly the views the list says are pages", async () => 
     assert.ok(listed.has(path), `the build tool stamps ${path}, so the sitemap must list it`);
   }
   assert.equal(ViewRoutes.pageSources()["/admin"], undefined, "/admin is not a sitemap page");
-  assert.deepEqual(PAGE_SOURCES["/perhour"], ["index.html", "app.js", "view-routes.js", "per-hour.js"]);
+  assert.deepEqual(PAGE_SOURCES["/data"], ["index.html", "app.js", "view-routes.js"]);
 });
 
 test("the prerendered homepage links every public view", async () => {
@@ -71,10 +71,10 @@ test("the prerendered homepage links every public view", async () => {
 });
 
 test("every view address the router answers is in the one list", async () => {
-  assert.doesNotMatch(documents, /"\/perhour": "\/index\.html"/, "the shell table is derived, not written out");
-  assert.doesNotMatch(documents, /"\/perhour": PERHOUR_MARKDOWN/, "the Markdown table is keyed from the list");
+  assert.doesNotMatch(documents, /"\/data": "\/index\.html"/, "the shell table is derived, not written out");
+  assert.doesNotMatch(documents, /"\/data": DATA_MARKDOWN/, "the Markdown table is keyed from the list");
   const sitemap = await read("functions/_sitemap.js");
-  assert.doesNotMatch(sitemap, /"\/perhour", "\/suggestions"/, "the sitemap's data views are derived");
+  assert.doesNotMatch(sitemap, /"\/data", "\/suggestions"/, "the sitemap's data views are derived");
   const snapshot = await read("functions/_snapshot.js");
   assert.match(snapshot, /export const SNAPSHOT_VIEWS = ViewRoutes\.snapshotViews\(\);/);
   assert.equal(SITE_URL, "https://contenttrackerdashboard.pages.dev");
@@ -85,7 +85,7 @@ test("the router's trailing-slash aliases and the state machine read the list to
   assert.match(router, /ViewRoutes\.VIEWS/, "the router's view aliases come from the list");
   assert.doesNotMatch(
     router,
-    /"\/(?:current|alltime|data|timeline|calendar|perhour|suggestions|submit|admin)\/"/,
+    /"\/(?:current|alltime|data|timeline|calendar|suggestions|submit|admin)\/"/,
     "no view alias is written out by hand",
   );
   const states = await read("app-states.js");

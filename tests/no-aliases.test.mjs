@@ -47,7 +47,6 @@ test("each call site names the function it calls", () => {
     "views/current.js": [/Shared\.hours\(/],
     "views/suggestions.js": [/Shared\.hours\(/],
     "views/alltime.js": [/Shared\.number\(/],
-    "views/perhour.js": [/Shared\.number\(/],
   };
   for (const [file, patterns] of Object.entries(needs)) {
     const source = read(file);

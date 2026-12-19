@@ -326,9 +326,9 @@ async function deleteEntry(id) {
 
 // ── Ratings ────────────────────────────────────────────────────────────────
 // Public ratings are fetched by the client from TMDB/OMDb. They used to live
-// only in that browser's localStorage, so a fresh browser saw no ratings and
-// the value-per-hour view could not exist. They are written here, with the
-// entry they belong to, and read back on the wire row as `Rating`.
+// only in that browser's localStorage, so a fresh browser saw no ratings. They
+// are written here, with the entry they belong to, and read back on the wire
+// row as `Rating`.
 //
 // Only a fetched rating is written; there is no caller-supplied score. A missing
 // rating is an absent row, which the page shows as an em dash. A rating of 0 is
@@ -387,8 +387,8 @@ async function entryForRating(id) {
 async function setEntryRatingByName(name, type, rating) {
   const raw = Number(rating);
   if (!Number.isFinite(raw) || raw <= 0 || raw > 10) return 0;
-  // Store the one-decimal rating the page shows. The value score and the value
-  // per hour must be reproducible from that shown number, not from hidden digits.
+  // Store the one-decimal rating the page shows, so the shown number reproduces
+  // the stored rating rather than hidden digits.
   const value = Math.round(raw * 10) / 10;
   const title = clean(name, 160);
   const kind = clean(type, 30);
