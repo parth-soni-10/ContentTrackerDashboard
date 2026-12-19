@@ -21,6 +21,7 @@ for (const page of ViewRoutes.PAGES) PAGE_META[page] = ViewMeta.forPath(ViewRout
 const KIT_SOURCES = [
   'stepper.js',
   'glide-select.js',
+  'date-picker.js',
   'dynamic-button.js',
   'inline-table.js',
   'inline-menu.js',
@@ -1246,6 +1247,9 @@ function navigateTo(page) {
     // selects behind - their widest option makes the filter row wider than the
     // designed chips and wraps the search at tablet widths.
     if (window.GlideSelect && window.GlideSelect.autoInit) window.GlideSelect.autoInit(document.getElementById('app'));
+    // The shared date picker upgrades every native date field in the view just
+    // painted, including the Admin form's Watch Date input.
+    if (window.DatePicker && window.DatePicker.autoInit) window.DatePicker.autoInit(document.getElementById('app'));
     // Measure the nav after the new page has painted: a page tall enough to
     // bring up the vertical scrollbar narrows the strip, and centring before the
     // paint would leave the active tab under the fade at tablet widths.

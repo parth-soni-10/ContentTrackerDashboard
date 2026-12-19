@@ -76,6 +76,7 @@ test('every view waits for the widgets its own markup uses', async () => {
     'InlineTable.attach': 'inline-table',
     'InlineMenu.attach': 'inline-menu',
     'AnalyticsChart.render': 'analytics-chart',
+    'data-date-picker': 'date-picker',
   };
   // Each view is one module now (views/<page>.js), so the render function and
   // every helper that builds its markup are in the same file: one window to
@@ -113,6 +114,11 @@ test('every view waits for the widgets its own markup uses', async () => {
     for (const [marker, kit] of Object.entries(markers)) {
       if (!all.includes(marker)) continue;
       assert.ok(pages.get(page).includes(kit), `${page} uses ${marker}, so it must load ${kit}`);
+    }
+    // Every native date field is drawn by the one shared date picker. A new
+    // view that adds type="date" must ask for date-picker in view-routes.js.
+    if (/type=["']date["']/.test(all)) {
+      assert.ok(pages.get(page).includes('date-picker'), `${page} has a native date field, so it must load date-picker`);
     }
   }
 });
