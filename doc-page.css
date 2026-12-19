@@ -157,10 +157,10 @@ html.archive.no-js .nav-tabs {
 /* ============================================================================
    THE LEDGER - written pages
    ========================================================================== */
-.doc-main { max-width: 1080px !important; padding: 34px 32px 56px !important; gap: 0 !important; }
+.doc-main { max-width: 1080px !important; padding: 24px 32px 40px !important; gap: 0 !important; }
 .doc-card {
   background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important;
-  border-radius: 0 !important; box-shadow: none !important; padding: 24px 0 28px !important;
+  border-radius: 0 !important; box-shadow: none !important; padding: 20px 0 24px !important;
 }
 .doc-card h2, .static-doc h2 {
   font-family: var(--ui) !important; font-size: 24px !important; font-weight: 600 !important;
@@ -247,10 +247,10 @@ html.archive.no-js .nav-tabs {
    the prose should sit on the page header's own margin instead of a 32px
    desktop inset. */
 @media (max-width: 900px) {
-  .doc-main { padding: 28px 20px 44px !important; }
+  .doc-main { padding: 20px 20px 32px !important; }
 }
 @media (max-width: 600px) {
-  .doc-main { padding: 20px 16px 32px !important; }
+  .doc-main { padding: 16px 16px 28px !important; }
 }
 
 /* The Ledger footer override above zeroes its horizontal padding at every

@@ -429,6 +429,192 @@ test("the submit success state does not scroll sideways at any phone width", asy
   await assertNoSideways("/submit (success)");
 });
 
+test("submit keeps the form and sidebar close on desktop and stacks with the same gap on tablet", async () => {
+  await browser.width(1280, false, 900);
+  await browser.navigate(base + "/submit");
+  assert.ok(await browser.waitFor("!!document.querySelector('#suggestion-form')", 15000), "the submit form did not render");
+  const measure = () => browser.evaluate(`(() => {
+    const page = document.querySelector('.submit-page');
+    const cs = getComputedStyle(page);
+    const header = document.querySelector('.page-header').getBoundingClientRect();
+    const left = document.querySelector('.submit-left').getBoundingClientRect();
+    const right = document.querySelector('.submit-right').getBoundingClientRect();
+    const button = document.querySelector('.sf-submit-btn').getBoundingClientRect();
+    return {
+      cols: cs.gridTemplateColumns,
+      gap: cs.columnGap,
+      pt: cs.paddingTop,
+      pb: cs.paddingBottom,
+      headerH: header.height,
+      columnGap: right.left - left.right,
+      stackGap: right.top - left.bottom,
+      fieldMb: getComputedStyle(document.querySelector('.sf-field')).marginBottom,
+      buttonH: button.height,
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  })()`);
+
+  const desktop = await measure();
+  assert.match(desktop.cols, /340px$/, `the submit grid is ${desktop.cols}, not a flexible form beside a 340px sidebar`);
+  assert.equal(desktop.gap, "24px", "the submit columns are not 24px apart");
+  assert.ok(Math.abs(desktop.columnGap - 24) <= 1, `the form and sidebar sit ${desktop.columnGap}px apart`);
+  assert.equal(desktop.pt, "24px", "the submit page adds more than 24px below the header");
+  assert.equal(desktop.pb, "48px", "the submit page bottom padding is not the shared 48px");
+  assert.ok(desktop.headerH <= 122, `the page header is ${desktop.headerH}px tall on desktop`);
+  assert.equal(desktop.fieldMb, "16px", "form fields are not on the 16px rhythm");
+  assert.ok(desktop.buttonH >= 40, `the submit button is ${desktop.buttonH}px tall`);
+  assert.ok(desktop.sideways <= 1, `submit scrolls sideways by ${desktop.sideways}px at 1280`);
+
+  await browser.width(768, false, 900);
+  const tablet = await measure();
+  assert.equal(tablet.cols.split(" ").length, 1, `the submit grid did not collapse to one column at 768: ${tablet.cols}`);
+  assert.equal(tablet.gap, "24px", "the stacked submit blocks are not 24px apart");
+  assert.ok(Math.abs(tablet.stackGap - 24) <= 1, `the sidebar starts ${tablet.stackGap}px below the form at 768`);
+  assert.equal(tablet.pt, "20px", "the submit page tablet top padding is not 20px");
+  assert.equal(tablet.pb, "40px", "the submit page tablet bottom padding is not 40px");
+  assert.ok(tablet.headerH <= 110, `the page header is ${tablet.headerH}px tall on tablet`);
+  assert.ok(tablet.sideways <= 1, `submit scrolls sideways by ${tablet.sideways}px at 768`);
+});
+
+test("the signed-in admin uses the full frame for its panels and calendar", async () => {
+  await browser.width(1280, false, 900);
+  await browser.navigate(base + "/");
+  await browser.evaluate("sessionStorage.setItem('ct_admin_session', '1')");
+  await browser.navigate(base + "/admin");
+  assert.ok(await browser.waitFor("!!document.querySelector('#admin-entry-form')", 20000), "the admin form never rendered");
+  assert.ok(await browser.waitFor("!!document.querySelector('.admin-panels')", 10000), "the admin panels wrapper is missing");
+  const measure = () => browser.evaluate(`(() => {
+    const page = document.querySelector('.submit-page');
+    const cs = getComputedStyle(page);
+    const form = document.querySelector('.submit-left > .submit-form-card').getBoundingClientRect();
+    const right = document.querySelector('.submit-right').getBoundingClientRect();
+    const panelsEl = document.querySelector('.admin-panels');
+    const panels = panelsEl.getBoundingClientRect();
+    const cards = [...panelsEl.children].map(el => el.getBoundingClientRect());
+    const wide = document.querySelector('.submit-wide').getBoundingClientRect();
+    const padL = parseFloat(cs.paddingLeft), padR = parseFloat(cs.paddingRight);
+    const box = page.getBoundingClientRect();
+    return {
+      cols: cs.gridTemplateColumns,
+      gap: cs.rowGap,
+      pt: cs.paddingTop,
+      pb: cs.paddingBottom,
+      left: box.left + padL,
+      right: box.right - padR,
+      formTop: form.top,
+      formBottom: form.bottom,
+      rightTop: right.top,
+      rightGap: right.left - form.right,
+      panelsLeft: panels.left,
+      panelsRight: panels.right,
+      panelsTop: panels.top,
+      panelsBottom: panels.bottom,
+      panelColumns: getComputedStyle(panelsEl).gridTemplateColumns,
+      firstRowCards: cards.filter(c => Math.abs(c.top - cards[0].top) < 1).length,
+      cardCount: cards.length,
+      fifthSpans: cards[4].width > cards[0].width * 1.5,
+      wideLeft: wide.left,
+      wideRight: wide.right,
+      wideTop: wide.top,
+      wideGap: wide.top - panels.bottom,
+      wideAfterRightGap: wide.top - right.bottom,
+      panelsAfterFormGap: panels.top - form.bottom,
+      wideHeight: wide.height,
+      emptyResult: getComputedStyle(document.querySelector('.admin-name-result')).display,
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  })()`);
+
+  const desktop = await measure();
+  assert.equal(desktop.gap, "24px", "the admin page rows are not 24px apart");
+  assert.equal(desktop.pt, "24px", "the admin page top padding is not 24px");
+  assert.equal(desktop.pb, "48px", "the admin page bottom padding is not 48px");
+  assert.ok(Math.abs(desktop.rightTop - desktop.formTop) <= 1, "the protected-form card and the lock card do not start on the same top edge");
+  assert.ok(Math.abs(desktop.rightGap - 24) <= 1, `the admin form and lock column sit ${desktop.rightGap}px apart`);
+  assert.ok(Math.abs(desktop.panelsLeft - desktop.left) <= 1, `the admin panels start at ${desktop.panelsLeft}px, not on the content edge ${desktop.left}px`);
+  assert.ok(Math.abs(desktop.panelsRight - desktop.right) <= 1, `the admin panels end at ${desktop.panelsRight}px, not on the content edge ${desktop.right}px`);
+  assert.ok(Math.abs(desktop.panelsTop - desktop.formBottom - 24) <= 1, `the admin panels start ${desktop.panelsTop - desktop.formBottom}px below the form`);
+  assert.equal(desktop.panelColumns.split(" ").length, 2, `the admin panels are not two columns at 1280: ${desktop.panelColumns}`);
+  assert.equal(desktop.cardCount, 5, "the admin should still show all five panels");
+  assert.equal(desktop.firstRowCards, 2, "the first admin panel row should hold two panels");
+  assert.ok(desktop.fifthSpans, "Fill in zeros should span the full panel row");
+  assert.ok(Math.abs(desktop.wideLeft - desktop.left) <= 1 && Math.abs(desktop.wideRight - desktop.right) <= 1, "the release calendar no longer spans the frame");
+  assert.ok(Math.abs(desktop.wideGap - 24) <= 1, `the release calendar starts ${desktop.wideGap}px below the panels`);
+  assert.ok(desktop.rightTop < desktop.panelsTop && desktop.panelsTop < desktop.wideTop, "the lock card, panels and release calendar are not in top-to-bottom order");
+  assert.equal(desktop.emptyResult, "none", "the empty name-check line still reserves a blank row");
+  assert.ok(desktop.sideways <= 1, `the admin page scrolls sideways by ${desktop.sideways}px at 1280`);
+
+  await browser.width(768, false, 900);
+  const tablet = await measure();
+  assert.equal(tablet.cols.split(" ").length, 1, `the admin page did not collapse to one column at 768: ${tablet.cols}`);
+  assert.equal(tablet.panelColumns.split(" ").length, 1, `the admin panels did not collapse to one column at 768: ${tablet.panelColumns}`);
+  assert.equal(tablet.firstRowCards, 1, "the tablet admin panels should stack one per row");
+  assert.ok(Math.abs(tablet.panelsLeft - tablet.left) <= 1 && Math.abs(tablet.panelsRight - tablet.right) <= 1, "the tablet admin panels do not span the content width");
+  assert.ok(Math.abs(tablet.panelsAfterFormGap - 24) <= 1, `the tablet admin panels start ${tablet.panelsAfterFormGap}px below the form`);
+  assert.ok(Math.abs(tablet.wideAfterRightGap - 24) <= 1, `the tablet release calendar starts ${tablet.wideAfterRightGap}px below the lock card`);
+  assert.ok(tablet.sideways <= 1, `the admin page scrolls sideways by ${tablet.sideways}px at 768`);
+});
+
+test("main views and written pages share one interior spacing rhythm", async () => {
+  await browser.width(1280, false, 900);
+  const measure = sel => browser.evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(sel)});
+    const cs = getComputedStyle(el);
+    const header = document.querySelector('.page-header');
+    const pagination = document.querySelector('.pagination');
+    return {
+      pt: cs.paddingTop,
+      pb: cs.paddingBottom,
+      gap: cs.rowGap,
+      minHeight: cs.minHeight,
+      marginTop: pagination ? getComputedStyle(pagination).marginTop : null,
+      headerH: header ? header.getBoundingClientRect().height : null,
+      docCardPad: el.matches('.doc-main') && el.querySelector('.doc-card') ? (() => { const c = getComputedStyle(el.querySelector('.doc-card')); return c.paddingTop + ' ' + c.paddingBottom; })() : null,
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  })()`);
+
+  await browser.navigate(base + "/current");
+  assert.ok(await browser.waitFor("!!document.querySelector('.kpi-row')", 15000), "current did not render");
+  const current = await measure(".main");
+  assert.equal(current.pt, "24px");
+  assert.equal(current.pb, "48px");
+  assert.equal(current.gap, "24px");
+  assert.ok(current.headerH <= 122, `current header is ${current.headerH}px tall`);
+
+  await browser.navigate(base + "/data");
+  assert.ok(await browser.waitFor("!!document.querySelector('#dat-table')", 15000), "data did not render");
+  const data = await measure(".data-main");
+  assert.equal(data.pt, "24px");
+  assert.equal(data.pb, "48px");
+  assert.equal(data.gap, "24px");
+  assert.equal(data.marginTop, "0px", "pagination still adds a margin on top of the section gap");
+
+  await browser.navigate(base + "/help");
+  assert.ok(await browser.waitFor("!!document.querySelector('.doc-main')", 15000), "help did not render");
+  const help = await measure(".doc-main");
+  assert.equal(help.pt, "24px");
+  assert.equal(help.pb, "40px");
+  assert.equal(help.docCardPad, "20px 24px", "written-page cards are not on the tighter 20/24 padding");
+  assert.ok(help.sideways <= 1, `help scrolls sideways by ${help.sideways}px at 1280`);
+
+  await browser.navigate(base + "/about");
+  assert.ok(await browser.waitFor("!!document.querySelector('.doc-main')", 15000), "about did not render");
+  const about = await measure(".doc-main");
+  assert.equal(about.pt, "24px");
+  assert.equal(about.pb, "40px");
+  assert.equal(about.docCardPad, "20px 24px");
+
+  await browser.navigate(base + "/calendar");
+  assert.ok(await browser.waitFor("!!document.querySelector('#cal-plat')", 15000), "calendar did not render");
+  const cal = await measure(".cal-main");
+  assert.equal(cal.pt, "24px");
+  assert.equal(cal.pb, "48px");
+  assert.equal(cal.gap, "24px");
+  assert.equal(cal.minHeight, "320px", "the calendar still reserves half the first screen while loading");
+  await browser.evaluate("sessionStorage.removeItem('ct_admin_session')");
+});
+
 async function openMenu(index) {
   await browser.evaluate(`(() => {
     const trigger = document.querySelectorAll(".glide-select__trigger")[${index}];
