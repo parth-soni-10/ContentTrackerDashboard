@@ -239,3 +239,53 @@ test("TMDB giving no platform is not guessed", async () => {
   assert.equal(el(view, "admin-missing-save").disabled, true);
   assert.equal(view.saves.length, 0);
 });
+
+test("Save changes writes only the fillable row when other tryable rows have no honest answer", async () => {
+  const blackDoves = makeRow(404, "Black Doves", "Movie", {
+    genre: "Drama", platform: "Netflix", year: 2024, rating: 10, screentime: 0, watchDate: "2024-12-05",
+  });
+  const altruists = makeRow(403, "The Altruists", "Series", {
+    season: "1", genre: "Crime", platform: "", episodes: 8, screentime: 452, rating: 6.2, year: 2026, watchDate: "2026-11-22",
+  });
+  const offCampus = makeRow(402, "Off Campus", "Series", {
+    season: "2", genre: "Drama", platform: "Amazon Prime Video", episodes: 1, screentime: 0, rating: 7.8, year: 2027, watchDate: "2027-04-28",
+  });
+  const view = loadMissingView([blackDoves, altruists, offCampus], {
+    request: url => {
+      if (url.includes("title=Black+Doves")) {
+        return { ok: true, data: { name: "Black Doves", type: "Movie", genre: "Drama", platform: "Netflix", seasonOk: true, episodes: 0, screentime: 0 } };
+      }
+      if (url.includes("title=Off+Campus")) {
+        return { ok: true, data: { name: "Off Campus", type: "Series/Show", season: "2", seasonOk: true, genre: "Drama", platform: "Amazon Prime Video", episodes: 1, screentime: 0 } };
+      }
+      return { ok: true, data: { name: "The Altruists", type: "Series/Show", season: "1", seasonOk: true, genre: "Crime", platform: "Netflix", episodes: 8, screentime: 452 } };
+    },
+    afterSaveRows: [{ ...blackDoves }, { ...altruists, platform: "Netflix" }, { ...offCampus }],
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  assert.match(el(view, "admin-missing-count").textContent, /3 titles with missing fields · 3 can be tried with TMDB/);
+  await view.sandbox.fillAllMissingFields();
+  assert.equal(view.requests.length, 3, "all three tryable rows are looked up");
+  assert.equal(view.saves.length, 0, "filling still stages and does not write");
+  assert.equal(el(view, "admin-missing-save").textContent, "Save changes (1)");
+  const staged = el(view, "admin-missing-results").innerHTML;
+  assert.ok(staged.includes("Ready to save (not written yet): platform: Netflix"));
+  assert.ok(staged.includes("screentime: TMDB has no runtime for this title"));
+  assert.ok(staged.includes("screentime: TMDB has no runtime for this season"));
+
+  await view.sandbox.saveMissingFieldChanges();
+  assert.equal(view.saves.length, 1, "only the row with a TMDB answer is written");
+  assert.deepEqual(JSON.parse(JSON.stringify(view.saves[0])), {
+    action: "update", row: 403, name: "The Altruists", season: "1", type: "Series",
+    genre: "Crime", platform: "Netflix", episodes: 8, screentime: 452,
+    watchDate: "2026-11-22",
+  });
+  const count = el(view, "admin-missing-count").textContent;
+  assert.match(count, /✓ Saved 1 row\./);
+  assert.match(count, /2 titles with missing fields · 2 can be tried with TMDB/);
+  const html = el(view, "admin-missing-results").innerHTML;
+  assert.ok(!html.includes("<strong>The Altruists</strong>"), "the saved row leaves the missing list");
+  assert.ok(html.includes("<strong>Black Doves</strong>"));
+  assert.ok(html.includes("<strong>Off Campus</strong>"));
+});
