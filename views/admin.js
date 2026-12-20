@@ -134,6 +134,17 @@ function renderAdminForm() {
       <div id="admin-zero-count" class="admin-zero-count" aria-live="polite"></div>
       <button class="try-btn admin-clean-btn" id="admin-zero-fill" type="button">Fill them in</button>
       <div id="admin-zero-results" class="admin-clean-results" aria-live="polite"></div>
+    </div>
+    <div class="submit-form-card">
+      <h2 class="submit-heading">Missing fields</h2>
+      <p class="submit-sub">Scans every title for empty genre, platform, year, season on shows, episodes, screentime and rating. Fill looks up TMDB and only prepares missing values. Nothing is saved until you click Save changes.</p>
+      <div class="admin-missing-bar">
+        <button class="try-btn admin-clean-btn" id="admin-missing-scan" type="button">Scan for missing fields</button>
+        <button class="try-btn admin-clean-btn" id="admin-missing-fill-all" type="button" disabled>Fill all</button>
+        <button class="try-btn admin-clean-btn" id="admin-missing-save" type="button" disabled>Save changes</button>
+      </div>
+      <div id="admin-missing-count" class="admin-zero-count" aria-live="polite">Click Scan to look for missing fields.</div>
+      <div id="admin-missing-results" class="admin-clean-results" aria-live="polite"></div>
     </div></div></div><div class="submit-right"><div class="note-card"><div class="note-icon" aria-hidden="true">${ic('bulb')}</div><div class="note-body"><strong>Protected form</strong>The password is checked server-side and never leaves this site.</div></div><button class="try-btn" id="admin-lock" type="button">Lock Admin</button></div><div class="submit-form-card submit-wide"><h2 class="submit-heading">Release Calendar</h2><p class="submit-sub">The same releases as the Calendar tab - the + on a listing adds it straight to the watchlist, with its release day as the watch date.</p><div class="cal-embed">${calShellHTML()}</div></div></div>`;
   document.getElementById('admin-entry-form').addEventListener('submit', submitAdminEntry);
   ['genre', 'platform'].forEach(key => {
@@ -193,6 +204,13 @@ function renderAdminForm() {
     const one = event.target.closest('.admin-zero-one');
     if (one) fillOneZero(one);
   });
+  document.getElementById('admin-missing-scan').addEventListener('click', scanMissingFieldCard);
+  document.getElementById('admin-missing-fill-all').addEventListener('click', fillAllMissingFields);
+  document.getElementById('admin-missing-save').addEventListener('click', saveMissingFieldChanges);
+  document.getElementById('admin-missing-results').addEventListener('click', event => {
+    const one = event.target.closest('.admin-missing-one');
+    if (one) fillOneMissingField(Number(one.dataset.row));
+  });
   const suggResults = document.getElementById('admin-sugg-results');
   suggResults.addEventListener('click', event => {
     const retry = event.target.closest('.admin-sugg-retry');
@@ -203,6 +221,7 @@ function renderAdminForm() {
   document.getElementById('admin-sugg-refresh').addEventListener('click', event => refreshAdminSuggestions(event.currentTarget));
   renderDuplicateScan();
   paintZeroCount(true);
+  resetMissingFieldCard();
   // The suggestion box is read fresh: the admin is looking at what has arrived
   // since the last visit, and the endpoint caches for five minutes.
   const suggestionsRead = loadSuggestions(true);
@@ -1273,6 +1292,290 @@ async function fillOneZero(button) {
   try { await loadData(true, true); } catch (e) {}
   paintZeroCount(false);
   setZeroBusy(false);
+}
+
+// ── MISSING FIELDS ────────────────────────────────────────────────────────
+// Scans the rows the Admin page already holds for gaps, and prepares fills from
+// the TMDB details lookup. Fill and Fill all only stage values in the card - no
+// request is sent to the entry service until Save changes is clicked.
+const MISSING_FIELD_LABELS = {
+  genre: 'genre', platform: 'platform', year: 'year', season: 'season',
+  episodes: 'episodes', screentime: 'screentime', rating: 'rating'
+};
+let missingFieldRows = [];
+let missingFieldResults = new Map();
+let missingFieldNotice = '';
+let missingFieldBusy = false;
+let missingFieldProgress = '';
+
+function missingFieldGaps(row) {
+  const movie = String(row.type || '').toLowerCase() === 'movie';
+  const gaps = [];
+  if (!String(row.genre || '').trim()) gaps.push('genre');
+  if (!String(row.platform || '').trim()) gaps.push('platform');
+  if (!(Number(row.year) > 0)) gaps.push('year');
+  if (!movie && !String(row.season || '').trim()) gaps.push('season');
+  if (!movie && !(Number(row.episodes) > 0)) gaps.push('episodes');
+  if (!(Number(row.screentime) > 0)) gaps.push('screentime');
+  if (!(Number(row.rating) > 0)) gaps.push('rating');
+  return gaps;
+}
+
+function missingFieldEntries(rows) {
+  const entries = [];
+  (rows || []).forEach(row => {
+    const gaps = missingFieldGaps(row);
+    if (gaps.length) entries.push({ row, gaps });
+  });
+  return entries;
+}
+
+// What the lookup can try, and what this card cannot fill. A show without a
+// season number has no safe season to ask TMDB for, so its season, episodes and
+// screentime stay manual until the season is typed in. The details lookup has
+// no release year or rating, so those are named as not fillable here.
+function missingFieldPlan(row, gaps) {
+  const movie = String(row.type || '').toLowerCase() === 'movie';
+  const hasSeason = Boolean(zeroSeasonParam(row.season));
+  const lookup = [];
+  const manual = {};
+  gaps.forEach(field => {
+    if (field === 'year') manual.year = 'year: TMDB details do not include a release year';
+    else if (field === 'rating') manual.rating = 'rating: use Load all ratings on the Data page';
+    else if (field === 'season') manual.season = 'season: enter the season number yourself';
+    else if ((field === 'episodes' || field === 'screentime') && !movie && !hasSeason) manual[field] = field + ': add a season number first';
+    else lookup.push(field);
+  });
+  return { lookup, manual };
+}
+
+function missingFieldTryable(entry) {
+  return missingFieldPlan(entry.row, entry.gaps).lookup.length > 0;
+}
+
+function missingFieldStaged() {
+  return missingFieldRows
+    .map(entry => ({ entry, outcome: missingFieldResults.get(entry.row.row) }))
+    .filter(item => item.outcome && Object.keys(item.outcome.changes || {}).length > 0);
+}
+
+function resetMissingFieldCard() {
+  missingFieldRows = [];
+  missingFieldResults = new Map();
+  missingFieldNotice = '';
+  missingFieldBusy = false;
+  missingFieldProgress = '';
+  const count = document.getElementById('admin-missing-count');
+  if (count) count.textContent = 'Click Scan to look for missing fields.';
+  const scan = document.getElementById('admin-missing-scan');
+  if (scan) scan.disabled = false;
+  const fillAll = document.getElementById('admin-missing-fill-all');
+  if (fillAll) { fillAll.disabled = true; fillAll.textContent = 'Fill all'; }
+  const save = document.getElementById('admin-missing-save');
+  if (save) { save.disabled = true; save.textContent = 'Save changes'; }
+  const results = document.getElementById('admin-missing-results');
+  if (results) results.innerHTML = '';
+}
+
+function missingFieldLineHTML(entry) {
+  const { row, gaps } = entry;
+  const plan = missingFieldPlan(row, gaps);
+  const outcome = missingFieldResults.get(row.row);
+  const labels = gaps.map(key => MISSING_FIELD_LABELS[key] || key).join(', ');
+  const meta = ['#' + row.row, row.type, row.season ? 'Season ' + row.season : ''].filter(Boolean).join(' · ');
+  const changes = (outcome && outcome.changes) || {};
+  const changeKeys = Object.keys(changes);
+  const buttonLabel = outcome ? (changeKeys.length ? 'Fill again' : 'Try again') : 'Fill';
+  const button = '<button class="admin-missing-one" type="button" data-row="' + escapeHTML(String(row.row)) + '"' +
+    (missingFieldBusy || !plan.lookup.length ? ' disabled' : '') +
+    ' aria-label="Fill missing fields for ' + escapeHTML(row.name) + '">' + buttonLabel + '</button>';
+  let detail = '';
+  if (outcome) {
+    if (changeKeys.length) {
+      detail += '<div class="admin-missing-note admin-missing-ready">Ready to save (not written yet): ' +
+        escapeHTML(changeKeys.map(key => key + ': ' + changes[key]).join(' · ')) + '</div>';
+    }
+    const reasons = Object.values(outcome.reasons || {});
+    if (reasons.length) detail += '<div class="admin-missing-note">Not filled - ' + escapeHTML(reasons.join('; ')) + '</div>';
+  } else {
+    const reasons = Object.values(plan.manual || {});
+    if (reasons.length) detail += '<div class="admin-missing-note">Not filled here - ' + escapeHTML(reasons.join('; ')) + '</div>';
+  }
+  return '<div class="admin-zero-line admin-missing-line" data-missing-row="' + escapeHTML(String(row.row)) + '">' +
+    '<strong>' + escapeHTML(row.name) + '</strong> <span class="admin-missing-meta">' + escapeHTML(meta) + '</span> - missing: ' + escapeHTML(labels) + button + detail + '</div>';
+}
+
+function paintMissingFieldCard() {
+  const count = document.getElementById('admin-missing-count');
+  const scan = document.getElementById('admin-missing-scan');
+  const fillAll = document.getElementById('admin-missing-fill-all');
+  const save = document.getElementById('admin-missing-save');
+  const results = document.getElementById('admin-missing-results');
+  if (!count || !scan || !fillAll || !save || !results) return;
+  const tryable = missingFieldRows.filter(missingFieldTryable).length;
+  const staged = missingFieldStaged().length;
+  let summary = missingFieldRows.length === 0
+    ? '✓ No missing fields in ' + rawData.length + ' titles scanned.'
+    : missingFieldRows.length + (missingFieldRows.length === 1 ? ' title' : ' titles') + ' with missing fields · ' + tryable + ' can be tried with TMDB';
+  if (missingFieldNotice) summary = missingFieldNotice + ' ' + summary;
+  if (missingFieldBusy && missingFieldProgress) summary += ' · ' + missingFieldProgress;
+  count.textContent = summary;
+  scan.disabled = missingFieldBusy;
+  fillAll.disabled = missingFieldBusy || tryable === 0;
+  fillAll.textContent = missingFieldBusy ? (missingFieldProgress.indexOf('Saving') === 0 ? 'Saving…' : 'Filling…') : 'Fill all' + (tryable ? ' (' + tryable + ')' : '');
+  save.disabled = missingFieldBusy || staged === 0;
+  save.textContent = 'Save changes' + (staged ? ' (' + staged + ')' : '');
+  results.innerHTML = missingFieldRows.map(missingFieldLineHTML).join('');
+}
+
+function scanMissingFieldCard() {
+  if (missingFieldBusy) return;
+  if (!rawData.length) {
+    const count = document.getElementById('admin-missing-count');
+    if (count) count.textContent = 'Loading watchlist…';
+    loadData(true).then(scanMissingFieldCard);
+    return;
+  }
+  missingFieldRows = missingFieldEntries(rawData);
+  missingFieldResults = new Map();
+  missingFieldNotice = '';
+  paintMissingFieldCard();
+}
+
+async function missingFieldLookup(row, gaps) {
+  const plan = missingFieldPlan(row, gaps);
+  if (!plan.lookup.length) return { changes: {}, filled: [], reasons: plan.manual };
+  const wantMovie = String(row.type || '').toLowerCase() === 'movie';
+  const season = zeroSeasonParam(row.season);
+  const query = new URLSearchParams({ title: row.name, type: wantMovie ? 'movie' : 'tv' });
+  if (!wantMovie && season) query.set('season', season);
+  let data;
+  try {
+    const answer = await Shared.requestJSON('/.netlify/functions/tmdb-search?' + query.toString());
+    if (!answer.ok) throw new Error('lookup failed');
+    data = answer.data || {};
+  } catch (error) {
+    const reasons = Object.assign({}, plan.manual);
+    plan.lookup.forEach(field => { reasons[field] = field + ': TMDB lookup failed - try again'; });
+    return { changes: {}, filled: [], reasons };
+  }
+  if ((data.type === 'Movie') !== wantMovie) {
+    const reasons = Object.assign({}, plan.manual);
+    plan.lookup.forEach(field => { reasons[field] = field + ': TMDB found the other kind (film or show)'; });
+    return { changes: {}, filled: [], reasons };
+  }
+  const changes = {};
+  const filled = [];
+  const reasons = Object.assign({}, plan.manual);
+  plan.lookup.forEach(field => {
+    if (field === 'genre') {
+      const genre = String(data.genre || '').split(',')[0].trim();
+      if (genre && genre !== 'Uncategorized' && genre !== 'Unknown') { changes.genre = genre; filled.push('genre'); }
+      else reasons.genre = 'genre: TMDB has no genre for this title';
+    } else if (field === 'platform') {
+      const platform = String(data.platform || '').trim();
+      if (platform && platform.toLowerCase() !== 'unknown platform') { changes.platform = platform; filled.push('platform'); }
+      else reasons.platform = 'platform: TMDB has no platform for this title';
+    } else if (field === 'episodes') {
+      if (!data.seasonOk) reasons.episodes = 'episodes: that season is not listed by TMDB yet';
+      else if (Number(data.episodes) > 0) { changes.episodes = Number(data.episodes); filled.push('episodes'); }
+      else reasons.episodes = 'episodes: TMDB lists no episode count for this season';
+    } else if (field === 'screentime') {
+      if (!data.seasonOk) reasons.screentime = 'screentime: that season is not listed by TMDB yet';
+      else if (Number(data.screentime) > 0) { changes.screentime = Math.round(Number(data.screentime)); filled.push('screentime'); }
+      else reasons.screentime = 'screentime: TMDB has no runtime for this season';
+    }
+  });
+  return { changes, filled, reasons };
+}
+
+async function fillOneMissingField(rowId) {
+  if (missingFieldBusy) return;
+  const entry = missingFieldRows.find(item => item.row.row === rowId);
+  if (!entry) return;
+  const plan = missingFieldPlan(entry.row, entry.gaps);
+  missingFieldNotice = '';
+  if (!plan.lookup.length) {
+    missingFieldResults.set(rowId, { changes: {}, filled: [], reasons: plan.manual });
+    paintMissingFieldCard();
+    return;
+  }
+  missingFieldBusy = true;
+  missingFieldProgress = 'Filling 1 row…';
+  paintMissingFieldCard();
+  const outcome = await missingFieldLookup(entry.row, entry.gaps);
+  missingFieldBusy = false;
+  missingFieldProgress = '';
+  missingFieldResults.set(rowId, outcome);
+  paintMissingFieldCard();
+}
+
+async function fillAllMissingFields() {
+  if (missingFieldBusy) return;
+  const jobs = missingFieldRows.filter(missingFieldTryable);
+  if (!jobs.length) return;
+  missingFieldBusy = true;
+  missingFieldNotice = '';
+  let done = 0;
+  missingFieldProgress = 'Filling 0 of ' + jobs.length + '…';
+  paintMissingFieldCard();
+  let next = 0;
+  const worker = async () => {
+    while (next < jobs.length) {
+      const entry = jobs[next++];
+      const outcome = await missingFieldLookup(entry.row, entry.gaps);
+      missingFieldResults.set(entry.row.row, outcome);
+      done++;
+      missingFieldProgress = 'Filling ' + done + ' of ' + jobs.length + '…';
+      paintMissingFieldCard();
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  missingFieldBusy = false;
+  missingFieldProgress = '';
+  paintMissingFieldCard();
+}
+
+async function saveMissingFieldChanges() {
+  if (missingFieldBusy) return;
+  const jobs = missingFieldStaged();
+  if (!jobs.length) return;
+  missingFieldBusy = true;
+  missingFieldNotice = '';
+  let saved = 0;
+  const errors = [];
+  let done = 0;
+  missingFieldProgress = 'Saving 0 of ' + jobs.length + '…';
+  paintMissingFieldCard();
+  for (const job of jobs) {
+    const row = job.entry.row;
+    const stored = row.stored || {
+      name: row.name, season: row.season, type: row.type, genre: row.genre, platform: row.platform,
+      episodes: row.episodes, screentime: row.screentime, watchDate: row.watchDate
+    };
+    const payload = Object.assign({ action: 'update', row: row.row }, AdminWrite.mergeStored(stored, job.outcome.changes));
+    const outcome = await AdminWrite.send(payload);
+    done++;
+    if (outcome.expired) {
+      missingFieldBusy = false;
+      missingFieldProgress = '';
+      expireAdminSession('Your admin session has ended.');
+      return;
+    }
+    if (!outcome.ok) errors.push(row.name + ': ' + (outcome.error || 'could not be saved'));
+    else if (outcome.duplicate) errors.push(row.name + ': that change would duplicate row #' + outcome.rowNumber);
+    else saved++;
+    missingFieldProgress = 'Saving ' + done + ' of ' + jobs.length + '…';
+    paintMissingFieldCard();
+  }
+  try { await loadData(true, true); } catch (e) {}
+  missingFieldBusy = false;
+  missingFieldProgress = '';
+  missingFieldResults = new Map();
+  missingFieldRows = missingFieldEntries(rawData);
+  missingFieldNotice = (saved ? '✓ Saved ' + saved + (saved === 1 ? ' row' : ' rows') + '.' : '') +
+    (errors.length ? (saved ? ' ' : '') + errors.length + (errors.length === 1 ? ' row' : ' rows') + ' not saved - ' + errors.join('; ') : '');
+  paintMissingFieldCard();
 }
 
 async function submitAdminEntry(event) {

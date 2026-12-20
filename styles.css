@@ -546,9 +546,13 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .admin-zero-count { font-size: 13px; color: var(--text-mid); margin: 10px 0; }
 .admin-zero-line { font-size: 13px; color: var(--text-mid); padding: 6px 2px; border-top: 1px solid var(--border); line-height: 1.5; }
 .admin-zero-line strong { color: var(--text); font-weight: 600; }
-.admin-zero-one { font: inherit; font-size: 12px; font-weight: 600; padding: 2px 10px; margin-left: 6px; border: 1px solid var(--border-mid); border-radius: 0; background: var(--surface-soft); color: var(--text); cursor: pointer; }
-.admin-zero-one:hover { border-color: var(--gold); }
-.admin-zero-one:disabled { opacity: .6; cursor: default; }
+.admin-zero-one, .admin-missing-one { font: inherit; font-size: 12px; font-weight: 600; padding: 2px 10px; margin-left: 6px; border: 1px solid var(--border-mid); border-radius: 0; background: var(--surface-soft); color: var(--text); cursor: pointer; }
+.admin-zero-one:hover, .admin-missing-one:hover { border-color: var(--gold); }
+.admin-zero-one:disabled, .admin-missing-one:disabled { opacity: .6; cursor: default; }
+.admin-missing-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-missing-meta { color: var(--text-soft); font-size: 12px; }
+.admin-missing-note { margin-top: 4px; font-size: 12px; color: var(--text-soft); }
+.admin-missing-ready { color: var(--success); }
 .clean-table .admin-clean-del { width: auto; min-width: 0; padding: 5px 12px; min-height: 0; }
 
 /* Add-time duplicate warning - the block that stands in for a save that was
@@ -4362,7 +4366,6 @@ html body .admin-icon { margin-bottom: 8px !important; }
   gap: var(--space-3) var(--space-4) !important;
   align-items: start !important;
 }
-.admin-signedin-page .admin-panels > .submit-form-card:nth-child(5) { grid-column: 1 / -1 !important; }
 .admin-signedin-page > .submit-form-card.submit-wide { grid-column: 1 / -1 !important; }
 .admin-signedin-page .try-btn { height: auto !important; min-height: 40px !important; }
 .admin-signedin-page .admin-name-result { min-height: 0 !important; margin-top: 4px !important; }
@@ -4384,7 +4387,6 @@ html body .admin-icon { margin-bottom: 8px !important; }
     grid-template-columns: minmax(0, 1fr) !important;
     gap: var(--space-3) !important;
   }
-  .admin-signedin-page .admin-panels > .submit-form-card:nth-child(5) { grid-column: auto !important; }
 }
 @media (max-width: 900px) {
   html body .page-header {

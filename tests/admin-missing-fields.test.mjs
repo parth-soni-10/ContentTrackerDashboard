@@ -1,0 +1,223 @@
+// The Admin Missing fields card: scan every row, stage fills from TMDB, show
+// reasons for gaps it cannot fill, and write only when Save changes is clicked.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import vm from "node:vm";
+
+const require = createRequire(import.meta.url);
+const AdminWrite = require("../admin-write.js");
+const ADMIN = readFileSync(new URL("../views/admin.js", import.meta.url), "utf8")
+  .replace(/^import\s+['"][^'"]+['"];?\s*$/m, "");
+
+function makeRow(row, name, type, fields = {}) {
+  const full = {
+    row, name, type, season: "", genre: "", platform: "", episodes: 0,
+    screentime: 155, rating: 0, watchDate: "2026-01-01", year: 2026,
+    ...fields,
+  };
+  full.stored = {
+    name: full.name, season: full.season, type: full.type, genre: full.genre,
+    platform: full.platform, episodes: full.episodes, screentime: full.screentime,
+    watchDate: full.watchDate,
+  };
+  return full;
+}
+
+function makeElement(id = "") {
+  return { id, textContent: "", innerHTML: "", disabled: false, dataset: {}, addEventListener() {} };
+}
+
+function loadMissingView(rows, { request, send, afterSaveRows } = {}) {
+  const elements = new Map();
+  for (const id of [
+    "admin-missing-count", "admin-missing-scan", "admin-missing-fill-all",
+    "admin-missing-save", "admin-missing-results",
+  ]) elements.set(id, makeElement(id));
+  const requests = [];
+  const saves = [];
+  const sandbox = {
+    rawData: rows,
+    document: { getElementById(id) { return elements.get(id) || null; } },
+    Shared: {
+      async requestJSON(url) {
+        requests.push(url);
+        return request ? request(url) : { ok: false, data: {} };
+      },
+    },
+    AdminWrite: {
+      ...AdminWrite,
+      async send(payload) {
+        saves.push(payload);
+        return send ? send(payload) : { ok: true, rowNumber: payload.row, duplicate: false };
+      },
+    },
+    URLSearchParams,
+    escapeHTML: value => String(value ?? ""),
+    async loadData() {
+      if (afterSaveRows) sandbox.rawData = typeof afterSaveRows === "function" ? afterSaveRows() : afterSaveRows;
+      return true;
+    },
+    expireAdminSession() {},
+    console,
+    setTimeout,
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(ADMIN, sandbox, { filename: "views/admin.js" });
+  return { sandbox, elements, requests, saves };
+}
+
+const el = (view, id) => view.elements.get(id);
+
+test("the scan lists each affected row, its missing fields and what cannot be filled", () => {
+  const dune = makeRow(1, "Dune", "Movie", { year: 0, rating: 0 });
+  const bear = makeRow(2, "The Bear", "Series", { season: "", genre: "Comedy", platform: "Hulu", episodes: 0, screentime: 0, rating: 8.1, year: 2022 });
+  const heat = makeRow(3, "Heat", "Movie", { genre: "Crime", platform: "Netflix", rating: 7.8 });
+  const view = loadMissingView([dune, bear, heat]);
+
+  view.sandbox.scanMissingFieldCard();
+  const count = el(view, "admin-missing-count").textContent;
+  assert.match(count, /2 titles with missing fields/);
+  assert.match(count, /1 can be tried with TMDB/);
+  assert.equal(el(view, "admin-missing-fill-all").disabled, false);
+  assert.equal(el(view, "admin-missing-fill-all").textContent, "Fill all (1)");
+  assert.equal(el(view, "admin-missing-save").disabled, true);
+
+  const html = el(view, "admin-missing-results").innerHTML;
+  assert.ok(html.includes("<strong>Dune</strong>"));
+  assert.ok(html.includes("missing: genre, platform, year, rating"));
+  assert.ok(html.includes("year: TMDB details do not include a release year"));
+  assert.ok(html.includes("rating: use Load all ratings on the Data page"));
+  assert.ok(html.includes("<strong>The Bear</strong>"));
+  assert.ok(html.includes("missing: season, episodes, screentime"));
+  assert.ok(html.includes("season: enter the season number yourself"));
+  assert.ok(html.includes("episodes: add a season number first"));
+  assert.ok(html.includes("screentime: add a season number first"));
+  assert.ok(!html.includes("<strong>Heat</strong>"), "a complete row is not listed");
+  assert.equal(view.requests.length, 0, "scanning does not call TMDB");
+  assert.equal(view.saves.length, 0, "scanning does not write");
+});
+
+test("Fill stages a row from TMDB without saving, and Save changes writes the missing fields", async () => {
+  const dune = makeRow(1, "Dune", "Movie", { year: 0, rating: 0 });
+  const filled = { ...dune, genre: "Science Fiction", platform: "Netflix" };
+  const view = loadMissingView([dune], {
+    request: () => ({
+      ok: true,
+      data: { name: "Dune", type: "Movie", genre: "Science Fiction", platform: "Netflix", season: "", seasonOk: true, episodes: 0, screentime: 155 },
+    }),
+    afterSaveRows: [filled],
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  await view.sandbox.fillOneMissingField(1);
+  assert.equal(view.requests.length, 1);
+  assert.match(view.requests[0], /title=Dune/);
+  assert.match(view.requests[0], /type=movie/);
+  assert.equal(view.saves.length, 0, "Fill must not write before Save changes");
+  assert.equal(el(view, "admin-missing-save").disabled, false);
+  assert.equal(el(view, "admin-missing-save").textContent, "Save changes (1)");
+  const staged = el(view, "admin-missing-results").innerHTML;
+  assert.ok(staged.includes("Ready to save (not written yet): genre: Science Fiction · platform: Netflix"));
+  assert.ok(staged.includes("rating: use Load all ratings on the Data page"));
+
+  await view.sandbox.saveMissingFieldChanges();
+  assert.equal(view.saves.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(view.saves[0])), {
+    action: "update", row: 1, name: "Dune", season: "", type: "Movie",
+    genre: "Science Fiction", platform: "Netflix", episodes: 0, screentime: 155,
+    watchDate: "2026-01-01",
+  }, "Save writes only the missing fields and keeps the existing values");
+  assert.match(el(view, "admin-missing-count").textContent, /Saved 1 row\./);
+  assert.ok(el(view, "admin-missing-results").innerHTML.includes("missing: year, rating"));
+});
+
+test("Fill all only calls TMDB for tryable rows and never overwrites a value that already exists", async () => {
+  const arrival = makeRow(1, "Arrival", "Movie", { genre: "Drama", platform: "", year: 2016, rating: 7.9, screentime: 116 });
+  const dune = makeRow(2, "Dune", "Movie", { genre: "", platform: "", year: 2021, rating: 8.0, screentime: 155 });
+  const bear = makeRow(3, "The Bear", "Series", { season: "", genre: "Comedy", platform: "Hulu", episodes: 0, screentime: 0, rating: 8.1, year: 2022 });
+  const view = loadMissingView([arrival, dune, bear], {
+    request: url => {
+      if (url.includes("title=Arrival")) {
+        return { ok: true, data: { name: "Arrival", type: "Movie", genre: "Science Fiction", platform: "Netflix", seasonOk: true, episodes: 0, screentime: 116 } };
+      }
+      return { ok: true, data: { name: "Dune", type: "Movie", genre: "Science Fiction", platform: "Prime Video", seasonOk: true, episodes: 0, screentime: 155 } };
+    },
+    afterSaveRows: [
+      { ...arrival, platform: "Netflix" },
+      { ...dune, genre: "Science Fiction", platform: "Prime Video" },
+      bear,
+    ],
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  await view.sandbox.fillAllMissingFields();
+  assert.equal(view.requests.length, 2, "the series with no season number is skipped");
+  assert.ok(view.requests.some(url => url.includes("title=Arrival")));
+  assert.ok(view.requests.some(url => url.includes("title=Dune")));
+  assert.ok(!view.requests.some(url => url.includes("The+Bear") || url.includes("The%20Bear")));
+  assert.equal(view.saves.length, 0, "Fill all stages values and does not write");
+
+  const staged = el(view, "admin-missing-results").innerHTML;
+  assert.ok(staged.includes("Ready to save (not written yet): platform: Netflix"), "Arrival's existing genre is not staged");
+  assert.ok(staged.includes("Ready to save (not written yet): genre: Science Fiction · platform: Prime Video"));
+
+  await view.sandbox.saveMissingFieldChanges();
+  assert.equal(view.saves.length, 2);
+  const byRow = new Map(view.saves.map(payload => [payload.row, payload]));
+  assert.equal(byRow.get(1).genre, "Drama", "the existing genre is kept");
+  assert.equal(byRow.get(1).platform, "Netflix", "the missing platform is filled");
+  assert.equal(byRow.get(2).genre, "Science Fiction");
+  assert.equal(byRow.get(2).platform, "Prime Video");
+  assert.equal(byRow.get(2).screentime, 155, "the existing screentime is kept");
+});
+
+test("a row TMDB cannot fill shows the reason and nothing is staged", async () => {
+  const noSeason = makeRow(1, "The Bear", "Series", { season: "", genre: "Comedy", platform: "Hulu", episodes: 0, screentime: 0, rating: 8.1, year: 2022 });
+  const unlisted = makeRow(2, "Severance", "Series", { season: "2", genre: "Drama", platform: "Apple TV+", episodes: 0, screentime: 0, rating: 8.7, year: 2022 });
+  const view = loadMissingView([noSeason, unlisted], {
+    request: url => {
+      assert.match(url, /title=Severance/);
+      return { ok: true, data: { name: "Severance", type: "Series/Show", season: "2", seasonOk: false, episodes: 10, screentime: 500 } };
+    },
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  assert.equal(el(view, "admin-missing-fill-all").disabled, false, "Severance has a season number, so a lookup can be tried");
+  assert.equal(el(view, "admin-missing-fill-all").textContent, "Fill all (1)");
+
+  await view.sandbox.fillOneMissingField(1);
+  assert.equal(view.requests.length, 0, "a series with no season number is not looked up");
+  assert.match(el(view, "admin-missing-results").innerHTML, /season: enter the season number yourself/);
+
+  await view.sandbox.fillOneMissingField(2);
+  assert.equal(view.requests.length, 1);
+  const html = el(view, "admin-missing-results").innerHTML;
+  assert.ok(html.includes("episodes: that season is not listed by TMDB yet"));
+  assert.ok(html.includes("screentime: that season is not listed by TMDB yet"));
+  assert.ok(!html.includes("Ready to save"), "no fallback episode count or runtime is staged");
+  assert.equal(el(view, "admin-missing-save").disabled, true);
+  assert.equal(view.saves.length, 0);
+});
+
+test("TMDB giving no platform is not guessed", async () => {
+  const row = makeRow(1, "Dune", "Movie", { genre: "Science Fiction", platform: "", year: 2021, rating: 8.0 });
+  const view = loadMissingView([row], {
+    request: () => ({
+      ok: true,
+      data: { name: "Dune", type: "Movie", genre: "Science Fiction", platform: "Unknown platform", seasonOk: true, episodes: 0, screentime: 155 },
+    }),
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  await view.sandbox.fillOneMissingField(1);
+  const html = el(view, "admin-missing-results").innerHTML;
+  assert.ok(html.includes("platform: TMDB has no platform for this title"));
+  assert.ok(html.includes("Not filled - platform: TMDB has no platform for this title"));
+  assert.ok(!html.includes("Ready to save"), "no guessed platform is staged");
+  assert.equal(el(view, "admin-missing-save").disabled, true);
+  assert.equal(view.saves.length, 0);
+});
