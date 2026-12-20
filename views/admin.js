@@ -1000,9 +1000,12 @@ async function applyAutofillPick(mediaType, tmdbId) {
       'admin-season': data.season || (kind === 'Movie' ? '' : season || '1'),
       'admin-genre': String(data.genre || 'Uncategorized').split(',')[0].trim()
     };
-    // The platform is deliberately not filled: the lookup's pick is the first
-    // provider found in any region, which is the wrong region as often as not,
-    // and the form already offers the watchlist's own spellings.
+    // The lookup's provider can be a spelling the watchlist does not hold yet.
+    // Fill it when TMDB names a real platform; "Unknown platform" means it had
+    // none, so leave the field as the admin left it.
+    const platform = String(data.platform || '').trim();
+    const hasPlatform = Boolean(platform) && platform.toLowerCase() !== 'unknown platform';
+    if (hasPlatform) fields['admin-platform'] = platform;
     if (seasonKnown) {
       fields['admin-episodes'] = data.episodes || (kind === 'Movie' ? 0 : 1);
       fields['admin-screentime'] = data.screentime || 0;
@@ -1021,10 +1024,14 @@ async function applyAutofillPick(mediaType, tmdbId) {
     results.innerHTML = '';
     autofillCandidates = [];
     result.className = 'admin-name-result ' + (seasonKnown ? 'available' : 'found');
+    const platformNote = hasPlatform
+      ? 'Platform filled: ' + platform + '.'
+      : 'TMDB gave no platform, so the field was left as it was.';
     result.textContent = seasonKnown
-      ? 'Details filled from TMDB. Review them before saving. Platform left as it was.'
-      : 'Title, type and genre filled from TMDB. Episodes and screentime left blank - TMDB has no season ' +
-        (data.season || season || '1') + ' listed for this show yet, and its fallback would count the whole series. Enter them yourself; platform left as it was.';
+      ? 'Details filled from TMDB. Review them before saving. ' + platformNote
+      : (hasPlatform ? 'Title, type, genre and platform' : 'Title, type and genre') +
+        ' filled from TMDB. Episodes and screentime left blank - TMDB has no season ' +
+        (data.season || season || '1') + ' listed for this show yet, and its fallback would count the whole series. Enter them yourself. ' + platformNote;
     const date = document.getElementById('admin-date');
     if (date) setTimeout(() => date.focus({ preventScroll: true }), 40);
   } catch (error) {
