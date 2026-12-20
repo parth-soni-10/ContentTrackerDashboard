@@ -809,7 +809,7 @@ test("the signed-in admin uses the full frame for its panels and calendar", asyn
       panelColumns: getComputedStyle(panelsEl).gridTemplateColumns,
       firstRowCards: cards.filter(c => Math.abs(c.top - cards[0].top) < 1).length,
       cardCount: cards.length,
-      fifthSpans: cards[4].width > cards[0].width * 1.5,
+      lastRowCards: cards.filter(c => Math.abs(c.top - Math.max(...cards.map(card => card.top))) < 1).length,
       wideLeft: wide.left,
       wideRight: wide.right,
       wideTop: wide.top,
@@ -832,9 +832,9 @@ test("the signed-in admin uses the full frame for its panels and calendar", asyn
   assert.ok(Math.abs(desktop.panelsRight - desktop.right) <= 1, `the admin panels end at ${desktop.panelsRight}px, not on the content edge ${desktop.right}px`);
   assert.ok(Math.abs(desktop.panelsTop - desktop.formBottom - 24) <= 1, `the admin panels start ${desktop.panelsTop - desktop.formBottom}px below the form`);
   assert.equal(desktop.panelColumns.split(" ").length, 2, `the admin panels are not two columns at 1280: ${desktop.panelColumns}`);
-  assert.equal(desktop.cardCount, 5, "the admin should still show all five panels");
+  assert.equal(desktop.cardCount, 6, "the admin should show all six panels");
   assert.equal(desktop.firstRowCards, 2, "the first admin panel row should hold two panels");
-  assert.ok(desktop.fifthSpans, "Fill in zeros should span the full panel row");
+  assert.equal(desktop.lastRowCards, 2, "the last admin panel row should hold Fill in zeros beside Missing fields");
   assert.ok(Math.abs(desktop.wideLeft - desktop.left) <= 1 && Math.abs(desktop.wideRight - desktop.right) <= 1, "the release calendar no longer spans the frame");
   assert.ok(Math.abs(desktop.wideGap - 24) <= 1, `the release calendar starts ${desktop.wideGap}px below the panels`);
   assert.ok(desktop.rightTop < desktop.panelsTop && desktop.panelsTop < desktop.wideTop, "the lock card, panels and release calendar are not in top-to-bottom order");
