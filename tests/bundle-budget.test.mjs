@@ -65,7 +65,9 @@ const BUDGET = {
   // this number read 140 KB. The cap now counts them and the page still loads
   // ~100 KB less than before. Raised by 5 KB on 2026-12-19 for the shared
   // dependency-free date picker on the Watch Date field (measured 146,831 B).
-  admin: 150000,
+  // Raised by 3 KB on 2026-12-20 for the manual season and runtime controls
+  // in the Missing fields card (measured 151,286 B).
+  admin: 153000,
 };
 // app.js is what every page pays before its view starts; the split's whole
 // point is that this number stays small.

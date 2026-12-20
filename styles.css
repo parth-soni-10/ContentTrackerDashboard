@@ -548,13 +548,20 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .admin-zero-count { font-size: 13px; color: var(--text-mid); margin: 10px 0; }
 .admin-zero-line { font-size: 13px; color: var(--text-mid); padding: 6px 2px; border-top: 1px solid var(--border); line-height: 1.5; }
 .admin-zero-line strong { color: var(--text); font-weight: 600; }
-.admin-zero-one, .admin-missing-one { font: inherit; font-size: 12px; font-weight: 600; padding: 2px 10px; margin-left: 6px; border: 1px solid var(--border-mid); border-radius: 0; background: var(--surface-soft); color: var(--text); cursor: pointer; }
-.admin-zero-one:hover, .admin-missing-one:hover { border-color: var(--gold); }
-.admin-zero-one:disabled, .admin-missing-one:disabled { opacity: .6; cursor: default; }
+.admin-zero-one, .admin-missing-one, .admin-missing-manual-save { font: inherit; font-size: 12px; font-weight: 600; padding: 2px 10px; margin-left: 6px; border: 1px solid var(--border-mid); border-radius: 0; background: var(--surface-soft); color: var(--text); cursor: pointer; }
+.admin-zero-one:hover, .admin-missing-one:hover, .admin-missing-manual-save:hover { border-color: var(--gold); }
+.admin-zero-one:disabled, .admin-missing-one:disabled, .admin-missing-manual-save:disabled { opacity: .6; cursor: default; }
 .admin-missing-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .admin-missing-meta { color: var(--text-soft); font-size: 12px; }
 .admin-missing-note { margin-top: 4px; font-size: 12px; color: var(--text-soft); }
 .admin-missing-ready { color: var(--success); }
+.admin-missing-link { display: inline-block; font-size: 12px; font-weight: 600; color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
+.admin-missing-link:hover { color: var(--text); }
+.admin-missing-manual { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.admin-missing-manual-input { width: 122px; max-width: 100%; min-height: 28px; padding: 3px 7px; border: 1px solid var(--border-mid); border-radius: 0; background: var(--surface); color: var(--text); font-family: var(--ui); font-size: 12px; }
+.admin-missing-manual-input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.admin-missing-manual-save { margin-left: 0; }
+.admin-missing-manual-error { color: var(--red); }
 .clean-table .admin-clean-del { width: auto; min-width: 0; padding: 5px 12px; min-height: 0; }
 
 /* Add-time duplicate warning - the block that stands in for a save that was
