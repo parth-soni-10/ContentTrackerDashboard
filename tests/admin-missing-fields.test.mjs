@@ -203,6 +203,24 @@ test("a row TMDB cannot fill shows the reason and nothing is staged", async () =
   assert.equal(view.saves.length, 0);
 });
 
+test("a movie TMDB has no runtime for says title, not season", async () => {
+  const row = makeRow(1, "Black Doves", "Movie", { genre: "Drama", platform: "Netflix", year: 2024, rating: 10, screentime: 0 });
+  const view = loadMissingView([row], {
+    request: () => ({
+      ok: true,
+      data: { name: "Black Doves", type: "Movie", genre: "Drama", platform: "Netflix", seasonOk: true, episodes: 0, screentime: 0 },
+    }),
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  await view.sandbox.fillOneMissingField(1);
+  const html = el(view, "admin-missing-results").innerHTML;
+  assert.ok(html.includes("screentime: TMDB has no runtime for this title"));
+  assert.ok(!html.includes("runtime for this season"));
+  assert.equal(el(view, "admin-missing-save").disabled, true);
+  assert.equal(view.saves.length, 0);
+});
+
 test("TMDB giving no platform is not guessed", async () => {
   const row = makeRow(1, "Dune", "Movie", { genre: "Science Fiction", platform: "", year: 2021, rating: 8.0 });
   const view = loadMissingView([row], {

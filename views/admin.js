@@ -1483,7 +1483,7 @@ async function missingFieldLookup(row, gaps) {
     } else if (field === 'screentime') {
       if (!data.seasonOk) reasons.screentime = 'screentime: that season is not listed by TMDB yet';
       else if (Number(data.screentime) > 0) { changes.screentime = Math.round(Number(data.screentime)); filled.push('screentime'); }
-      else reasons.screentime = 'screentime: TMDB has no runtime for this season';
+      else reasons.screentime = 'screentime: TMDB has no runtime for ' + (wantMovie ? 'this title' : 'this season');
     }
   });
   return { changes, filled, reasons };
