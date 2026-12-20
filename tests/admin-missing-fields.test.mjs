@@ -90,7 +90,13 @@ test("the scan lists each affected row, its missing fields and what cannot be fi
   assert.ok(html.includes("<strong>Dune</strong>"));
   assert.ok(html.includes("missing: genre, platform, year, rating"));
   assert.ok(html.includes("year: TMDB details do not include a release year"));
-  assert.ok(html.includes("rating: use Load all ratings on the Data page"));
+  assert.ok(html.includes("rating: use Load all ratings on /data"));
+  assert.ok(html.includes('href="/data"'));
+  assert.ok(html.includes("Open /data → Load all ratings"));
+  assert.ok(html.includes("aria-label=\"Season number for The Bear\""), "the series missing a season gets a manual season input");
+  assert.ok(html.includes("aria-label=\"Runtime in minutes for The Bear\""), "the row missing runtime gets a manual runtime input");
+  assert.ok(!html.includes("aria-label=\"Season number for Dune\""), "a movie is not asked for a season");
+  assert.ok(!html.includes("aria-label=\"Runtime in minutes for Dune\""), "a row with screentime is not asked for runtime");
   assert.ok(html.includes("<strong>The Bear</strong>"));
   assert.ok(html.includes("missing: season, episodes, screentime"));
   assert.ok(html.includes("season: enter the season number yourself"));
@@ -122,7 +128,7 @@ test("Fill stages a row from TMDB without saving, and Save changes writes the mi
   assert.equal(el(view, "admin-missing-save").textContent, "Save changes (1)");
   const staged = el(view, "admin-missing-results").innerHTML;
   assert.ok(staged.includes("Ready to save (not written yet): genre: Science Fiction · platform: Netflix"));
-  assert.ok(staged.includes("rating: use Load all ratings on the Data page"));
+  assert.ok(staged.includes("rating: use Load all ratings on /data"));
 
   await view.sandbox.saveMissingFieldChanges();
   assert.equal(view.saves.length, 1);
@@ -288,4 +294,84 @@ test("Save changes writes only the fillable row when other tryable rows have no 
   assert.ok(!html.includes("<strong>The Altruists</strong>"), "the saved row leaves the missing list");
   assert.ok(html.includes("<strong>Black Doves</strong>"));
   assert.ok(html.includes("<strong>Off Campus</strong>"));
+});
+
+test("a series season can be typed on the row and saved at once", async () => {
+  const bear = makeRow(10, "The Bear", "Series", {
+    season: "", genre: "Drama", platform: "Hulu", episodes: 10, screentime: 300, rating: 8.1, year: 2022,
+  });
+  const filled = { ...bear, season: "2", stored: { ...bear.stored, season: "2" } };
+  const view = loadMissingView([bear], { afterSaveRows: [filled] });
+
+  view.sandbox.scanMissingFieldCard();
+  const before = el(view, "admin-missing-results").innerHTML;
+  assert.ok(before.includes('data-field="season"'));
+  assert.ok(before.includes("Save season"));
+  assert.match(el(view, "admin-missing-count").textContent, /1 title with missing fields/);
+
+  await view.sandbox.saveMissingFieldManual(10, "season", "Season 2");
+  assert.equal(view.saves.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(view.saves[0])), {
+    action: "update", row: 10, name: "The Bear", season: "2", type: "Series",
+    genre: "Drama", platform: "Hulu", episodes: 10, screentime: 300,
+    watchDate: "2026-01-01",
+  }, "only the season changes; the stored row keeps every other value");
+  const count = el(view, "admin-missing-count").textContent;
+  assert.match(count, /✓ Saved season 2 for The Bear\./);
+  assert.match(count, /No missing fields/);
+  assert.equal(el(view, "admin-missing-results").innerHTML, "");
+});
+
+test("a runtime can be typed on the row and saved at once", async () => {
+  const doves = makeRow(404, "Black Doves", "Movie", {
+    genre: "Drama", platform: "Netflix", year: 2024, rating: 10, screentime: 0, watchDate: "2024-12-05",
+  });
+  const saved = {
+    ...doves, screentime: 92,
+    stored: { ...doves.stored, screentime: "92" },
+  };
+  const view = loadMissingView([doves], { afterSaveRows: [saved] });
+
+  view.sandbox.scanMissingFieldCard();
+  assert.ok(el(view, "admin-missing-results").innerHTML.includes("Runtime in minutes for Black Doves"));
+  await view.sandbox.saveMissingFieldManual(404, "screentime", "92");
+  assert.equal(view.saves.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(view.saves[0])), {
+    action: "update", row: 404, name: "Black Doves", season: "", type: "Movie",
+    genre: "Drama", platform: "Netflix", episodes: 0, screentime: 92,
+    watchDate: "2024-12-05",
+  });
+  const count = el(view, "admin-missing-count").textContent;
+  assert.match(count, /✓ Saved runtime 92 mins for Black Doves\./);
+  assert.match(count, /No missing fields/);
+});
+
+test("manual season and runtime refuse empty, invalid and duplicate values without writing", async () => {
+  const bear = makeRow(10, "The Bear", "Series", {
+    season: "", genre: "Drama", platform: "Hulu", episodes: 10, screentime: 300, rating: 8.1, year: 2022,
+  });
+  const doves = makeRow(404, "Black Doves", "Movie", {
+    genre: "Drama", platform: "Netflix", year: 2024, rating: 10, screentime: 0, watchDate: "2024-12-05",
+  });
+  const duplicate = makeRow(500, "Off Campus", "Series", {
+    season: "2", genre: "Drama", platform: "Amazon Prime Video", episodes: 1, screentime: 100, rating: 7.8, year: 2027, watchDate: "2027-04-28",
+  });
+  const offCampus = makeRow(402, "Off Campus", "Series", {
+    season: "2", genre: "Drama", platform: "Amazon Prime Video", episodes: 1, screentime: 0, rating: 7.8, year: 2027, watchDate: "2027-04-28",
+  });
+  const view = loadMissingView([bear, doves, offCampus, duplicate]);
+  view.sandbox.scanMissingFieldCard();
+
+  for (const bad of ["", "0", "Season 100", "abc"]) {
+    await view.sandbox.saveMissingFieldManual(10, "season", bad);
+  }
+  for (const bad of ["", "0", "1.5", "100001", "abc"]) {
+    await view.sandbox.saveMissingFieldManual(404, "screentime", bad);
+  }
+  await view.sandbox.saveMissingFieldManual(402, "screentime", "100");
+  assert.equal(view.saves.length, 0, "no invalid or duplicate value reaches the admin service");
+  const html = el(view, "admin-missing-results").innerHTML;
+  assert.ok(html.includes("Enter a season number from 1 to 99."));
+  assert.ok(html.includes("Enter runtime in whole minutes, from 1 to 100000."));
+  assert.ok(html.includes("That runtime would duplicate row #500. Nothing was saved."));
 });

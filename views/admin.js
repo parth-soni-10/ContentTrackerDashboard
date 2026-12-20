@@ -137,7 +137,7 @@ function renderAdminForm() {
     </div>
     <div class="submit-form-card">
       <h2 class="submit-heading">Missing fields</h2>
-      <p class="submit-sub">Scans every title for empty genre, platform, year, season on shows, episodes, screentime and rating. Fill looks up TMDB and only prepares missing values. Nothing is saved until you click Save changes.</p>
+      <p class="submit-sub">Scans every title for empty genre, platform, year, season on shows, episodes, screentime and rating. Fill looks up TMDB and only prepares missing values; Save changes writes them. Season numbers and runtime can be entered by hand and saved on the row at once. Ratings use Load all ratings on /data.</p>
       <div class="admin-missing-bar">
         <button class="try-btn admin-clean-btn" id="admin-missing-scan" type="button">Scan for missing fields</button>
         <button class="try-btn admin-clean-btn" id="admin-missing-fill-all" type="button" disabled>Fill all</button>
@@ -208,8 +208,27 @@ function renderAdminForm() {
   document.getElementById('admin-missing-fill-all').addEventListener('click', fillAllMissingFields);
   document.getElementById('admin-missing-save').addEventListener('click', saveMissingFieldChanges);
   document.getElementById('admin-missing-results').addEventListener('click', event => {
+    const manual = event.target.closest('.admin-missing-manual-save');
+    if (manual) {
+      const field = manual.dataset.field || '';
+      const line = manual.closest('[data-missing-row]');
+      const input = line ? line.querySelector('.admin-missing-manual-input[data-field="' + field + '"]') : null;
+      saveMissingFieldManual(Number(manual.dataset.row), field, input ? input.value : '');
+      return;
+    }
     const one = event.target.closest('.admin-missing-one');
     if (one) fillOneMissingField(Number(one.dataset.row));
+  });
+  document.getElementById('admin-missing-results').addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    const input = event.target.closest('.admin-missing-manual-input');
+    if (!input) return;
+    const field = input.dataset.field || '';
+    const line = input.closest('[data-missing-row]');
+    const button = line ? line.querySelector('.admin-missing-manual-save[data-field="' + field + '"]') : null;
+    if (!button) return;
+    event.preventDefault();
+    saveMissingFieldManual(Number(button.dataset.row), field, input.value);
   });
   const suggResults = document.getElementById('admin-sugg-results');
   suggResults.addEventListener('click', event => {
@@ -1307,6 +1326,7 @@ let missingFieldResults = new Map();
 let missingFieldNotice = '';
 let missingFieldBusy = false;
 let missingFieldProgress = '';
+let missingFieldManualDrafts = new Map();
 
 function missingFieldGaps(row) {
   const movie = String(row.type || '').toLowerCase() === 'movie';
@@ -1341,7 +1361,7 @@ function missingFieldPlan(row, gaps) {
   const manual = {};
   gaps.forEach(field => {
     if (field === 'year') manual.year = 'year: TMDB details do not include a release year';
-    else if (field === 'rating') manual.rating = 'rating: use Load all ratings on the Data page';
+    else if (field === 'rating') manual.rating = 'rating: use Load all ratings on /data';
     else if (field === 'season') manual.season = 'season: enter the season number yourself';
     else if ((field === 'episodes' || field === 'screentime') && !movie && !hasSeason) manual[field] = field + ': add a season number first';
     else lookup.push(field);
@@ -1362,6 +1382,7 @@ function missingFieldStaged() {
 function resetMissingFieldCard() {
   missingFieldRows = [];
   missingFieldResults = new Map();
+  missingFieldManualDrafts = new Map();
   missingFieldNotice = '';
   missingFieldBusy = false;
   missingFieldProgress = '';
@@ -1386,6 +1407,7 @@ function missingFieldLineHTML(entry) {
   const changes = (outcome && outcome.changes) || {};
   const changeKeys = Object.keys(changes);
   const buttonLabel = outcome ? (changeKeys.length ? 'Fill again' : 'Try again') : 'Fill';
+  const disabled = missingFieldBusy ? ' disabled' : '';
   const button = '<button class="admin-missing-one" type="button" data-row="' + escapeHTML(String(row.row)) + '"' +
     (missingFieldBusy || !plan.lookup.length ? ' disabled' : '') +
     ' aria-label="Fill missing fields for ' + escapeHTML(row.name) + '">' + buttonLabel + '</button>';
@@ -1401,8 +1423,28 @@ function missingFieldLineHTML(entry) {
     const reasons = Object.values(plan.manual || {});
     if (reasons.length) detail += '<div class="admin-missing-note">Not filled here - ' + escapeHTML(reasons.join('; ')) + '</div>';
   }
+  if (gaps.includes('rating')) {
+    detail += '<div class="admin-missing-note"><a class="admin-missing-link" href="/data">Open /data → Load all ratings</a></div>';
+  }
+  let manual = '';
+  if (gaps.includes('season')) {
+    const draft = missingFieldManualDrafts.get(row.row + ':season') || {};
+    manual += '<div class="admin-missing-manual">' +
+      '<input class="admin-missing-manual-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Season number" aria-label="Season number for ' + escapeHTML(row.name) + '" data-field="season" value="' + escapeHTML(String(draft.value || '')) + '"' + disabled + '>' +
+      '<button class="admin-missing-manual-save" type="button" data-row="' + escapeHTML(String(row.row)) + '" data-field="season" aria-label="Save season number for ' + escapeHTML(row.name) + '"' + disabled + '>Save season</button>' +
+      '</div>' +
+      (draft.error ? '<div class="admin-missing-note admin-missing-manual-error">' + escapeHTML(draft.error) + '</div>' : '');
+  }
+  if (gaps.includes('screentime')) {
+    const draft = missingFieldManualDrafts.get(row.row + ':screentime') || {};
+    manual += '<div class="admin-missing-manual">' +
+      '<input class="admin-missing-manual-input" type="number" min="1" max="100000" inputmode="numeric" placeholder="Runtime in minutes" aria-label="Runtime in minutes for ' + escapeHTML(row.name) + '" data-field="screentime" value="' + escapeHTML(String(draft.value || '')) + '"' + disabled + '>' +
+      '<button class="admin-missing-manual-save" type="button" data-row="' + escapeHTML(String(row.row)) + '" data-field="screentime" aria-label="Save runtime for ' + escapeHTML(row.name) + '"' + disabled + '>Save runtime</button>' +
+      '</div>' +
+      (draft.error ? '<div class="admin-missing-note admin-missing-manual-error">' + escapeHTML(draft.error) + '</div>' : '');
+  }
   return '<div class="admin-zero-line admin-missing-line" data-missing-row="' + escapeHTML(String(row.row)) + '">' +
-    '<strong>' + escapeHTML(row.name) + '</strong> <span class="admin-missing-meta">' + escapeHTML(meta) + '</span> - missing: ' + escapeHTML(labels) + button + detail + '</div>';
+    '<strong>' + escapeHTML(row.name) + '</strong> <span class="admin-missing-meta">' + escapeHTML(meta) + '</span> - missing: ' + escapeHTML(labels) + button + detail + manual + '</div>';
 }
 
 function paintMissingFieldCard() {
@@ -1438,7 +1480,92 @@ function scanMissingFieldCard() {
   }
   missingFieldRows = missingFieldEntries(rawData);
   missingFieldResults = new Map();
+  missingFieldManualDrafts = new Map();
   missingFieldNotice = '';
+  paintMissingFieldCard();
+}
+
+// A season number or runtime typed on one row. These two are facts TMDB cannot
+// always supply (an unlisted season, or a title with no runtime at all), so the
+// admin enters them by hand and the row is saved at once through the same write
+// path the form uses. Empty or out-of-range values are refused, never stored.
+function missingFieldManualValue(field, rawValue) {
+  const text = String(rawValue == null ? '' : rawValue).trim();
+  if (field === 'season') {
+    const match = text.match(/^(?:s(?:eason)?\s*)?(\d{1,3})$/i);
+    const number = match ? Number(match[1]) : NaN;
+    if (!match || !Number.isInteger(number) || number < 1 || number > 99) {
+      return { error: 'Enter a season number from 1 to 99.' };
+    }
+    return { value: String(number) };
+  }
+  const number = Number(text);
+  if (!text || !Number.isFinite(number) || !Number.isInteger(number) || number < 1 || number > 100000) {
+    return { error: 'Enter runtime in whole minutes, from 1 to 100000.' };
+  }
+  return { value: number };
+}
+
+async function saveMissingFieldManual(rowId, field, rawValue) {
+  if (missingFieldBusy) return;
+  if (field !== 'season' && field !== 'screentime') return;
+  const entry = missingFieldRows.find(item => item.row.row === rowId);
+  if (!entry) return;
+  const row = entry.row;
+  const key = rowId + ':' + field;
+  const parsed = missingFieldManualValue(field, rawValue);
+  if (parsed.error) {
+    missingFieldManualDrafts.set(key, { value: String(rawValue == null ? '' : rawValue), error: parsed.error });
+    missingFieldNotice = '';
+    paintMissingFieldCard();
+    return;
+  }
+  const stored = row.stored || {
+    name: row.name, season: row.season, type: row.type, genre: row.genre, platform: row.platform,
+    episodes: row.episodes, screentime: row.screentime, watchDate: row.watchDate
+  };
+  const changes = field === 'season' ? { season: parsed.value } : { screentime: parsed.value };
+  const payload = Object.assign({ action: 'update', row: rowId }, AdminWrite.mergeStored(stored, changes));
+  const clash = AdminWrite.findDuplicates(rawData, payload, rowId);
+  if (clash.exact.length) {
+    const label = field === 'season' ? 'season' : 'runtime';
+    missingFieldManualDrafts.set(key, {
+      value: String(rawValue == null ? '' : rawValue),
+      error: 'That ' + label + ' would duplicate row #' + clash.exact[0].row + '. Nothing was saved.'
+    });
+    missingFieldNotice = '';
+    paintMissingFieldCard();
+    return;
+  }
+  missingFieldManualDrafts.set(key, { value: String(rawValue == null ? '' : rawValue), error: '' });
+  missingFieldBusy = true;
+  missingFieldNotice = '';
+  missingFieldProgress = field === 'season' ? 'Saving season…' : 'Saving runtime…';
+  paintMissingFieldCard();
+  const outcome = await AdminWrite.send(payload);
+  if (outcome.expired) {
+    missingFieldBusy = false;
+    missingFieldProgress = '';
+    expireAdminSession('Your admin session has ended.');
+    return;
+  }
+  if (!outcome.ok || outcome.duplicate) {
+    missingFieldBusy = false;
+    missingFieldProgress = '';
+    const error = outcome.duplicate
+      ? 'That ' + (field === 'season' ? 'season' : 'runtime') + ' would duplicate row #' + outcome.rowNumber + '. Nothing was saved.'
+      : (outcome.error || 'Could not save this row.');
+    missingFieldManualDrafts.set(key, { value: String(rawValue == null ? '' : rawValue), error });
+    paintMissingFieldCard();
+    return;
+  }
+  missingFieldManualDrafts.delete(key);
+  try { await loadData(true, true); } catch (e) {}
+  missingFieldBusy = false;
+  missingFieldProgress = '';
+  missingFieldResults.delete(rowId);
+  missingFieldRows = missingFieldEntries(rawData);
+  missingFieldNotice = '✓ Saved ' + (field === 'season' ? 'season ' + parsed.value : 'runtime ' + parsed.value + ' mins') + ' for ' + row.name + '.';
   paintMissingFieldCard();
 }
 
