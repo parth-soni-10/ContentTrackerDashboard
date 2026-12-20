@@ -205,7 +205,7 @@
 .stp-unit {
   margin-left: .4em;
   color: var(--stp-unit-ink, color-mix(in srgb, currentColor 58%, transparent));
-  font-size: .6em;
+  font-size: max(12px, .6em);
   font-weight: 550;
   letter-spacing: .01em;
   white-space: nowrap;
