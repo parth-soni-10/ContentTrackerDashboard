@@ -117,10 +117,12 @@ test("C4: calendar docs say all regions is the default", async () => {
 
 test("C5: privacy wording says suggestion notes are in the public JSON and Admin", async () => {
   const html = await read("privacy.html");
-  assert.match(html, /shown in the Admin panel and is included in the public suggestions JSON/);
-  assert.match(PRIVACY_MARKDOWN, /shown in the Admin panel and is included in the public suggestions JSON/);
-  assert.match(html, /Last updated: 18 December 2026/);
-  assert.match(PRIVACY_MARKDOWN, /Last updated: 18 December 2026/);
+  for (const text of [html, PRIVACY_MARKDOWN]) {
+    assert.match(text, /The title, type, genre and platform are shown on the Submit page\./);
+    assert.match(text, /The note is shown in the Admin panel and is included in the public suggestions JSON\./);
+    assert.doesNotMatch(text, /note and date you enter are stored in the same database and shown on the Submit page/);
+    assert.match(text, /Last updated: 20 December 2026/);
+  }
 });
 
 test("C6: watchlist field docs include Rating", async () => {

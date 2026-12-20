@@ -956,6 +956,108 @@ test("the signed-in admin uses the full frame for its panels and calendar", asyn
   assert.ok(tablet.sideways <= 1, `the admin page scrolls sideways by ${tablet.sideways}px at 768`);
 });
 
+test("an admin search row shows one clean action set and a readable title", async () => {
+  const bodyRow = {
+    _row: 98, Name: "The Body", Season: "S1", Type: "Series", "Details/Genre": "Drama",
+    Platform: "Netflix", "Episode Count": "8", Screentime: "400", "Watch Date": "11-Dec-26",
+    Month: "December", Year: "2026", Rating: "7.5",
+  };
+  server.state.rows = [...ROWS, bodyRow];
+  try {
+    for (const theme of ["light", "dark"]) {
+      for (const [px, mobile, height] of [[390, true, 900], [768, false, 900], [1280, false, 900]]) {
+        await browser.width(px, mobile, height);
+        await browser.navigate(base + "/");
+        await browser.evaluate(`
+          localStorage.setItem('ct-theme', ${JSON.stringify(theme)});
+          sessionStorage.setItem('ct_admin_session', '1');
+        `);
+        await browser.navigate(base + "/admin");
+        assert.ok(
+          await browser.waitFor("!!document.querySelector('#admin-entry-form')", 20000),
+          `the admin form never rendered at ${px}px in ${theme}`,
+        );
+        await browser.evaluate(`(() => {
+          const input = document.getElementById('admin-edit-search');
+          input.value = 'the body';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          return true;
+        })()`);
+        assert.ok(
+          await browser.waitFor("document.querySelectorAll('.admin-edit-item').length === 1 && !!document.querySelector('.sr-row .sr-pane .sr-action')", 12000),
+          `the admin search row never appeared at ${px}px in ${theme}`,
+        );
+        await sleep(150);
+        const m = await browser.evaluate(`(() => {
+          const item = document.querySelector('.admin-edit-item');
+          const wrap = item.closest('.sr-row');
+          item.scrollIntoView({ block: 'center' });
+          const rect = el => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+          const shown = el => {
+            const cs = getComputedStyle(el), r = rect(el);
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+          };
+          const hitAt = el => {
+            const r = rect(el);
+            const x = Math.min(window.innerWidth - 1, Math.max(0, r.left + r.width / 2));
+            const y = Math.min(window.innerHeight - 1, Math.max(0, r.top + r.height / 2));
+            return document.elementFromPoint(x, y);
+          };
+          const sources = [...item.querySelectorAll('.sr-source')].map(b => ({ text: b.textContent.trim(), shown: shown(b), display: getComputedStyle(b).display }));
+          const pane = [...wrap.querySelectorAll('.sr-pane .sr-action')].map(b => ({ text: b.textContent.trim(), hit: hitAt(b) === b }));
+          const actions = [...item.querySelectorAll('.admin-edit-actions button')].filter(shown).map(b => b.textContent.trim());
+          const menu = item.querySelector('.admin-menu-btn');
+          const nameEl = item.querySelector('.admin-name-btn') || item.querySelector('.admin-edit-name');
+          const actionsBox = item.querySelector('.admin-edit-actions');
+          return {
+            theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+            closed: !wrap.classList.contains('is-open'),
+            sources,
+            pane,
+            actions,
+            menuShown: !!menu && shown(menu),
+            menuRight: menu ? rect(menu).right : null,
+            actionsLeft: actionsBox ? rect(actionsBox).left : null,
+            name: nameEl ? nameEl.textContent.trim() : '',
+            nameClip: nameEl ? nameEl.scrollWidth - nameEl.clientWidth : null,
+            nameRight: nameEl ? rect(nameEl).right : null,
+            itemBg: getComputedStyle(item).backgroundColor,
+            paneHit: pane.some(a => a.hit),
+            sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          };
+        })()`);
+        const label = `${px}px in ${theme}`;
+        assert.equal(m.theme, theme, `the ${theme} theme did not apply at ${label}`);
+        assert.equal(m.closed, true, `the search row starts swiped open at ${label}`);
+        assert.deepEqual(
+          m.sources.filter(s => s.shown).map(s => s.text),
+          [],
+          `swipe source buttons are visible beside the menu at ${label}`,
+        );
+        assert.deepEqual(m.actions, [":"], `the row should show only its menu action at ${label}: ${m.actions.join(", ")}`);
+        assert.equal(m.menuShown, true, `the menu trigger is hidden at ${label}`);
+        assert.equal(m.paneHit, false, `a swipe pane button shows through the closed row at ${label}`);
+        assert.deepEqual(m.pane.map(a => a.text), ["Edit", "Delete"], `the swipe pane actions changed at ${label}`);
+        assert.equal(m.name, "The Body", `the search row lost its title at ${label}`);
+        assert.ok(m.nameClip <= 1, `the title is clipped by ${m.nameClip}px at ${label}`);
+        assert.ok(m.nameRight <= m.actionsLeft + 0.5, `the title overlaps the row actions at ${label}`);
+        assert.ok(m.menuRight <= m.actionsLeft + 34, `the menu button spills out of its action box at ${label}`);
+        assert.notEqual(m.itemBg, "rgba(0, 0, 0, 0)", `the swipe surface is transparent at ${label}`);
+        assert.ok(m.sideways <= 1, `the admin page scrolls sideways by ${m.sideways}px at ${label}`);
+
+        await browser.evaluate("document.querySelector('.admin-edit-item .admin-menu-btn').click()");
+        assert.ok(await browser.waitFor("!!document.querySelector('.im-menu')", 2000), `the row menu did not open at ${label}`);
+        const menuItems = await browser.evaluate("[...document.querySelectorAll('.im-menu .im-item')].map(el => el.textContent.trim())");
+        assert.deepEqual(menuItems, ["Edit", "Delete"], `the row menu actions changed at ${label}`);
+        await browser.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+      }
+    }
+  } finally {
+    server.state.rows = ROWS;
+    await browser.evaluate("localStorage.removeItem('ct-theme'); sessionStorage.removeItem('ct_admin_session')");
+  }
+});
+
 test("main views and written pages share one interior spacing rhythm", async () => {
   await browser.width(1280, false, 900);
   const measure = sel => browser.evaluate(`(() => {
