@@ -358,6 +358,110 @@ async function assertNoSideways(label, widths = WIDTHS) {
   }
 }
 
+test("the nav wraps without sideways scroll at 390, 768 and 1280 and keeps every tab", async () => {
+  for (const [px, mobile] of [[390, true], [768, false], [1280, false]]) {
+    await browser.width(px, mobile, 900);
+    await browser.navigate(base + "/current");
+    assert.ok(await browser.waitFor("document.querySelectorAll('.nav-tab').length === 8", 12000), "the eight app tabs never rendered");
+    const m = await browser.evaluate(`(() => {
+      const nav = document.querySelector('nav');
+      const strip = document.querySelector('.nav-tabs');
+      const sr = strip.getBoundingClientRect();
+      const nr = nav.getBoundingClientRect();
+      return {
+        client: document.documentElement.clientWidth,
+        navScroll: nav.scrollWidth,
+        navClient: nav.clientWidth,
+        stripScroll: strip.scrollWidth,
+        stripClient: strip.clientWidth,
+        stripLeft: sr.left,
+        stripRight: sr.right,
+        wrap: getComputedStyle(strip).flexWrap,
+        tabs: [...document.querySelectorAll('.nav-tab')].map(el => {
+          const cs = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          return {
+            text: el.textContent.replace(/\\s+/g, ' ').trim(),
+            href: el.getAttribute('href'),
+            display: cs.display,
+            visibility: cs.visibility,
+            left: r.left,
+            right: r.right,
+            top: r.top,
+            bottom: r.bottom,
+            active: el.classList.contains('active'),
+            ariaCurrent: el.getAttribute('aria-current'),
+            borderBottom: cs.borderBottomColor,
+            borderBottomWidth: parseFloat(cs.borderBottomWidth),
+          };
+        }),
+      };
+    })()`);
+    assert.ok(m.stripScroll <= m.stripClient + 1, `the tab strip scrolls sideways at ${px}px: ${m.stripScroll} in ${m.stripClient}`);
+    assert.ok(m.navScroll <= m.navClient + 1, `the nav scrolls sideways at ${px}px: ${m.navScroll} in ${m.navClient}`);
+    if (px < 900) assert.equal(m.wrap, "wrap", `the tablet nav should wrap its tabs at ${px}px`);
+    assert.equal(m.tabs.length, 8, `the nav lost a tab at ${px}px`);
+    for (const tab of m.tabs) {
+      assert.equal(tab.display, "flex", `${tab.text} is hidden at ${px}px`);
+      assert.notEqual(tab.visibility, "hidden", `${tab.text} is invisible at ${px}px`);
+      assert.ok(tab.right > tab.left && tab.bottom > tab.top, `${tab.text} has no box at ${px}px`);
+      assert.ok(tab.left >= -0.5 && tab.right <= m.client + 0.5, `${tab.text} is off screen at ${px}px: ${tab.left}..${tab.right} in ${m.client}`);
+      assert.ok(tab.left >= m.stripLeft - 0.5 && tab.right <= m.stripRight + 0.5, `${tab.text} spills out of the tab strip at ${px}px`);
+    }
+    const active = m.tabs.filter(tab => tab.active);
+    assert.equal(active.length, 1, `the nav does not have one active tab at ${px}px`);
+    assert.equal(active[0].ariaCurrent, "page", `the active tab is not marked for assistive tech at ${px}px`);
+    assert.ok(active[0].borderBottomWidth >= 2 && active[0].borderBottom !== "rgba(0, 0, 0, 0)", `the active tab has no visible marker at ${px}px`);
+  }
+});
+
+test("no visible text is under 12px and only the home H1 kicker keeps uppercase tracking", async () => {
+  const pages = [
+    ["/", ".readme-hero h1 em"], ["/current", ".kpi-row"], ["/data", "#dat-table"],
+    ["/timeline", ".page-header"], ["/calendar", "#cal-plat"], ["/suggestions", ".page-header"],
+    ["/submit", "#suggestion-form"], ["/admin", "#admin-login-form"], ["/about", ".doc-main"],
+    ["/help", ".doc-main"], ["/press", ".doc-main"],
+  ];
+  for (const px of [390, 768, 1280]) {
+    await browser.width(px, px < 600, 900);
+    for (const [path, ready] of pages) {
+      await browser.navigate(base + path);
+      assert.ok(await browser.waitFor(`!!document.querySelector(${JSON.stringify(ready)})`, 15000), `${path}: ${ready} never appeared at ${px}px`);
+      const m = await browser.evaluate(`(() => {
+        const under = [];
+        const upper = [];
+        for (const el of document.querySelectorAll('body *')) {
+          let text = '';
+          for (const n of el.childNodes) if (n.nodeType === 3) text += n.nodeValue;
+          text = text.replace(/\\s+/g, ' ').trim();
+          if (!text) continue;
+          const cs = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          if (!r || r.width <= 0 || r.height <= 0) continue;
+          if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse' || Number(cs.opacity) === 0) continue;
+          if (el.closest('.sr-only, .skip-link, .icon-sprite, .gn-goo, .gn-svg, script, style, noscript, template')) continue;
+          if (r.bottom < 0 || r.right < 0) continue;
+          const size = parseFloat(cs.fontSize);
+          const label = el.tagName.toLowerCase() + (el.className && el.className.baseVal !== undefined ? '.' + el.className.baseVal : el.className ? '.' + String(el.className).split(' ').slice(0, 2).join('.') : '');
+          if (size < 11.999) under.push(label + ' ' + size + 'px: ' + text.slice(0, 50));
+          const spacing = cs.letterSpacing;
+          if (cs.textTransform === 'uppercase' && spacing !== 'normal' && Math.abs(parseFloat(spacing)) > 0.01) upper.push(label + ': ' + text.slice(0, 50));
+        }
+        const kicker = document.querySelector('.readme-hero h1 em');
+        return { under, upper, kicker: kicker ? parseFloat(getComputedStyle(kicker).fontSize) : null };
+      })()`);
+      assert.deepEqual(m.under, [], `${path} at ${px}px has visible text under 12px`);
+      const allowed = path === "/" ? m.upper : [];
+      if (path === "/") {
+        assert.equal(m.upper.length, 1, `the home page should keep only its H1 kicker uppercase-tracked at ${px}px: ${m.upper.join(' | ')}`);
+        assert.ok(m.kicker >= 12, `the home H1 kicker is ${m.kicker}px at ${px}px`);
+      } else {
+        assert.deepEqual(allowed, [], `${path} at ${px}px still has uppercase-tracked labels: ${m.upper.join(' | ')}`);
+      }
+    }
+  }
+});
+
 // Two months that have happened, both forms, with the release counts the
 // snapshots carry. A missing snapshot renders "No releases recorded" and still
 // has an h2, so the count is what proves the real month was laid out.
