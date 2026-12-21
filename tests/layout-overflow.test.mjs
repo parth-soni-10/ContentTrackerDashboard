@@ -1143,6 +1143,104 @@ test("the Edit action on an admin search result is visible and loads the title i
   }
 });
 
+test("the Edit button on an admin Missing fields row loads the title into the form", async () => {
+  const missingRow = {
+    _row: 97, Name: "Missing Fields Row", Season: "", Type: "Series", "Details/Genre": "",
+    Platform: "", "Episode Count": "0", Screentime: "0", "Watch Date": "11-Dec-26",
+    Month: "December", Year: "2026", Rating: "",
+  };
+  server.state.rows = [...ROWS, missingRow];
+  try {
+    for (const [px, mobile, height] of [[390, true, 900], [1280, false, 900]]) {
+      await browser.width(px, mobile, height);
+      await browser.navigate(base + "/");
+      await browser.evaluate("sessionStorage.setItem('ct_admin_session', '1')");
+      await browser.navigate(base + "/admin");
+      assert.ok(await browser.waitFor("!!document.querySelector('#admin-entry-form')", 20000), `the admin form never rendered at ${px}px`);
+      await browser.evaluate("document.getElementById('admin-missing-scan').click()");
+      assert.ok(
+        await browser.waitFor("document.querySelectorAll('#admin-missing-results .admin-missing-line').length === 2", 12000),
+        `the Missing fields scan did not list the rows at ${px}px`,
+      );
+      await sleep(150);
+      const row = await browser.evaluate(`(() => {
+        const line = document.querySelector('.admin-missing-line[data-missing-row="97"]');
+        const edit = line ? line.querySelector('.admin-missing-edit') : null;
+        const fill = line ? line.querySelector('.admin-missing-one') : null;
+        const shown = el => {
+          if (!el) return false;
+          const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+        };
+        if (line) window.scrollTo({ top: window.scrollY + line.getBoundingClientRect().top - window.innerHeight / 2, behavior: 'instant' });
+        let hit = false;
+        let atName = '';
+        let hitBox = null;
+        if (edit) {
+          const r = edit.getBoundingClientRect();
+          hitBox = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+          const at = document.elementFromPoint(
+            Math.min(window.innerWidth - 1, Math.max(0, r.left + r.width / 2)),
+            Math.min(window.innerHeight - 1, Math.max(0, r.top + r.height / 2)),
+          );
+          hit = at === edit || edit.contains(at);
+          atName = at ? at.tagName + '.' + String(at.className || '').split(' ').join('.') : 'none';
+        }
+        return {
+          editText: edit ? edit.textContent.trim() : '',
+          editShown: shown(edit),
+          editHit: hit,
+          hitAt: atName,
+          hitBox,
+          fillShown: shown(fill),
+          manual: !!line && !!line.querySelector('.admin-missing-manual-input[data-field="season"]'),
+          autofill: (() => { const b = document.getElementById('admin-missing-autofill'); return b ? { disabled: b.disabled, text: b.textContent.trim() } : null; })(),
+          sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      })()`);
+      assert.equal(row.editText, "Edit", `the Missing fields row action is not named Edit at ${px}px`);
+      assert.equal(row.editShown, true, `the Edit button is hidden on a Missing fields row at ${px}px`);
+      assert.equal(row.editHit, true, `the Edit button cannot be clicked at ${px}px: ${row.hitAt} covers ${JSON.stringify(row.hitBox)}`);
+      assert.equal(row.fillShown, true, `the Fill button left the Missing fields row at ${px}px`);
+      assert.equal(row.manual, true, `the manual season input left the Missing fields row at ${px}px`);
+      assert.ok(
+        row.autofill && !row.autofill.disabled && /^Autofill and save all \(\d+\)$/.test(row.autofill.text),
+        `the autofill button changed at ${px}px: ${JSON.stringify(row.autofill)}`,
+      );
+      assert.ok(row.sideways <= 1, `the admin page scrolls sideways by ${row.sideways}px at ${px}px`);
+
+      await browser.evaluate("document.querySelector('.admin-missing-line[data-missing-row=\"97\"] .admin-missing-edit').click()");
+      assert.ok(
+        await browser.waitFor("document.getElementById('admin-form-heading').textContent === 'Edit a Title'", 3000),
+        `clicking the Missing fields Edit did not switch the form to edit mode at ${px}px`,
+      );
+      const form = await browser.evaluate(`({
+        name: document.getElementById('admin-name').value,
+        row: document.getElementById('admin-edit-row').textContent,
+        submit: document.getElementById('admin-submit-btn').textContent,
+        barHidden: document.getElementById('admin-edit-bar').hidden,
+        stillListed: !!document.querySelector('.admin-missing-line[data-missing-row="97"] .admin-missing-manual-save'),
+        sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      })`);
+      assert.equal(form.name, "Missing Fields Row", `Edit loaded the wrong title at ${px}px`);
+      assert.equal(form.row, "97", `Edit loaded the wrong row at ${px}px`);
+      assert.equal(form.submit, "Update Title", `the form did not switch to its Update action at ${px}px`);
+      assert.equal(form.barHidden, false, `the editing bar stayed hidden at ${px}px`);
+      assert.equal(form.stillListed, true, `the Missing fields manual Save buttons left after Edit at ${px}px`);
+      assert.ok(form.sideways <= 1, `the admin page scrolls sideways by ${form.sideways}px after Edit at ${px}px`);
+
+      await browser.evaluate("document.getElementById('admin-cancel-edit').click()");
+      assert.ok(
+        await browser.waitFor("document.getElementById('admin-form-heading').textContent === 'Add a Title'", 3000),
+        `Cancel edit did not put the form back at ${px}px`,
+      );
+    }
+  } finally {
+    server.state.rows = ROWS;
+    await browser.evaluate("sessionStorage.removeItem('ct_admin_session')");
+  }
+});
+
 test("main views and written pages share one interior spacing rhythm", async () => {
   await browser.width(1280, false, 900);
   const measure = sel => browser.evaluate(`(() => {
@@ -1522,30 +1620,35 @@ test("a row with no title or no year is said in one line, and no figure changes"
   }
 });
 
-test("the Platform column lines up with its header and the values in a cell share one line and baseline", async () => {
+test("the Platform column lines up with its header and long platform names wrap inside the cell", async () => {
   // The wordmark row is the screenshot case: a small HBO mark before "HBO Max".
   // The icon row covers SVG marks. The Rating row has the same inline-flex + text
-  // pattern: stars followed by the number.
+  // pattern: stars followed by the number. The two long names are the live rows
+  // that used to run past the Platform cell at 390px; they must wrap inside it.
   server.state.rows = [
     { _row: 501, Name: "Platform Alignment", Season: "", Type: "Movie", "Details/Genre": "Drama", Platform: "HBO Max", "Episode Count": "0", Screentime: "120", "Watch Date": "11-Dec-26", Month: "December", Year: "2026", Rating: "7.8" },
     { _row: 502, Name: "Platform Alignment Two", Season: "", Type: "Series", "Details/Genre": "Drama", Platform: "Netflix", "Episode Count": "8", Screentime: "400", "Watch Date": "10-Dec-26", Month: "December", Year: "2026", Rating: "6.4" },
+    { _row: 503, Name: "Platform Alignment Long", Season: "", Type: "Movie", "Details/Genre": "Drama", Platform: "Amazon Prime Video", "Episode Count": "0", Screentime: "130", "Watch Date": "9-Dec-26", Month: "December", Year: "2026", Rating: "7.1" },
+    { _row: 504, Name: "Platform Alignment Longest", Season: "", Type: "Series", "Details/Genre": "Drama", Platform: "Universal+ Amazon Channel", "Episode Count": "6", Screentime: "300", "Watch Date": "8-Dec-26", Month: "December", Year: "2026", Rating: "6.8" },
   ];
+  const LONG = new Set(["Amazon Prime Video", "Universal+ Amazon Channel"]);
   try {
     for (const [px, mobile] of [[1280, false], [390, true]]) {
       await browser.width(px, mobile, 900);
       await browser.navigate(base + "/data");
-      const ready = await browser.waitFor("document.querySelectorAll('#dat-table tbody tr').length === 2", 15000);
+      const ready = await browser.waitFor("document.querySelectorAll('#dat-table tbody tr').length === 4", 15000);
       assert.ok(ready, `the Data table did not paint at ${px}px`);
       const m = await browser.evaluate(`(() => {
-        const rect = r => ({ left: +r.left.toFixed(2), top: +r.top.toFixed(2), bottom: +r.bottom.toFixed(2), cy: +((r.top + r.bottom) / 2).toFixed(2), w: +r.width.toFixed(2) });
+        const rect = r => ({ left: +r.left.toFixed(2), top: +r.top.toFixed(2), right: +r.right.toFixed(2), bottom: +r.bottom.toFixed(2), cy: +((r.top + r.bottom) / 2).toFixed(2), w: +r.width.toFixed(2) });
         const rangeRect = node => { const rg = document.createRange(); rg.selectNodeContents(node); return rg.getBoundingClientRect(); };
-        const rangeLines = node => { const rg = document.createRange(); rg.selectNodeContents(node); return [...rg.getClientRects()].filter(r => r.width > 0 && r.height > 0).length; };
+        const rangeLines = node => { const rg = document.createRange(); rg.selectNodeContents(node); return [...rg.getClientRects()].filter(r => r.width > 0 && r.height > 0).map(rect); };
         const ths = [...document.querySelectorAll('#dat-table thead th')];
         const pi = ths.findIndex(th => th.textContent.trim().startsWith('Platform'));
         const ri = ths.findIndex(th => th.textContent.trim().startsWith('Rating'));
         const thText = rangeRect(ths[pi]);
         const rows = [...document.querySelectorAll('#dat-table tbody tr')].map(tr => {
           const td = tr.children[pi];
+          const tdBox = rect(td.getBoundingClientRect());
           const pm = td.querySelector('.pm');
           const label = [...td.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
           const rate = tr.children[ri];
@@ -1554,8 +1657,8 @@ test("the Platform column lines up with its header and the values in a cell shar
           return {
             labelText: label.textContent.trim(),
             tdOverflow: td.scrollWidth - td.clientWidth,
+            tdBox,
             mark: rect(rangeRect(pm)),
-            label: rect(rangeRect(label)),
             labelLines: rangeLines(label),
             stars: stars ? rect(rangeRect(stars)) : null,
             num: num ? rect(rangeRect(num)) : null,
@@ -1563,18 +1666,32 @@ test("the Platform column lines up with its header and the values in a cell shar
         });
         return { thLeft: +thText.left.toFixed(2), rows };
       })()`);
-      assert.equal(m.rows.length, 2, `the Platform rows are present at ${px}px`);
+      assert.equal(m.rows.length, 4, `the Platform rows are present at ${px}px`);
       for (const row of m.rows) {
         assert.ok(
           Math.abs(row.mark.left - m.thLeft) <= 0.75,
           `${row.labelText} mark starts at ${row.mark.left}, header at ${m.thLeft} at ${px}px`,
         );
-        assert.equal(row.labelLines, 1, `${row.labelText} wraps onto more than one line at ${px}px`);
+        assert.ok(row.labelLines.length >= 1, `${row.labelText} has no text box at ${px}px`);
+        const firstLine = row.labelLines[0];
         assert.ok(
-          Math.abs(row.mark.cy - row.label.cy) <= 1.25,
-          `${row.labelText} mark centre ${row.mark.cy} and name centre ${row.label.cy} differ at ${px}px`,
+          Math.abs(row.mark.cy - firstLine.cy) <= 1.25,
+          `${row.labelText} mark centre ${row.mark.cy} and first line centre ${firstLine.cy} differ at ${px}px`,
         );
         assert.ok(row.tdOverflow <= 0, `${row.labelText} cell overflows by ${row.tdOverflow}px at ${px}px`);
+        for (const line of row.labelLines) {
+          assert.ok(
+            line.left >= row.tdBox.left - 0.5 && line.right <= row.tdBox.right + 0.5,
+            `${row.labelText} line ${line.left}..${line.right} leaves its cell ${row.tdBox.left}..${row.tdBox.right} at ${px}px`,
+          );
+        }
+        if (LONG.has(row.labelText)) {
+          if (px === 390) {
+            assert.ok(row.labelLines.length >= 2, `${row.labelText} did not wrap at 390px: ${row.labelLines.length} line(s)`);
+          }
+        } else {
+          assert.equal(row.labelLines.length, 1, `${row.labelText} wraps onto more than one line at ${px}px`);
+        }
         assert.ok(row.stars && row.num, `the rating cell has stars and a number at ${px}px`);
         assert.ok(
           Math.abs(row.stars.cy - row.num.cy) <= 1.25,

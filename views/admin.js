@@ -137,7 +137,7 @@ function renderAdminForm() {
     </div>
     <div class="submit-form-card">
       <h2 class="submit-heading">Missing fields</h2>
-      <p class="submit-sub">Scans every title for empty genre, platform, year, season on shows, episodes, screentime and rating. <strong>Autofill and save all</strong> looks up TMDB for every missing value it can answer - a show's real season number from TMDB's seasons, the rating, and the runtime when TMDB has one - fills the rows and saves them straight away. Fill and Fill all only prepare values; Save changes writes them. Season numbers and runtime can still be entered by hand and saved on the row at once.</p>
+      <p class="submit-sub">Scans every title for empty genre, platform, year, season on shows, episodes, screentime and rating. <strong>Autofill and save all</strong> looks up TMDB for every missing value it can answer - a show's real season number from TMDB's seasons, the rating, and the runtime when TMDB has one - fills the rows and saves them straight away. Fill and Fill all only prepare values; Save changes writes them. Season numbers and runtime can still be entered by hand and saved on the row at once. Each row's <strong>Edit</strong> button opens that title in the Edit a Title form above.</p>
       <div class="admin-missing-bar">
         <button class="try-btn admin-clean-btn" id="admin-missing-scan" type="button">Scan for missing fields</button>
         <button class="try-btn admin-clean-btn" id="admin-missing-autofill" type="button" disabled>Autofill and save all</button>
@@ -210,6 +210,8 @@ function renderAdminForm() {
   document.getElementById('admin-missing-fill-all').addEventListener('click', fillAllMissingFields);
   document.getElementById('admin-missing-save').addEventListener('click', saveMissingFieldChanges);
   document.getElementById('admin-missing-results').addEventListener('click', event => {
+    const edit = event.target.closest('.admin-missing-edit');
+    if (edit) { startAdminEdit(Number(edit.dataset.row)); return; }
     const manual = event.target.closest('.admin-missing-manual-save');
     if (manual) {
       const field = manual.dataset.field || '';
@@ -1422,6 +1424,10 @@ function missingFieldLineHTML(entry) {
   const button = '<button class="admin-missing-one" type="button" data-row="' + escapeHTML(String(row.row)) + '"' +
     (missingFieldBusy || !plan.lookup.length ? ' disabled' : '') +
     ' aria-label="Fill missing fields for ' + escapeHTML(row.name) + '">' + buttonLabel + '</button>';
+  // Edit loads the row into the Edit a Title form above, the same way the
+  // search result's Edit button does. The row and its inputs stay in place.
+  const editButton = '<button class="admin-missing-edit" type="button" data-row="' + escapeHTML(String(row.row)) + '"' +
+    disabled + ' aria-label="Edit ' + escapeHTML(row.name) + '">Edit</button>';
   let detail = '';
   if (outcome) {
     if (changeKeys.length) {
@@ -1455,7 +1461,7 @@ function missingFieldLineHTML(entry) {
       (draft.error ? '<div class="admin-missing-note admin-missing-manual-error">' + escapeHTML(draft.error) + '</div>' : '');
   }
   return '<div class="admin-zero-line admin-missing-line" data-missing-row="' + escapeHTML(String(row.row)) + '">' +
-    '<strong>' + escapeHTML(row.name) + '</strong> <span class="admin-missing-meta">' + escapeHTML(meta) + '</span> - missing: ' + escapeHTML(labels) + button + detail + manual + '</div>';
+    '<strong>' + escapeHTML(row.name) + '</strong> <span class="admin-missing-meta">' + escapeHTML(meta) + '</span> - missing: ' + escapeHTML(labels) + button + editButton + detail + manual + '</div>';
 }
 
 function paintMissingFieldCard() {
