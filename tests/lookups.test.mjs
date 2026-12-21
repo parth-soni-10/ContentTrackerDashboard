@@ -186,3 +186,69 @@ test("a call that names no title is refused before it costs anything", async () 
     assert.equal(still.statusCode, 200, "and does not use it up either");
   });
 });
+
+test("a show with no season number matches one real TMDB season by episodes and runtime", async () => {
+  const savedKey = process.env.TMDB_API_KEY;
+  const savedOmdb = process.env.OMDB_API_KEY;
+  const originalFetch = globalThis.fetch;
+  process.env.TMDB_API_KEY = "tmdb-test";
+  delete process.env.OMDB_API_KEY;
+  const episodes = (count, runtime) => Array.from({ length: count }, () => ({ runtime }));
+  globalThis.fetch = async url => {
+    const text = String(url);
+    if (text.includes("/search/multi")) {
+      return answer({ results: [{ id: 999, media_type: "tv", name: "The Bear", vote_average: 8.1, popularity: 100 }] });
+    }
+    if (text.includes("/watch/providers")) return answer({ results: {} });
+    if (/\/tv\/999\/season\/1\?/.test(text)) return answer({ episodes: episodes(8, 30) });
+    if (/\/tv\/999\/season\/2\?/.test(text)) return answer({ episodes: episodes(8, 50) });
+    if (/\/tv\/999\?/.test(text)) {
+      return answer({
+        id: 999,
+        name: "The Bear",
+        genres: [{ name: "Comedy" }],
+        networks: [{ name: "Hulu" }],
+        episode_run_time: [30],
+        number_of_episodes: 16,
+        seasons: [
+          { season_number: 0, episode_count: 3, air_date: "2022-01-01" },
+          { season_number: 1, episode_count: 8, air_date: "2022-06-23" },
+          { season_number: 2, episode_count: 8, air_date: "2023-06-22" },
+        ],
+      });
+    }
+    return answer({});
+  };
+  try {
+    const response = await search.handler(request({
+      title: "The Bear", type: "tv", matchEpisodes: "8", matchScreentime: "400",
+    }, "203.0.113.60"));
+    assert.equal(response.statusCode, 200);
+    const body = JSON.parse(response.body);
+    assert.equal(body.resolvedSeason, 2, "the season whose runtime matches the row is chosen");
+    assert.equal(body.season, "2");
+    assert.equal(body.seasonOk, true);
+    assert.equal(body.episodes, 8);
+    assert.equal(body.screentime, 400);
+    assert.deepEqual(body.seasons, [
+      { number: 1, episodes: 8, airDate: "2022-06-23" },
+      { number: 2, episodes: 8, airDate: "2023-06-22" },
+    ], "specials are left out of the real season list");
+
+    const none = await search.handler(request({
+      title: "The Bear", type: "tv", matchEpisodes: "10",
+    }, "203.0.113.61"));
+    assert.equal(none.statusCode, 200);
+    const noneBody = JSON.parse(none.body);
+    assert.equal(noneBody.resolvedSeason, null, "no season matches that episode count");
+    assert.equal(noneBody.seasonOk, false);
+    assert.equal(noneBody.episodes, 0);
+    assert.equal(noneBody.screentime, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (savedKey === undefined) delete process.env.TMDB_API_KEY;
+    else process.env.TMDB_API_KEY = savedKey;
+    if (savedOmdb === undefined) delete process.env.OMDB_API_KEY;
+    else process.env.OMDB_API_KEY = savedOmdb;
+  }
+});

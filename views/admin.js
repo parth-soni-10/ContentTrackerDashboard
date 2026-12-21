@@ -137,9 +137,10 @@ function renderAdminForm() {
     </div>
     <div class="submit-form-card">
       <h2 class="submit-heading">Missing fields</h2>
-      <p class="submit-sub">Scans every title for empty genre, platform, year, season on shows, episodes, screentime and rating. Fill looks up TMDB and only prepares missing values; Save changes writes them. Season numbers and runtime can be entered by hand and saved on the row at once. Ratings use Load all ratings on /data.</p>
+      <p class="submit-sub">Scans every title for empty genre, platform, year, season on shows, episodes, screentime and rating. <strong>Autofill and save all</strong> looks up TMDB for every missing value it can answer - a show's real season number from TMDB's seasons, the rating, and the runtime when TMDB has one - fills the rows and saves them straight away. Fill and Fill all only prepare values; Save changes writes them. Season numbers and runtime can still be entered by hand and saved on the row at once.</p>
       <div class="admin-missing-bar">
         <button class="try-btn admin-clean-btn" id="admin-missing-scan" type="button">Scan for missing fields</button>
+        <button class="try-btn admin-clean-btn" id="admin-missing-autofill" type="button" disabled>Autofill and save all</button>
         <button class="try-btn admin-clean-btn" id="admin-missing-fill-all" type="button" disabled>Fill all</button>
         <button class="try-btn admin-clean-btn" id="admin-missing-save" type="button" disabled>Save changes</button>
       </div>
@@ -205,6 +206,7 @@ function renderAdminForm() {
     if (one) fillOneZero(one);
   });
   document.getElementById('admin-missing-scan').addEventListener('click', scanMissingFieldCard);
+  document.getElementById('admin-missing-autofill').addEventListener('click', autofillAndSaveMissingFields);
   document.getElementById('admin-missing-fill-all').addEventListener('click', fillAllMissingFields);
   document.getElementById('admin-missing-save').addEventListener('click', saveMissingFieldChanges);
   document.getElementById('admin-missing-results').addEventListener('click', event => {
@@ -1361,7 +1363,7 @@ function missingFieldPlan(row, gaps) {
   const manual = {};
   gaps.forEach(field => {
     if (field === 'year') manual.year = 'year: TMDB details do not include a release year';
-    else if (field === 'rating') manual.rating = 'rating: use Load all ratings on /data';
+    else if (field === 'rating') manual.rating = 'rating: use Autofill and save all, or Load all ratings on /data';
     else if (field === 'season') manual.season = 'season: enter the season number yourself';
     else if ((field === 'episodes' || field === 'screentime') && !movie && !hasSeason) manual[field] = field + ': add a season number first';
     else lookup.push(field);
@@ -1371,6 +1373,13 @@ function missingFieldPlan(row, gaps) {
 
 function missingFieldTryable(entry) {
   return missingFieldPlan(entry.row, entry.gaps).lookup.length > 0;
+}
+
+// The gaps "Autofill and save all" will try: every missing field TMDB can
+// answer. A year is never filled from TMDB (the tracker's year is the watch
+// year, and the details lookup has no watch year).
+function missingFieldAutoTryable(entry) {
+  return entry.gaps.some(field => field !== 'year');
 }
 
 function missingFieldStaged() {
@@ -1390,6 +1399,8 @@ function resetMissingFieldCard() {
   if (count) count.textContent = 'Click Scan to look for missing fields.';
   const scan = document.getElementById('admin-missing-scan');
   if (scan) scan.disabled = false;
+  const autofill = document.getElementById('admin-missing-autofill');
+  if (autofill) { autofill.disabled = true; autofill.textContent = 'Autofill and save all'; }
   const fillAll = document.getElementById('admin-missing-fill-all');
   if (fillAll) { fillAll.disabled = true; fillAll.textContent = 'Fill all'; }
   const save = document.getElementById('admin-missing-save');
@@ -1450,11 +1461,13 @@ function missingFieldLineHTML(entry) {
 function paintMissingFieldCard() {
   const count = document.getElementById('admin-missing-count');
   const scan = document.getElementById('admin-missing-scan');
+  const autofill = document.getElementById('admin-missing-autofill');
   const fillAll = document.getElementById('admin-missing-fill-all');
   const save = document.getElementById('admin-missing-save');
   const results = document.getElementById('admin-missing-results');
   if (!count || !scan || !fillAll || !save || !results) return;
   const tryable = missingFieldRows.filter(missingFieldTryable).length;
+  const autoTryable = missingFieldRows.filter(missingFieldAutoTryable).length;
   const staged = missingFieldStaged().length;
   let summary = missingFieldRows.length === 0
     ? '✓ No missing fields in ' + rawData.length + ' titles scanned.'
@@ -1463,6 +1476,10 @@ function paintMissingFieldCard() {
   if (missingFieldBusy && missingFieldProgress) summary += ' · ' + missingFieldProgress;
   count.textContent = summary;
   scan.disabled = missingFieldBusy;
+  if (autofill) {
+    autofill.disabled = missingFieldBusy || autoTryable === 0;
+    autofill.textContent = missingFieldBusy ? 'Working…' : 'Autofill and save all' + (autoTryable ? ' (' + autoTryable + ')' : '');
+  }
   fillAll.disabled = missingFieldBusy || tryable === 0;
   fillAll.textContent = missingFieldBusy ? (missingFieldProgress.indexOf('Saving') === 0 ? 'Saving…' : 'Filling…') : 'Fill all' + (tryable ? ' (' + tryable + ')' : '');
   save.disabled = missingFieldBusy || staged === 0;
@@ -1660,6 +1677,203 @@ async function fillAllMissingFields() {
   await Promise.all([worker(), worker(), worker()]);
   missingFieldBusy = false;
   missingFieldProgress = '';
+  paintMissingFieldCard();
+}
+
+// One row's real values for the autofill-and-save run. The details lookup
+// answers genre, platform, episodes, runtime and - for a show with no season
+// number - the one real TMDB season whose episode count (and runtime, when
+// seasons tie) matches the row. The light lookup answers the rating and stores
+// it on the server, the same path Load all ratings uses. Anything TMDB cannot
+// answer stays out of `changes` and keeps a plain reason.
+async function missingFieldAutoLookup(row, gaps, state) {
+  const wantMovie = String(row.type || '').toLowerCase() === 'movie';
+  const changes = {};
+  const filled = [];
+  const reasons = {};
+  if (gaps.includes('year')) reasons.year = 'year: TMDB details do not include a release year';
+  const detailFields = gaps.filter(field => field !== 'rating' && field !== 'year');
+  if (detailFields.length) {
+    const season = zeroSeasonParam(row.season);
+    const query = new URLSearchParams({ title: row.name, type: wantMovie ? 'movie' : 'tv' });
+    if (!wantMovie && season) query.set('season', season);
+    if (!wantMovie && !season) {
+      if (Number(row.episodes) > 0) query.set('matchEpisodes', String(Number(row.episodes)));
+      if (Number(row.screentime) > 0) query.set('matchScreentime', String(Math.round(Number(row.screentime))));
+    }
+    let answer;
+    try {
+      answer = await Shared.requestJSON('/.netlify/functions/tmdb-search?' + query.toString());
+    } catch (error) {
+      answer = { ok: false, status: 0 };
+    }
+    if (!answer.ok) {
+      const limited = answer.status === 429;
+      if (limited) state.limited = true;
+      detailFields.forEach(field => {
+        reasons[field] = field + (limited ? ': TMDB lookup limit reached - try again later' : ': TMDB lookup failed - try again');
+      });
+    } else {
+      const data = answer.data || {};
+      if ((data.type === 'Movie') !== wantMovie) {
+        detailFields.forEach(field => { reasons[field] = field + ': TMDB found the other kind (film or show)'; });
+      } else {
+        let resolvedSeason = season;
+        if (!wantMovie && !season && gaps.includes('season')) {
+          const seasons = Array.isArray(data.seasons) ? data.seasons : [];
+          if (!seasons.length) {
+            reasons.season = 'season: TMDB lists no seasons for this title';
+          } else if (Number(data.resolvedSeason) > 0) {
+            resolvedSeason = String(Number(data.resolvedSeason));
+            changes.season = resolvedSeason;
+            filled.push('season');
+          } else if (!(Number(row.episodes) > 0)) {
+            reasons.season = 'season: add the episode count first so TMDB can match one season';
+          } else if (!seasons.some(item => Number(item.episodes) === Number(row.episodes))) {
+            reasons.season = 'season: no TMDB season has ' + Number(row.episodes) + ' episodes';
+          } else {
+            reasons.season = 'season: TMDB has more than one season that fits this row - enter the season number yourself';
+          }
+        }
+        const seasonKnown = wantMovie || Boolean(zeroSeasonParam(resolvedSeason || row.season));
+        detailFields.forEach(field => {
+          if (field === 'season') return;
+          if (field === 'genre') {
+            const genre = String(data.genre || '').split(',')[0].trim();
+            if (genre && genre !== 'Uncategorized' && genre !== 'Unknown') { changes.genre = genre; filled.push('genre'); }
+            else reasons.genre = 'genre: TMDB has no genre for this title';
+          } else if (field === 'platform') {
+            const platform = String(data.platform || '').trim();
+            if (platform && platform.toLowerCase() !== 'unknown platform') { changes.platform = platform; filled.push('platform'); }
+            else reasons.platform = 'platform: TMDB has no platform for this title';
+          } else if (field === 'episodes') {
+            if (!seasonKnown) reasons.episodes = 'episodes: a TMDB season number must be found first';
+            else if (!data.seasonOk) reasons.episodes = 'episodes: that season is not listed by TMDB yet';
+            else if (Number(data.episodes) > 0) { changes.episodes = Number(data.episodes); filled.push('episodes'); }
+            else reasons.episodes = 'episodes: TMDB lists no episode count for this season';
+          } else if (field === 'screentime') {
+            if (!seasonKnown) reasons.screentime = 'screentime: a TMDB season number must be found first';
+            else if (!data.seasonOk) reasons.screentime = 'screentime: that season is not listed by TMDB yet';
+            else if (Number(data.screentime) > 0) { changes.screentime = Math.round(Number(data.screentime)); filled.push('screentime'); }
+            else reasons.screentime = 'screentime: TMDB has no runtime for ' + (wantMovie ? 'this title' : 'this season');
+          }
+        });
+      }
+    }
+  }
+  if (gaps.includes('rating')) {
+    const params = new URLSearchParams({ light: '1', row: String(Number(row.row)), title: row.name, type: wantMovie ? 'movie' : 'tv' });
+    let answer;
+    try {
+      answer = await Shared.requestJSON('/.netlify/functions/tmdb-search?' + params.toString());
+    } catch (error) {
+      answer = { ok: false, status: 0 };
+    }
+    if (!answer.ok) {
+      const limited = answer.status === 429;
+      if (limited) state.limited = true;
+      reasons.rating = 'rating: ' + (limited ? 'TMDB lookup limit reached - try again later' : 'TMDB lookup failed - try again');
+    } else {
+      const rating = Number(answer.data && answer.data.rating);
+      if (rating > 0) { changes.rating = Math.max(0, Math.min(10, rating)); filled.push('rating'); }
+      else reasons.rating = 'rating: TMDB has no rating for this title';
+    }
+  }
+  return { changes, filled, reasons };
+}
+
+// The one-button path: look up every row, write each row's real TMDB values
+// through AdminWrite.send as soon as they arrive (ratings are stored by the
+// light lookup itself), then re-read and report real counts and the plain
+// reasons for everything still missing. Rows are handled one at a time so the
+// TMDB allowance is spent gently; a 429 stops the lookups and says so.
+async function autofillAndSaveMissingFields() {
+  if (missingFieldBusy) return;
+  const jobs = missingFieldRows.filter(missingFieldAutoTryable);
+  if (!jobs.length) return;
+  missingFieldBusy = true;
+  missingFieldNotice = '';
+  missingFieldResults = new Map();
+  missingFieldManualDrafts = new Map();
+  const state = { limited: false };
+  const outcomes = new Map();
+  const errors = [];
+  let savedRows = 0, savedFields = 0, done = 0;
+  missingFieldProgress = 'Autofill 0 of ' + jobs.length + '…';
+  paintMissingFieldCard();
+  for (const entry of jobs) {
+    const row = entry.row;
+    let outcome;
+    if (state.limited) {
+      outcome = { changes: {}, filled: [], reasons: {} };
+      entry.gaps.filter(field => field !== 'year').forEach(field => {
+        outcome.reasons[field] = field + ': TMDB lookup limit reached - try again later';
+      });
+    } else {
+      outcome = await missingFieldAutoLookup(row, entry.gaps, state);
+    }
+    const entryChanges = {};
+    Object.keys(outcome.changes || {}).forEach(key => {
+      if (key !== 'rating' && key !== 'year') entryChanges[key] = outcome.changes[key];
+    });
+    const ratingFilled = Number(outcome.changes && outcome.changes.rating) > 0;
+    let rowFields = ratingFilled ? 1 : 0;
+    let rowSaved = ratingFilled;
+    if (Object.keys(entryChanges).length) {
+      const stored = row.stored || {
+        name: row.name, season: row.season, type: row.type, genre: row.genre, platform: row.platform,
+        episodes: row.episodes, screentime: row.screentime, watchDate: row.watchDate
+      };
+      const payload = Object.assign({ action: 'update', row: row.row }, AdminWrite.mergeStored(stored, entryChanges));
+      const result = await AdminWrite.send(payload);
+      if (result.expired) {
+        missingFieldBusy = false;
+        missingFieldProgress = '';
+        expireAdminSession('Your admin session has ended.');
+        return;
+      }
+      if (!result.ok || result.duplicate) {
+        const message = result.duplicate ? 'that change would duplicate row #' + result.rowNumber : (result.error || 'could not be saved');
+        errors.push(row.name + ': ' + message);
+        Object.keys(entryChanges).forEach(key => { outcome.reasons[key] = key + ': ' + message; });
+      } else {
+        rowSaved = true;
+        rowFields += Object.keys(entryChanges).length;
+      }
+    }
+    if (rowSaved) { savedRows++; savedFields += rowFields; }
+    outcomes.set(row.row, { reasons: outcome.reasons || {} });
+    done++;
+    missingFieldProgress = 'Autofill ' + done + ' of ' + jobs.length + '…';
+    paintMissingFieldCard();
+  }
+  try { await loadData(true, true); } catch (e) {}
+  missingFieldRows = missingFieldEntries(rawData);
+  const resultMap = new Map();
+  missingFieldRows.forEach(entry => {
+    const prev = outcomes.get(entry.row.row);
+    const plan = missingFieldPlan(entry.row, entry.gaps);
+    const reasons = {};
+    entry.gaps.forEach(field => {
+      const why = (prev && prev.reasons && prev.reasons[field]) || (plan.manual && plan.manual[field]);
+      if (why) reasons[field] = why;
+    });
+    if (Object.keys(reasons).length) resultMap.set(entry.row.row, { changes: {}, filled: [], reasons });
+  });
+  missingFieldResults = resultMap;
+  missingFieldBusy = false;
+  missingFieldProgress = '';
+  let notice = savedFields
+    ? '✓ Filled and saved ' + savedFields + (savedFields === 1 ? ' field' : ' fields') + ' on ' + savedRows + (savedRows === 1 ? ' row' : ' rows') + '.'
+    : 'Filled and saved 0 fields.';
+  if (missingFieldRows.length) {
+    notice += ' ' + missingFieldRows.length + (missingFieldRows.length === 1 ? ' title still has' : ' titles still have') + ' missing fields - see the reasons below.';
+  } else {
+    notice += ' No missing fields left.';
+  }
+  if (state.limited) notice += ' TMDB lookup limit reached - try again later.';
+  if (errors.length) notice += ' ' + errors.length + (errors.length === 1 ? ' row' : ' rows') + ' not saved - ' + errors.join('; ') + '.';
+  missingFieldNotice = notice;
   paintMissingFieldCard();
 }
 
