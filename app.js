@@ -1241,26 +1241,39 @@ function navigateTo(page) {
     if (token !== navToken) return;
     const render = window[VIEW_RENDER[page]] || window.renderReadme;
     if (typeof render !== 'function') throw new Error('The ' + page + ' view did not load');
-    render();
-    // The filter selects are painted with the page, after glide-select's load
-    // pass. Enhance them explicitly so a snapshot repaint cannot leave native
-    // selects behind - their widest option makes the filter row wider than the
-    // designed chips and wraps the search at tablet widths.
-    if (window.GlideSelect && window.GlideSelect.autoInit) window.GlideSelect.autoInit(document.getElementById('app'));
-    // The shared date picker upgrades every native date field in the view just
-    // painted, including the Admin form's Watch Date input.
-    if (window.DatePicker && window.DatePicker.autoInit) window.DatePicker.autoInit(document.getElementById('app'));
-    // Measure the nav after the new page has painted: a page tall enough to
-    // bring up the vertical scrollbar narrows the strip, and centring before the
-    // paint would leave the active tab under the fade at tablet widths.
-    centerActiveTab();
-    document.getElementById('app').focus({ preventScroll: true });
-    // The first paint is the shell being filled in, not a navigation. Scrolling
-    // to the top there would yank a reader who had started on the static page.
-    if (firstPaintDone) window.scrollTo({ top: 0 });
-    else loadAfterPaintKits();
-    firstPaintDone = true;
-    document.documentElement.dataset.boot = 'ready';
+    // Everything that changes the DOM happens inside paint(). A real
+    // navigation is wrapped in the View Transitions API by polish.js when the
+    // browser has it and reduced motion is off; otherwise it runs at once.
+    const paint = () => {
+      render();
+      // The filter selects are painted with the page, after glide-select's load
+      // pass. Enhance them explicitly so a snapshot repaint cannot leave native
+      // selects behind - their widest option makes the filter row wider than the
+      // designed chips and wraps the search at tablet widths.
+      if (window.GlideSelect && window.GlideSelect.autoInit) window.GlideSelect.autoInit(document.getElementById('app'));
+      // The shared date picker upgrades every native date field in the view just
+      // painted, including the Admin form's Watch Date input.
+      if (window.DatePicker && window.DatePicker.autoInit) window.DatePicker.autoInit(document.getElementById('app'));
+      // Measure the nav after the new page has painted: a page tall enough to
+      // bring up the vertical scrollbar narrows the strip, and centring before the
+      // paint would leave the active tab under the fade at tablet widths.
+      centerActiveTab();
+      // The first paint is the shell being filled in, not a navigation. Scrolling
+      // to the top there would yank a reader who had started on the static page.
+      if (firstPaintDone) window.scrollTo({ top: 0 });
+    };
+    const finish = () => {
+      if (firstPaintDone) document.getElementById('app').focus({ preventScroll: true });
+      else loadAfterPaintKits();
+      firstPaintDone = true;
+      document.documentElement.dataset.boot = 'ready';
+    };
+    if (firstPaintDone && window.Polish && window.Polish.transition) {
+      window.Polish.transition(paint).then(finish);
+    } else {
+      paint();
+      finish();
+    }
   }).catch(error => {
     console.error('View failed to load:', page, error);
     if (token !== navToken) return;
@@ -1427,6 +1440,7 @@ function drawLineChart(el, canvasId, labels, data, colorVar) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: (window.Polish && window.Polish.reduced()) ? false : { duration: 550, easing: 'easeOutQuart' },
       plugins: {
         legend: { display: false },
         tooltip: {

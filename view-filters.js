@@ -26,7 +26,12 @@
   function rebuildSection(which) {
     const name = { currentYear: 'updateCurrentYear', allTime: 'updateAllTime', dataTable: 'updateDataTable', suggCount: 'updateSuggCount', calendar: 'updateCalendar' }[which];
     const fn = name && window[name];
-    if (typeof fn === 'function') fn();
+    if (typeof fn !== 'function') return;
+    // polish.js wraps the redraw in the View Transitions API where it exists
+    // and falls back to an instant swap where it does not. Without polish.js
+    // (or in the node tests) the redraw runs at once, as before.
+    if (window.Polish && window.Polish.transition) window.Polish.transition(fn);
+    else fn();
   }
 
   function onFilterEvent(event) {

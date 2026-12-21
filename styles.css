@@ -6,8 +6,145 @@
    Motion: transform/opacity only; prefers-reduced-motion honored.
    ===================================================== */
 
-/* Dark theme - same variables re-scoped so every component flips automatically */
+/* ============================================================================
+   TOKENS - one tidy set of colour, type, spacing and motion values.
+   Every value is the one the site already renders: the Ledger palette (warm
+   paper, ink, one rust accent; success stays green), two type voices, an 8px
+   spacing rhythm. Dark mode re-declares the colour values on html.dark.
+   ========================================================================== */
+:root {
+  /* Colour: paper, ink, accents and their pale grounds */
+  --bg: #f1eee6;
+  --surface: #f7f3ea;
+  --surface-soft: #e8e3d6;
+  --paper-deep: #e8e3d6;
+  --green: #b9442a;
+  --green-mid: #a83a22;
+  --green-lite: #d08a78;
+  --green-pale: #e7c9bd;
+  --border: #cdc6b6;
+  --border-mid: #b9b09d;
+  --gold: #8a5f1f;
+  --gold-pale: #efe0c8;
+  --blue: #3f5d73;
+  --blue-pale: #e3e8ea;
+  --rust: #9a4a2f;
+  --rust-pale: #efdcd2;
+  --plum: #6d4568;
+  --plum-pale: #e9dfe6;
+  --teal: #3f6b60;
+  --teal-pale: #dfe8e3;
+  --text: #1b1a16;
+  --text-mid: #4a4439;
+  --text-soft: #655f53;
+  --red: #a83a22;
+  --red-pale: #efd9d2;
+  --success: #2f5d4a;
+  --accent: var(--green);
+  --accent-ink: #a83a22;
+  --on-green: #fff;
+  /* Provider tiles: --p-* is the glyph, --p-*-bg the paper tint behind it. */
+  --p-netflix: #a3322b; --p-netflix-bg: #f5e1de;
+  --p-prime: #2f6f8f; --p-prime-bg: #e2edf2;
+  --p-apple: #4b4a45; --p-apple-bg: #eeece5;
+  --p-max: #6d4a7e; --p-max-bg: #efe4ef;
+  --p-disney: #3f5a9e; --p-disney-bg: #e4e9f5;
+  --p-peacock: #8a641c; --p-peacock-bg: #f5ead3;
+  --p-hulu: #3f7a4a; --p-hulu-bg: #e3eee4;
+  --p-theater: #8a5a2a; --p-theater-bg: #f1e7d8;
+  --p-paramount: #3468a8; --p-paramount-bg: #e2eaf5;
+  --p-youtube: #a5352c; --p-youtube-bg: #f5e1de;
+  --p-crunchy: #b5651d; --p-crunchy-bg: #f6e7d8;
+  --p-mubi: #2f6f5f; --p-mubi-bg: #e0ece8;
+  /* Component tints: the sheet and swipe row read only these tokens. */
+  --sc-sheet-bg: var(--bg);
+  --sc-sheet-ink: var(--text);
+  --sc-sheet-muted: var(--text-mid);
+  --sc-sheet-line: var(--border);
+  --sc-sheet-rail: var(--surface-soft);
+  --sc-sheet-accent: var(--red);
+  --sc-sheet-on-accent: #fff;
+  --sr-surface-bg: var(--bg);
+  --sr-pane-bg: var(--surface-soft);
+  --sr-ink: var(--text);
+  --sr-line: var(--border);
+  --sr-danger-bg: var(--red);
+  --sr-danger-ink: #fff;
+  --sr-accent: var(--green);
+
+  /* Type: display / section / stat / body / label / caption */
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Newsreader", Georgia, "Times New Roman", serif;
+  --ui: "Bricolage Grotesque", "Bricolage Fallback", "Helvetica Neue", Arial, sans-serif;
+  --type-display: clamp(36px, 4vw, 52px);
+  --type-h2: 28px;
+  --type-h3: 20px;
+  --type-stat: clamp(32px, 3vw, 40px);
+  --type-body: 16px;
+  --type-label: 12px;
+  --type-caption: 13px;
+
+  /* Spacing: one frame, one gutter and an 8px rhythm */
+  --frame: 1360px;
+  --gutter: 32px;
+  --page-top: 24px;
+  --page-bottom: 48px;
+  --control-h: 40px;
+  --gap-control: 12px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+  --space-6: 64px;
+  --rule-gap: 16px;
+  --nav-h: 68px;
+
+  /* Shape and motion: square corners; opacity and transform only */
+  --r: 0;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --gs-radius: 0px;
+  --gs-inner-radius: 0px;
+  --rs-radius: 0px;
+  --rs-thumb-radius: 0px;
+  --gn-radius: 0px;
+  --stp-radius: 0px;
+  --sr-radius: 0;
+  --motion-fast: 160ms;
+  --motion-slow: 650ms;
+  --ease-out: cubic-bezier(.22, .8, .3, 1);
+}
 html.dark {
+  /* Same palette at night: light inks on dark paper. */
+  --bg: #171512;
+  --surface: #1d1a16;
+  --surface-soft: #24201b;
+  --paper-deep: #1d1a16;
+  --green: #d98a6c;
+  --green-mid: #e2a189;
+  --green-lite: #f0c9b8;
+  --green-pale: #33231d;
+  --border: #3a342a;
+  --border-mid: #4d4638;
+  --gold: #d7a15c;
+  --gold-pale: #332817;
+  --blue: #9fbccd;
+  --blue-pale: #1d2a31;
+  --rust: #d99a7c;
+  --rust-pale: #33221b;
+  --plum: #c9a3c2;
+  --plum-pale: #2d222d;
+  --teal: #8dc9c0;
+  --teal-pale: #1c2c29;
+  --text: #efe6d6;
+  --text-mid: #c9bfae;
+  --text-soft: #a99f8f;
+  --red: #e6a38d;
+  --red-pale: #35231e;
+  --success: #9bceb1;
+  --accent-ink: #e2a189;
+  --on-green: #171512;
   --p-netflix: #e08b82; --p-netflix-bg: #33201d;
   --p-prime: #8fc4dc; --p-prime-bg: #1b2a31;
   --p-apple: #d8d3c5; --p-apple-bg: #2b2924;
@@ -21,9 +158,15 @@ html.dark {
   --p-crunchy: #e0a36e; --p-crunchy-bg: #33261a;
   --p-mubi: #8fc4b8; --p-mubi-bg: #1e2b28;
   /* Dark reds here are light pastels: white on them would be 2.2:1. */
+  --sc-sheet-bg: var(--bg);
+  --sc-sheet-rail: var(--surface-soft);
   --sc-sheet-on-accent: #0e1510;
+  --sr-surface-bg: var(--bg);
+  --sr-pane-bg: var(--surface-soft);
+  --sr-danger-ink: #171512;
   --shadow-sm: none;
   --shadow-md: 0 10px 30px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.4);
+  color-scheme: dark;
 }
 /* Paper and ink: one serif for display and figures, one sans for the interface.
    Text on a solid --green field uses --on-green, which flips with the theme. */
@@ -1389,105 +1532,7 @@ html.dark .sf-field .glide-select__trigger {
   font-display: swap;
 }
 
-:root {
-  --bg: #f1eee6;
-  --surface: #f7f3ea;
-  --surface-soft: #e8e3d6;
-  --green: #b9442a;
-  --green-mid: #a83a22;
-  --green-lite: #d08a78;
-  --green-pale: #e7c9bd;
-  --border: #cdc6b6;
-  --border-mid: #b9b09d;
-  --gold: #8a5f1f;
-  --gold-pale: #efe0c8;
-  --blue: #3f5d73;
-  --blue-pale: #e3e8ea;
-  --rust: #9a4a2f;
-  --rust-pale: #efdcd2;
-  --plum: #6d4568;
-  --plum-pale: #e9dfe6;
-  --teal: #3f6b60;
-  --teal-pale: #dfe8e3;
-  --text: #1b1a16;
-  --text-mid: #4a4439;
-  --text-soft: #655f53;
-  --red: #a83a22;
-  --red-pale: #efd9d2;
-  --shadow-sm: none;
-  --shadow-md: none;
-  --r: 0;
-  --nav-h: 68px;
-  --serif: "Bricolage Grotesque", "Bricolage Fallback", Georgia, serif;
-  --accent: var(--green);
-  --accent-ink: #a83a22;
-  /* Provider tiles: --p-* is the glyph, --p-*-bg the paper tint behind it. */
-  --p-netflix: #a3322b; --p-netflix-bg: #f5e1de;
-  --p-prime: #2f6f8f; --p-prime-bg: #e2edf2;
-  --p-apple: #4b4a45; --p-apple-bg: #eeece5;
-  --p-max: #6d4a7e; --p-max-bg: #efe4ef;
-  --p-disney: #3f5a9e; --p-disney-bg: #e4e9f5;
-  --p-peacock: #8a641c; --p-peacock-bg: #f5ead3;
-  --p-hulu: #3f7a4a; --p-hulu-bg: #e3eee4;
-  --p-theater: #8a5a2a; --p-theater-bg: #f1e7d8;
-  --p-paramount: #3468a8; --p-paramount-bg: #e2eaf5;
-  --p-youtube: #a5352c; --p-youtube-bg: #f5e1de;
-  --p-crunchy: #b5651d; --p-crunchy-bg: #f6e7d8;
-  --p-mubi: #2f6f5f; --p-mubi-bg: #e0ece8;
-  --paper-deep: #e8e3d6;
-  --on-green: #fff;
-  --sc-sheet-bg: var(--bg);
-  --sc-sheet-ink: var(--text);
-  --sc-sheet-muted: var(--text-mid);
-  --sc-sheet-line: var(--border);
-  --sc-sheet-rail: var(--surface-soft);
-  --sc-sheet-accent: var(--red);
-  --sc-sheet-on-accent: #fff;
-  --sr-surface-bg: var(--bg);
-  --sr-pane-bg: var(--surface-soft);
-  --sr-ink: var(--text);
-  --sr-line: var(--border);
-  --sr-danger-bg: var(--red);
-  --sr-danger-ink: #fff;
-  --sr-accent: var(--green);
-  --sr-radius: 0;
-}
-html.dark {
-  --bg: #171512;
-  --surface: #1d1a16;
-  --surface-soft: #24201b;
-  --green: #d98a6c;
-  --green-mid: #e2a189;
-  --green-lite: #f0c9b8;
-  --green-pale: #33231d;
-  --border: #3a342a;
-  --border-mid: #4d4638;
-  --gold: #d7a15c;
-  --gold-pale: #332817;
-  --blue: #9fbccd;
-  --blue-pale: #1d2a31;
-  --rust: #d99a7c;
-  --rust-pale: #33221b;
-  --plum: #c9a3c2;
-  --plum-pale: #2d222d;
-  --teal: #8dc9c0;
-  --teal-pale: #1c2c29;
-  --text: #efe6d6;
-  --text-mid: #c9bfae;
-  --text-soft: #a99f8f;
-  --red: #e6a38d;
-  --red-pale: #35231e;
-  --accent-ink: #e2a189;
-  --paper-deep: #1d1a16;
-  --on-green: #171512;
-  --sc-sheet-bg: var(--bg);
-  --sc-sheet-rail: var(--surface-soft);
-  --sc-sheet-on-accent: #171512;
-  --sr-surface-bg: var(--bg);
-  --sr-pane-bg: var(--surface-soft);
-  --sr-danger-ink: #171512;
-}
-html.dark { color-scheme: dark; }
+
 
 body {
   font-family: var(--sans) !important;
@@ -1965,8 +2010,6 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 
 /* Status colour stays green even though the brand accent is rust: a success
    message must not read as a warning. */
-:root { --success: #2f5d4a; }
-html.dark { --success: #9bceb1; }
 .badge-green, .sf-success, .cal-tag.seen, .dup-tag.keep, .admin-edit-status.is-ok { color: var(--success) !important; }
 .sf-success { border-left-color: var(--success) !important; }
 .cal-tag.seen { background: var(--paper-deep) !important; color: var(--success) !important; }
@@ -2296,15 +2339,6 @@ body[data-page="timeline"] .doc-foot {
    zero and the decorative grounds go with it; circles that mean something (a
    switch knob, a radio dot, a spinner, a confetti dot) keep theirs.
    ========================================================================== */
-:root {
-  --gs-radius: 0px;
-  --gs-inner-radius: 0px;
-  --rs-radius: 0px;
-  --rs-thumb-radius: 0px;
-  --gn-radius: 0px;
-  --stp-radius: 0px;
-}
-
 /* Controls and chips: square, with the rule doing the work. */
 .skip-link, .ph-filter, .cal-thumb,
 .pm, .sr-icon, .admin-match, .clean-table-wrap, .cal-item-open, .cal-today-tag,
@@ -2357,38 +2391,7 @@ body[data-page="timeline"] .doc-foot {
    hero); the contents of every band sit on the frame.
    ========================================================================== */
 
-:root {
-  /* Frame */
-  --frame: 1360px;
-  --gutter: 32px;
-  /* Page interior rhythm: one top and bottom padding for every view. */
-  --page-top: 24px;
-  --page-bottom: 48px;
-  /* Controls */
-  --control-h: 40px;
-  --gap-control: 12px;
-  /* Rhythm: 8px steps only */
-  --space-1: 8px;
-  --space-2: 16px;
-  --space-3: 24px;
-  --space-4: 32px;
-  --space-5: 48px;
-  --space-6: 64px;
-  --rule-gap: 16px;
-  /* Type: display / section / stat / body / label / caption */
-  --type-display: clamp(36px, 4vw, 52px);
-  --type-h2: 28px;
-  --type-h3: 20px;
-  --type-stat: clamp(32px, 3vw, 40px);
-  --type-body: 16px;
-  --type-label: 12px;
-  --type-caption: 13px;
-  /* Two voices: Newsreader sets the record, Bricolage the labels and figures. */
-  --serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --sans: "Newsreader", Georgia, "Times New Roman", serif;
-  --ui: "Bricolage Grotesque", "Bricolage Fallback", "Helvetica Neue", Arial, sans-serif;
-}
-
+/* Responsive token overrides stay after the base set. */
 @media (max-width: 900px) { :root { --gutter: 20px; --page-top: 20px; --page-bottom: 40px; } }
 @media (max-width: 600px) { :root { --gutter: 16px; --type-stat: 32px; --page-top: 16px; --page-bottom: 32px; } }
 
@@ -4452,4 +4455,76 @@ html body .admin-icon { margin-bottom: 8px !important; }
   }
   html body .readme-main { gap: var(--space-3) !important; }
   html body .cal-main { min-height: 240px !important; }
+}
+
+/* ============================================================================
+   POLISH - motion, hover states and the plain-stack pass
+   One small layer on top of the Ledger: no glass, no 3D, no new palette.
+   Every value comes from the token set at the top of this file. polish.js
+   adds the reveal and grow classes and removes them after the transition, so
+   hover lift still works on cards below the fold.
+   ========================================================================== */
+
+/* Scroll reveal: below-the-fold blocks fade and slide in once. */
+.ct-reveal { opacity: 0; transform: translateY(12px); transition: opacity .45s ease, transform .45s var(--ease-out); will-change: opacity, transform; }
+.ct-reveal.ct-reveal-in { opacity: 1; transform: translateY(0); }
+
+/* Chart marks grow on first view. Bars scale from the left; the circular
+   taste-map marks scale from their centre and keep their positioning. */
+.ct-grow { transform: scaleX(0) !important; transform-origin: left center; transition: none !important; }
+.ct-grow.ct-grow-in { transform: scaleX(1) !important; transition: transform var(--motion-slow) var(--ease-out) !important; }
+.taste-bubble.ct-grow { transform: translate(-50%, -50%) scale(0) !important; transform-origin: center; }
+.taste-bubble.ct-grow.ct-grow-in { transform: translate(-50%, -50%) scale(1) !important; }
+
+/* Soft hover and press states on cards. */
+.info-card, .rw-card, .kpi-card, .fact-card, .stat-card, .chart-card, .yoy-card, .recap-card,
+.submit-form-card, .admin-card, .doc-card, .sugg-mood, .tm-cell {
+  transition: transform var(--motion-fast) var(--ease-out), border-color var(--motion-fast) ease, background-color var(--motion-fast) ease;
+}
+
+/* Table rows. */
+tbody tr td { transition: background-color var(--motion-fast) ease; }
+
+/* Buttons. */
+button,
+.try-btn, .tool-btn, .sf-submit-btn, .spin-btn, .pag-btn, .data-reset, .cal-add, .cal-row-add,
+.cal-row-link, .cal-more, .cal-month-tab, .cal-scope-tab, .tl-jump-btn, .tl-more,
+.theme-toggle, .admin-edit-btn, .admin-del-btn, .admin-menu-btn, .admin-edit-cancel,
+.admin-zero-one, .admin-missing-one, .admin-missing-manual-save, .admin-check-btn,
+.admin-autofill-btn, .dup-del-btn, .dup-group-btn, .admin-dup-force, .admin-autofill-pick,
+.sugg-mood, .stp-btn, .tlc-item, .cal-drawer-close, .sc-cancel {
+  transition: transform var(--motion-fast) var(--ease-out), background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease, filter var(--motion-fast) ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .info-card:hover, .rw-card:hover, .kpi-card:hover, .fact-card:hover, .stat-card:hover,
+  .chart-card:hover, .yoy-card:hover, .recap-card:hover, .submit-form-card:hover,
+  .admin-card:hover, .doc-card:hover, .sugg-mood:hover, .tm-cell:hover { transform: translateY(-1px); }
+  .info-card:active, .rw-card:active, .kpi-card:active, .fact-card:active, .stat-card:active,
+  .chart-card:active, .yoy-card:active, .recap-card:active, .submit-form-card:active,
+  .admin-card:active, .doc-card:active, .sugg-mood:active, .tm-cell:active { transform: translateY(0); }
+  button:hover:not(:disabled):not(.taste-bubble):not(.cal-item-open) { transform: translateY(-1px); }
+  button:active:not(:disabled):not(.taste-bubble):not(.cal-item-open) { transform: translateY(0) scale(.985); }
+  tbody tr:hover td { background: var(--paper-deep); }
+  tbody tr:active td { background: var(--surface-soft); }
+  #dat-table tbody tr:active td { background: var(--surface-soft) !important; }
+  #dat-table tbody tr:active td:nth-child(2) { background: var(--surface-soft) !important; }
+}
+
+/* Page and section changes cross-fade with the View Transitions API where the
+   browser supports it; polish.js skips the call when it does not. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: ct-vt-out .16s ease both; }
+  ::view-transition-new(root) { animation: ct-vt-in .24s var(--ease-out) both; }
+  @keyframes ct-vt-out { to { opacity: 0; } }
+  @keyframes ct-vt-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+/* Reduced motion: every piece of this pass is off, not shortened. The hover
+   and press transforms are already inside a no-preference query above. */
+@media (prefers-reduced-motion: reduce) {
+  .ct-reveal, .ct-reveal.ct-reveal-in { opacity: 1 !important; transform: none !important; transition: none !important; will-change: auto; }
+  .ct-grow, .ct-grow.ct-grow-in { transform: none !important; transition: none !important; }
+  .taste-bubble.ct-grow, .taste-bubble.ct-grow.ct-grow-in { transform: translate(-50%, -50%) !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }
