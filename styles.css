@@ -691,9 +691,9 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .admin-zero-count { font-size: 13px; color: var(--text-mid); margin: 10px 0; }
 .admin-zero-line { font-size: 13px; color: var(--text-mid); padding: 6px 2px; border-top: 1px solid var(--border); line-height: 1.5; }
 .admin-zero-line strong { color: var(--text); font-weight: 600; }
-.admin-zero-one, .admin-missing-one, .admin-missing-manual-save { font: inherit; font-size: 12px; font-weight: 600; padding: 2px 10px; margin-left: 6px; border: 1px solid var(--border-mid); border-radius: 0; background: var(--surface-soft); color: var(--text); cursor: pointer; }
-.admin-zero-one:hover, .admin-missing-one:hover, .admin-missing-manual-save:hover { border-color: var(--gold); }
-.admin-zero-one:disabled, .admin-missing-one:disabled, .admin-missing-manual-save:disabled { opacity: .6; cursor: default; }
+.admin-zero-one, .admin-missing-one, .admin-missing-edit, .admin-missing-manual-save { font: inherit; font-size: 12px; font-weight: 600; padding: 2px 10px; margin-left: 6px; border: 1px solid var(--border-mid); border-radius: 0; background: var(--surface-soft); color: var(--text); cursor: pointer; }
+.admin-zero-one:hover, .admin-missing-one:hover, .admin-missing-edit:hover, .admin-missing-manual-save:hover { border-color: var(--gold); }
+.admin-zero-one:disabled, .admin-missing-one:disabled, .admin-missing-edit:disabled, .admin-missing-manual-save:disabled { opacity: .6; cursor: default; }
 .admin-missing-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .admin-missing-meta { color: var(--text-soft); font-size: 12px; }
 .admin-missing-note { margin-top: 4px; font-size: 12px; color: var(--text-soft); }
@@ -2953,6 +2953,10 @@ html body .data-filters .df-search input { height: var(--control-h) !important; 
    when its glyph is an SVG. The stars share the rating number's baseline. */
 #dat-table .td-plat .pm { justify-content: flex-start; padding-left: 0; padding-right: 0; vertical-align: baseline; }
 #dat-table .td-plat .pm:has(svg) { vertical-align: -2px; }
+/* A long platform name wraps inside its cell instead of running past the next
+   column. The Platform column keeps its width, the mark stays on the first
+   line and the header stays on the cell's left edge. */
+#dat-table .td-plat { white-space: normal; overflow-wrap: break-word; }
 #dat-table .rating-cell .rt-stars { vertical-align: baseline; }
 #dat-table tbody td:nth-child(1) { font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; }
 #dat-table th:nth-child(n+6), #dat-table td:nth-child(n+6) { text-align: right !important; }
@@ -4501,7 +4505,7 @@ button,
 .try-btn, .tool-btn, .sf-submit-btn, .spin-btn, .pag-btn, .data-reset, .cal-add, .cal-row-add,
 .cal-row-link, .cal-more, .cal-month-tab, .cal-scope-tab, .tl-jump-btn, .tl-more,
 .theme-toggle, .admin-edit-btn, .admin-del-btn, .admin-menu-btn, .admin-edit-cancel,
-.admin-zero-one, .admin-missing-one, .admin-missing-manual-save, .admin-check-btn,
+.admin-zero-one, .admin-missing-one, .admin-missing-edit, .admin-missing-manual-save, .admin-check-btn,
 .admin-autofill-btn, .dup-del-btn, .dup-group-btn, .admin-dup-force, .admin-autofill-pick,
 .sugg-mood, .stp-btn, .tlc-item, .cal-drawer-close, .sc-cancel {
   transition: transform var(--motion-fast) var(--ease-out), background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease, filter var(--motion-fast) ease;

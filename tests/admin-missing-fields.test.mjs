@@ -102,6 +102,10 @@ test("the scan lists each affected row, its missing fields and what cannot be fi
   assert.ok(html.includes("season: enter the season number yourself"));
   assert.ok(html.includes("episodes: add a season number first"));
   assert.ok(html.includes("screentime: add a season number first"));
+  assert.ok(html.includes('class="admin-missing-edit"'), "each missing row gets an Edit button");
+  assert.equal((html.match(/class="admin-missing-edit"/g) || []).length, 2, "every listed row has its own Edit button");
+  assert.ok(html.includes('aria-label="Edit Dune"'), "the Edit button names the title it edits");
+  assert.ok(html.includes('aria-label="Edit The Bear"'), "the Edit button names the title it edits");
   assert.ok(!html.includes("<strong>Heat</strong>"), "a complete row is not listed");
   assert.equal(view.requests.length, 0, "scanning does not call TMDB");
   assert.equal(view.saves.length, 0, "scanning does not write");
