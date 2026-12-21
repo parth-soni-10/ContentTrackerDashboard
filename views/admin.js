@@ -111,7 +111,7 @@ function renderAdminForm() {
     </div>
     <div class="submit-form-card">
       <h2 class="submit-heading">Edit a Title</h2>
-      <p class="submit-sub">Search the tracker, then click <strong>Edit</strong> to load a title into the form above.</p>
+      <p class="submit-sub">Search the tracker, then click <strong>Edit</strong> on a result to load that title into the form above.</p>
       <input id="admin-edit-search" class="sf-input" type="text" aria-label="Search by title" placeholder="Search by title…" autocomplete="off">
       <div id="admin-edit-status" class="admin-edit-status" aria-live="polite"></div>
       <div id="admin-edit-results" class="admin-edit-results" aria-live="polite"></div>

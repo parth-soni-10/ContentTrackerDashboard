@@ -1017,6 +1017,7 @@ test("an admin search row shows one clean action set and a readable title", asyn
             actions,
             menuShown: !!menu && shown(menu),
             menuRight: menu ? rect(menu).right : null,
+            itemRight: rect(item).right,
             actionsLeft: actionsBox ? rect(actionsBox).left : null,
             name: nameEl ? nameEl.textContent.trim() : '',
             nameClip: nameEl ? nameEl.scrollWidth - nameEl.clientWidth : null,
@@ -1031,17 +1032,17 @@ test("an admin search row shows one clean action set and a readable title", asyn
         assert.equal(m.closed, true, `the search row starts swiped open at ${label}`);
         assert.deepEqual(
           m.sources.filter(s => s.shown).map(s => s.text),
-          [],
-          `swipe source buttons are visible beside the menu at ${label}`,
+          ["Edit"],
+          `only the Edit source button should be visible beside the menu at ${label}`,
         );
-        assert.deepEqual(m.actions, [":"], `the row should show only its menu action at ${label}: ${m.actions.join(", ")}`);
+        assert.deepEqual(m.actions, ["Edit", ":"], `the row should show its Edit button and menu at ${label}: ${m.actions.join(", ")}`);
         assert.equal(m.menuShown, true, `the menu trigger is hidden at ${label}`);
         assert.equal(m.paneHit, false, `a swipe pane button shows through the closed row at ${label}`);
         assert.deepEqual(m.pane.map(a => a.text), ["Edit", "Delete"], `the swipe pane actions changed at ${label}`);
         assert.equal(m.name, "The Body", `the search row lost its title at ${label}`);
         assert.ok(m.nameClip <= 1, `the title is clipped by ${m.nameClip}px at ${label}`);
         assert.ok(m.nameRight <= m.actionsLeft + 0.5, `the title overlaps the row actions at ${label}`);
-        assert.ok(m.menuRight <= m.actionsLeft + 34, `the menu button spills out of its action box at ${label}`);
+        assert.ok(m.menuRight <= m.itemRight + 0.5, `the menu button spills out of the search row at ${label}`);
         assert.notEqual(m.itemBg, "rgba(0, 0, 0, 0)", `the swipe surface is transparent at ${label}`);
         assert.ok(m.sideways <= 1, `the admin page scrolls sideways by ${m.sideways}px at ${label}`);
 
@@ -1055,6 +1056,90 @@ test("an admin search row shows one clean action set and a readable title", asyn
   } finally {
     server.state.rows = ROWS;
     await browser.evaluate("localStorage.removeItem('ct-theme'); sessionStorage.removeItem('ct_admin_session')");
+  }
+});
+
+test("the Edit action on an admin search result is visible and loads the title into the form", async () => {
+  const bodyRow = {
+    _row: 98, Name: "The Body", Season: "S1", Type: "Series", "Details/Genre": "Drama",
+    Platform: "Netflix", "Episode Count": "8", Screentime: "400", "Watch Date": "11-Dec-26",
+    Month: "December", Year: "2026", Rating: "7.5",
+  };
+  server.state.rows = [...ROWS, bodyRow];
+  try {
+    for (const [px, mobile, height] of [[390, true, 900], [1280, false, 900]]) {
+      await browser.width(px, mobile, height);
+      await browser.navigate(base + "/");
+      await browser.evaluate("sessionStorage.setItem('ct_admin_session', '1')");
+      await browser.navigate(base + "/admin");
+      assert.ok(await browser.waitFor("!!document.querySelector('#admin-entry-form')", 20000), `the admin form never rendered at ${px}px`);
+      await browser.evaluate(`(() => {
+        const input = document.getElementById('admin-edit-search');
+        input.value = 'the body';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      })()`);
+      assert.ok(
+        await browser.waitFor("document.querySelectorAll('.admin-edit-item').length === 1 && !!document.querySelector('.sr-row .admin-edit-btn')", 12000),
+        `the admin search row never appeared at ${px}px`,
+      );
+      await sleep(200);
+      const edit = await browser.evaluate(`(() => {
+        const item = document.querySelector('.admin-edit-item');
+        const btn = item.querySelector('.admin-edit-btn');
+        const menu = item.querySelector('.admin-menu-btn');
+        const shown = el => {
+          if (!el) return false;
+          const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+        };
+        window.scrollTo({ top: window.scrollY + item.getBoundingClientRect().top - window.innerHeight / 2, behavior: 'instant' });
+        const r = btn.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          Math.min(window.innerWidth - 1, r.left + r.width / 2),
+          Math.min(window.innerHeight - 1, r.top + r.height / 2),
+        );
+        return {
+          text: btn.textContent.trim(),
+          shown: shown(btn),
+          hit: hit === btn || btn.contains(hit),
+          menuShown: shown(menu),
+          helper: document.querySelector('#admin-edit-search').closest('.submit-form-card').querySelector('.submit-sub').textContent,
+        };
+      })()`);
+      assert.equal(edit.text, "Edit", `the visible row action is not named Edit at ${px}px`);
+      assert.equal(edit.shown, true, `the Edit button is hidden on a search result at ${px}px`);
+      assert.equal(edit.hit, true, `the Edit button cannot be clicked at ${px}px`);
+      assert.equal(edit.menuShown, true, `the row menu button is hidden at ${px}px`);
+      assert.match(edit.helper, /click Edit on a result/, `the helper text does not name the visible Edit button at ${px}px`);
+
+      await browser.evaluate("document.querySelector('.admin-edit-item .admin-edit-btn').click()");
+      assert.ok(
+        await browser.waitFor("document.getElementById('admin-form-heading').textContent === 'Edit a Title'", 3000),
+        `clicking Edit did not switch the form to edit mode at ${px}px`,
+      );
+      const form = await browser.evaluate(`({
+        name: document.getElementById('admin-name').value,
+        row: document.getElementById('admin-edit-row').textContent,
+        submit: document.getElementById('admin-submit-btn').textContent,
+        barHidden: document.getElementById('admin-edit-bar').hidden,
+        sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      })`);
+      assert.equal(form.name, "The Body", `Edit loaded the wrong title at ${px}px`);
+      assert.equal(form.row, "98", `Edit loaded the wrong row at ${px}px`);
+      assert.equal(form.submit, "Update Title", `the form did not switch to its Update action at ${px}px`);
+      assert.equal(form.barHidden, false, `the editing bar stayed hidden at ${px}px`);
+      assert.ok(form.sideways <= 1, `the admin page scrolls sideways by ${form.sideways}px after Edit at ${px}px`);
+
+      await browser.evaluate("document.getElementById('admin-cancel-edit').click()");
+      assert.ok(
+        await browser.waitFor("document.getElementById('admin-form-heading').textContent === 'Add a Title'", 3000),
+        `Cancel edit did not put the form back at ${px}px`,
+      );
+    }
+  } finally {
+    server.state.rows = ROWS;
+    await browser.evaluate("sessionStorage.removeItem('ct_admin_session')");
   }
 });
 
