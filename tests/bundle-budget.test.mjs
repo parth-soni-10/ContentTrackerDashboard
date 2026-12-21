@@ -52,7 +52,8 @@ const VIEW_RENDER = [...(app.match(/const VIEW_RENDER = \{([^}]*)\};/) || [, '']
 const BUDGET = {
   readme: 61000,
   current: 65000,
-  alltime: 65000,
+  // Raised from 65,000 on 2026-12-21 for polish.js (measured 65,199 B).
+  alltime: 67000,
   data: 72500,
   timeline: 62000,
   calendar: 108000,
@@ -67,7 +68,8 @@ const BUDGET = {
   // dependency-free date picker on the Watch Date field (measured 146,831 B).
   // Raised by 3 KB on 2026-12-20 for the manual season and runtime controls
   // in the Missing fields card (measured 151,286 B).
-  admin: 153000,
+  // Raised by 4 KB on 2026-12-21 for polish.js (measured 155,306 B).
+  admin: 157000,
 };
 // app.js is what every page pays before its view starts; the split's whole
 // point is that this number stays small.

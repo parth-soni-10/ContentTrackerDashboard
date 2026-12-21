@@ -29,7 +29,7 @@ The pages are readable without JavaScript, and every page also has a Markdown re
 
 ## The files, and when each one runs
 
-The first screen waits for eight scripts and one stylesheet. Everything else is
+The first screen waits for nine scripts and one stylesheet. Everything else is
 started by `app.js` after the shell has painted, because nothing below the fold
 should delay what is above it.
 
@@ -40,6 +40,7 @@ should delay what is above it.
 | `doc-page.css` | The shell and the written pages (`/about`, `/help`, …) | Every page |
 | `theme-init.js` | Applies the saved light/dark choice | Before the first paint, on purpose |
 | `shared.js` | One number formatter, one date parser, one JSON request | Before `app.js` |
+| `polish.js` | Scroll reveal, number count-up, chart grow and the View Transitions wrapper (off under reduced motion) | Before `app.js`; also on every written page |
 | `view-routes.js` | Path → view mapping and each view's widget list, shared with the router's tests | Before `app.js` |
 | `view-meta.js` | One title and description per view, shared with the server | Before `app.js` |
 | `view-filters.js` | The view filter registry and its delegated handler | Before `app.js` |
