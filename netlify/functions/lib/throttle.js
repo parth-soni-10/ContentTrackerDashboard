@@ -124,7 +124,9 @@ function recordWrite(ip) {
 // raises the cost of a scripted sweep rather than walling it out.
 const LOOKUP_WINDOW_MS = 10 * 60 * 1000; // ten minutes
 const MAX_LIGHT_LOOKUPS = 400; // one full ratings pass, plus the posters on screen
-const MAX_FULL_LOOKUPS = 60; // autofill / fill-in-zeros
+// Admin's Missing fields "Autofill and save all" can touch every affected row in
+// one pass (86 titles on 2026-12-21), so the full tier has room for that pass.
+const MAX_FULL_LOOKUPS = 120; // autofill / fill-in-zeros / missing fields
 
 const lookups = new Map(); // `${ip}|${tier}` -> [timestamps]
 

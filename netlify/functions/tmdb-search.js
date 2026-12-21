@@ -270,33 +270,98 @@ exports.handler = async event => {
     detailsUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
     const providersUrl = new URL(`https://api.themoviedb.org/3/${isMovie ? 'movie' : 'tv'}/${match.id}/watch/providers`);
     providersUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
-    const wantedSeason = /^\d{1,2}$/.test(season) ? Number(season) : 1;
-    const seasonUrl = !isMovie
-      ? new URL(`https://api.themoviedb.org/3/tv/${match.id}/season/${wantedSeason}`)
-      : null;
-    if (seasonUrl) seasonUrl.searchParams.set('api_key', process.env.TMDB_API_KEY);
+    const hasSeasonParam = /^\d{1,2}$/.test(season);
+    const wantedSeason = hasSeasonParam ? Number(season) : 1;
+    const matchEpisodes = /^\d{1,4}$/.test(clean(params.matchEpisodes, 4)) ? Number(clean(params.matchEpisodes, 4)) : 0;
+    const matchScreentime = /^\d{1,6}$/.test(clean(params.matchScreentime, 6)) ? Number(clean(params.matchScreentime, 6)) : 0;
+    // A row with no season number still has to name one real TMDB season. The
+    // caller passes the row's own episode count (and runtime, to split a tie),
+    // and the answer below says whether TMDB matched exactly one season.
+    const wantsSeasonMatch = !isMovie && !hasSeasonParam && matchEpisodes > 0;
+    const seasonUrlFor = number => {
+      const url = new URL(`https://api.themoviedb.org/3/tv/${match.id}/season/${number}`);
+      url.searchParams.set('api_key', process.env.TMDB_API_KEY);
+      return url;
+    };
 
     // The details are required; the providers, the season and OMDb are
     // optional extras. Start all four together so a slow optional source no
     // longer adds its timeout after the details have answered - the sequential
     // path could reach 35 s and hit the function's wall clock.
     const readJson = response => (response && response.ok ? response.json().catch(() => null) : Promise.resolve(null));
-    const [detailsResponse, providersResponse, seasonResponse, omdb] = await Promise.all([
-      fetchUpstream(detailsUrl),
-      fetchUpstream(providersUrl, { attempts: 1 }),
-      seasonUrl ? fetchUpstream(seasonUrl, { attempts: 1 }) : Promise.resolve(null),
-      omdbLookup(match.title || match.name, isMovie ? 'Movie' : 'Series'),
-    ]);
-    if (!detailsResponse || !detailsResponse.ok) {
-      console.error('TMDB details failed:', title, detailsResponse ? detailsResponse.status : 'network');
-      return upstreamDown();
+    const seasonList = body => (body?.seasons || [])
+      .filter(item => Number(item.season_number) >= 1)
+      .map(item => ({ number: Number(item.season_number), episodes: Number(item.episode_count) || 0, airDate: item.air_date || '' }));
+    const seasonRuntime = (body, detailsBody) => body?.episodes?.reduce(
+      (total, episode) => total + (episode.runtime || detailsBody.episode_run_time?.[0] || 0), 0) || 0;
+    const omdbPromise = omdbLookup(match.title || match.name, isMovie ? 'Movie' : 'Series');
+    const detailsPromise = fetchUpstream(detailsUrl);
+    const providersPromise = fetchUpstream(providersUrl, { attempts: 1 });
+    let details;
+    let providers;
+    let seasonDetails = null;
+    let omdb;
+    let showSeasons;
+    let resolvedSeason = null;
+
+    if (wantsSeasonMatch) {
+      // The season list only arrives with the show details, so this path reads
+      // details first and then asks for the one season TMDB names.
+      const [detailsResponse, providersResponse, omdbResult] = await Promise.all([
+        detailsPromise,
+        providersPromise,
+        omdbPromise,
+      ]);
+      if (!detailsResponse || !detailsResponse.ok) {
+        console.error('TMDB details failed:', title, detailsResponse ? detailsResponse.status : 'network');
+        return upstreamDown();
+      }
+      const [detailsBody, providersBody] = await Promise.all([readJson(detailsResponse), readJson(providersResponse)]);
+      if (!detailsBody) return upstreamDown();
+      details = detailsBody;
+      providers = providersBody;
+      omdb = omdbResult;
+      showSeasons = seasonList(details);
+      const candidates = showSeasons.filter(item => item.episodes === matchEpisodes);
+      if (candidates.length === 1) {
+        resolvedSeason = candidates[0].number;
+      } else if (candidates.length > 1 && matchScreentime > 0) {
+        const checked = candidates.slice(0, 8);
+        const bodies = await Promise.all(checked.map(item =>
+          fetchUpstream(seasonUrlFor(item.number), { attempts: 1 }).then(readJson).catch(() => null)));
+        const fits = checked.filter((item, index) => bodies[index] && seasonRuntime(bodies[index], details) === matchScreentime);
+        if (fits.length === 1) {
+          resolvedSeason = fits[0].number;
+          seasonDetails = bodies[checked.indexOf(fits[0])] || null;
+        }
+      }
+      if (resolvedSeason && !seasonDetails) {
+        seasonDetails = await readJson(await fetchUpstream(seasonUrlFor(resolvedSeason), { attempts: 1 }));
+      }
+    } else {
+      const seasonUrl = !isMovie ? seasonUrlFor(wantedSeason) : null;
+      const [detailsResponse, providersResponse, seasonResponse, omdbResult] = await Promise.all([
+        detailsPromise,
+        providersPromise,
+        seasonUrl ? fetchUpstream(seasonUrl, { attempts: 1 }) : Promise.resolve(null),
+        omdbPromise,
+      ]);
+      if (!detailsResponse || !detailsResponse.ok) {
+        console.error('TMDB details failed:', title, detailsResponse ? detailsResponse.status : 'network');
+        return upstreamDown();
+      }
+      const [detailsBody, providersBody, seasonBody] = await Promise.all([
+        readJson(detailsResponse),
+        readJson(providersResponse),
+        readJson(seasonResponse),
+      ]);
+      if (!detailsBody) return upstreamDown();
+      details = detailsBody;
+      providers = providersBody;
+      seasonDetails = seasonBody;
+      omdb = omdbResult;
+      showSeasons = seasonList(details);
     }
-    const [details, providers, seasonDetails] = await Promise.all([
-      readJson(detailsResponse),
-      readJson(providersResponse),
-      readJson(seasonResponse),
-    ]);
-    if (!details) return upstreamDown();
     const regions = Object.values(providers?.results || {});
     const providerGroups = ['flatrate', 'free', 'ads', 'rent', 'buy'];
     const availableProviders = regions.flatMap(region => providerGroups.flatMap(group => region[group] || []));
@@ -311,12 +376,14 @@ exports.handler = async event => {
     // count / runtime describe ONE season (what an entry means), not the whole
     // series across every season.
     let usedSeason = '';
-    if (seasonDetails) usedSeason = String(wantedSeason);
+    if (wantsSeasonMatch) usedSeason = resolvedSeason ? String(resolvedSeason) : '';
+    else if (seasonDetails) usedSeason = String(wantedSeason);
 
     const runtime = isMovie
       ? details.runtime
-      : seasonDetails?.episodes?.reduce((total, episode) => total + (episode.runtime || details.episode_run_time?.[0] || 0), 0) || 0;
+      : seasonRuntime(seasonDetails, details);
     const mergedRuntime = runtime || omdbRuntime;
+    const unresolvedMatch = wantsSeasonMatch && !resolvedSeason;
     const episodeCount = isMovie
       ? 0
       : seasonDetails?.episodes?.length || details.number_of_episodes || parseInt(omdb?.totalSeasons, 10) || 1;
@@ -326,13 +393,17 @@ exports.handler = async event => {
       type: isMovie ? 'Movie' : 'Series/Show',
       genre: mergedGenre,
       platform,
-      season: isMovie ? '' : usedSeason || season,
+      season: isMovie ? '' : (wantsSeasonMatch ? usedSeason : (usedSeason || season)),
       // Whether the numbers below describe the asked-for season: without the
       // season payload the episode count falls back to the whole series, which
       // must never be written into a season row.
-      seasonOk: isMovie ? true : Boolean(seasonDetails),
-      episodes: episodeCount,
-      screentime: mergedRuntime || (isMovie ? details.runtime || 0 : (details.episode_run_time?.[0] || omdbRuntime || 0) * episodeCount),
+      seasonOk: isMovie ? true : (wantsSeasonMatch ? Boolean(resolvedSeason && seasonDetails) : Boolean(seasonDetails)),
+      episodes: unresolvedMatch ? 0 : episodeCount,
+      screentime: unresolvedMatch ? 0 : (mergedRuntime || (isMovie ? details.runtime || 0 : (details.episode_run_time?.[0] || omdbRuntime || 0) * episodeCount)),
+      // The real TMDB seasons (specials excluded) and the one the row's own
+      // numbers matched, when they match exactly one.
+      seasons: showSeasons,
+      resolvedSeason,
       source: 'TMDB'
     });
   } catch (error) {

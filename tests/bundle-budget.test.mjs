@@ -70,7 +70,9 @@ const BUDGET = {
   // Raised by 3 KB on 2026-12-20 for the manual season and runtime controls
   // in the Missing fields card (measured 151,286 B).
   // Raised by 4 KB on 2026-12-21 for polish.js (measured 155,306 B).
-  admin: 157000,
+  // Raised by 4 KB on 2026-12-21 for Autofill and save all in the Missing
+  // fields card (measured 157,666 B).
+  admin: 161000,
 };
 // app.js is what every page pays before its view starts; the split's whole
 // point is that this number stays small.

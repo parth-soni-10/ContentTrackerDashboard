@@ -32,8 +32,8 @@ function makeElement(id = "") {
 function loadMissingView(rows, { request, send, afterSaveRows } = {}) {
   const elements = new Map();
   for (const id of [
-    "admin-missing-count", "admin-missing-scan", "admin-missing-fill-all",
-    "admin-missing-save", "admin-missing-results",
+    "admin-missing-count", "admin-missing-scan", "admin-missing-autofill",
+    "admin-missing-fill-all", "admin-missing-save", "admin-missing-results",
   ]) elements.set(id, makeElement(id));
   const requests = [];
   const saves = [];
@@ -90,7 +90,7 @@ test("the scan lists each affected row, its missing fields and what cannot be fi
   assert.ok(html.includes("<strong>Dune</strong>"));
   assert.ok(html.includes("missing: genre, platform, year, rating"));
   assert.ok(html.includes("year: TMDB details do not include a release year"));
-  assert.ok(html.includes("rating: use Load all ratings on /data"));
+  assert.ok(html.includes("rating: use Autofill and save all, or Load all ratings on /data"));
   assert.ok(html.includes('href="/data"'));
   assert.ok(html.includes("Open /data → Load all ratings"));
   assert.ok(html.includes("aria-label=\"Season number for The Bear\""), "the series missing a season gets a manual season input");
@@ -128,7 +128,7 @@ test("Fill stages a row from TMDB without saving, and Save changes writes the mi
   assert.equal(el(view, "admin-missing-save").textContent, "Save changes (1)");
   const staged = el(view, "admin-missing-results").innerHTML;
   assert.ok(staged.includes("Ready to save (not written yet): genre: Science Fiction · platform: Netflix"));
-  assert.ok(staged.includes("rating: use Load all ratings on /data"));
+  assert.ok(staged.includes("rating: use Autofill and save all, or Load all ratings on /data"));
 
   await view.sandbox.saveMissingFieldChanges();
   assert.equal(view.saves.length, 1);
@@ -374,4 +374,172 @@ test("manual season and runtime refuse empty, invalid and duplicate values witho
   assert.ok(html.includes("Enter a season number from 1 to 99."));
   assert.ok(html.includes("Enter runtime in whole minutes, from 1 to 100000."));
   assert.ok(html.includes("That runtime would duplicate row #500. Nothing was saved."));
+});
+
+test("Autofill and save all fills a real TMDB season and rating and saves without Save changes", async () => {
+  const fool = makeRow(303, "Fool Me Once", "Series", {
+    season: "", genre: "Drama", platform: "Netflix", episodes: 8, screentime: 392, rating: 6.8, year: 2024,
+  });
+  const squid = makeRow(263, "Squid Games 2", "Series", {
+    season: "2", genre: "Drama", platform: "Netflix", episodes: 7, screentime: 420, rating: 0, year: 2024,
+  });
+  const view = loadMissingView([fool, squid], {
+    request: url => {
+      if (url.includes("light=1")) return { ok: true, status: 200, data: { rating: 8.0 } };
+      return {
+        ok: true,
+        status: 200,
+        data: {
+          name: "Fool Me Once", type: "Series/Show", genre: "Drama", platform: "Netflix",
+          seasons: [{ number: 1, episodes: 8, airDate: "2024-01-01" }], resolvedSeason: 1,
+          season: "1", seasonOk: true, episodes: 8, screentime: 392,
+        },
+      };
+    },
+    afterSaveRows: () => [
+      { ...fool, season: "1", stored: { ...fool.stored, season: "1" } },
+      { ...squid, rating: 8.0 },
+    ],
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  assert.equal(el(view, "admin-missing-autofill").disabled, false);
+  assert.equal(el(view, "admin-missing-autofill").textContent, "Autofill and save all (2)");
+
+  await view.sandbox.autofillAndSaveMissingFields();
+  const detail = view.requests.find(url => !url.includes("light=1"));
+  assert.ok(detail, "the show is looked up for its season list");
+  assert.match(detail, /type=tv/);
+  assert.match(detail, /matchEpisodes=8/);
+  assert.match(detail, /matchScreentime=392/);
+  assert.ok(!/season=/.test(detail), "a row with no season asks TMDB to match one");
+  assert.ok(view.requests.some(url => url.includes("light=1") && url.includes("row=263")), "the rating uses the row-aware light lookup");
+  assert.equal(view.saves.length, 1, "the season row is written straight away");
+  assert.deepEqual(JSON.parse(JSON.stringify(view.saves[0])), {
+    action: "update", row: 303, name: "Fool Me Once", season: "1", type: "Series",
+    genre: "Drama", platform: "Netflix", episodes: 8, screentime: 392, watchDate: "2026-01-01",
+  });
+  assert.equal(el(view, "admin-missing-save").disabled, true, "Save changes is not needed after the run");
+  const count = el(view, "admin-missing-count").textContent;
+  assert.match(count, /Filled and saved 2 fields on 2 rows\./);
+  assert.match(count, /No missing fields left\./);
+  assert.equal(el(view, "admin-missing-results").innerHTML, "");
+});
+
+test("Autofill and save all leaves a show it cannot match to one season manual, with a plain reason", async () => {
+  const bear = makeRow(1, "The Bear", "Series", {
+    season: "", genre: "Comedy", platform: "Hulu", episodes: 8, screentime: 240, rating: 8.1, year: 2022,
+  });
+  const mystery = makeRow(2, "Mystery Show", "Series", {
+    season: "", genre: "Drama", platform: "Netflix", episodes: 0, screentime: 0, rating: 7, year: 2026,
+  });
+  const view = loadMissingView([bear, mystery], {
+    request: url => {
+      if (url.includes("title=The+Bear") || url.includes("title=The%20Bear")) {
+        return {
+          ok: true,
+          status: 200,
+          data: {
+            type: "Series/Show", seasons: [{ number: 1, episodes: 8 }, { number: 2, episodes: 8 }],
+            resolvedSeason: null, seasonOk: false, episodes: 0, screentime: 0,
+          },
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        data: {
+          type: "Series/Show", seasons: [{ number: 1, episodes: 6 }],
+          resolvedSeason: null, seasonOk: false, episodes: 0, screentime: 0,
+        },
+      };
+    },
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  await view.sandbox.autofillAndSaveMissingFields();
+  assert.equal(view.saves.length, 0);
+  const html = el(view, "admin-missing-results").innerHTML;
+  assert.ok(html.includes("season: TMDB has more than one season that fits this row - enter the season number yourself"));
+  assert.ok(html.includes("season: add the episode count first so TMDB can match one season"));
+  assert.ok(html.includes('aria-label="Season number for The Bear"'), "the manual season input stays");
+  assert.ok(html.includes("episodes: a TMDB season number must be found first"));
+  assert.ok(html.includes("screentime: a TMDB season number must be found first"));
+  const count = el(view, "admin-missing-count").textContent;
+  assert.match(count, /Filled and saved 0 fields\./);
+  assert.match(count, /2 titles still have missing fields/);
+});
+
+test("Autofill and save all writes only real TMDB values and keeps the manual runtime input when TMDB has none", async () => {
+  const doves = makeRow(404, "Black Doves", "Movie", {
+    genre: "Drama", platform: "Netflix", year: 2024, rating: 0, screentime: 0, watchDate: "2024-12-05",
+  });
+  const view = loadMissingView([doves], {
+    request: url => {
+      if (url.includes("light=1")) return { ok: true, status: 200, data: { rating: null } };
+      return {
+        ok: true,
+        status: 200,
+        data: { type: "Movie", genre: "Drama", platform: "Netflix", seasonOk: true, episodes: 0, screentime: 0 },
+      };
+    },
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  await view.sandbox.autofillAndSaveMissingFields();
+  assert.equal(view.saves.length, 0, "no runtime and no rating means nothing to save");
+  const html = el(view, "admin-missing-results").innerHTML;
+  assert.ok(html.includes("screentime: TMDB has no runtime for this title"));
+  assert.ok(html.includes("rating: TMDB has no rating for this title"));
+  assert.ok(html.includes('aria-label="Runtime in minutes for Black Doves"'), "the manual runtime input stays");
+  const count = el(view, "admin-missing-count").textContent;
+  assert.match(count, /Filled and saved 0 fields\./);
+  assert.match(count, /1 title still has missing fields/);
+});
+
+test("Autofill and save all stops on a TMDB rate limit and reports what is left", async () => {
+  const silo = makeRow(255, "Silo", "Series", {
+    season: "", genre: "Drama", platform: "Apple TV+", episodes: 10, screentime: 500, rating: 8.1, year: 2024,
+  });
+  const shrinking = makeRow(254, "Shrinking", "Series", {
+    season: "", genre: "Comedy", platform: "Apple TV+", episodes: 10, screentime: 340, rating: 8.2, year: 2024,
+  });
+  const view = loadMissingView([silo, shrinking], {
+    request: () => ({ ok: false, status: 429, data: {} }),
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  await view.sandbox.autofillAndSaveMissingFields();
+  assert.equal(view.requests.length, 1, "a 429 stops the remaining lookups");
+  assert.equal(view.saves.length, 0);
+  const count = el(view, "admin-missing-count").textContent;
+  assert.match(count, /Filled and saved 0 fields\./);
+  assert.match(count, /TMDB lookup limit reached - try again later/);
+  assert.match(count, /2 titles still have missing fields/);
+  assert.ok(el(view, "admin-missing-results").innerHTML.includes("season: TMDB lookup limit reached - try again later"));
+});
+
+test("Autofill and save all reports a duplicate refusal and leaves the row listed", async () => {
+  const bear = makeRow(1, "The Bear", "Series", {
+    season: "", genre: "Comedy", platform: "Hulu", episodes: 8, screentime: 240, rating: 8.1, year: 2022,
+  });
+  const view = loadMissingView([bear], {
+    request: () => ({
+      ok: true,
+      status: 200,
+      data: {
+        type: "Series/Show", seasons: [{ number: 1, episodes: 8 }], resolvedSeason: 1,
+        season: "1", seasonOk: true, episodes: 8, screentime: 240,
+      },
+    }),
+    send: () => ({ ok: true, duplicate: true, rowNumber: 99 }),
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  await view.sandbox.autofillAndSaveMissingFields();
+  assert.equal(view.saves.length, 1);
+  const count = el(view, "admin-missing-count").textContent;
+  assert.match(count, /Filled and saved 0 fields\./);
+  assert.match(count, /1 row not saved - The Bear: that change would duplicate row #99\./);
+  assert.ok(el(view, "admin-missing-results").innerHTML.includes("season: that change would duplicate row #99"));
 });
