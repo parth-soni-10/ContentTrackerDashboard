@@ -220,11 +220,14 @@
   var GROW_SELECTOR = '[data-w], .tm-bar, .taste-bubble';
   var growSeen = new WeakSet();
   var growObserver = null;
+  var growWatches = new WeakMap();
+  var growObserved = new WeakSet();
 
   function clearGrow(el) { el.classList.remove('ct-grow', 'ct-grow-in'); }
 
   function growIn(el) {
     if (reduced()) { clearGrow(el); return; }
+    if (!el.getBoundingClientRect().height) { clearGrow(el); return; }
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         if (!el.isConnected) return;
@@ -251,7 +254,9 @@
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         growObserver.unobserve(entry.target);
-        growIn(entry.target);
+        var jobs = growWatches.get(entry.target) || [];
+        growWatches.delete(entry.target);
+        jobs.forEach(growIn);
       });
     }, { threshold: 0.01 });
     return growObserver;
@@ -263,13 +268,23 @@
     if (!observer) return;
     Array.prototype.forEach.call(scope.querySelectorAll(GROW_SELECTOR), function (el) {
       if (growSeen.has(el)) return;
+      // Width can still be zero on the first scan (the bar's --w is painted by
+      // app.js one microtask later), so only a missing height means hidden.
       var rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      if (!rect.height) return;
       growSeen.add(el);
       el.classList.add('ct-grow');
-      var visible = rect.top < window.innerHeight && rect.bottom > 0;
-      if (visible) growIn(el);
-      else observer.observe(el);
+      if (rect.top < window.innerHeight && rect.bottom > 0) { growIn(el); return; }
+      // Observe the bar's track: the bar's own box is scaled to zero while it
+      // waits, so it would never intersect the viewport itself.
+      var watch = el.parentElement || el;
+      var jobs = growWatches.get(watch);
+      if (!jobs) { jobs = []; growWatches.set(watch, jobs); }
+      jobs.push(el);
+      if (!growObserved.has(watch)) {
+        growObserved.add(watch);
+        observer.observe(watch);
+      }
     });
   }
 

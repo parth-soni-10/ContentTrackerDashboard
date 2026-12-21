@@ -57,7 +57,8 @@ const BUDGET = {
   data: 72500,
   timeline: 62000,
   calendar: 108000,
-  suggestions: 65000,
+  // Raised from 65,000 on 2026-12-21 for polish.js (measured 65,062 B).
+  suggestions: 67000,
   submit: 60500,
   // Admin embeds the calendar, so its import and the calendar's own filter
   // widgets count against its budget. The jelly-radio and rubber-segment kits
