@@ -1521,3 +1521,68 @@ test("a row with no title or no year is said in one line, and no figure changes"
     server.state.rows = ROWS;
   }
 });
+
+test("the Platform column lines up with its header and the values in a cell share one line and baseline", async () => {
+  // The wordmark row is the screenshot case: a small HBO mark before "HBO Max".
+  // The icon row covers SVG marks. The Rating row has the same inline-flex + text
+  // pattern: stars followed by the number.
+  server.state.rows = [
+    { _row: 501, Name: "Platform Alignment", Season: "", Type: "Movie", "Details/Genre": "Drama", Platform: "HBO Max", "Episode Count": "0", Screentime: "120", "Watch Date": "11-Dec-26", Month: "December", Year: "2026", Rating: "7.8" },
+    { _row: 502, Name: "Platform Alignment Two", Season: "", Type: "Series", "Details/Genre": "Drama", Platform: "Netflix", "Episode Count": "8", Screentime: "400", "Watch Date": "10-Dec-26", Month: "December", Year: "2026", Rating: "6.4" },
+  ];
+  try {
+    for (const [px, mobile] of [[1280, false], [390, true]]) {
+      await browser.width(px, mobile, 900);
+      await browser.navigate(base + "/data");
+      const ready = await browser.waitFor("document.querySelectorAll('#dat-table tbody tr').length === 2", 15000);
+      assert.ok(ready, `the Data table did not paint at ${px}px`);
+      const m = await browser.evaluate(`(() => {
+        const rect = r => ({ left: +r.left.toFixed(2), top: +r.top.toFixed(2), bottom: +r.bottom.toFixed(2), cy: +((r.top + r.bottom) / 2).toFixed(2), w: +r.width.toFixed(2) });
+        const rangeRect = node => { const rg = document.createRange(); rg.selectNodeContents(node); return rg.getBoundingClientRect(); };
+        const rangeLines = node => { const rg = document.createRange(); rg.selectNodeContents(node); return [...rg.getClientRects()].filter(r => r.width > 0 && r.height > 0).length; };
+        const ths = [...document.querySelectorAll('#dat-table thead th')];
+        const pi = ths.findIndex(th => th.textContent.trim().startsWith('Platform'));
+        const ri = ths.findIndex(th => th.textContent.trim().startsWith('Rating'));
+        const thText = rangeRect(ths[pi]);
+        const rows = [...document.querySelectorAll('#dat-table tbody tr')].map(tr => {
+          const td = tr.children[pi];
+          const pm = td.querySelector('.pm');
+          const label = [...td.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+          const rate = tr.children[ri];
+          const stars = rate.querySelector('.rt-stars');
+          const num = rate.querySelector('.rt-num') || rate.querySelector('.rt-na');
+          return {
+            labelText: label.textContent.trim(),
+            tdOverflow: td.scrollWidth - td.clientWidth,
+            mark: rect(rangeRect(pm)),
+            label: rect(rangeRect(label)),
+            labelLines: rangeLines(label),
+            stars: stars ? rect(rangeRect(stars)) : null,
+            num: num ? rect(rangeRect(num)) : null,
+          };
+        });
+        return { thLeft: +thText.left.toFixed(2), rows };
+      })()`);
+      assert.equal(m.rows.length, 2, `the Platform rows are present at ${px}px`);
+      for (const row of m.rows) {
+        assert.ok(
+          Math.abs(row.mark.left - m.thLeft) <= 0.75,
+          `${row.labelText} mark starts at ${row.mark.left}, header at ${m.thLeft} at ${px}px`,
+        );
+        assert.equal(row.labelLines, 1, `${row.labelText} wraps onto more than one line at ${px}px`);
+        assert.ok(
+          Math.abs(row.mark.cy - row.label.cy) <= 1.25,
+          `${row.labelText} mark centre ${row.mark.cy} and name centre ${row.label.cy} differ at ${px}px`,
+        );
+        assert.ok(row.tdOverflow <= 0, `${row.labelText} cell overflows by ${row.tdOverflow}px at ${px}px`);
+        assert.ok(row.stars && row.num, `the rating cell has stars and a number at ${px}px`);
+        assert.ok(
+          Math.abs(row.stars.cy - row.num.cy) <= 1.25,
+          `rating stars centre ${row.stars.cy} and number centre ${row.num.cy} differ at ${px}px`,
+        );
+      }
+    }
+  } finally {
+    server.state.rows = ROWS;
+  }
+});

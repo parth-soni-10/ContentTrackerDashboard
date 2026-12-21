@@ -2946,6 +2946,14 @@ html body .data-filters .df-search input { height: var(--control-h) !important; 
 #dat-table .name-link { gap: 12px !important; align-items: center !important; }
 #dat-table .title-cell { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #dat-table .type-pill { padding: 2px 6px !important; }
+/* The provider mark and the rating stars are inline-flex boxes. The global
+   vertical-align offsets drop them below the text they sit beside inside a
+   cell. In the Data table the mark starts flush with the header's left edge
+   and shares the platform name's baseline; the 18px icon tile stays centred
+   when its glyph is an SVG. The stars share the rating number's baseline. */
+#dat-table .td-plat .pm { justify-content: flex-start; padding-left: 0; padding-right: 0; vertical-align: baseline; }
+#dat-table .td-plat .pm:has(svg) { vertical-align: -2px; }
+#dat-table .rating-cell .rt-stars { vertical-align: baseline; }
 #dat-table tbody td:nth-child(1) { font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; }
 #dat-table th:nth-child(n+6), #dat-table td:nth-child(n+6) { text-align: right !important; }
 #dat-table::after { content: none !important; }
