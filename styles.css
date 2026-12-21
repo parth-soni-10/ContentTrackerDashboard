@@ -1884,11 +1884,14 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .admin-page { padding: 30px 32px 48px !important; }
 .admin-edit-bar { background: var(--paper-deep) !important; border: 0 !important; border-left: 2px solid var(--green) !important; border-radius: 0 !important; font-family: var(--ui) !important; font-size: 12px !important; color: var(--text) !important; }
 /* The row is a SwipeRow surface, so it must stay opaque: a transparent item
-   let the mirrored pane show through the closed row beside the source buttons
-   and the menu. The pane is the swipe path; the menu is the one visible action
-   set, so the source pair stays hidden at every pointer type. */
+   let the mirrored pane show through the closed row beside the action buttons.
+   Edit stays visible beside the menu on every pointer type (the hide rule
+   below would take it away on a touch screen); Delete stays as the swipe-pane
+   and menu action, never a loose button on the row. The pane still mirrors
+   both for the swipe gesture. */
 .admin-edit-item { background: var(--bg) !important; border: 0 !important; border-bottom: 1px solid var(--border) !important; border-radius: 0 !important; }
-.admin-edit-item .sr-source { display: none !important; }
+.admin-edit-item .sr-source.admin-edit-btn { display: inline-flex !important; }
+.admin-edit-item .sr-source.admin-del-btn { display: none !important; }
 .admin-edit-btn, .admin-del-btn, .admin-menu-btn { border-radius: 0 !important; font-family: var(--ui) !important; }
 .admin-name-btn { font-family: var(--ui) !important; }
 .admin-edit-status { font-family: var(--ui) !important; font-size: 12px !important; }
