@@ -95,7 +95,7 @@ function renderAdminForm() {
         <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-genre">Genre</label><select id="admin-genre" name="genre" class="sf-input" data-glide data-glide-menu-width="240" data-glide-placeholder="Select genre"><option value="">Select genre</option>${genreOpts}<option value="Other">Other</option></select><input id="admin-genre-custom" class="sf-input sf-custom-value" type="text" maxlength="80" placeholder="Enter a genre" aria-label="Custom genre" hidden></div><div class="sf-field"><label class="sf-lbl" for="admin-platform">Platform</label><select id="admin-platform" name="platform" class="sf-input" data-glide data-glide-menu-width="240" data-glide-placeholder="Select platform"><option value="">Select platform</option>${platOpts}<option value="Other">Other</option></select><input id="admin-platform-custom" class="sf-input sf-custom-value" type="text" maxlength="160" placeholder="Enter a platform" aria-label="Custom platform" hidden></div></div>
         <div class="sf-row"><div class="sf-field"><label class="sf-lbl" for="admin-episodes">Episodes</label><input id="admin-episodes" name="episodes" class="sf-input" type="number" min="0" max="9999" inputmode="numeric"></div><div class="sf-field"><label class="sf-lbl" for="admin-screentime">Screentime (mins)</label><input id="admin-screentime" name="screentime" class="sf-input" type="number" min="0" max="100000" inputmode="numeric"></div></div>
         <div class="sf-field"><label class="sf-lbl" for="admin-date">Watch Date <span class="sf-req">*</span></label><input id="admin-date" name="watchDate" class="sf-input" type="date" required aria-describedby="admin-entry-msg" data-date-picker></div>
-        <div id="admin-edit-bar" class="admin-edit-bar" hidden><span>Editing row <strong id="admin-edit-row"></strong></span><button class="try-btn admin-edit-cancel" id="admin-cancel-edit" type="button">Cancel edit</button></div>
+        <div id="admin-edit-bar" class="admin-edit-bar" hidden><span>Editing row <strong id="admin-edit-row"></strong></span><span class="admin-edit-actions"><button class="try-btn admin-edit-delete" id="admin-delete-edit" type="button">Delete this title</button><button class="try-btn admin-edit-cancel" id="admin-cancel-edit" type="button">Cancel edit</button></span></div>
         <div id="admin-entry-msg" aria-live="polite"></div><button class="sf-submit-btn" type="submit" id="admin-submit-btn">Add to Watchlist</button>
       </form>
     </div>
@@ -111,7 +111,7 @@ function renderAdminForm() {
     </div>
     <div class="submit-form-card">
       <h2 class="submit-heading">Edit a Title</h2>
-      <p class="submit-sub">Search the tracker, then click <strong>Edit</strong> on a result to load that title into the form above.</p>
+      <p class="submit-sub">Search the tracker, then click <strong>Edit</strong> on a result to load that title into the form above. The editing bar then offers <strong>Delete this title</strong>, with a confirm step before anything is deleted.</p>
       <input id="admin-edit-search" class="sf-input" type="text" aria-label="Search by title" placeholder="Search by title…" autocomplete="off">
       <div id="admin-edit-status" class="admin-edit-status" aria-live="polite"></div>
       <div id="admin-edit-results" class="admin-edit-results" aria-live="polite"></div>
@@ -188,6 +188,14 @@ function renderAdminForm() {
     if (button) startAdminEdit(Number(button.dataset.row));
   });
   document.getElementById('admin-cancel-edit').addEventListener('click', cancelAdminEdit);
+  // Delete from the Edit a Title flow: the same verified single-row delete as
+  // the search row's menu, behind the same confirm step (Slide to delete, or
+  // the browser's confirm when the kit is not loaded). Nothing is deleted
+  // until that step is completed.
+  document.getElementById('admin-delete-edit').addEventListener('click', event => {
+    if (adminEditRow === null) return;
+    deleteAdminEntry(adminEditRow, event.currentTarget);
+  });
   document.getElementById('admin-clean-scan').addEventListener('click', scanInvalidRows);
   document.getElementById('admin-clean-results').addEventListener('click', event => {
     const del = event.target.closest('.admin-clean-del');
@@ -545,7 +553,7 @@ function startAdminEdit(rowNumber) {
   resetAdminCustomFields();
 
   document.getElementById('admin-form-heading').textContent = 'Edit a Title';
-  document.getElementById('admin-form-sub').textContent = 'Editing row #' + rowNumber + '. Changes are saved to the watchlist.';
+  document.getElementById('admin-form-sub').textContent = 'Editing row #' + rowNumber + '. Changes are saved to the watchlist. Delete this title asks you to confirm first.';
   document.getElementById('admin-edit-row').textContent = rowNumber;
   document.getElementById('admin-edit-bar').hidden = false;
   document.getElementById('admin-submit-btn').textContent = 'Update Title';
@@ -581,6 +589,7 @@ async function deleteAdminEntry(rowNumber, button) {
     })
     : window.confirm('Delete "' + label + '"? The title leaves the watchlist and every chart behind it. This cannot be undone.');
   if (!ok) return;
+  const restoreLabel = button && button.textContent ? button.textContent.trim() : 'Delete';
   if (button) { button.disabled = true; sayLabel(button, 'Deleting…'); }
   // The element disappears if the user navigates mid-request; writing to a
   // stand-in object is then a harmless no-op instead of a TypeError.
@@ -595,7 +604,7 @@ async function deleteAdminEntry(rowNumber, button) {
   } catch (error) {
     msg().innerHTML = `<div class="sf-error">${escapeHTML(error.message)}</div>`;
   } finally {
-    if (button) { button.disabled = false; restLabel(button, 'Delete'); }
+    if (button) { button.disabled = false; restLabel(button, restoreLabel); }
   }
 }
 
@@ -1475,9 +1484,14 @@ function paintMissingFieldCard() {
   const tryable = missingFieldRows.filter(missingFieldTryable).length;
   const autoTryable = missingFieldRows.filter(missingFieldAutoTryable).length;
   const staged = missingFieldStaged().length;
+  // Two different counts, each named for the button it belongs to: Autofill
+  // and save all tries every row with a gap it can answer (rating included),
+  // while Fill and Fill all only ask the details lookup (rating, year and a
+  // season without a number stay manual there).
   let summary = missingFieldRows.length === 0
     ? '✓ No missing fields in ' + rawData.length + ' titles scanned.'
-    : missingFieldRows.length + (missingFieldRows.length === 1 ? ' title' : ' titles') + ' with missing fields · ' + tryable + ' can be tried with TMDB';
+    : missingFieldRows.length + (missingFieldRows.length === 1 ? ' title' : ' titles') + ' with missing fields · ' +
+      autoTryable + ' can be tried with Autofill and save all · ' + tryable + ' can be filled with Fill';
   if (missingFieldNotice) summary = missingFieldNotice + ' ' + summary;
   if (missingFieldBusy && missingFieldProgress) summary += ' · ' + missingFieldProgress;
   count.textContent = summary;
@@ -1706,6 +1720,9 @@ async function missingFieldAutoLookup(row, gaps, state) {
     if (!wantMovie && !season) {
       if (Number(row.episodes) > 0) query.set('matchEpisodes', String(Number(row.episodes)));
       if (Number(row.screentime) > 0) query.set('matchScreentime', String(Math.round(Number(row.screentime))));
+      // The watch date lets TMDB rule out a season that had not aired yet.
+      const watched = AdminWrite.toISODate(row.watchDate);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(watched)) query.set('watched', watched);
     }
     let answer;
     try {
@@ -1768,7 +1785,9 @@ async function missingFieldAutoLookup(row, gaps, state) {
     }
   }
   if (gaps.includes('rating')) {
-    const params = new URLSearchParams({ light: '1', row: String(Number(row.row)), title: row.name, type: wantMovie ? 'movie' : 'tv' });
+    // v=2: the server now searches the cleaned title, and a day-long edge cache
+    // of an older answer would otherwise hide the rating for this row.
+    const params = new URLSearchParams({ light: '1', row: String(Number(row.row)), title: row.name, type: wantMovie ? 'movie' : 'tv', v: '2' });
     let answer;
     try {
       answer = await Shared.requestJSON('/.netlify/functions/tmdb-search?' + params.toString());
@@ -1781,8 +1800,13 @@ async function missingFieldAutoLookup(row, gaps, state) {
       reasons.rating = 'rating: ' + (limited ? 'TMDB lookup limit reached - try again later' : 'TMDB lookup failed - try again');
     } else {
       const rating = Number(answer.data && answer.data.rating);
-      if (rating > 0) { changes.rating = Math.max(0, Math.min(10, rating)); filled.push('rating'); }
-      else reasons.rating = 'rating: TMDB has no rating for this title';
+      if (rating > 0) {
+        // The light lookup stores the rating on the row itself. It is only a
+        // saved field when the store confirmed the write; a rating that came
+        // back without that confirmation is reported, never counted.
+        if (answer.data.saved === true) { changes.rating = Math.max(0, Math.min(10, rating)); filled.push('rating'); }
+        else reasons.rating = 'rating: TMDB found a rating, but the store did not save it - try again';
+      } else reasons.rating = 'rating: TMDB has no rating for this title';
     }
   }
   return { changes, filled, reasons };

@@ -241,7 +241,7 @@ test("a fetched rating rides the wire row; a rating of 0 writes nothing", { skip
     assert.equal(after.find(r => r._row === show2.id).Rating, "8.4");
     assert.equal(after.find(r => r._row === film.id).Rating, "", "a different title keeps its unknown rating");
 
-    assert.deepEqual(await db.entryForRating(show1.id), { id: show1.id, name: "The Bear", type: "Series/Show" });
+    assert.deepEqual(await db.entryForRating(show1.id), { id: show1.id, name: "The Bear", type: "Series/Show", season: "1" });
     assert.equal(await db.entryForRating(9999), null);
   });
 });
@@ -275,9 +275,125 @@ test("a row-aware lookup writes the fetched rating into the store", { skip: NO_S
       // it through the same helper the store test above exercises.
       const stored = store.file.prepare("SELECT rating FROM entry_ratings WHERE entry_id = ?").get(entry.id);
       assert.equal(stored.rating, 7.8, "the fetched rating is stored with the row");
+      assert.equal(JSON.parse(response.body).saved, true, "the answer confirms the store took the rating");
       const rows = await db.listEntries();
       assert.equal(rows.find(r => r._row === entry.id).Rating, "7.8", "and rides the wire row back out");
     } finally {
+      globalThis.fetch = originalFetch;
+      if (savedKey === undefined) delete process.env.TMDB_API_KEY;
+      else process.env.TMDB_API_KEY = savedKey;
+      if (savedOmdb === undefined) delete process.env.OMDB_API_KEY;
+      else process.env.OMDB_API_KEY = savedOmdb;
+    }
+  });
+});
+
+test("a stored title is searched under its clean name, and only a saved rating counts", { skip: NO_SQLITE }, async () => {
+  await withStore(async store => {
+    const anyone = await db.createEntry({ name: "Anyone But You Season 1", type: "Movie", watchDate: "2026-10-29", screentime: 103 });
+    const squad = await db.createEntry({ name: "Suicide Squad (2021)", type: "Movie", watchDate: "2026-10-30", screentime: 132 });
+    const squid = await db.createEntry({ name: "Squid Games 2", season: "2", type: "Series", watchDate: "2026-10-31", screentime: 420 });
+    const hers = await db.createEntry({ name: "His and Hers", season: "1", type: "Series", watchDate: "2026-11-01", screentime: 264 });
+    const originalFetch = globalThis.fetch;
+    const savedKey = process.env.TMDB_API_KEY;
+    const savedOmdb = process.env.OMDB_API_KEY;
+    const queries = [];
+    const movie = (id, title, release, score, popularity) => ({ id, media_type: "movie", title, release_date: release, vote_average: score, popularity });
+    const tv = (id, name, score, popularity) => ({ id, media_type: "tv", name, vote_average: score, popularity });
+    globalThis.fetch = async url => {
+      const text = String(url);
+      if (text.includes("/search/multi")) {
+        const query = new URL(text).searchParams.get("query");
+        queries.push(query);
+        const results = {
+          "Anyone But You": [movie(1, "Anyone but You", "2023-12-21", 6.1, 14.8)],
+          "Suicide Squad": [movie(2, "Suicide Squad", "2016-08-03", 5.9, 8.8), movie(3, "The Suicide Squad", "2021-07-28", 7.2, 13.7)],
+          "Squid Games": [],
+          "Squid Game": [tv(4, "Squid Game", 7.9, 63.2)],
+          "His and Hers": [tv(5, "His And Hers", 0, 1.8), tv(6, "HIS & HERS", 7.1, 13.7)],
+        }[query] || [];
+        return { ok: true, status: 200, async json() { return { results }; } };
+      }
+      if (text.includes("/external_ids")) return { ok: true, status: 200, async json() { return {}; } };
+      return { ok: true, status: 200, async json() { return {}; } };
+    };
+    process.env.TMDB_API_KEY = "test";
+    delete process.env.OMDB_API_KEY;
+    const lookup = async (entry, title) => {
+      const response = await search.handler({
+        httpMethod: "GET",
+        headers: { "x-nf-client-connection-ip": "203.0.113.95" },
+        queryStringParameters: { light: "1", title, type: entry.type === "Movie" ? "movie" : "tv", row: String(entry.id) },
+      });
+      assert.equal(response.statusCode, 200);
+      return JSON.parse(response.body);
+    };
+    try {
+      const first = await lookup(anyone, "Anyone But You Season 1");
+      assert.equal(first.rating, 6.1, "the decorated stored name is searched as Anyone But You");
+      assert.equal(first.saved, true);
+      assert.deepEqual(queries, ["Anyone But You"]);
+
+      const second = await lookup(squad, "Suicide Squad (2021)");
+      assert.equal(second.rating, 7.2, "the year in the stored title chooses The Suicide Squad (2021), not the 2016 film");
+      assert.equal(second.saved, true);
+
+      queries.length = 0;
+      const third = await lookup(squid, "Squid Games 2");
+      assert.deepEqual(queries, ["Squid Games", "Squid Game"], "the season marker is dropped, and the empty plural answer gets one singular retry");
+      assert.equal(third.rating, 7.9);
+      assert.equal(third.saved, true);
+
+      const fourth = await lookup(hers, "His and Hers");
+      assert.equal(fourth.rating, 7.1, "& and 'and' are one title, and the popular 2026 show wins the exact tie");
+      assert.equal(fourth.saved, true);
+
+      const stored = store.file.prepare("SELECT entry_id, rating FROM entry_ratings ORDER BY entry_id").all();
+      assert.deepEqual(stored.map(row => [row.entry_id, row.rating]), [[anyone.id, 6.1], [squad.id, 7.2], [squid.id, 7.9], [hers.id, 7.1]], "every confirmed rating is really in the store");
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (savedKey === undefined) delete process.env.TMDB_API_KEY;
+      else process.env.TMDB_API_KEY = savedKey;
+      if (savedOmdb === undefined) delete process.env.OMDB_API_KEY;
+      else process.env.OMDB_API_KEY = savedOmdb;
+    }
+  });
+});
+
+test("a lookup the store cannot write says saved is false instead of claiming a fill", { skip: NO_SQLITE }, async () => {
+  await withStore(async store => {
+    // The rating write fails soft (0 rows written). The answer still carries the
+    // rating, and says plainly that it is not in the store.
+    const originalFetch = globalThis.fetch;
+    const savedKey = process.env.TMDB_API_KEY;
+    const savedOmdb = process.env.OMDB_API_KEY;
+    const originalWrite = db.setEntryRatingByName;
+    const entry = await db.createEntry({ name: "Dune", type: "Movie", watchDate: "2026-10-29", screentime: 155 });
+    globalThis.fetch = async url => {
+      const text = String(url);
+      if (text.includes("/search/multi")) {
+        return { ok: true, status: 200, async json() { return { results: [{ id: 438631, media_type: "movie", title: "Dune", vote_average: 7.8, popularity: 60 }] }; } };
+      }
+      return { ok: true, status: 200, async json() { return {}; } };
+    };
+    process.env.TMDB_API_KEY = "test";
+    delete process.env.OMDB_API_KEY;
+    db.setEntryRatingByName = async () => 0;
+    try {
+      const response = await search.handler({
+        httpMethod: "GET",
+        headers: { "x-nf-client-connection-ip": "203.0.113.96" },
+        queryStringParameters: { light: "1", title: "Dune", type: "movie", row: String(entry.id) },
+      });
+      const body = JSON.parse(response.body);
+      assert.equal(response.statusCode, 200);
+      assert.equal(body.rating, 7.8, "the fetched rating is still answered");
+      assert.equal(body.saved, false, "but the answer does not claim the store took it");
+      void store;
+      const listed = await db.listEntries();
+      assert.equal(listed.find(row => row._row === entry.id).Rating, "", "nothing was stored");
+    } finally {
+      db.setEntryRatingByName = originalWrite;
       globalThis.fetch = originalFetch;
       if (savedKey === undefined) delete process.env.TMDB_API_KEY;
       else process.env.TMDB_API_KEY = savedKey;

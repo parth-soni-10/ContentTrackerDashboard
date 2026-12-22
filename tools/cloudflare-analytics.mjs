@@ -230,6 +230,33 @@ export function readCoverageGap(deviceRows = [], pathRows = []) {
     (Number(row && row.pageviews) || 0) > 0 && (Number(row && row.sessions) || 0) === 0);
 }
 
+/** How many reads a partial sessions answer gets before it is a gap. */
+export const PARTIAL_READ_ATTEMPTS = 4;
+/** The first wait between reads; each later wait is a multiple of it. */
+export const PARTIAL_READ_DELAY_MS = 2500;
+
+/**
+ * Read again until the answer covers the vitals rows. Cloudflare's sessions
+ * dataset can answer a window with 0 visits while the vitals dataset already
+ * has pageviews; an immediate second read tends to get the same partial answer,
+ * so the reads are spaced out. `read` returns the value `isComplete` judges.
+ */
+export async function retryPartialRead(read, isComplete, {
+  attempts = PARTIAL_READ_ATTEMPTS,
+  delayMs = PARTIAL_READ_DELAY_MS,
+  wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
+} = {}) {
+  let result;
+  let used = 0;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    used += 1;
+    if (attempt > 0) await wait(delayMs * attempt);
+    result = await read();
+    if (isComplete(result)) return { result, attempts: used, complete: true };
+  }
+  return { result, attempts: used, complete: false };
+}
+
 /** A row the gate can judge: enough sessions and at least one vitals sample. */
 export function measuredRow(row) {
   const sessions = Number(row && row.sessions) || 0;
@@ -926,7 +953,7 @@ async function main() {
   const since = readArgument(args, "since", new Date(Date.parse(`${until}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10));
   const filters = { account, host: SITE_HOST, since: `${since}T00:00:00Z`, until: `${until}T00:00:00Z` };
 
-  const [deviceBody, pathBody, deviceSessionsBody, pathSessionsBody, botBody] = await Promise.all([
+  const [deviceBody, pathBody, botBody] = await Promise.all([
     request(GRAPHQL, token, {
       method: "POST",
       body: JSON.stringify({ query: vitalsQuery(false), variables: filters }),
@@ -937,35 +964,39 @@ async function main() {
     }),
     request(GRAPHQL, token, {
       method: "POST",
-      body: JSON.stringify({ query: pageloadQuery(false), variables: filters }),
-    }),
-    request(GRAPHQL, token, {
-      method: "POST",
-      body: JSON.stringify({ query: pageloadQuery(true), variables: filters }),
-    }),
-    request(GRAPHQL, token, {
-      method: "POST",
       body: JSON.stringify({ query: botQuery(), variables: filters }),
     }),
   ]);
-  let deviceRows = attachSessions(groupsOf(deviceBody).map(toRow), sessionRows(deviceSessionsBody, false));
-  // A partial sessions response has happened (a window answered 70 pageviews
-  // and 0 sessions), so a missing cover gets one more read before it is a gap.
-  if (readCoverageGap(deviceRows).length) {
-    const retryBody = await request(GRAPHQL, token, {
-      method: "POST",
-      body: JSON.stringify({ query: pageloadQuery(false), variables: filters }),
-    });
-    deviceRows = attachSessions(groupsOf(deviceBody).map(toRow), sessionRows(retryBody, false));
-  }
-  const pathRows = mergePathSessions(
-    groupsOf(pathBody).map(toRow).filter(row => row.path),
-    sessionRows(pathSessionsBody, true),
-  );
+  // The sessions datasets are read together and read again, with a wait, when
+  // a device has pageviews and no sessions: Cloudflare has answered a window
+  // with 0 visits while the vitals dataset already held the pageviews, and an
+  // immediate retry got the same partial answer.
+  const sessionsRead = await retryPartialRead(async () => {
+    const [deviceSessionsBody, pathSessionsBody] = await Promise.all([
+      request(GRAPHQL, token, {
+        method: "POST",
+        body: JSON.stringify({ query: pageloadQuery(false), variables: filters }),
+      }),
+      request(GRAPHQL, token, {
+        method: "POST",
+        body: JSON.stringify({ query: pageloadQuery(true), variables: filters }),
+      }),
+    ]);
+    return {
+      deviceRows: attachSessions(groupsOf(deviceBody).map(toRow), sessionRows(deviceSessionsBody, false)),
+      pathRows: mergePathSessions(
+        groupsOf(pathBody).map(toRow).filter(row => row.path),
+        sessionRows(pathSessionsBody, true),
+      ),
+    };
+  }, read => readCoverageGap(read.deviceRows, read.pathRows).length === 0);
+  const { deviceRows, pathRows } = sessionsRead.result;
   // A total the sessions dataset did not cover cannot be a measurement.
   const uncovered = readCoverageGap(deviceRows, pathRows);
   if (uncovered.length) {
-    console.error(`Field read incomplete: ${uncovered.map(row => row.device).join(", ")}. ` +
+    console.error(`Field read incomplete: ${uncovered.map(row => row.device).join(", ")} ` +
+      `(no sessions for ${uncovered.map(row => (Number(row.pageviews) || 0) + " pageviews").join(", ")} ` +
+      `after ${sessionsRead.attempts} reads). ` +
       "A device with pageviews and no sessions is a partial read, not a measurement. Re-run the job.");
     return 4;
   }

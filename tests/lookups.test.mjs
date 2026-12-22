@@ -14,6 +14,7 @@ const require = createRequire(import.meta.url);
 const search = require("../netlify/functions/tmdb-search.js");
 const imdb = require("../netlify/functions/imdb-id.js");
 const { MAX_FULL_LOOKUPS, MAX_LIGHT_LOOKUPS } = require("../netlify/functions/lib/throttle.js");
+const { cleanLookupTitle, singularLookupTitle, pickMatch, normTitle } = require("../netlify/functions/lib/tmdb.js");
 
 const answer = (body, status = 200) => ({
   ok: status >= 200 && status < 300,
@@ -244,6 +245,128 @@ test("a show with no season number matches one real TMDB season by episodes and 
     assert.equal(noneBody.seasonOk, false);
     assert.equal(noneBody.episodes, 0);
     assert.equal(noneBody.screentime, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (savedKey === undefined) delete process.env.TMDB_API_KEY;
+    else process.env.TMDB_API_KEY = savedKey;
+    if (savedOmdb === undefined) delete process.env.OMDB_API_KEY;
+    else process.env.OMDB_API_KEY = savedOmdb;
+  }
+});
+
+test("a stored title is cleaned for the lookup and keeps the year it names", () => {
+  assert.deepEqual(cleanLookupTitle("Anyone But You Season 1"), { title: "Anyone But You", year: "" });
+  assert.deepEqual(cleanLookupTitle("Suicide Squad (2021)"), { title: "Suicide Squad", year: "2021" });
+  assert.deepEqual(cleanLookupTitle("Big Bang Theory (BBT)"), { title: "Big Bang Theory", year: "" });
+  assert.deepEqual(cleanLookupTitle("Homeland All Seasons"), { title: "Homeland", year: "" });
+  assert.deepEqual(cleanLookupTitle("Squid Games 2", "2"), { title: "Squid Games", year: "" }, "the row's own season number is a marker, not part of the name");
+  assert.deepEqual(cleanLookupTitle("Dune"), { title: "Dune", year: "" }, "a clean title is left alone");
+  assert.equal(singularLookupTitle("Squid Games"), "Squid Game");
+  assert.equal(singularLookupTitle("Dune"), "", "a title that already matches asks nothing more");
+  assert.equal(normTitle("HIS & HERS"), normTitle("His and Hers"), "an ampersand and 'and' are one title");
+});
+
+test("the year picks that year's film, and an exact name of the other kind is not swapped", () => {
+  const candidates = [
+    { id: 1, media_type: "movie", title: "Suicide Squad", release_date: "2016-08-03", popularity: 8.8 },
+    { id: 2, media_type: "movie", title: "The Suicide Squad", release_date: "2021-07-28", popularity: 13.7 },
+  ];
+  assert.equal(pickMatch(candidates, "Suicide Squad", "movie").id, 1, "without a year the exact 2016 title wins");
+  assert.equal(pickMatch(candidates, "Suicide Squad", "movie", "2021").id, 2, "the stored (2021) names The Suicide Squad");
+  const mixed = [
+    { id: 3, media_type: "tv", name: "Black Doves", popularity: 23 },
+    { id: 4, media_type: "movie", title: "White Doves in the Black Town", popularity: 1 },
+  ];
+  assert.equal(pickMatch(mixed, "Black Doves", "movie").id, 3, "a different film is not picked over the exact title of the other kind");
+});
+
+test("a light lookup retries a plural only when the first search answers nothing", async () => {
+  const originalFetch = globalThis.fetch;
+  const savedKey = process.env.TMDB_API_KEY;
+  const savedOmdb = process.env.OMDB_API_KEY;
+  const queries = [];
+  globalThis.fetch = async url => {
+    const text = String(url);
+    if (text.includes("/search/multi")) {
+      const query = new URL(text).searchParams.get("query");
+      queries.push(query);
+      const results = query === "Squid Game"
+        ? [{ id: 4, media_type: "tv", name: "Squid Game", vote_average: 7.9, popularity: 63 }]
+        : query === "Dune"
+          ? [{ id: 1, media_type: "movie", title: "Dune", vote_average: 7.8, popularity: 60 }]
+          : [];
+      return answer({ results });
+    }
+    return answer({});
+  };
+  process.env.TMDB_API_KEY = "tmdb-test";
+  delete process.env.OMDB_API_KEY;
+  try {
+    const plural = await search.handler(request({ light: "1", title: "Squid Games", type: "tv" }, "203.0.113.70"));
+    assert.equal(plural.statusCode, 200);
+    assert.equal(JSON.parse(plural.body).rating, 7.9);
+    assert.deepEqual(queries, ["Squid Games", "Squid Game"]);
+    queries.length = 0;
+    const matched = await search.handler(request({ light: "1", title: "Dune", type: "movie" }, "203.0.113.71"));
+    assert.equal(JSON.parse(matched.body).rating, 7.8);
+    assert.deepEqual(queries, ["Dune"], "a title that matched is never searched twice");
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (savedKey === undefined) delete process.env.TMDB_API_KEY;
+    else process.env.TMDB_API_KEY = savedKey;
+    if (savedOmdb === undefined) delete process.env.OMDB_API_KEY;
+    else process.env.OMDB_API_KEY = savedOmdb;
+  }
+});
+
+test("the watch date settles a season tie when only one season had aired", async () => {
+  const savedKey = process.env.TMDB_API_KEY;
+  const savedOmdb = process.env.OMDB_API_KEY;
+  const originalFetch = globalThis.fetch;
+  process.env.TMDB_API_KEY = "tmdb-test";
+  delete process.env.OMDB_API_KEY;
+  const episodes = (count, runtime) => Array.from({ length: count }, () => ({ runtime }));
+  globalThis.fetch = async url => {
+    const text = String(url);
+    if (text.includes("/search/multi")) {
+      return answer({ results: [{ id: 186, media_type: "tv", name: "Criminal Record", vote_average: 7.1, popularity: 20 }] });
+    }
+    if (text.includes("/watch/providers")) return answer({ results: {} });
+    if (/\/tv\/186\/season\/1\?/.test(text)) return answer({ episodes: episodes(8, 48) });
+    if (/\/tv\/186\/season\/2\?/.test(text)) return answer({ episodes: episodes(8, 50) });
+    if (/\/tv\/186\?/.test(text)) {
+      return answer({
+        id: 186,
+        name: "Criminal Record",
+        genres: [{ name: "Crime" }],
+        networks: [{ name: "Apple TV" }],
+        episode_run_time: [48],
+        seasons: [
+          { season_number: 1, episode_count: 8, air_date: "2024-01-10" },
+          { season_number: 2, episode_count: 8, air_date: "2026-04-22" },
+        ],
+      });
+    }
+    return answer({});
+  };
+  try {
+    const watched = await search.handler(request({
+      title: "Criminal Record", type: "tv", matchEpisodes: "8", matchScreentime: "392", watched: "2025-04-04",
+    }, "203.0.113.80"));
+    assert.equal(watched.statusCode, 200);
+    const body = JSON.parse(watched.body);
+    assert.equal(body.resolvedSeason, 1, "season 2 had not aired on the watch date");
+    assert.equal(body.season, "1");
+    assert.equal(body.seasonOk, true);
+    assert.equal(body.episodes, 8);
+    assert.equal(body.screentime, 384);
+
+    const noDate = await search.handler(request({
+      title: "Criminal Record", type: "tv", matchEpisodes: "8", matchScreentime: "392",
+    }, "203.0.113.81"));
+    const noDateBody = JSON.parse(noDate.body);
+    assert.equal(noDateBody.resolvedSeason, null, "with no watch date and no runtime match the tie stays open");
+    assert.equal(noDateBody.seasonOk, false);
   } finally {
     globalThis.fetch = originalFetch;
     if (savedKey === undefined) delete process.env.TMDB_API_KEY;
