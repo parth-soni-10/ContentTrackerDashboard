@@ -13,6 +13,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   MIN_SESSIONS,
+  PARTIAL_READ_ATTEMPTS,
+  PARTIAL_READ_DELAY_MS,
   TAIL_MIN_SAMPLES,
   VERDICT_PERCENTILE,
   fieldVerdict,
@@ -21,6 +23,7 @@ import {
   overallStatus,
   readCoverageGap,
   reportNotes,
+  retryPartialRead,
   tailRow,
   thinTail,
 } from "../tools/cloudflare-analytics.mjs";
@@ -101,6 +104,54 @@ test("a device with pageviews and no sessions is a partial read, not a pass", ()
   assert.equal(readCoverageGap([row()], [row({ sessions: 0, pageviews: 50 })]).length, 0);
   assert.equal(readCoverageGap([], [row({ sessions: 50, pageviews: 50 })]).length, 1);
   assert.equal(readCoverageGap([], []).length, 0, "an empty window is a gap, not a broken read");
+});
+
+test("a partial sessions read is asked again after a wait, not at once", async () => {
+  const answers = [
+    { deviceRows: [row({ sessions: 0, pageviews: 70 })], pathRows: [] },
+    { deviceRows: [row({ sessions: 0, pageviews: 70 })], pathRows: [] },
+    { deviceRows: [row({ sessions: 120, pageviews: 130 })], pathRows: [] },
+  ];
+  const waits = [];
+  let reads = 0;
+  const result = await retryPartialRead(async () => answers[reads++], read => readCoverageGap(read.deviceRows, read.pathRows).length === 0, {
+    wait: async ms => { waits.push(ms); },
+  });
+  assert.equal(result.complete, true);
+  assert.equal(result.attempts, 3, "the third read is the one that covered the rows");
+  assert.equal(result.result.deviceRows[0].sessions, 120);
+  assert.equal(reads, 3);
+  assert.deepEqual(waits, [PARTIAL_READ_DELAY_MS, PARTIAL_READ_DELAY_MS * 2], "reads are spaced, and each wait is longer");
+});
+
+test("a read that never covers the rows is still a gap after every attempt", async () => {
+  let reads = 0;
+  const waits = [];
+  const result = await retryPartialRead(async () => {
+    reads += 1;
+    return { deviceRows: [row({ sessions: 0, pageviews: 70 })], pathRows: [] };
+  }, read => readCoverageGap(read.deviceRows, read.pathRows).length === 0, {
+    wait: async ms => { waits.push(ms); },
+  });
+  assert.equal(result.complete, false, "it never becomes a pass");
+  assert.equal(result.attempts, PARTIAL_READ_ATTEMPTS);
+  assert.equal(reads, PARTIAL_READ_ATTEMPTS);
+  assert.equal(waits.length, PARTIAL_READ_ATTEMPTS - 1, "no wait after the last attempt");
+});
+
+test("a complete read is used at once, with no wait", async () => {
+  const waits = [];
+  let reads = 0;
+  const result = await retryPartialRead(async () => {
+    reads += 1;
+    return { deviceRows: [row()], pathRows: [] };
+  }, read => readCoverageGap(read.deviceRows, read.pathRows).length === 0, {
+    wait: async ms => { waits.push(ms); },
+  });
+  assert.equal(result.complete, true);
+  assert.equal(result.attempts, 1);
+  assert.equal(reads, 1);
+  assert.equal(waits.length, 0);
 });
 
 test("a row with no INP sample reads good, not 'needs work'", () => {

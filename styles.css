@@ -597,7 +597,10 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .admin-edit-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; margin-bottom: 14px; }
 .admin-edit-bar[hidden] { display: none; }
 .admin-edit-bar strong { font-weight: 600; }
+.admin-edit-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .admin-edit-cancel { width: auto; padding: 8px 14px; min-height: 0; }
+.admin-edit-delete { width: auto; padding: 8px 14px; min-height: 0; color: var(--red); }
+.admin-edit-delete:hover:not(:disabled) { border-color: var(--red); background: var(--red-pale); color: var(--red); }
 .admin-edit-results { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .admin-edit-empty { padding: 6px 2px; }
 .admin-edit-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; }

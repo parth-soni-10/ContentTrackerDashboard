@@ -81,7 +81,7 @@ test("the scan lists each affected row, its missing fields and what cannot be fi
   view.sandbox.scanMissingFieldCard();
   const count = el(view, "admin-missing-count").textContent;
   assert.match(count, /2 titles with missing fields/);
-  assert.match(count, /1 can be tried with TMDB/);
+  assert.match(count, /2 can be tried with Autofill and save all · 1 can be filled with Fill/, "each count names the button it belongs to");
   assert.equal(el(view, "admin-missing-fill-all").disabled, false);
   assert.equal(el(view, "admin-missing-fill-all").textContent, "Fill all (1)");
   assert.equal(el(view, "admin-missing-save").disabled, true);
@@ -274,7 +274,7 @@ test("Save changes writes only the fillable row when other tryable rows have no 
   });
 
   view.sandbox.scanMissingFieldCard();
-  assert.match(el(view, "admin-missing-count").textContent, /3 titles with missing fields · 3 can be tried with TMDB/);
+  assert.match(el(view, "admin-missing-count").textContent, /3 titles with missing fields · 3 can be tried with Autofill and save all · 3 can be filled with Fill/);
   await view.sandbox.fillAllMissingFields();
   assert.equal(view.requests.length, 3, "all three tryable rows are looked up");
   assert.equal(view.saves.length, 0, "filling still stages and does not write");
@@ -293,7 +293,7 @@ test("Save changes writes only the fillable row when other tryable rows have no 
   });
   const count = el(view, "admin-missing-count").textContent;
   assert.match(count, /✓ Saved 1 row\./);
-  assert.match(count, /2 titles with missing fields · 2 can be tried with TMDB/);
+  assert.match(count, /2 titles with missing fields · 2 can be tried with Autofill and save all · 2 can be filled with Fill/);
   const html = el(view, "admin-missing-results").innerHTML;
   assert.ok(!html.includes("<strong>The Altruists</strong>"), "the saved row leaves the missing list");
   assert.ok(html.includes("<strong>Black Doves</strong>"));
@@ -389,7 +389,7 @@ test("Autofill and save all fills a real TMDB season and rating and saves withou
   });
   const view = loadMissingView([fool, squid], {
     request: url => {
-      if (url.includes("light=1")) return { ok: true, status: 200, data: { rating: 8.0 } };
+      if (url.includes("light=1")) return { ok: true, status: 200, data: { rating: 8.0, saved: true } };
       return {
         ok: true,
         status: 200,
@@ -416,8 +416,9 @@ test("Autofill and save all fills a real TMDB season and rating and saves withou
   assert.match(detail, /type=tv/);
   assert.match(detail, /matchEpisodes=8/);
   assert.match(detail, /matchScreentime=392/);
+  assert.match(detail, /watched=2026-01-01/, "the watch date travels so a season that had not aired is ruled out");
   assert.ok(!/season=/.test(detail), "a row with no season asks TMDB to match one");
-  assert.ok(view.requests.some(url => url.includes("light=1") && url.includes("row=263")), "the rating uses the row-aware light lookup");
+  assert.ok(view.requests.some(url => url.includes("light=1") && url.includes("row=263") && url.includes("v=2")), "the rating uses the row-aware light lookup under the new cache key");
   assert.equal(view.saves.length, 1, "the season row is written straight away");
   assert.deepEqual(JSON.parse(JSON.stringify(view.saves[0])), {
     action: "update", row: 303, name: "Fool Me Once", season: "1", type: "Series",
@@ -480,7 +481,7 @@ test("Autofill and save all writes only real TMDB values and keeps the manual ru
   });
   const view = loadMissingView([doves], {
     request: url => {
-      if (url.includes("light=1")) return { ok: true, status: 200, data: { rating: null } };
+      if (url.includes("light=1")) return { ok: true, status: 200, data: { rating: null, saved: false } };
       return {
         ok: true,
         status: 200,
@@ -499,6 +500,29 @@ test("Autofill and save all writes only real TMDB values and keeps the manual ru
   const count = el(view, "admin-missing-count").textContent;
   assert.match(count, /Filled and saved 0 fields\./);
   assert.match(count, /1 title still has missing fields/);
+});
+
+test("Autofill and save all does not count a rating the store did not confirm", async () => {
+  const silo = makeRow(255, "Silo", "Series", {
+    season: "1", genre: "Drama", platform: "Apple TV+", episodes: 10, screentime: 500, rating: 0, year: 2024,
+  });
+  const view = loadMissingView([silo], {
+    request: url => {
+      if (url.includes("light=1")) return { ok: true, status: 200, data: { rating: 8.1, saved: false } };
+      return { ok: true, status: 200, data: {} };
+    },
+    afterSaveRows: () => [silo],
+  });
+
+  view.sandbox.scanMissingFieldCard();
+  await view.sandbox.autofillAndSaveMissingFields();
+  assert.equal(view.saves.length, 0);
+  const count = el(view, "admin-missing-count").textContent;
+  assert.match(count, /Filled and saved 0 fields\./, "a rating that was not stored is not counted as saved");
+  assert.match(count, /1 title still has missing fields/);
+  const html = el(view, "admin-missing-results").innerHTML;
+  assert.ok(html.includes("rating: TMDB found a rating, but the store did not save it - try again"), "the row says plainly that the rating was not saved");
+  assert.ok(!html.includes("Not filled here - rating"), "it is not left looking as if Autofill never ran");
 });
 
 test("Autofill and save all stops on a TMDB rate limit and reports what is left", async () => {

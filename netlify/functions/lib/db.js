@@ -367,12 +367,13 @@ async function ratingReady() {
 async function entryForRating(id) {
   const wanted = Number(id);
   if (!Number.isInteger(wanted) || wanted <= 0) return null;
-  const result = await rows('SELECT id, name, type FROM entries WHERE id = ?', [wanted]);
+  const result = await rows('SELECT id, name, type, season FROM entries WHERE id = ?', [wanted]);
   if (!result.length) return null;
   return {
     id: Number(result[0].id),
     name: String(result[0].name || ''),
-    type: String(result[0].type || '')
+    type: String(result[0].type || ''),
+    season: String(result[0].season || '')
   };
 }
 

@@ -115,6 +115,10 @@ function apiResponse(pathname, search, state, body) {
     return state.rows;
   }
   if (pathname === "/.netlify/functions/calendar") return CALENDAR;
+  if (pathname === "/.netlify/functions/admin-entry" && body && body.action === "delete") {
+    state.rows = state.rows.filter(row => row._row !== Number(body.row));
+    return { rowNumber: Number(body.row) };
+  }
   if (pathname === "/.netlify/functions/suggestions") {
     if (body && body.Title) {
       state.suggestions.push({
@@ -1136,6 +1140,128 @@ test("the Edit action on an admin search result is visible and loads the title i
         await browser.waitFor("document.getElementById('admin-form-heading').textContent === 'Add a Title'", 3000),
         `Cancel edit did not put the form back at ${px}px`,
       );
+    }
+  } finally {
+    server.state.rows = ROWS;
+    await browser.evaluate("sessionStorage.removeItem('ct_admin_session')");
+  }
+});
+
+test("the Edit a Title flow offers Delete this title behind a confirm step", async () => {
+  const bodyRow = {
+    _row: 98, Name: "The Body", Season: "S1", Type: "Series", "Details/Genre": "Drama",
+    Platform: "Netflix", "Episode Count": "8", Screentime: "400", "Watch Date": "11-Dec-26",
+    Month: "December", Year: "2026", Rating: "7.5",
+  };
+  server.state.rows = [...ROWS, bodyRow];
+  const loadEdit = async px => {
+    await browser.evaluate("sessionStorage.setItem('ct_admin_session', '1')");
+    await browser.navigate(base + "/admin");
+    assert.ok(await browser.waitFor("!!document.querySelector('#admin-entry-form')", 20000), `the admin form never rendered at ${px}px`);
+    await browser.evaluate(`(() => {
+      const input = document.getElementById('admin-edit-search');
+      input.value = 'the body';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    })()`);
+    assert.ok(
+      await browser.waitFor("document.querySelectorAll('.admin-edit-item').length === 1 && !!document.querySelector('.admin-edit-item .admin-edit-btn')", 12000),
+      `the admin search row never appeared at ${px}px`,
+    );
+    await browser.evaluate("document.querySelector('.admin-edit-item .admin-edit-btn').click()");
+    assert.ok(
+      await browser.waitFor("document.getElementById('admin-form-heading').textContent === 'Edit a Title'", 3000),
+      `clicking Edit did not switch the form to edit mode at ${px}px`,
+    );
+  };
+  try {
+    for (const [px, mobile, height] of [[390, true, 900], [1280, false, 900]]) {
+      await browser.width(px, mobile, height);
+      await browser.navigate(base + "/");
+      await loadEdit(px);
+      await sleep(150);
+      const button = await browser.evaluate(`(() => {
+        const btn = document.getElementById('admin-delete-edit');
+        const bar = document.getElementById('admin-edit-bar');
+        const shown = el => {
+          if (!el) return false;
+          const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+        };
+        if (btn) window.scrollTo({ top: window.scrollY + btn.getBoundingClientRect().top - window.innerHeight / 2, behavior: 'instant' });
+        let hit = false;
+        if (btn) {
+          const r = btn.getBoundingClientRect();
+          const at = document.elementFromPoint(
+            Math.min(window.innerWidth - 1, Math.max(0, r.left + r.width / 2)),
+            Math.min(window.innerHeight - 1, Math.max(0, r.top + r.height / 2)),
+          );
+          hit = at === btn || btn.contains(at);
+        }
+        return {
+          exists: !!btn,
+          text: btn ? btn.textContent.trim() : '',
+          inBar: !!(btn && bar && bar.contains(btn)),
+          shown: shown(btn),
+          hit,
+          cancelShown: shown(document.getElementById('admin-cancel-edit')),
+          helper: document.querySelector('#admin-entry-form').closest('.submit-form-card').querySelector('.submit-sub').textContent,
+          sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      })()`);
+      assert.equal(button.exists, true, `no Delete button in the editing bar at ${px}px`);
+      assert.equal(button.text, "Delete this title", `the button does not say what it deletes at ${px}px`);
+      assert.equal(button.inBar, true, `the Delete button is not in the editing bar at ${px}px`);
+      assert.equal(button.shown, true, `the Delete button is hidden in edit mode at ${px}px`);
+      assert.equal(button.hit, true, `the Delete button cannot be clicked at ${px}px`);
+      assert.equal(button.cancelShown, true, `Cancel edit left the editing bar at ${px}px`);
+      assert.match(button.helper, /Delete this title/, `the edit-mode helper text does not name Delete at ${px}px`);
+      assert.ok(button.sideways <= 1, `the admin page scrolls sideways by ${button.sideways}px in edit mode at ${px}px`);
+
+      // First open the confirm step and cancel: nothing may be deleted.
+      await browser.evaluate("document.getElementById('admin-delete-edit').click()");
+      assert.ok(await browser.waitFor("!!document.querySelector('.sc-sheet')", 3000), `the Delete confirm step never opened at ${px}px`);
+      const ask = await browser.evaluate(`({
+        title: (document.getElementById('sc-title') || {}).textContent || '',
+        label: (document.querySelector('.sc-sheet .sc-label') || {}).textContent || '',
+        cancel: !!document.querySelector('.sc-sheet .sc-cancel'),
+      })`);
+      assert.equal(ask.title, 'Delete "The Body"?', `the confirm step names the title at ${px}px`);
+      assert.equal(ask.label, "Slide to delete", `the confirm step carries the slide gesture at ${px}px`);
+      assert.equal(ask.cancel, true, `the confirm step can be cancelled at ${px}px`);
+      await browser.evaluate("document.querySelector('.sc-sheet .sc-cancel').click()");
+      assert.ok(await browser.waitFor("!document.querySelector('.sc-sheet')", 3000), `the confirm step never closed at ${px}px`);
+      await sleep(200);
+      const afterCancel = await browser.evaluate(`({
+        heading: document.getElementById('admin-form-heading').textContent,
+        name: document.getElementById('admin-name').value,
+        row: document.getElementById('admin-edit-row').textContent,
+        stillListed: !!document.querySelector('.admin-edit-item .admin-edit-btn'),
+      })`);
+      assert.equal(afterCancel.heading, "Edit a Title", `cancelling the confirm step left edit mode at ${px}px`);
+      assert.equal(afterCancel.name, "The Body");
+      assert.equal(afterCancel.row, "98");
+      assert.equal(afterCancel.stillListed, true, `cancelling the confirm step removed the row at ${px}px`);
+      assert.ok(server.state.rows.some(row => row._row === 98), `cancelling the confirm step deleted the row at ${px}px`);
+
+      // Then complete the gesture with the keyboard: Enter arms, Enter confirms.
+      await browser.evaluate("document.getElementById('admin-delete-edit').click()");
+      assert.ok(await browser.waitFor("!!document.querySelector('.sc-sheet .sc-track')", 3000), `the confirm step never opened again at ${px}px`);
+      await browser.evaluate(`(() => {
+        const track = document.querySelector('.sc-sheet .sc-track');
+        track.focus();
+        track.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        document.querySelector('.sc-sheet .sc-track').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        return true;
+      })()`);
+      assert.ok(
+        await browser.waitFor("document.getElementById('admin-entry-msg') && document.getElementById('admin-entry-msg').textContent.includes('Title deleted (#98)')", 6000),
+        `the confirmed Delete did not report the deleted row at ${px}px: ${JSON.stringify(await browser.evaluate("document.getElementById('admin-entry-msg') ? document.getElementById('admin-entry-msg').textContent : 'no message'"))}`,
+      );
+      assert.equal(server.state.rows.some(row => row._row === 98), false, `the confirmed Delete did not delete row #98 at ${px}px`);
+      assert.ok(await browser.waitFor("document.getElementById('admin-form-heading') && document.getElementById('admin-form-heading').textContent === 'Add a Title'", 8000), `the page did not return to the Add form after the delete at ${px}px`);
+      // Put the fixture row back for the next width.
+      server.state.rows = [...ROWS, bodyRow];
     }
   } finally {
     server.state.rows = ROWS;

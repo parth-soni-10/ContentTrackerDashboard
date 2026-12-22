@@ -1,4 +1,4 @@
-const { pickMatch } = require('./lib/tmdb');
+const { pickMatch, cleanLookupTitle, singularLookupTitle } = require('./lib/tmdb');
 const { clientIp, lookupState, recordLookup } = require('./lib/throttle');
 const db = require('./lib/db');
 
@@ -79,6 +79,33 @@ async function omdbLookup(title, type) {
   }
 }
 
+// One TMDB multi search: the movie and TV candidates for a query. A null list
+// means the upstream did not answer.
+async function searchTmdb(query) {
+  const searchUrl = new URL('https://api.themoviedb.org/3/search/multi');
+  searchUrl.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query, include_adult: 'false', page: '1' });
+  const response = await fetchUpstream(searchUrl);
+  if (!response || !response.ok) return { response, candidates: null };
+  const search = await response.json().catch(() => ({}));
+  return {
+    response,
+    candidates: (search.results || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv')
+  };
+}
+
+// The stored title first; when TMDB answers nothing and the title only differs
+// by a trailing plural ("Squid Games" / "Squid Game"), that spelling gets one
+// more ask. The second call only happens on an empty first answer.
+async function searchCandidates(title) {
+  const first = await searchTmdb(title);
+  if (!first.candidates || first.candidates.length) return first;
+  const singular = singularLookupTitle(title);
+  if (!singular) return first;
+  const second = await searchTmdb(singular);
+  if (!second.candidates) return second;
+  return second.candidates.length ? second : first;
+}
+
 exports.handler = async event => {
   if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
   if (!process.env.TMDB_API_KEY) return json(500, { error: 'TMDB is not configured' });
@@ -129,19 +156,16 @@ exports.handler = async event => {
       }
       const lookupTitle = row ? row.name : title;
       const lookupType = row ? row.type : type;
-      const searchUrl = new URL('https://api.themoviedb.org/3/search/multi');
-      searchUrl.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query: lookupTitle, include_adult: 'false', page: '1' });
-      const searchResponse = await fetchUpstream(searchUrl);
-      if (!searchResponse || !searchResponse.ok) {
-        console.error('TMDB search failed:', lookupTitle, searchResponse ? searchResponse.status : 'network');
+      // The row stores what was typed - "Anyone But You Season 1", "Suicide
+      // Squad (2021)", "Big Bang Theory (BBT)" - and TMDB's word search answers
+      // nothing for those. The query is the clean name; the row keeps its own.
+      const lookup = cleanLookupTitle(lookupTitle, row ? row.season : '');
+      const found = await searchCandidates(lookup.title);
+      if (!found.response || !found.response.ok) {
+        console.error('TMDB search failed:', lookup.title, found.response ? found.response.status : 'network');
         return upstreamDown();
       }
-      const search = await searchResponse.json();
-      const match = pickMatch(
-        (search.results || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv'),
-        lookupTitle,
-        lookupType
-      );
+      const match = pickMatch(found.candidates, lookup.title, lookupType, lookup.year);
       // OMDb carries the IMDb stars; TMDB's own score is the fallback. Both are
       // 0-10, so clamp to that scale and the star display stays consistent.
       // The IMDb id comes from the SAME TMDB match that produced the poster
@@ -176,18 +200,22 @@ exports.handler = async event => {
       // unknown; it must not overwrite a rating stored earlier with nothing.
       // The write fails soft: a missing table or a D1 hiccup still returns the
       // poster and rating the page asked for.
+      let saved = false;
       if (row && rating != null) {
-        try { await db.setEntryRatingByName(row.name, row.type, rating); } catch (error) {
+        try { saved = (await db.setEntryRatingByName(row.name, row.type, rating)) > 0; } catch (error) {
           console.error('Saving a watchlist rating failed:', error.message);
         }
       }
       // A poster and an IMDb id never change, and a rating changes by a tenth at
       // most - so the answer is cacheable for a day, which is what makes the
-      // ceiling above about *distinct titles* rather than about clicks.
+      // ceiling above about *distinct titles* rather than about clicks. A
+      // row-aware answer says whether the rating reached the store, so the page
+      // never reports a fill the store did not take.
       return json(200, {
         poster: match && match.poster_path ? 'https://image.tmdb.org/t/p/w185' + match.poster_path : null,
         rating,
-        imdbId
+        imdbId,
+        ...(row ? { saved } : {})
       }, { 'Cache-Control': 'public, max-age=86400' });
     } catch (error) {
       console.error('Light lookup failed:', title, error.message);
@@ -251,17 +279,13 @@ exports.handler = async event => {
       // id still reads sensibly; the details below come from this record.
       match = { id: Number(wantId), media_type: wantMedia, title, name: title };
     } else {
-      const searchUrl = new URL('https://api.themoviedb.org/3/search/multi');
-      searchUrl.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query: title, include_adult: 'false', page: '1' });
-      const searchResponse = await fetchUpstream(searchUrl);
-      if (!searchResponse || !searchResponse.ok) {
-        console.error('TMDB search failed:', title, searchResponse ? searchResponse.status : 'network');
+      const lookup = cleanLookupTitle(title, season);
+      const found = await searchCandidates(lookup.title);
+      if (!found.response || !found.response.ok) {
+        console.error('TMDB search failed:', lookup.title, found.response ? found.response.status : 'network');
         return upstreamDown();
       }
-
-      const search = await searchResponse.json();
-      const candidates = (search.results || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv');
-      match = pickMatch(candidates, title, type);
+      match = pickMatch(found.candidates, lookup.title, type, lookup.year);
     }
     if (!match) return json(404, { error: 'No matching title found' });
 
@@ -274,6 +298,9 @@ exports.handler = async event => {
     const wantedSeason = hasSeasonParam ? Number(season) : 1;
     const matchEpisodes = /^\d{1,4}$/.test(clean(params.matchEpisodes, 4)) ? Number(clean(params.matchEpisodes, 4)) : 0;
     const matchScreentime = /^\d{1,6}$/.test(clean(params.matchScreentime, 6)) ? Number(clean(params.matchScreentime, 6)) : 0;
+    // The row's watch date, when the caller sends it: a season that had not
+    // aired yet on that date cannot be the season that was watched.
+    const watched = /^\d{4}-\d{2}-\d{2}$/.test(clean(params.watched, 10)) ? clean(params.watched, 10) : '';
     // A row with no season number still has to name one real TMDB season. The
     // caller passes the row's own episode count (and runtime, to split a tie),
     // and the answer below says whether TMDB matched exactly one season.
@@ -323,10 +350,17 @@ exports.handler = async event => {
       omdb = omdbResult;
       showSeasons = seasonList(details);
       const candidates = showSeasons.filter(item => item.episodes === matchEpisodes);
-      if (candidates.length === 1) {
-        resolvedSeason = candidates[0].number;
-      } else if (candidates.length > 1 && matchScreentime > 0) {
-        const checked = candidates.slice(0, 8);
+      // Two seasons can share an episode count (an aired one and one still to
+      // come). Only seasons that had aired on the row's watch date can be the
+      // season watched, so the watch date can settle the tie on its own.
+      const airedByWatch = watched
+        ? candidates.filter(item => !item.airDate || item.airDate <= watched)
+        : candidates;
+      const possible = airedByWatch.length ? airedByWatch : candidates;
+      if (possible.length === 1) {
+        resolvedSeason = possible[0].number;
+      } else if (possible.length > 1 && matchScreentime > 0) {
+        const checked = possible.slice(0, 8);
         const bodies = await Promise.all(checked.map(item =>
           fetchUpstream(seasonUrlFor(item.number), { attempts: 1 }).then(readJson).catch(() => null)));
         const fits = checked.filter((item, index) => bodies[index] && seasonRuntime(bodies[index], details) === matchScreentime);
