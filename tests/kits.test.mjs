@@ -41,8 +41,9 @@ test('every view asks only for widgets that are in the list', async () => {
     }
   }
   // The home view is the one held to its first screen: it must not wait for a
-  // chart, a table or a radio group it never shows.
-  assert.deepEqual(pages.find(([page]) => page === 'readme')[1], ['stepper']);
+  // chart, a table or a radio group it never shows. The goal card's meter is
+  // its one extra component.
+  assert.deepEqual(pages.find(([page]) => page === 'readme')[1], ['stepper', 'meter']);
 });
 
 test('the shell loads no widget itself and preloads no data', async () => {
@@ -77,6 +78,9 @@ test('every view waits for the widgets its own markup uses', async () => {
     'InlineMenu.attach': 'inline-menu',
     'AnalyticsChart.render': 'analytics-chart',
     'data-date-picker': 'date-picker',
+    'data-tip': 'tooltip',
+    'data-meter': 'meter',
+    'window.DataPager': 'pager',
   };
   // Each view is one module now (views/<page>.js), so the render function and
   // every helper that builds its markup are in the same file: one window to

@@ -50,7 +50,7 @@ function renderData() {
       <div class="data-header-row">
         <div class="data-count" id="dat-count"></div>
         <div class="data-tools">
-          <label class="tool-select" title="How many rows to show at once">Rows
+          <label class="tool-select" data-tip="How many rows to show at once">Rows
             <select id="data-per" aria-label="Rows per page" data-glide data-glide-size="sm" data-glide-menu-width="110">
               <option value="25">25</option>
               <option value="50">50</option>
@@ -59,8 +59,9 @@ function renderData() {
             </select>
           </label>
           <span class="rating-status" id="rat-status"></span>
-          <button class="tool-btn" id="rat-load" type="button" title="Fetch the public rating for every title still missing one, so sorting and the CSV export cover the whole list">⭐ Load all ratings</button>
-          <button class="tool-btn" id="data-export" type="button" title="Download the filtered list as CSV">⬇ CSV</button>
+          <span class="rating-meter meter" id="rat-meter" data-meter data-meter-label="Rating coverage" data-meter-value="0" data-meter-max="0" data-meter-text=""><span class="meter-fill"></span></span>
+          <button class="tool-btn" id="rat-load" type="button" data-tip="Fetch the public rating for every title still missing one, so sorting and the CSV export cover the whole list">⭐ Load all ratings</button>
+          <button class="tool-btn" id="data-export" type="button" data-tip="Download the filtered list as CSV">⬇ CSV</button>
           <button class="data-reset tu-btn" id="data-reset" type="button">Reset filters</button>
         </div>
       </div>
@@ -201,8 +202,27 @@ function dataHeader(key, label) {
   // title + aria-sort make the sorting discoverable, and tabindex keeps the
   // headers reachable for keyboard and screen-reader users.
   const state = active ? (dataSort.dir === 'asc' ? 'ascending' : 'descending') : 'none';
-  return '<th class="sortable" data-sort="' + key + '" tabindex="0" aria-sort="' + state + '" title="Sort by ' + label.toLowerCase() + '">' + label +
+  // The hint is a tooltip (data-tip) rather than a title attribute: it opens on
+  // keyboard focus too, and it says what the next activation will do.
+  const tip = active
+    ? 'Sorted ' + state + '. Activate to sort ' + (dataSort.dir === 'asc' ? 'descending' : 'ascending') + '.'
+    : 'Sort by ' + label.toLowerCase() + '.';
+  return '<th class="sortable" data-sort="' + key + '" tabindex="0" aria-sort="' + state + '" data-tip="' + escapeHTML(tip) + '">' + label +
     (active ? '<span class="sort-arrow">' + arrow + '</span>' : '') + '</th>';
+}
+// Page links (uispace's Pagination, rebuilt in pager.js): numbered pages with
+// ellipses, first and last always reachable, Prev / Next kept. The fallback
+// keeps the old bare Prev / Next when the kit is absent, so a missing widget
+// never takes the table down with it.
+function dataPagerHTML(pageNum, totalPages) {
+  if (window.DataPager && typeof window.DataPager.render === 'function') {
+    return window.DataPager.render({ page: pageNum, totalPages: totalPages });
+  }
+  if (totalPages < 2) return '';
+  return '<div class="pag-btns">' +
+    '<button class="pag-btn" type="button" data-page-step="prev"' + (pageNum <= 1 ? ' disabled' : '') + '>← Prev</button>' +
+    '<button class="pag-btn" type="button" data-page-step="next"' + (pageNum >= totalPages ? ' disabled' : '') + '>Next →</button>' +
+  '</div>';
 }
 function buildDataCSV() {
   // A 0 is a value, not an absence. `r.episodes || ''` wrote a legitimate zero as
@@ -411,16 +431,10 @@ function updateDataTable() {
     '</table>';
   loadVisiblePosters(el('dat-table'));
 
-  var prevDisabled = dataPageNum <= 1 ? 'disabled' : '';
-  var nextDisabled = dataPageNum >= totalPages ? 'disabled' : '';
-
   el('dat-pag').innerHTML =
     '<div class="pag-info">Showing ' + (start + 1) + '–' + Math.min(end, d.length) + ' of ' + d.length +
-      '<span class="pag-page"> · page ' + dataPageNum + ' of ' + totalPages + '</span></div>' +
-    '<div class="pag-btns">' +
-      '<button class="pag-btn" data-page-step="prev" ' + prevDisabled + '>← Prev</button>' +
-      '<button class="pag-btn" data-page-step="next" ' + nextDisabled + '>Next →</button>' +
-    '</div>';
+      (totalPages > 1 ? '<span class="pag-page"> · page ' + dataPageNum + ' of ' + totalPages + '</span>' : '') + '</div>' +
+    dataPagerHTML(dataPageNum, totalPages);
 
   updateRatingStatus();
 }

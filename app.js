@@ -32,6 +32,9 @@ const KIT_SOURCES = [
   'jelly-radio.js',
   'swipe-row.js',
   'slide-commit.js',
+  'pager.js',
+  'tooltip.js',
+  'meter.js',
 ];
 const kitLoads = new Map();
 function loadScript(src) {
@@ -709,6 +712,22 @@ function updateRatingStatus() {
       : 'Ratings ' + cov.have + '/' + cov.total + ' stored' + (cov.dead ? ' · ' + cov.dead + ' unavailable' : '');
     status.classList.toggle('complete', cov.missing === 0);
   }
+  // The coverage meter (uispace's Meter in meter.js): stored titles over the
+  // whole watchlist, with the live scan shown as a moving state on the same
+  // bar. It is real coverage, never an estimate.
+  const meter = document.getElementById('rat-meter');
+  if (meter && window.Meter && typeof window.Meter.attach === 'function') {
+    const meterText = ratingScan.running
+      ? 'Ratings ' + cov.have + ' of ' + cov.total + ' stored, fetching ' + ratingScan.done + ' of ' + ratingScan.total + ' titles'
+      : 'Ratings ' + cov.have + ' of ' + cov.total + ' stored' + (cov.dead ? ', ' + cov.dead + ' unavailable' : '');
+    window.Meter.attach(meter, {
+      label: 'Rating coverage',
+      value: cov.have,
+      max: cov.total,
+      text: meterText,
+      state: ratingScan.running ? 'running' : (cov.missing === 0 ? 'complete' : 'idle')
+    });
+  }
   if (btn) {
     btn.disabled = ratingScan.running || cov.missing === 0;
     btn.textContent = ratingScan.running
@@ -1254,6 +1273,9 @@ function navigateTo(page) {
       // The shared date picker upgrades every native date field in the view just
       // painted, including the Admin form's Watch Date input.
       if (window.DatePicker && window.DatePicker.autoInit) window.DatePicker.autoInit(document.getElementById('app'));
+      // The meter gives every data-meter gauge in the view its role and value
+      // (the home goal card). The Data view updates its own meter in place.
+      if (window.Meter && window.Meter.autoInit) window.Meter.autoInit(document.getElementById('app'));
       // Measure the nav after the new page has painted: a page tall enough to
       // bring up the vertical scrollbar narrows the strip, and centring before the
       // paint would leave the active tab under the fade at tablet widths.
@@ -1506,19 +1528,28 @@ function viewFn(name) {
 
 function applyDelegated(el, event, attr) {
   if (attr === 'data-page-step') {
-    const forward = el.dataset.pageStep === 'next';
-    dataPageNum += forward ? 1 : -1;
+    const step = el.dataset.pageStep;
+    const forward = step === 'next';
+    if (forward || step === 'prev') {
+      dataPageNum += forward ? 1 : -1;
+    } else if (/^\d+$/.test(step)) {
+      dataPageNum = Number(step);
+    } else {
+      return;
+    }
     updateDataTable();
     // Stepping to another page replaces the whole table and the pagination
     // bar, so the reader is left at the bottom of a page of rows they have
     // already read - and the button they pressed is gone, taking the focus
-    // with it. Put the focus back on the same step (the other one takes it
-    // when that one is now disabled) and bring the top of the table into
-    // view, which is where the rows they have not read yet begin. The focus
-    // is restored with preventScroll so it cannot undo that scroll.
-    const same = document.querySelector('#dat-pag [data-page-step="' + (forward ? 'next' : 'prev') + '"]');
+    // with it. Put the focus back on the same control (a numbered page stays
+    // where it is; a Prev/Next step moves to its neighbour when that one is
+    // now disabled) and bring the top of the table into view, which is where
+    // the rows they have not read yet begin. The focus is restored with
+    // preventScroll so it cannot undo that scroll.
+    const same = document.querySelector('#dat-pag [data-page-step="' + step + '"]');
     const other = document.querySelector('#dat-pag [data-page-step="' + (forward ? 'prev' : 'next') + '"]');
-    const target = same && !same.disabled ? same : (other && !other.disabled ? other : null);
+    const current = document.querySelector('#dat-pag [aria-current="page"]');
+    const target = same && !same.disabled ? same : (other && !other.disabled ? other : (current || null));
     if (target) target.focus({ preventScroll: true });
     // The scroll behaviour is left to the stylesheet (html { scroll-behavior:
     // smooth }), which flips to auto under prefers-reduced-motion. Passing

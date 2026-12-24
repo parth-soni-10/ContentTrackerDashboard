@@ -284,7 +284,7 @@ function renderReadme() {
         </div>
         <div class="fact-card">
           <div class="goal-top"><div class="fact-title fact-title-flush">Watch Goal · ${cy}</div><div class="goal-count"><strong>${String(Shared.hours(cyrST)).replace(/ hrs$/, '')}</strong> of ${goalHrs} hrs</div></div>
-          <div class="goal-track"><div class="goal-fill" data-w="${goalPct}"></div></div>
+          <div class="goal-track meter" id="goal-meter" data-meter data-meter-label="Watch goal progress" data-meter-value="${Math.round(cyrST / 60)}" data-meter-max="${goalHrs}" data-meter-text="${String(Shared.hours(cyrST)).replace(/ hrs$/, '')} of ${goalHrs} hrs watched in ${cy}"><div class="goal-fill meter-fill" data-w="${goalPct}"></div></div>
           ${goalLocked ? '' : `<div class="goal-edit">
             <input id="goal-input" class="sf-input" type="number" aria-label="Target hours" inputmode="numeric" min="0" max="9999" placeholder="Target hrs" value="${goalHint || goalHrs}">
             <button class="try-btn btn-compact" id="goal-set" type="button">Set</button>

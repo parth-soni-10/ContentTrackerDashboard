@@ -50,11 +50,15 @@ const VIEW_RENDER = [...(app.match(/const VIEW_RENDER = \{([^}]*)\};/) || [, '']
 // The measured size plus ~10%, rounded up. One number per page, in bytes of
 // gzip; see the header for how they were taken.
 const BUDGET = {
-  readme: 61000,
+  // Raised from 61,000 on 2026-12-23 for meter.js on the goal card
+  // (measured 61,760 B).
+  readme: 68000,
   current: 65000,
   // Raised from 65,000 on 2026-12-21 for polish.js (measured 65,199 B).
   alltime: 67000,
-  data: 72500,
+  // Raised from 72,500 on 2026-12-23 for the pager, tooltip and meter kits
+  // on the Data view (measured 75,786 B).
+  data: 84000,
   timeline: 62000,
   calendar: 108000,
   // Raised from 65,000 on 2026-12-21 for polish.js (measured 65,062 B).

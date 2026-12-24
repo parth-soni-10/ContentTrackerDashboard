@@ -1829,3 +1829,174 @@ test("the Platform column lines up with its header and long platform names wrap 
     server.state.rows = ROWS;
   }
 });
+
+test("the Data table paginates with numbered pages, keeps focus and stays inside the viewport", async () => {
+  // 60 rows at 25 a page makes three pages, enough for the numbered pager
+  // (uispace's Pagination rebuilt in pager.js) to render beside Prev / Next.
+  server.state.rows = Array.from({ length: 60 }, (_, i) => ({
+    _row: 600 + i,
+    Name: "Paged Title " + String(i + 1).padStart(2, "0"),
+    Season: "S1",
+    Type: "Series",
+    "Details/Genre": "Drama",
+    Platform: "Netflix",
+    "Episode Count": "8",
+    Screentime: String(300 + i),
+    "Watch Date": String((i % 28) + 1) + "-Nov-25",
+    Month: "November",
+    Year: "2025",
+    Rating: "7.5",
+  }));
+  try {
+    for (const [px, mobile] of [[390, true], [1280, false]]) {
+      await browser.width(px, mobile, 900);
+      await browser.navigate(base + "/data");
+      const ready = await browser.waitFor("document.querySelectorAll('#dat-table tbody tr').length === 25 && !!document.querySelector('#dat-pag nav.pager')", 15000);
+      assert.ok(ready, `the pager did not paint at ${px}px`);
+      // Sort by name so the fixture's rows have a known order across pages.
+      await browser.evaluate(`(() => { document.querySelector('#dat-table th[data-sort="name"]').click(); return true; })()`);
+      await browser.waitFor("(document.querySelector('#dat-table tbody tr .title-cell') || {}).textContent === 'Paged Title 01S1'", 8000);
+
+      const initial = await browser.evaluate(`(() => {
+        const nav = document.querySelector('#dat-pag nav.pager');
+        const nums = [...document.querySelectorAll('#dat-pag .pag-num')].map(b => ({ text: b.textContent.trim(), step: b.dataset.pageStep, current: b.getAttribute('aria-current'), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height, bg: getComputedStyle(b).backgroundColor }));
+        const prev = document.querySelector('#dat-pag [data-page-step="prev"]');
+        const next = document.querySelector('#dat-pag [data-page-step="next"]');
+        return {
+          label: nav ? nav.getAttribute('aria-label') : null,
+          nums,
+          prevDisabled: prev ? prev.disabled : null,
+          nextDisabled: next ? next.disabled : null,
+          info: (document.querySelector('#dat-pag .pag-info') || {}).textContent || '',
+          firstRow: (document.querySelector('#dat-table tbody tr .title-cell') || {}).textContent || '',
+          scroll: document.documentElement.scrollWidth,
+          client: document.documentElement.clientWidth,
+        };
+      })()`);
+      assert.equal(initial.label, "Pagination", "the pager is a labelled nav");
+      assert.deepEqual(initial.nums.map(n => n.step), ["1", "2", "3"], "three numbered pages");
+      assert.equal(initial.nums[0].current, "page", "the current page is marked");
+      assert.notEqual(initial.nums[0].bg, "rgba(0, 0, 0, 0)", "the current page is filled, not flat");
+      assert.equal(initial.prevDisabled, true, "Prev is disabled on the first page");
+      assert.equal(initial.nextDisabled, false);
+      assert.match(initial.info, /page 1 of 3/);
+      assert.ok(initial.firstRow.includes("Paged Title 01"));
+      assert.ok(initial.scroll <= initial.client + 1, `the numbered pager scrolls ${px}px sideways by ${initial.scroll - initial.client}px`);
+      if (mobile) {
+        for (const n of initial.nums) {
+          assert.ok(n.w >= 39.5 && n.h >= 39.5, `page button ${n.step} is ${n.w}x${n.h}, under the 40px touch target at ${px}px`);
+        }
+      }
+
+      const jumped = await browser.evaluate(`(async () => {
+        document.querySelector('#dat-pag [data-page-step="3"]').click();
+        await new Promise(r => setTimeout(r, 250));
+        const steps = [...document.querySelectorAll('#dat-pag [data-page-step]')];
+        const focus = document.activeElement;
+        const rows = document.querySelectorAll('#dat-table tbody tr');
+        return {
+          rows: rows.length,
+          firstRow: (rows[0].querySelector('.title-cell') || {}).textContent || '',
+          current: (document.querySelector('#dat-pag [aria-current="page"]') || {}).dataset ? document.querySelector('#dat-pag [aria-current="page"]').dataset.pageStep : null,
+          focusStep: focus && focus.dataset ? focus.dataset.pageStep : null,
+          nextDisabled: document.querySelector('#dat-pag [data-page-step="next"]').disabled,
+          steps: steps.map(s => s.dataset.pageStep),
+        };
+      })()`, true);
+      assert.equal(jumped.rows, 10, "page 3 holds the last 10 rows of 60");
+      assert.ok(jumped.firstRow.includes("Paged Title 51"), `page 3 starts at row 51, said ${jumped.firstRow}`);
+      assert.equal(jumped.current, "3", "page 3 is now current");
+      assert.equal(jumped.focusStep, "3", "focus stays on the page button that was pressed");
+      assert.equal(jumped.nextDisabled, true, "Next is disabled on the last page");
+    }
+  } finally {
+    server.state.rows = ROWS;
+  }
+});
+
+test("the sortable headers open a focus tooltip that Escape closes, and the goal meter carries its value", async () => {
+  await browser.width(1280, false, 900);
+  await browser.navigate(base + "/");
+  // The home page paints the last snapshot first and corrects it when the
+  // live read lands, so wait for the meter of the fixture's own figures:
+  // 2026 watched 1030 min (17 hrs) against a 12 hr goal set from 2025.
+  assert.ok(await browser.waitFor("(document.getElementById('goal-meter') || { getAttribute: () => '' }).getAttribute && document.getElementById('goal-meter').getAttribute('aria-valuetext') === '17.2 of 12 hrs watched in 2026'", 15000), "the goal meter did not show the live figures");
+  const meter = await browser.evaluate(`(() => {
+    const el = document.getElementById('goal-meter');
+    const fill = el.querySelector('.meter-fill');
+    return {
+      role: el.getAttribute('role'),
+      label: el.getAttribute('aria-label'),
+      min: el.getAttribute('aria-valuemin'),
+      max: el.getAttribute('aria-valuemax'),
+      now: el.getAttribute('aria-valuenow'),
+      text: el.getAttribute('aria-valuetext'),
+      width: getComputedStyle(fill).width,
+      track: el.getBoundingClientRect().width,
+    };
+  })()`);
+  assert.equal(meter.role, "meter");
+  assert.equal(meter.label, "Watch goal progress");
+  assert.equal(meter.min, "0");
+  assert.ok(Number(meter.max) > 0, "the goal has a real target");
+  assert.ok(Number(meter.now) >= 0 && Number(meter.now) <= Number(meter.max), "valuenow sits inside the range");
+  assert.match(meter.text, /^\d+(\.\d+)? of \d+ hrs watched in \d{4}$/);
+  assert.ok(parseFloat(meter.width) > 0 && parseFloat(meter.width) <= meter.track + 0.5, `the fill is painted inside its track (fill ${meter.width}, track ${meter.track}, now ${meter.now}/${meter.max})`);
+
+  await browser.navigate(base + "/data");
+  assert.ok(await browser.waitFor("!!document.querySelector('#dat-table th[data-sort=\"name\"]')", 15000), "the table did not render");
+  const focused = await browser.evaluate(`(async () => {
+    const th = document.querySelector('#dat-table th[data-sort="name"]');
+    th.focus();
+    // The headless tab is not the focused window, so focus() moves
+    // activeElement without firing focusin; send the event the keyboard
+    // hit produces so the delegated focus handler runs.
+    th.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 60));
+    const tip = document.getElementById('ct-tip');
+    const tr = th.getBoundingClientRect();
+    const r = tip ? tip.getBoundingClientRect() : null;
+    return {
+      hidden: tip ? tip.hidden : null,
+      role: tip ? tip.getAttribute('role') : null,
+      text: tip ? tip.textContent : '',
+      describedby: th.getAttribute('aria-describedby'),
+      inside: r ? (r.left >= 0 && r.right <= window.innerWidth) : null,
+      near: r ? Math.abs((r.top < tr.top ? tr.top - r.bottom : r.top - tr.bottom)) <= 12 : false,
+      focus: document.activeElement === th,
+    };
+  })()`, true);
+  assert.equal(focused.hidden, false, "focus opens the tooltip");
+  assert.equal(focused.role, "tooltip");
+  assert.equal(focused.text, "Sort by name.");
+  assert.equal(focused.describedby, "ct-tip", "the trigger is linked to the tooltip");
+  assert.equal(focused.inside, true, "the tooltip stays inside the viewport");
+  assert.equal(focused.near, true, "the tooltip sits beside its trigger");
+  assert.equal(focused.focus, true, "the header keeps focus");
+
+  const dismissed = await browser.evaluate(`(async () => {
+    const th = document.querySelector('#dat-table th[data-sort="name"]');
+    th.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await new Promise(r => setTimeout(r, 40));
+    const tip = document.getElementById('ct-tip');
+    const active = document.activeElement;
+    const afterEsc = { hidden: tip.hidden, describedby: th.getAttribute('aria-describedby'), stillFocused: active === th };
+    // Hover shows the same hint on a toolbar button, and leaving hides it.
+    const btn = document.getElementById('data-export');
+    btn.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+    await new Promise(r => setTimeout(r, 260));
+    const onHover = { hidden: tip.hidden, text: tip.textContent, describedby: btn.getAttribute('aria-describedby') };
+    btn.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse', relatedTarget: document.body }));
+    await new Promise(r => setTimeout(r, 160));
+    const onLeave = { hidden: tip.hidden, describedby: btn.getAttribute('aria-describedby') };
+    return { afterEsc, onHover, onLeave };
+  })()`, true);
+  assert.equal(dismissed.afterEsc.hidden, true, "Escape hides the tooltip");
+  assert.equal(dismissed.afterEsc.describedby, null, "the description link is removed with it");
+  assert.equal(dismissed.afterEsc.stillFocused, true, "Escape does not move focus");
+  assert.equal(dismissed.onHover.hidden, false, "hover opens the tooltip");
+  assert.equal(dismissed.onHover.text, "Download the filtered list as CSV");
+  assert.equal(dismissed.onHover.describedby, "ct-tip");
+  assert.equal(dismissed.onLeave.hidden, true, "leaving hides it");
+  assert.equal(dismissed.onLeave.describedby, null);
+});

@@ -1,0 +1,28 @@
+/* Tooltip - the one shared hint node. Ink on paper, square corners, 12px. */
+.ct-tip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 260px;
+  padding: 6px 9px;
+  background: var(--text, #1b1a16);
+  color: var(--bg, #f1eee6);
+  border: 1px solid var(--text, #1b1a16);
+  border-radius: 0;
+  font-family: var(--ui, sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity .12s ease, transform .12s ease;
+}
+.ct-tip[hidden] { display: none; }
+.ct-tip.is-open {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-tip { transition: none; transform: none; }
+}
