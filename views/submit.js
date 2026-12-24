@@ -80,9 +80,7 @@ function renderSubmit() {
 
       <div class="submit-right">
         <div id="submit-sidebar-content">
-          <div class="submit-side-card">
-            <div class="submit-side-title">Loading suggestions…</div>
-          </div>
+          <div class="submit-side-card">${loadingLineHTML('Loading suggestions…')}</div>
         </div>
       </div>
     </div>`;
@@ -94,16 +92,13 @@ function renderSubmitSidebar() {
   const box = document.getElementById('submit-sidebar-content');
   if (!box) return; // user navigated away before the suggestions loaded
   if (suggState === 'waiting') {
-    box.innerHTML =
-      '<div class="submit-side-card">' +
-        '<div class="submit-side-title">Loading suggestions…</div>' +
-      '</div>';
+    box.innerHTML = '<div class="submit-side-card">' + loadingLineHTML('Loading suggestions…') + '</div>';
     return;
   }
   if (suggState === 'failed') {
     box.innerHTML =
       '<div class="submit-side-card">' +
-        '<div class="submit-side-title">Recent Suggestions</div>' +
+        '<div class="submit-side-title">Recent suggestions</div>' +
         '<div class="sr-empty">Could not load suggestions.</div>' +
         '<div class="sr-retry"><button class="try-btn" type="button" data-act="suggRetry">Try again</button></div>' +
       '</div>';

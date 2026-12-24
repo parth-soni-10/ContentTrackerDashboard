@@ -35,7 +35,6 @@ function renderSuggestions() {
     <div class="page-header sugg-header">
       <div class="ph-left">
         <h1>What should I watch?</h1>
-        <p>Pick a mood, spin the reel, or <a href="/submit" data-page="submit">suggest a missing title</a>.</p>
       </div>
     </div>
     <div class="sugg-page">
@@ -78,8 +77,7 @@ function renderSuggestions() {
         </div>
         <section class="sugg-moods" aria-labelledby="sugg-moods-title">
           <div class="sugg-moods-head">
-            <h2 id="sugg-moods-title">Need a nudge?</h2>
-            <p>Sets the filters, then spins.</p>
+            <h2 id="sugg-moods-title">Quick picks</h2>
           </div>
           <div class="sugg-mood-grid">
             <button class="sugg-mood" type="button" data-act="suggMood" data-genre="all" data-type="all">
@@ -94,9 +92,6 @@ function renderSuggestions() {
               <span class="sugg-mood-icon" aria-hidden="true">${ic('tv')}</span>
               <span class="sugg-mood-text"><strong>Series night</strong></span>
             </button>
-          </div>
-          <div class="sugg-moods-foot">
-            <a href="/submit" data-page="submit">Missing a title? Suggest it</a>
           </div>
         </section>
       </div>
@@ -119,7 +114,7 @@ function updateSuggCount() {
   if (el) {
     if (!rawData.length) el.innerHTML = 'Nothing in the watchlist yet';
     else if (empty) el.innerHTML = 'No titles match these filters';
-    else el.innerHTML = `<strong>${pool.length}</strong> title${pool.length !== 1 ? 's' : ''} in the hat`;
+    else el.innerHTML = `<strong>${pool.length}</strong> title${pool.length !== 1 ? 's' : ''}`;
     el.classList.toggle('is-empty', empty);
   }
   const spin = document.getElementById('sugg-spin');
@@ -144,7 +139,7 @@ function setSuggLoading(on) {
     card.setAttribute('aria-busy', on ? 'true' : 'false');
   }
   if (btn) btn.classList.toggle('spinning', on);
-  if (label) label.textContent = on ? 'Spinning the reel…' : 'Spin for a suggestion';
+  if (label) label.textContent = on ? 'Picking…' : 'Spin for a suggestion';
 }
 
 function suggSpin(e) {
@@ -155,7 +150,7 @@ function suggSpin(e) {
   if (btn) btn.disabled = true;
   setSuggLoading(true);
   setSuggNote('');
-  announceSugg('Spinning the reel for a suggestion.');
+  announceSugg('Picking a suggestion.');
   if (e) addRipple(btn, e);
 
   const finish = () => {
@@ -282,15 +277,9 @@ function showSuggResult(item, animate = true, note = '') {
   if (animate && !reduced) ne.addEventListener('animationend', () => ne.classList.remove('spinning'), { once: true });
   ne.textContent = item.name;
   setSuggPoster(item);
-  // the type badge carries the type as text
-  // Every one of these is stored free text, so it is escaped on the way into
-  // the DOM: a genre or type cell is whatever the admin form (or an imported
-  // row) put there.
-  me.innerHTML = `
-    <span class="rm-badge plat">${escapeHTML(item.platform)}</span>
-    <span class="rm-badge type">${escapeHTML(item.type)}</span>
-    <span class="rm-badge genre">${escapeHTML(item.genre)}</span>
-    <span class="rm-badge time">${escapeHTML(Shared.hours(item.screentime))}</span>`;
+  // Plain text, not badges: platform, type, genre and runtime are ordinary
+  // facts about the pick. textContent escapes whatever the admin form stored.
+  me.textContent = [item.platform, item.type, item.genre, Shared.hours(item.screentime)].filter(Boolean).join(' · ');
   const similar = document.getElementById('sugg-similar');
   if (similar) similar.disabled = false;
   const tryBtn = document.getElementById('sugg-try');

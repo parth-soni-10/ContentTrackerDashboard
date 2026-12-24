@@ -199,12 +199,13 @@ button:disabled { cursor: not-allowed; }
 body { min-height: 100dvh; overflow-x: hidden; text-rendering: optimizeLegibility; }
 
 /* ── LOADING ── */
-/* Only the calendar still draws this: it is a page whose data can take a
-   moment. The app's own first screen has no overlay - it paints from the
-   static shell (see doc-page.css). */
-.loader-bar { width: 200px; height: 2px; background: var(--border); border-radius: 0; overflow: hidden; }
-.loader-fill { height: 100%; width: 0; background: var(--green); border-radius: 0; animation: loadBar 1.4s ease forwards; }
-@keyframes loadBar { 0% { width: 0 } 60% { width: 70% } 100% { width: 100% } }
+/* One loading placeholder for every view: a small spinner and a short label.
+   The app's own first screen has no overlay - it paints from the static shell
+   (see doc-page.css). */
+.loading-line { display: flex; align-items: center; gap: 10px; padding: var(--space-3) 0; font-family: var(--ui); font-size: 12px; color: var(--text-soft); }
+.loading-line::before { content: ''; flex: none; width: 14px; height: 14px; border: 2px solid var(--border-mid); border-top-color: var(--green); border-radius: 50%; animation: ctSpin .8s linear infinite; }
+@keyframes ctSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading-line::before { animation: none; } }
 
 /* ── NAV ── */
 /* The bar's own height is a constant, not --nav-h: --nav-h is the offset the
@@ -456,7 +457,7 @@ body:has(#admin-entry-form) .page-header { --ph-bg: var(--green-pale); --ph-acce
 .fact-row + .fact-row { border-top: 1px solid var(--border); }
 .fact-l { display: flex; align-items: center; gap: 8px; }
 .fact-r { font-size: 16px; line-height: 22px; letter-spacing: 0; text-align: right; font-variant-numeric: tabular-nums lining-nums; }
-.note-card  { border-left: 2px solid var(--gold); padding: 14px 16px; display: flex; gap: 12px; animation: none; }
+.note-card  { border-top: 1px solid var(--border-mid); padding: 12px 0 0; display: flex; gap: 12px; animation: none; }
 .note-icon  { flex-shrink: 0; margin-top: 2px; color: var(--gold); display: flex; }
 .note-body  { font-size: 13.5px; color: var(--text-mid); line-height: 1.55; font-weight: 400; }
 .note-body strong { display: block; color: var(--text); font-weight: 600; margin-bottom: 3px; font-size: 13px; }
@@ -525,12 +526,7 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .result-name.spinning { animation: slotSpin .5s ease-out; }
 .result-name.empty { font-family: var(--sans); font-size: 13.5px; font-weight: 400; color: var(--text-soft); }
 .result-name.empty span { display: block; font-size: 28px; margin-bottom: 8px; }
-.result-meta { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
-.rm-badge      { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; font-weight: 500; }
-.rm-badge.plat { background: var(--green-pale); color: var(--green); }
-.rm-badge.type { background: var(--gold-pale);  color: var(--gold); }
-.rm-badge.genre { background: var(--surface-soft); color: var(--text-mid); }
-.rm-badge.time { background: var(--surface-soft); color: var(--text-mid); }
+.result-meta { margin-top: 14px; font-family: var(--ui); font-size: 12px; color: var(--text-mid); }
 .result-poster { display: block; width: 84px; height: 126px; margin: 0 auto 14px; border-radius: 0; object-fit: cover; background: var(--surface-soft); border: 1px solid var(--border); box-shadow: none; }
 .result-poster.placeholder { display: flex; align-items: center; justify-content: center; font-size: 26px; }
 @keyframes slotSpin { 0% { transform: translateY(-18px); opacity: 0 } 40% { transform: translateY(4px); opacity: .7 } 70% { transform: translateY(-3px); opacity: .9 } 100% { transform: translateY(0); opacity: 1 } }
@@ -552,8 +548,6 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .sugg-similar-note { margin-top: -4px; text-align: center; font-size: 12.5px; line-height: 1.5; color: var(--text-mid); }
 .sugg-count { text-align: center; color: var(--text-soft); }
 .sugg-count strong { color: var(--text-mid); font-weight: 600; }
-.confetti-dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; animation: dotFly .7s ease-out forwards; }
-@keyframes dotFly { 0% { transform: translate(0,0) scale(1); opacity: 1 } 100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0 } }
 @keyframes ripple { 0% { transform: scale(0); opacity: .4 } 100% { transform: scale(4); opacity: 0 } }
 .ripple { position: absolute; width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.3); animation: ripple .6s linear forwards; pointer-events: none; }
 
@@ -748,8 +742,8 @@ input::placeholder, textarea::placeholder { color: var(--text-soft); opacity: 1;
 .sf-submit-btn:disabled { opacity: .5; cursor: not-allowed; }
 html.dark .sf-submit-btn { background: var(--green); }
 .sf-success, .sf-error { line-height: 1.5; }
-.sf-success { padding: 12px 16px; font-size: 13.5px; font-weight: 500; margin-bottom: 14px; }
-.sf-error { padding: 12px 16px; font-size: 13.5px; color: var(--red); font-weight: 500; margin-bottom: 14px; }
+.sf-success { padding: 10px 0 0; font-size: 13.5px; font-weight: 500; margin-bottom: 14px; }
+.sf-error { padding: 10px 0 0; font-size: 13.5px; color: var(--red); font-weight: 500; margin-bottom: 14px; }
 .submit-right { display: flex; flex-direction: column; }
 .submit-right .submit-side-card:nth-child(1) { border-top-color: var(--green); }
 .submit-right .submit-side-card:nth-child(2) { border-top-color: var(--gold); }
@@ -834,7 +828,6 @@ html.dark .cal-scopes[data-rubber-segment] .cal-scope-tab.active {
 .cal-year-date { font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .cal-year-row .cal-item { padding: 2px 4px; }
 
-.cal-loading .loader-fill { background: var(--green); }
 .cal-retry { display: flex; justify-content: center; padding: 18px 0 8px; }
 .cal-retry .try-btn { max-width: 220px; }
 .cal-none { text-align: center; font-size: 13px; color: var(--text-soft); padding: 16px 0 4px; }
@@ -921,7 +914,11 @@ html.dark .cal-fy.active { color: var(--plum); background: var(--plum-pale); }
 .cal-drawer-note { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 20px; }
 .cal-drawer-showall { padding: 5px 10px; font: inherit; font-weight: 600; cursor: pointer; }
 .cal-drawer-body { flex: 1; overflow-y: auto; padding-bottom: 26px; }
-.cal-row { display: flex; align-items: center; gap: 11px; }
+.cal-row { position: relative; display: flex; align-items: center; gap: 11px; }
+/* The row is the link: the title's anchor stretches over the whole row, so the
+   poster and the gaps are part of the target. Buttons and the arrow stay above it. */
+.cal-row-imdb::after { content: ''; position: absolute; inset: 0; }
+.cal-row-link, .cal-row-add { position: relative; z-index: 1; }
 .cal-row .cal-thumb { width: 34px; height: 50px; }
 .cal-row-main { flex: 1; min-width: 0; }
 .cal-row-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--text); }
@@ -1252,10 +1249,8 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
    text, which is the same job .tlc-count does on the same row. */
 .tl-count { font-size: 12px; font-weight: 600; flex: none; white-space: nowrap; display: block; }
 .tl-list { overflow: hidden; }
-.tl-item { display: flex; align-items: center; border-left: 2px solid transparent; }
+.tl-item { display: flex; align-items: center; }
 .tl-item + .tl-item { border-top: 1px solid var(--border); }
-.tl-item-show { border-left-color: var(--green); }
-.tl-item-movie { border-left-color: var(--gold); }
 .tl-type-show { color: var(--green); }
 .tl-type-movie { color: var(--gold); }
 .tl-name { color: var(--text); flex: 1; min-width: 0; }
@@ -1297,7 +1292,6 @@ html.dark .tool-btn { background: var(--green-pale); }
 .ins-l { color: var(--text-mid); display: flex; align-items: center; gap: 8px; }
 .ins-r { text-align: right; color: var(--text); font-weight: 600; }
 .ins-sub { color: var(--text-soft); font-weight: 400; font-size: 12px; }
-.ins-cta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-weight: 600; }
 
 /* Watch goal card */
 .goal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -1318,6 +1312,7 @@ html.dark .tool-btn { background: var(--green-pale); }
 .poster.placeholder { display: flex; align-items: center; justify-content: center; font-size: 18px; }
 a.name-link { color: inherit; text-decoration: none; cursor: pointer; }
 a.name-link:hover .title-cell { color: var(--green-mid); text-decoration: underline; }
+tbody tr.has-imdb { cursor: pointer; }
 
 
 /* ── Replacements for the removed inline style attributes ─────────────
@@ -1615,9 +1610,8 @@ nav {
 .rw-card {
   display: flex;
   align-items: center;
-  gap: 12px;
   min-width: 0;
-  padding: 10px;
+  padding: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
@@ -1625,13 +1619,17 @@ nav {
 }
 .rw-card:hover { border-color: var(--text); }
 /* The poster + text block starts as a span and is swapped for an <a> (class
-   name-link) once the media lookup resolves - both states share this rule. */
+   name-link) once the media lookup resolves - both states share this rule.
+   The padding sits on the link, so the whole card is the click target. */
 .rw-link, .rw-card .name-link {
   flex: 1;
   min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 12px;
   text-decoration: none;
   color: inherit;
 }
@@ -1673,14 +1671,10 @@ nav {
   font-size: 12px;
 }
 .rw-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 5px;
-  border-radius: 0;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--text-soft);
 }
-.rw-pill.movie, .rw-pill.show { background: var(--paper-deep); color: var(--text-mid); }
 .rw-genre, .rw-date { font-size: 12px; color: var(--text-soft); }
 @media (max-width: 1000px) {
   .rw-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1713,16 +1707,15 @@ nav {
 .fact-r { font-family: var(--ui) !important; color: var(--text) !important; font-weight: 500 !important; }
 .ins-row { border-bottom: 1px solid var(--border) !important; padding: 6px 0 !important; }
 .ins-l, .ins-r { font-family: var(--ui) !important; font-size: 12px !important; }
-.ins-cta { border-top: 1px solid var(--border) !important; padding-top: 8px !important; font-family: var(--sans) !important; font-size: 12px !important; color: var(--text-mid) !important; }
 .yoy-title { font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; }
 .yoy-title::before { display: none !important; }
 .yoy-label, .yoy-note { font-family: var(--sans) !important; font-size: 12px !important; color: var(--text-mid) !important; }
 .yoy-val { font-family: var(--ui) !important; font-size: 20px !important; color: var(--text) !important; }
 .yoy-bar-track, .goal-track { height: 2px !important; background: var(--border) !important; border-radius: 0 !important; }
 .yoy-bar-fill { background: var(--text) !important; }
-.badge { border-radius: 0 !important; font-size: 12px !important; padding: 2px 5px !important; }
-.badge-green { background: var(--paper-deep) !important; }
-.badge-red { background: var(--paper-deep) !important; color: var(--red) !important; }
+.badge { border-radius: 0 !important; font-size: 12px !important; padding: 0 !important; background: transparent !important; }
+.badge-green { color: var(--success) !important; }
+.badge-red { color: var(--red) !important; }
 .goal-top { border: 0 !important; }
 .goal-count { font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; }
 .goal-count strong { color: var(--text) !important; font-size: 15px !important; }
@@ -1774,8 +1767,8 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 /* The last column is the row's action; its (empty) header follows the button. */
 .clean-table th:last-child { text-align: right; }
 .row-num { font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; }
-.type-pill { border-radius: 0 !important; background: var(--paper-deep) !important; }
-.type-pill.movie, .type-pill.show { background: var(--paper-deep) !important; color: var(--text-mid) !important; }
+.type-pill { border-radius: 0 !important; background: transparent !important; padding: 0 !important; }
+.type-pill.movie, .type-pill.show { background: transparent !important; color: var(--text-mid) !important; }
 .pag-btn { border-radius: 0 !important; font-size: 12px !important; }
 .pag-btn:hover:not(:disabled) { background: var(--text) !important; color: var(--bg) !important; border-color: var(--text) !important; }
 .pag-info { color: var(--text-soft) !important; }
@@ -1795,14 +1788,14 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .try-btn:hover:not(:disabled) { background: var(--text) !important; color: var(--bg) !important; border-color: var(--text) !important; }
 .spin-btn { background: var(--text) !important; color: var(--bg) !important; }
 .spin-btn:hover:not(:disabled) { background: var(--green) !important; }
-.sf-error, .sf-success { border-radius: 0 !important; border: 0 !important; border-left: 2px solid var(--red) !important; background: var(--paper-deep) !important; }
+.sf-error, .sf-success { border-radius: 0 !important; border: 0 !important; border-top: 2px solid var(--red) !important; background: var(--paper-deep) !important; }
 
 /* ── CALENDAR ────────────────────────────────────────────────────────────── */
 /* The loader is short, so the credits sat just inside the first screen and
    jumped off it when the month's agenda painted (0.05 CLS at 390px, 0.04 at
    1440px). Hold the first screen's height while the data is on its way; the
    month's content covers it once it lands. */
-.cal-main { padding: 18px 32px 40px !important; min-height: 55vh; }
+.cal-main { padding: 18px 32px 40px !important; }
 .cal-month-bar { padding: 16px 32px 0 !important; }
 .cal-month-tabs { border-radius: 0 !important; padding: 0 !important; }
 .cal-month-sum { color: var(--text-soft) !important; }
@@ -1842,7 +1835,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .cal-more:hover { background: var(--paper-deep) !important; }
 .cal-add { border-radius: 0 !important; background: transparent !important; border: 1px solid var(--border-mid) !important; color: var(--green) !important; font-family: var(--ui) !important; }
 .cal-add:hover:not(:disabled) { background: var(--green) !important; color: var(--on-green) !important; }
-.cal-notice, .cal-loading { background: var(--paper-deep) !important; border: 0 !important; border-left: 2px solid var(--green) !important; color: var(--text-mid) !important; }
+.cal-notice { background: var(--paper-deep) !important; border: 0 !important; border-top: 1px solid var(--border-mid) !important; color: var(--text-mid) !important; }
 .cal-year-items { gap: 0 !important; }
 .cal-agenda-day { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; padding: 10px 0 !important; }
 .cal-agenda-head { font-size: 12px !important; color: var(--text-soft) !important; }
@@ -1867,7 +1860,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 
 /* ── ADMIN ───────────────────────────────────────────────────────────────── */
 .admin-page { padding: 30px 32px 48px !important; }
-.admin-edit-bar { background: var(--paper-deep) !important; border: 0 !important; border-left: 2px solid var(--green) !important; border-radius: 0 !important; font-family: var(--ui) !important; font-size: 12px !important; color: var(--text) !important; }
+.admin-edit-bar { background: var(--paper-deep) !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; font-family: var(--ui) !important; font-size: 12px !important; color: var(--text) !important; }
 /* The row is a SwipeRow surface, so it must stay opaque: a transparent item
    let the mirrored pane show through the closed row beside the action buttons.
    Edit stays visible beside the menu on every pointer type (the hide rule
@@ -1907,7 +1900,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .admin-sugg-bar .try-btn { width: auto; min-width: 0; padding: 5px 12px; }
 .admin-sugg-results { margin-top: 4px; }
 .admin-sugg-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--border); }
-.admin-sugg-item.is-picked { border-left: 2px solid var(--green); padding-left: 12px; }
+.admin-sugg-item.is-picked { background: var(--green-pale); }
 .admin-sugg-main { min-width: 0; }
 .admin-sugg-title { font-family: var(--ui) !important; font-size: 14px !important; font-weight: 600 !important; color: var(--text) !important; }
 .admin-sugg-meta { font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; margin-top: 2px; }
@@ -1923,7 +1916,6 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .result-tag { color: var(--text-soft) !important; }
 .result-tag::before { display: none !important; }
 .result-name { letter-spacing: -.03em !important; }
-.rm-badge { border-radius: 0 !important; background: var(--paper-deep) !important; color: var(--text-mid) !important; font-family: var(--ui) !important; font-size: 12px !important; }
 .empty-state { background: transparent !important; border: 0 !important; border-top: 1px solid var(--border) !important; border-radius: 0 !important; color: var(--text-soft) !important; font-family: var(--ui) !important; }
 .note-card { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; box-shadow: none !important; }
 .note-card .note-body { font-family: var(--sans) !important; }
@@ -1999,7 +1991,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 /* Status colour stays green even though the brand accent is rust: a success
    message must not read as a warning. */
 .badge-green, .sf-success, .cal-tag.seen, .dup-tag.keep, .admin-edit-status.is-ok { color: var(--success) !important; }
-.sf-success { border-left-color: var(--success) !important; }
+.sf-success { border-top-color: var(--success) !important; }
 .cal-tag.seen { background: var(--paper-deep) !important; color: var(--success) !important; }
 .cal-row-add.done, .cal-add.done { background: var(--success) !important; border-color: var(--success) !important; color: #fff !important; }
 
@@ -2310,12 +2302,6 @@ body[data-page="timeline"] .doc-foot {
    the left rather than stretching the right rail past the journal. */
 .readme-main > div > .yoy-card { margin-top: 18px; }
 
-.ins-cta a {
-  color: inherit !important;
-  text-decoration: none !important;
-  border-bottom: 1px solid var(--border);
-}
-.ins-cta a:hover { color: var(--text) !important; border-bottom-color: var(--text); }
 
 /* ============================================================================
    THE LEDGER - square off the component kit
@@ -2337,7 +2323,7 @@ body[data-page="timeline"] .doc-foot {
 
 /* The two success lines the admin cards print: a ruled note in the success ink,
    not a pale rounded box. */
-.dup-clear, .clean-clear { border-radius: 0 !important; background: var(--paper-deep) !important; border: 0 !important; border-left: 2px solid var(--success) !important; color: var(--success) !important; }
+.dup-clear, .clean-clear { border-radius: 0 !important; background: var(--paper-deep) !important; border: 0 !important; border-top: 2px solid var(--success) !important; color: var(--success) !important; }
 
 /* Platform marks: one ink glyph on paper, not a tinted tile. */
 .pm { background: transparent !important; }
@@ -3111,32 +3097,6 @@ html body .data-filters .df-search input { height: var(--control-h) !important; 
 }
 .cal-month-tab:hover { background: transparent !important; color: var(--text) !important; }
 .cal-month-tab.active { background: transparent !important; color: var(--text) !important; border-bottom-color: var(--green) !important; }
-.cal-loading {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  padding: var(--space-3) 0 !important;
-  text-align: left !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  font-family: var(--ui) !important;
-  font-size: 12px !important;
-  color: var(--text-soft) !important;
-}
-.cal-loading .loader-bar {
-  width: 14px !important;
-  height: 14px !important;
-  margin: 0 !important;
-  border: 2px solid var(--border-mid) !important;
-  border-top-color: var(--green) !important;
-  border-radius: 50% !important;
-  background: transparent !important;
-  animation: ctSpin .8s linear infinite !important;
-}
-.cal-loading .loader-fill { display: none !important; }
-@keyframes ctSpin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .cal-loading .loader-bar { animation: none !important; } }
 .cal-notice, .cal-none { border-radius: 0 !important; }
 .cal-grid-head { border-top: 1px solid var(--text) !important; }
 .cal-cell { min-height: 160px !important; padding: var(--space-1) !important; }
@@ -3724,7 +3684,7 @@ html body .readme-stat:last-child { padding-right: 0 !important; }
   margin: 0 0 var(--space-3) !important;
   padding: 12px 14px !important;
   background: var(--gold-pale) !important;
-  border-left: 3px solid var(--gold) !important;
+  border-top: 2px solid var(--gold) !important;
   color: var(--text) !important;
 }
 .tl-future-head {
@@ -3814,20 +3774,6 @@ body[data-page="suggestions"] .sugg-header {
   padding-bottom: 16px !important;
   justify-content: flex-end !important;
 }
-.sugg-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 8px;
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.3;
-  text-transform: none;
-  color: var(--green) !important;
-}
-.sugg-kicker::before { content: ''; width: 6px; height: 6px; flex: none; background: var(--gold); }
 body[data-page="suggestions"] .sugg-header .ph-left h1 { font-size: clamp(34px, 4vw, 48px) !important; }
 body[data-page="suggestions"] .sugg-header .ph-left p { max-width: 76ch !important; margin-top: 8px !important; }
 body[data-page="suggestions"] .sugg-header .ph-left p a {
@@ -3931,30 +3877,6 @@ body[data-page="suggestions"] .sugg-subactions .try-btn:hover:not(:disabled) { t
 body[data-page="suggestions"] .spin-btn:disabled,
 body[data-page="suggestions"] .try-btn:disabled { opacity: .62 !important; }
 
-body[data-page="suggestions"] .sugg-prompt {
-  grid-area: prompt !important;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 3px 9px;
-  padding: 10px 12px;
-  border-left: 3px solid var(--gold);
-  background: var(--gold-pale);
-  font-family: var(--sans);
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--text);
-}
-.sugg-prompt-label {
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text-mid);
-}
-
 body[data-page="suggestions"] .result-card {
   grid-area: result !important;
   min-height: 260px !important;
@@ -3986,8 +3908,6 @@ body[data-page="suggestions"] .result-card.is-empty {
   justify-content: flex-start !important;
   text-align: left !important;
 }
-body[data-page="suggestions"] .result-card.is-loading { border-top-color: var(--green) !important; }
-body[data-page="suggestions"] .result-card.is-loading .result-name { opacity: .65; }
 .result-head {
   grid-area: head;
   display: flex;
@@ -4096,23 +4016,12 @@ body[data-page="suggestions"] .result-poster {
 }
 body[data-page="suggestions"] #sugg-meta {
   grid-area: meta;
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  align-self: start;
+  display: block;
   margin-top: 10px;
-}
-body[data-page="suggestions"] .rm-badge {
-  padding: 4px 9px !important;
   font-family: var(--ui) !important;
   font-size: 12px !important;
-  letter-spacing: 0;
+  color: var(--text-mid) !important;
 }
-body[data-page="suggestions"] .rm-badge.plat { background: var(--green-pale) !important; color: var(--green) !important; }
-body[data-page="suggestions"] .rm-badge.type { background: var(--gold-pale) !important; color: var(--gold) !important; }
-body[data-page="suggestions"] .rm-badge.genre { background: var(--blue-pale) !important; color: var(--blue) !important; }
-body[data-page="suggestions"] .rm-badge.time { background: var(--surface-soft) !important; color: var(--text-mid) !important; }
 body[data-page="suggestions"] .sugg-similar-note {
   grid-area: note;
   margin: 12px 0 0 0 !important;
@@ -4317,7 +4226,6 @@ body[data-page="suggestions"] .sugg-steps {
   body[data-page="suggestions"] .sugg-mood-icon { width: 26px; height: 26px; }
   body[data-page="suggestions"] .sugg-mood-text small { display: none; }
   body[data-page="suggestions"] .sugg-mood-text strong { font-size: 12px; line-height: 1.2; }
-  body[data-page="suggestions"] .sugg-prompt { font-size: 13.5px; padding: 8px 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4352,6 +4260,10 @@ html body .data-main,
 html body .cal-main { gap: var(--space-3) !important; }
 html body .readme-main { gap: var(--space-4) !important; }
 html body .cal-main { min-height: 320px !important; }
+/* While the first fetch is out, hold the first screen so the credits below it
+   sit below the fold and never move when the month lands (0.056 CLS at 1280).
+   The class is removed once data paints. */
+html body .cal-main.cal-waiting { min-height: calc(100vh - 140px) !important; min-height: calc(100dvh - 140px) !important; }
 html body .pagination { margin-top: 0 !important; }
 html body .taste-map-card { margin-top: 0 !important; }
 html body .timeline .tl-trend,
@@ -4458,7 +4370,6 @@ html body .admin-icon { margin-bottom: 8px !important; }
     padding-bottom: var(--space-3) !important;
   }
   html body .readme-main { gap: var(--space-3) !important; }
-  html body .cal-main { min-height: 240px !important; }
 }
 
 /* ============================================================================
@@ -4620,7 +4531,7 @@ html body .submit-page:not(.admin-signedin-page) .submit-right { gap: var(--spac
   width: 100%;
   box-sizing: border-box;
   margin-bottom: var(--space-2);
-  padding: 12px;
+  padding: 0;
   break-inside: avoid;
   -webkit-column-break-inside: avoid;
 }

@@ -1,0 +1,605 @@
+[
+ {
+  "slug": "home",
+  "w": 390,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0106,
+  "shifts": [
+   {
+    "v": 0.0011,
+    "t": 147,
+    "nodes": [
+     "nav-tab",
+     "nav-tab",
+     "nav-tab"
+    ]
+   },
+   {
+    "v": 0.0014,
+    "t": 417,
+    "nodes": [
+     null,
+     null
+    ]
+   }
+  ],
+  "file": "home_390_light.jpg"
+ },
+ {
+  "slug": "current",
+  "w": 390,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0029,
+  "shifts": [],
+  "file": "current_390_light.jpg"
+ },
+ {
+  "slug": "alltime",
+  "w": 390,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.004,
+  "shifts": [],
+  "file": "alltime_390_light.jpg"
+ },
+ {
+  "slug": "data",
+  "w": 390,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "data_390_light.jpg"
+ },
+ {
+  "slug": "timeline",
+  "w": 390,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0051,
+  "shifts": [
+   {
+    "v": 0.0049,
+    "t": 392,
+    "nodes": [
+     "#tl-y2026"
+    ]
+   }
+  ],
+  "file": "timeline_390_light.jpg"
+ },
+ {
+  "slug": "calendar",
+  "w": 390,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "calendar_390_light.jpg"
+ },
+ {
+  "slug": "suggestions",
+  "w": 390,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "suggestions_390_light.jpg"
+ },
+ {
+  "slug": "submit",
+  "w": 390,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "submit_390_light.jpg"
+ },
+ {
+  "slug": "home",
+  "w": 768,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0033,
+  "shifts": [],
+  "file": "home_768_light.jpg"
+ },
+ {
+  "slug": "current",
+  "w": 768,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.001,
+  "shifts": [],
+  "file": "current_768_light.jpg"
+ },
+ {
+  "slug": "alltime",
+  "w": 768,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0012,
+  "shifts": [],
+  "file": "alltime_768_light.jpg"
+ },
+ {
+  "slug": "data",
+  "w": 768,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "data_768_light.jpg"
+ },
+ {
+  "slug": "timeline",
+  "w": 768,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0122,
+  "shifts": [
+   {
+    "v": 0.0122,
+    "t": 444,
+    "nodes": [
+     "#tl-y2026"
+    ]
+   }
+  ],
+  "file": "timeline_768_light.jpg"
+ },
+ {
+  "slug": "calendar",
+  "w": 768,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "calendar_768_light.jpg"
+ },
+ {
+  "slug": "suggestions",
+  "w": 768,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "suggestions_768_light.jpg"
+ },
+ {
+  "slug": "submit",
+  "w": 768,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "submit_768_light.jpg"
+ },
+ {
+  "slug": "home",
+  "w": 1280,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0016,
+  "shifts": [],
+  "file": "home_1280_light.jpg"
+ },
+ {
+  "slug": "current",
+  "w": 1280,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0006,
+  "shifts": [],
+  "file": "current_1280_light.jpg"
+ },
+ {
+  "slug": "alltime",
+  "w": 1280,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0006,
+  "shifts": [],
+  "file": "alltime_1280_light.jpg"
+ },
+ {
+  "slug": "data",
+  "w": 1280,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0004,
+  "shifts": [],
+  "file": "data_1280_light.jpg"
+ },
+ {
+  "slug": "timeline",
+  "w": 1280,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0083,
+  "shifts": [
+   {
+    "v": 0.0083,
+    "t": 352,
+    "nodes": [
+     "#tl-y2026"
+    ]
+   }
+  ],
+  "file": "timeline_1280_light.jpg"
+ },
+ {
+  "slug": "calendar",
+  "w": 1280,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0003,
+  "shifts": [],
+  "file": "calendar_1280_light.jpg"
+ },
+ {
+  "slug": "suggestions",
+  "w": 1280,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "suggestions_1280_light.jpg"
+ },
+ {
+  "slug": "submit",
+  "w": 1280,
+  "theme": "light",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "submit_1280_light.jpg"
+ },
+ {
+  "slug": "home",
+  "w": 390,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.01,
+  "shifts": [
+   {
+    "v": 0.0018,
+    "t": 300,
+    "nodes": [
+     null,
+     null
+    ]
+   }
+  ],
+  "file": "home_390_dark.jpg"
+ },
+ {
+  "slug": "current",
+  "w": 390,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0033,
+  "shifts": [],
+  "file": "current_390_dark.jpg"
+ },
+ {
+  "slug": "alltime",
+  "w": 390,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0038,
+  "shifts": [],
+  "file": "alltime_390_dark.jpg"
+ },
+ {
+  "slug": "data",
+  "w": 390,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "data_390_dark.jpg"
+ },
+ {
+  "slug": "timeline",
+  "w": 390,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0051,
+  "shifts": [
+   {
+    "v": 0.0049,
+    "t": 312,
+    "nodes": [
+     "#tl-y2026"
+    ]
+   }
+  ],
+  "file": "timeline_390_dark.jpg"
+ },
+ {
+  "slug": "calendar",
+  "w": 390,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "calendar_390_dark.jpg"
+ },
+ {
+  "slug": "suggestions",
+  "w": 390,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "suggestions_390_dark.jpg"
+ },
+ {
+  "slug": "submit",
+  "w": 390,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "submit_390_dark.jpg"
+ },
+ {
+  "slug": "home",
+  "w": 768,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.003,
+  "shifts": [],
+  "file": "home_768_dark.jpg"
+ },
+ {
+  "slug": "current",
+  "w": 768,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0011,
+  "shifts": [],
+  "file": "current_768_dark.jpg"
+ },
+ {
+  "slug": "alltime",
+  "w": 768,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0013,
+  "shifts": [],
+  "file": "alltime_768_dark.jpg"
+ },
+ {
+  "slug": "data",
+  "w": 768,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "data_768_dark.jpg"
+ },
+ {
+  "slug": "timeline",
+  "w": 768,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0122,
+  "shifts": [
+   {
+    "v": 0.0122,
+    "t": 305,
+    "nodes": [
+     "#tl-y2026"
+    ]
+   }
+  ],
+  "file": "timeline_768_dark.jpg"
+ },
+ {
+  "slug": "calendar",
+  "w": 768,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "calendar_768_dark.jpg"
+ },
+ {
+  "slug": "suggestions",
+  "w": 768,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "suggestions_768_dark.jpg"
+ },
+ {
+  "slug": "submit",
+  "w": 768,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "submit_768_dark.jpg"
+ },
+ {
+  "slug": "home",
+  "w": 1280,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0015,
+  "shifts": [],
+  "file": "home_1280_dark.jpg"
+ },
+ {
+  "slug": "current",
+  "w": 1280,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0006,
+  "shifts": [],
+  "file": "current_1280_dark.jpg"
+ },
+ {
+  "slug": "alltime",
+  "w": 1280,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0007,
+  "shifts": [],
+  "file": "alltime_1280_dark.jpg"
+ },
+ {
+  "slug": "data",
+  "w": 1280,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0004,
+  "shifts": [],
+  "file": "data_1280_dark.jpg"
+ },
+ {
+  "slug": "timeline",
+  "w": 1280,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0083,
+  "shifts": [
+   {
+    "v": 0.0083,
+    "t": 331,
+    "nodes": [
+     "#tl-y2026"
+    ]
+   }
+  ],
+  "file": "timeline_1280_dark.jpg"
+ },
+ {
+  "slug": "calendar",
+  "w": 1280,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0.0003,
+  "shifts": [],
+  "file": "calendar_1280_dark.jpg"
+ },
+ {
+  "slug": "suggestions",
+  "w": 1280,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "suggestions_1280_dark.jpg"
+ },
+ {
+  "slug": "submit",
+  "w": 1280,
+  "theme": "dark",
+  "status": 200,
+  "over": -15,
+  "errors": [],
+  "cls": 0,
+  "shifts": [],
+  "file": "submit_1280_dark.jpg"
+ }
+]

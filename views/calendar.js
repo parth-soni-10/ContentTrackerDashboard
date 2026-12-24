@@ -1497,9 +1497,10 @@ function updateCalendar() {
   if (!main) return;
   calSyncTypeSelect();
 
-  if (calState.status === 'loading' && !calState.data) {
-    main.innerHTML = '<div class="cal-loading"><div class="loader-bar"><div class="loader-fill"></div></div>' +
-      '<p>' + escapeHTML(calLoadLabel()) + '</p></div>';
+  const waiting = calState.status === 'loading' && !calState.data;
+  main.classList.toggle('cal-waiting', waiting);
+  if (waiting) {
+    main.innerHTML = loadingLineHTML(calLoadLabel());
     return;
   }
   if (calState.status === 'error' && !calState.data) {
@@ -1896,7 +1897,7 @@ function renderCalendar() {
   calState.opener = null;
   document.getElementById('app').innerHTML =
     '<div class="page-header">' +
-      '<div class="ph-left"><h1>Release calendar</h1><p>Film and episode dates from TMDB, Watchmode and TVmaze</p></div>' +
+      '<div class="ph-left"><h1>Release calendar</h1><p>Film and episode release dates.</p></div>' +
       '<div class="ph-right">' +
         '<div class="dh-pill">' + ic('film') + ' <strong id="cal-mcount">-</strong> films</div>' +
         '<div class="dh-pill">' + ic('tv') + ' <strong id="cal-ecount">-</strong> episodes</div>' +

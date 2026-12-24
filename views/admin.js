@@ -385,7 +385,7 @@ function renderAdminEditResults(query) {
   }
   // If the watchlist hasn't loaded yet, load it now so the search works.
   if (!rawData.length) {
-    container.innerHTML = '<div class="admin-edit-empty">Loading watchlist…</div>';
+    container.innerHTML = loadingLineHTML('Loading watchlist…');
     loadData(true).then(() => renderAdminEditResults(query));
     return;
   }
@@ -740,7 +740,7 @@ function renderDuplicateScan() {
   if (!container) return;
   // If the watchlist hasn't loaded yet, load it now so the scan is accurate.
   if (!rawData.length) {
-    container.innerHTML = '<div class="dup-clear">Loading watchlist…</div>';
+    container.innerHTML = loadingLineHTML('Loading watchlist…');
     loadData(true).then(renderDuplicateScan);
     return;
   }
@@ -1143,7 +1143,7 @@ function paintZeroCount(fresh) {
   if (!box || !button) return;
   // If the watchlist hasn't loaded yet, load it now so the count is accurate.
   if (!rawData.length) {
-    box.textContent = 'Loading watchlist…';
+    box.innerHTML = loadingLineHTML('Loading watchlist…');
     button.disabled = true;
     loadData(true).then(() => paintZeroCount(fresh));
     return;
@@ -1511,7 +1511,7 @@ function scanMissingFieldCard() {
   if (missingFieldBusy) return;
   if (!rawData.length) {
     const count = document.getElementById('admin-missing-count');
-    if (count) count.textContent = 'Loading watchlist…';
+    if (count) count.innerHTML = loadingLineHTML('Loading watchlist…');
     loadData(true).then(scanMissingFieldCard);
     return;
   }

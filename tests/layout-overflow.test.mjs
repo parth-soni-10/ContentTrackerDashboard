@@ -1412,11 +1412,17 @@ test("main views and written pages share one interior spacing rhythm", async () 
 
   await browser.navigate(base + "/calendar");
   assert.ok(await browser.waitFor("!!document.querySelector('#cal-plat')", 15000), "calendar did not render");
+  // Measure after the month paints: while the first fetch is out the calendar
+  // holds a taller screen on purpose (the .cal-waiting rule checked below).
+  assert.ok(await browser.waitFor("!!document.querySelector('.cal-grid-body, .cal-agenda, .cal-year')", 15000), "calendar data did not paint");
   const cal = await measure(".cal-main");
   assert.equal(cal.pt, "24px");
   assert.equal(cal.pb, "48px");
   assert.equal(cal.gap, "32px");
-  assert.equal(cal.minHeight, "320px", "the calendar still reserves half the first screen while loading");
+  assert.equal(cal.minHeight, "320px", "the calendar keeps its loading floor after the month paints");
+  assert.match(readFileSync(new URL("../styles.css", import.meta.url), "utf8"),
+    /html body \.cal-main\.cal-waiting \{ min-height: calc\(100vh - 140px\) !important; min-height: calc\(100dvh - 140px\) !important; \}/,
+    "the calendar holds the first screen while loading so the credits do not move");
   await browser.evaluate("sessionStorage.removeItem('ct_admin_session')");
 });
 

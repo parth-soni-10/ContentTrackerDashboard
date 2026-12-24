@@ -120,22 +120,23 @@ const ROWS = [
   { name: "Severance", type: "Series", genre: "Thriller & Mystery", platform: "Apple TV+", screentime: 540 },
 ];
 
-test("the Random Pick markup has the heading, mood buttons and submit link", () => {
+test("the Random Pick markup has the heading, quick picks and no filler lede", () => {
   const view = loadView({ rows: ROWS });
   view.sandbox.renderSuggestions();
   const html = view.app.innerHTML;
   assert.match(html, /<h1>What should I watch\?<\/h1>/);
-  assert.match(html, /suggest a missing title/);
-  assert.match(html, /href="\/submit"/);
+  assert.doesNotMatch(html, /Pick a mood, spin the reel/);
+  assert.doesNotMatch(html, /Missing a title\? Suggest it/);
   assert.doesNotMatch(html, /Tonight's nudge/);
   assert.doesNotMatch(html, /sugg-steps/);
   assert.match(html, /No pick yet/);
+  assert.match(html, /Quick picks/);
   assert.match(html, /data-act="suggMood"/);
   assert.match(html, /Surprise me/);
   assert.match(html, /Movie night/);
   assert.match(html, /Series night/);
   assert.match(html, /id="sugg-live" role="status" aria-live="polite"/);
-  assert.equal(view.count.innerHTML, "<strong>2</strong> titles in the hat");
+  assert.equal(view.count.innerHTML, "<strong>2</strong> titles");
   assert.equal(view.spin.disabled, false);
   assert.equal(view.tryBtn.disabled, true);
 });
@@ -173,7 +174,7 @@ test("the no-match result is a clear, accessible error state", () => {
   assert.equal(view.similar.disabled, true);
 });
 
-test("spinning shows a busy state and lands on a real result with escaped badges", () => {
+test("spinning shows a busy state and lands on a real result with plain meta text", () => {
   const view = loadView({ rows: ROWS, reduced: false });
   view.spin._spinLabel.textContent = "Spin for a suggestion";
   view.sandbox.updateSuggCount();
@@ -181,8 +182,8 @@ test("spinning shows a busy state and lands on a real result with escaped badges
   assert.equal(view.spin.disabled, true);
   assert.equal(view.card.getAttribute("aria-busy"), "true");
   assert.equal(view.card.classList.contains("is-loading"), true);
-  assert.equal(view.spin._spinLabel.textContent, "Spinning the reel…");
-  assert.equal(view.live.textContent, "Spinning the reel for a suggestion.");
+  assert.equal(view.spin._spinLabel.textContent, "Picking…");
+  assert.equal(view.live.textContent, "Picking a suggestion.");
   assert.ok(view.intervals.length === 1, "the reel uses one interval before settling");
   for (let i = 0; i < 7; i++) view.intervals[0]();
   assert.equal(view.card.getAttribute("aria-busy"), "false");
@@ -193,7 +194,8 @@ test("spinning shows a busy state and lands on a real result with escaped badges
   assert.equal(view.tryBtn.disabled, false);
   assert.equal(view.similar.disabled, false);
   assert.match(["Arrival", "Severance"].join(" "), new RegExp(view.name.textContent));
-  assert.match(view.meta.innerHTML, /rm-badge plat/);
+  assert.match(view.meta.textContent, /^(Netflix|Apple TV\+) · (Movie|Series) · .+ · .+$/);
+  assert.doesNotMatch(view.meta.textContent, /rm-badge/);
   assert.equal(view.live.textContent.startsWith("Your pick is "), true);
 });
 

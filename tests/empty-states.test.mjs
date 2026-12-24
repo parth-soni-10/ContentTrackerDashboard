@@ -129,6 +129,7 @@ function loadSubmitView() {
     suggData: [],
     escapeHTML: value => String(value ?? ""),
     ic: () => "<svg></svg>",
+    loadingLineHTML: label => '<div class="loading-line" role="status"><span aria-hidden="true"></span><span>' + String(label) + '</span></div>',
     document: {
       getElementById(id) { return elements.get(id) || null; },
       addEventListener() {},
@@ -181,11 +182,11 @@ function loadAdminView() {
 test("the Submit suggestions panel keeps its words and buttons in every read state", () => {
   const view = loadSubmitView();
   const waiting = view.render("waiting");
-  assert.ok(waiting.includes('<div class="submit-side-title">Loading suggestions…</div>'));
+  assert.ok(waiting.includes('<div class="loading-line" role="status"><span aria-hidden="true"></span><span>Loading suggestions…</span></div>'));
   assert.doesNotMatch(waiting, /<button|sr-empty/);
 
   const failed = view.render("failed");
-  assert.ok(failed.includes('<div class="submit-side-title">Recent Suggestions</div>'));
+  assert.ok(failed.includes('<div class="submit-side-title">Recent suggestions</div>'));
   assert.ok(failed.includes("Could not load suggestions."));
   assert.ok(failed.includes('<button class="try-btn" type="button" data-act="suggRetry">Try again</button>'));
   assert.doesNotMatch(failed, /No suggestions yet/);
