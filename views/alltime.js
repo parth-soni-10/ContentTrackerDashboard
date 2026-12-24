@@ -23,7 +23,7 @@ function renderAllTime() {
 
   document.getElementById('app').innerHTML = `
     <div class="page-header">
-      <div class="ph-left"><h1>All Time Numbers</h1><p>Complete viewing history · all years</p></div>
+      <div class="ph-left"><h1>All time numbers</h1><p>Every year on record</p></div>
     </div>
     <div class="filter-bar" role="group" aria-label="Filters">
       ${phFilter('Year', 'af-year', 'year', 'allTime', yearOptions)}
@@ -65,70 +65,70 @@ function updateAllTime() {
   document.getElementById('at-main').innerHTML = `
     <div class="kpi-row">
       <div class="kpi-card a1">
-        <div class="kpi-label">Total Titles</div>
+        <div class="kpi-label">Total titles</div>
         <div class="kpi-val">${d.length}</div>
         <div class="kpi-sub">${shows} shows + ${movies} movies</div>
       </div>
       <div class="kpi-card accent-gold a2">
-        <div class="kpi-label">Screentime All Time</div>
+        <div class="kpi-label">Screentime all time</div>
         <div class="kpi-val">${Shared.number(Math.round(st / 60))}<small> hrs</small></div>
-        <div class="kpi-sub">≈ ${Shared.number(Math.round(st / 60 / 24))} days of screen time</div>
+        <div class="kpi-sub">About ${Shared.number(Math.round(st / 60 / 24))} days of screen time</div>
       </div>
       <div class="kpi-card a3">
-        <div class="kpi-label">Shows (All Time)</div>
+        <div class="kpi-label">Shows</div>
         <div class="kpi-val">${shows}</div>
         <div class="kpi-sub"><span class="badge badge-green">${showsPct}%</span> of titles · ${totalEpsat} eps</div>
       </div>
       <div class="kpi-card a4">
-        <div class="kpi-label">Movies (All Time)</div>
+        <div class="kpi-label">Movies</div>
         <div class="kpi-val">${movies}</div>
         <div class="kpi-sub"><span class="badge badge-gold">${moviesPct}%</span> of titles</div>
       </div>
     </div>
     <div class="charts-row">
       <div class="chart-card a5">
-        <div class="chart-title">By Platform</div>
+        <div class="chart-title">By platform</div>
         <div class="plat-bars">${buildPlatBars(platCounts)}</div>
       </div>
       <div class="chart-card a6">
-        <div class="chart-title">Total Count by Month (All Years)</div>
+        <div class="chart-title">Titles by month, all years</div>
         <div class="chart-canvas-wrap"><canvas id="at-monthly"></canvas></div>
       </div>
     </div>
     <div class="bottom-row">
       <div class="chart-card chart-card-late">
-        <div class="chart-title">By Genre</div>
+        <div class="chart-title">By genre</div>
         <div class="treemap">${buildTreemap(genCounts, totalGen)}</div>
       </div>
       <div class="stat-sidebar">
         <div class="stat-card a1">
-          <div class="stat-info"><div class="stat-label">Top Platform</div><div class="stat-val">${escapeHTML(topPlat[0])}</div></div>
+          <div class="stat-info"><div class="stat-label">Top platform</div><div class="stat-val">${escapeHTML(topPlat[0])}</div></div>
           <span class="stat-badge2">${topPlat[1]} titles</span>
         </div>
         <div class="stat-card a2">
-          <div class="stat-info"><div class="stat-label">Top Genre</div><div class="stat-val">${escapeHTML(topGenre[0])}</div></div>
+          <div class="stat-info"><div class="stat-label">Top genre</div><div class="stat-val">${escapeHTML(topGenre[0])}</div></div>
           <span class="stat-badge2">${genrePct}%</span>
         </div>
         <div class="stat-card a3">
-          <div class="stat-info"><div class="stat-label">Best Month</div><div class="stat-val">${escapeHTML(bestMo[0])}</div></div>
+          <div class="stat-info"><div class="stat-label">Best month</div><div class="stat-val">${escapeHTML(bestMo[0])}</div></div>
           <span class="stat-badge2">${bestMo[1]} titles</span>
         </div>
         <div class="stat-card a4">
-          <div class="stat-info"><div class="stat-label">Avg Per Month</div><div class="stat-val">${avgMo}</div></div>
+          <div class="stat-info"><div class="stat-label">Avg per month</div><div class="stat-val">${avgMo}</div></div>
           <div class="stat-info"><div class="stat-label stat-label-stack">titles / month</div></div>
         </div>
       </div>
     </div>
     <div class="chart-card taste-map-card">
-      <div class="chart-title">Taste Map</div>
+      <div class="chart-title">Taste map</div>
       <div class="taste-map-legend">
         <span class="taste-map-key show"><i></i>Series</span>
         <span class="taste-map-key movie"><i></i>Movies</span>
-        <span class="taste-map-key size"><i></i>Bubble size = screentime</span>
+        <span class="taste-map-key size"><i></i>Bubble size shows screentime</span>
       </div>
       ${d.length
         ? '<div class="taste-map-wrap"><div id="at-taste" class="taste-map" role="group" aria-label="Map of ' + d.length + ' watched titles by watch year and genre"></div></div>' +
-          '<div class="taste-map-readout" id="taste-readout" role="status" aria-live="polite">Focus or hover a bubble to see its title, year, genre, type and screentime. Click it to open it in Data.</div>'
+          '<div class="taste-map-readout" id="taste-readout" role="status" aria-live="polite">Focus a bubble for details. Click it to open the title in Data.</div>'
         : '<div class="empty-state"><span>' + ic('search') + '</span>No titles match these filters</div>'}
     </div>`;
 

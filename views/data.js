@@ -27,7 +27,7 @@ function renderData() {
 
   document.getElementById('app').innerHTML = `
     <div class="page-header">
-      <div class="ph-left"><h1>All Shows &amp; Movies</h1><p>Your complete watchlist · sorted by watch date</p></div>
+      <div class="ph-left"><h1>All shows &amp; movies</h1><p>Full watchlist, sorted by watch date</p></div>
       <div class="ph-right">
         <div class="dh-pill">${ic('tv')} <strong id="dh-shows">-</strong> shows</div>
         <div class="dh-pill">${ic('film')} <strong id="dh-movies">-</strong> movies</div>
@@ -40,7 +40,6 @@ function renderData() {
       <div class="df-select"><select id="df-type" aria-label="Type" data-glide data-glide-menu-width="150"  data-filter="type" data-rebuild="dataTable" data-page-reset>${typeOpts}</select></div>
       <div class="df-select"><select id="df-genre" aria-label="Genre" data-glide data-glide-menu-width="180"  data-filter="genre" data-rebuild="dataTable" data-page-reset>${genreOpts}</select></div>
       <div class="df-select"><select id="df-month" aria-label="Month" data-glide data-glide-menu-width="150"  data-filter="month" data-rebuild="dataTable" data-page-reset>${monthOpts}</select></div>
-      <div class="df-divider"></div>
       <div class="df-search">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         <input id="df-search" type="text" aria-label="Search by name" placeholder="Search by name…" data-filter="search" data-rebuild="dataTable" data-page-reset>
@@ -60,12 +59,12 @@ function renderData() {
           </label>
           <span class="rating-status" id="rat-status"></span>
           <span class="rating-meter meter" id="rat-meter" data-meter data-meter-label="Rating coverage" data-meter-value="0" data-meter-max="0" data-meter-text=""><span class="meter-fill"></span></span>
-          <button class="tool-btn" id="rat-load" type="button" data-tip="Fetch the public rating for every title still missing one, so sorting and the CSV export cover the whole list">⭐ Load all ratings</button>
-          <button class="tool-btn" id="data-export" type="button" data-tip="Download the filtered list as CSV">⬇ CSV</button>
+          <button class="tool-btn" id="rat-load" type="button" data-tip="Fetch the public rating for every title still missing one, so sorting and the CSV export cover the whole list">Load all ratings</button>
+          <button class="tool-btn" id="data-export" type="button" data-tip="Download the filtered list as CSV">Download CSV</button>
           <button class="data-reset tu-btn" id="data-reset" type="button">Reset filters</button>
         </div>
       </div>
-      <p class="table-hint" aria-hidden="false">Swipe sideways to see every column <span aria-hidden="true">→</span></p>
+      <p class="table-hint" aria-hidden="false">Swipe sideways to see every column</p>
       <div id="dat-table"></div>
       <div class="pagination" id="dat-pag"></div>
       <div class="sr-only" id="dat-live" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -220,8 +219,8 @@ function dataPagerHTML(pageNum, totalPages) {
   }
   if (totalPages < 2) return '';
   return '<div class="pag-btns">' +
-    '<button class="pag-btn" type="button" data-page-step="prev"' + (pageNum <= 1 ? ' disabled' : '') + '>← Prev</button>' +
-    '<button class="pag-btn" type="button" data-page-step="next"' + (pageNum >= totalPages ? ' disabled' : '') + '>Next →</button>' +
+    '<button class="pag-btn" type="button" data-page-step="prev"' + (pageNum <= 1 ? ' disabled' : '') + '>Previous</button>' +
+    '<button class="pag-btn" type="button" data-page-step="next"' + (pageNum >= totalPages ? ' disabled' : '') + '>Next</button>' +
   '</div>';
 }
 function buildDataCSV() {
@@ -433,7 +432,7 @@ function updateDataTable() {
 
   el('dat-pag').innerHTML =
     '<div class="pag-info">Showing ' + (start + 1) + '–' + Math.min(end, d.length) + ' of ' + d.length +
-      (totalPages > 1 ? '<span class="pag-page"> · page ' + dataPageNum + ' of ' + totalPages + '</span>' : '') + '</div>' +
+      (totalPages > 1 ? ' <span class="pag-page">Page ' + dataPageNum + ' of ' + totalPages + '</span>' : '') + '</div>' +
     dataPagerHTML(dataPageNum, totalPages);
 
   updateRatingStatus();

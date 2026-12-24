@@ -66,7 +66,7 @@
     var items = pageWindow(current, total, opts.siblings);
     var html = '<nav class="pager" aria-label="Pagination">';
     html += '<button class="pag-btn pager-prev" type="button" data-page-step="prev" aria-label="Previous page"' +
-      (current <= 1 ? ' disabled' : '') + '>← Prev</button>';
+      (current <= 1 ? ' disabled' : '') + '>Previous</button>';
     html += '<ol class="pager-list">';
     items.forEach(function (item) {
       if (item === 'gap') {
@@ -81,7 +81,7 @@
     });
     html += '</ol>';
     html += '<button class="pag-btn pager-next" type="button" data-page-step="next" aria-label="Next page"' +
-      (current >= total ? ' disabled' : '') + '>Next →</button>';
+      (current >= total ? ' disabled' : '') + '>Next</button>';
     html += '</nav>';
     return html;
   }

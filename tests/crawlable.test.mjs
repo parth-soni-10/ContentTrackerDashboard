@@ -147,8 +147,8 @@ test("each route keeps one h1, one title, one description and its own canonical"
   clearSnapshotCache();
   try {
     for (const [path, heading] of [
-      ["/calendar", "Release Calendar"],
-      ["/data", "All Shows &amp; Movies"],
+      ["/calendar", "Release calendar"],
+      ["/data", "All shows &amp; movies"],
     ]) {
       const html = await (await get(env, path, { Accept: "text/html" })).text();
       assert.equal([...html.matchAll(/<h1[\s>]/g)].length, 1, `${path} has exactly one h1`);
@@ -197,7 +197,7 @@ test("a view carries its own page and a Home > view breadcrumb", async () => {
   assert.ok(breadcrumb, "one breadcrumb");
   assert.equal(breadcrumb.itemListElement.length, 2, "Home + the view, not Home alone");
   assert.equal(breadcrumb.itemListElement[1].item, SITE_URL + "/current");
-  assert.equal(breadcrumb.itemListElement[1].name, "Current Year");
+  assert.equal(breadcrumb.itemListElement[1].name, "Current year numbers");
 
   const page = graph.find(node => node["@type"] === "CollectionPage");
   assert.ok(page, "the view has a CollectionPage");

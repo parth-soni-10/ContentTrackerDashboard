@@ -1,5 +1,6 @@
 /* DataPager - the Data table's page links. The Ledger: square corners, one
-   rule, the current page in ink. Colours come from the host tokens. */
+   rule, the current page tinted and outlined in rust. Colours come from the
+   host tokens. */
 .pager {
   display: flex;
   align-items: center;
@@ -40,9 +41,9 @@
   color: var(--text, #1b1a16);
 }
 .pag-num[aria-current="page"] {
-  background: var(--text, #1b1a16);
-  border-color: var(--text, #1b1a16);
-  color: var(--bg, #f1eee6);
+  background: var(--rust-pale, #efdcd2);
+  border-color: var(--rust, #9a4a2f);
+  color: var(--rust, #9a4a2f);
   font-weight: 600;
 }
 .pag-num:focus-visible {

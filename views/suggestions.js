@@ -7,15 +7,6 @@
  * top-level declarations are private, and the shell asks a loaded view by name.
  */
 // ── SUGGESTIONS ───────────────────────────────────────────────────────────
-const SUGG_PROMPTS = [
-  'One spin, no second-guessing.',
-  'Let the watchlist surprise you.',
-  'Trust the dice and press play.',
-  'Your next favourite is already on the list.',
-  'A fresh pick is one spin away.',
-];
-let suggPromptIndex = 0;
-
 function prefersReducedMotion() {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -35,18 +26,16 @@ function renderSuggestions() {
   const genreOptions = genres.map(g => `<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join('');
   const typeOptions  = types.map(t  => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
   const emptyIcon = hasRows ? ic('film') : ic('alert');
-  const emptyTitle = hasRows ? 'Your next watch is hiding in the list' : 'Nothing in the watchlist yet';
+  const emptyTitle = hasRows ? 'No pick yet' : 'Nothing in the watchlist yet';
   const emptyCopy = hasRows
-    ? 'Pick a mood and spin the reel. Let your watchlist choose.'
+    ? 'Choose a genre or type, then press Spin.'
     : 'Add a title in Admin, then come back and spin.';
-  suggPromptIndex = 0;
 
   document.getElementById('app').innerHTML = `
     <div class="page-header sugg-header">
       <div class="ph-left">
-        <span class="sugg-kicker">Random pick</span>
         <h1>What should I watch?</h1>
-        <p>Let your watchlist choose. Pick a mood, spin the reel, or <a href="/submit" data-page="submit">suggest a missing title</a>.</p>
+        <p>Pick a mood, spin the reel, or <a href="/submit" data-page="submit">suggest a missing title</a>.</p>
       </div>
     </div>
     <div class="sugg-page">
@@ -55,33 +44,25 @@ function renderSuggestions() {
           <div>
             <label class="sf-label" for="sg-genre">Genre</label>
             <select id="sg-genre" class="sf-select" data-glide data-glide-size="sm" data-glide-menu-width="200" data-change="updateSuggCount">
-              <option value="all">All Genres</option>${genreOptions}
+              <option value="all">All genres</option>${genreOptions}
             </select>
           </div>
           <div>
             <label class="sf-label" for="sg-type">Type</label>
             <select id="sg-type" class="sf-select" data-glide data-glide-size="sm" data-glide-menu-width="200" data-change="updateSuggCount">
-              <option value="all">All Types</option>${typeOptions}
+              <option value="all">All types</option>${typeOptions}
             </select>
           </div>
         </div>
         <div class="sugg-actions">
           <button class="spin-btn" id="sugg-spin" type="button" data-act="suggSpin">
-            <span class="sbi" aria-hidden="true">${ic('dice')}</span><span class="spin-label">Spin for a suggestion</span>
+            <span class="spin-label">Spin for a suggestion</span>
           </button>
           <div class="sugg-subactions">
-            <button class="try-btn" id="sugg-try" type="button" data-act="suggTryAgain" disabled>
-              <span class="arr" aria-hidden="true">↻</span> Try another
-            </button>
-            <button class="try-btn sugg-similar-btn" id="sugg-similar" type="button" data-act="suggSimilar" disabled>
-              <span class="arr" aria-hidden="true">≈</span> More like this
-            </button>
+            <button class="try-btn" id="sugg-try" type="button" data-act="suggTryAgain" disabled>Try another</button>
+            <button class="try-btn sugg-similar-btn" id="sugg-similar" type="button" data-act="suggSimilar" disabled>More like this</button>
           </div>
         </div>
-        <p class="sugg-prompt">
-          <span class="sugg-prompt-label">Tonight's nudge</span>
-          <span class="sugg-prompt-text" id="sugg-prompt-text">${SUGG_PROMPTS[0]}</span>
-        </p>
         <div class="result-card is-empty" id="sugg-card" aria-busy="false">
           <div class="result-head">
             <div class="result-tag">Your pick</div>
@@ -98,39 +79,24 @@ function renderSuggestions() {
         <section class="sugg-moods" aria-labelledby="sugg-moods-title">
           <div class="sugg-moods-head">
             <h2 id="sugg-moods-title">Need a nudge?</h2>
-            <p>Pick a mood and we'll set the filters for you.</p>
+            <p>Sets the filters, then spins.</p>
           </div>
           <div class="sugg-mood-grid">
             <button class="sugg-mood" type="button" data-act="suggMood" data-genre="all" data-type="all">
               <span class="sugg-mood-icon" aria-hidden="true">${ic('dice')}</span>
-              <span class="sugg-mood-text"><strong>Surprise me</strong><small>Anything goes</small></span>
+              <span class="sugg-mood-text"><strong>Surprise me</strong></span>
             </button>
             <button class="sugg-mood" type="button" data-act="suggMood" data-genre="all" data-type="Movie">
               <span class="sugg-mood-icon" aria-hidden="true">${ic('film')}</span>
-              <span class="sugg-mood-text"><strong>Movie night</strong><small>One film, no cliffhanger</small></span>
+              <span class="sugg-mood-text"><strong>Movie night</strong></span>
             </button>
             <button class="sugg-mood" type="button" data-act="suggMood" data-genre="all" data-type="Series">
               <span class="sugg-mood-icon" aria-hidden="true">${ic('tv')}</span>
-              <span class="sugg-mood-text"><strong>Series night</strong><small>Just one more episode</small></span>
+              <span class="sugg-mood-text"><strong>Series night</strong></span>
             </button>
           </div>
           <div class="sugg-moods-foot">
-            <span>Every pick comes from your own watched list.</span>
-            <a href="/submit" data-page="submit">Missing a title? Suggest it <span aria-hidden="true">→</span></a>
-          </div>
-        </section>
-        <section class="sugg-steps" aria-label="How the pick works">
-          <div class="sugg-step">
-            <span class="sugg-step-n" aria-hidden="true">1</span>
-            <div><strong>Pick a mood</strong><p>Choose a genre, a type, or tap a quick mood.</p></div>
-          </div>
-          <div class="sugg-step">
-            <span class="sugg-step-n" aria-hidden="true">2</span>
-            <div><strong>Spin the reel</strong><p>Every pick comes from your own watched list.</p></div>
-          </div>
-          <div class="sugg-step">
-            <span class="sugg-step-n" aria-hidden="true">3</span>
-            <div><strong>Not sold yet?</strong><p>Try another pick or ask for something more like it.</p></div>
+            <a href="/submit" data-page="submit">Missing a title? Suggest it</a>
           </div>
         </section>
       </div>
@@ -167,16 +133,6 @@ function updateSuggCount() {
 function announceSugg(text) {
   const live = document.getElementById('sugg-live');
   if (live) live.textContent = text || '';
-}
-
-function setSuggPrompt(text) {
-  const el = document.getElementById('sugg-prompt-text');
-  if (el) el.textContent = text;
-}
-
-function rotateSuggPrompt() {
-  suggPromptIndex = (suggPromptIndex + 1) % SUGG_PROMPTS.length;
-  setSuggPrompt(SUGG_PROMPTS[suggPromptIndex]);
 }
 
 function setSuggLoading(on) {
@@ -318,7 +274,6 @@ function showSuggResult(item, animate = true, note = '') {
     const spin = document.getElementById('sugg-spin');
     if (spin && !getSuggFiltered().length) spin.disabled = true;
     suggLastPick = null;
-    setSuggPrompt('Tough crowd. Loosen a filter and give the reel another go.');
     announceSugg('No titles match these filters. Try looser filters.');
     return;
   }
@@ -341,9 +296,7 @@ function showSuggResult(item, animate = true, note = '') {
   const tryBtn = document.getElementById('sugg-try');
   if (tryBtn) tryBtn.disabled = false;
   setSuggNote(note);
-  rotateSuggPrompt();
   announceSugg('Your pick is ' + item.name + (item.genre ? ', ' + item.genre : '') + '.');
-  burstConfetti();
 }
 
 // Poster for the current pick, created per spin so a title the media API can't
@@ -366,23 +319,6 @@ function setSuggPoster(item) {
   else img.dataset.type = 'tv';
   card.insertBefore(img, card.querySelector('.result-name'));
   loadPoster(item.name, img);
-}
-
-function burstConfetti() {
-  if (prefersReducedMotion()) return;
-  const card = document.getElementById('sugg-card');
-  if (!card) return;
-  const cols = ['--green', '--gold', '--blue', '--rust', '--plum']
-    .map(name => cssVar(name, '#1f6049'));
-  for (let i = 0; i < 12; i++) {
-    const dot  = document.createElement('div');
-    dot.className = 'confetti-dot';
-    const a    = (i / 12) * 360;
-    const dist = 40 + Math.random() * 50;
-    dot.style.cssText = `left:50%;top:50%;background:${cols[i % cols.length]};--dx:${Math.cos(a * Math.PI / 180) * dist}px;--dy:${Math.sin(a * Math.PI / 180) * dist}px;animation-delay:${i * .02}s;`;
-    card.appendChild(dot);
-    dot.addEventListener('animationend', () => dot.remove());
-  }
 }
 
 function addRipple(btn, e) {

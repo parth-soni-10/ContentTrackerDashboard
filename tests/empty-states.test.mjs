@@ -186,12 +186,12 @@ test("the Submit suggestions panel keeps its words and buttons in every read sta
 
   const failed = view.render("failed");
   assert.ok(failed.includes('<div class="submit-side-title">Recent Suggestions</div>'));
-  assert.ok(failed.includes("Couldn't load the suggestions just now - this is a failed read, not an empty list."));
-  assert.ok(failed.includes('<button class="try-btn" type="button" data-act="suggRetry">↻ Try again</button>'));
-  assert.doesNotMatch(failed, /Apparently nobody wants me to watch anything/);
+  assert.ok(failed.includes("Could not load suggestions."));
+  assert.ok(failed.includes('<button class="try-btn" type="button" data-act="suggRetry">Try again</button>'));
+  assert.doesNotMatch(failed, /No suggestions yet/);
 
   const empty = view.render("empty", []);
-  assert.ok(empty.includes("Apparently nobody wants me to watch anything. Rude."));
+  assert.ok(empty.includes("No suggestions yet."));
   assert.ok(empty.includes('<span class="sr-stat-l">Total suggestions</span><span class="sr-stat-r">0</span>'));
   assert.ok(empty.includes("Top genre") && empty.includes("Top platform"));
   assert.doesNotMatch(empty, /<button|Couldn't load the suggestions/);
@@ -202,7 +202,7 @@ test("the Submit suggestions panel keeps its words and buttons in every read sta
   assert.ok(loaded.includes('<span class="sr-stat-l">Total suggestions</span><span class="sr-stat-r">1</span>'));
   assert.ok(loaded.includes('<span class="sr-stat-l">Top genre</span><span class="sr-stat-r">Sci-Fi</span>'));
   assert.ok(loaded.includes('<span class="sr-stat-l">Top platform</span><span class="sr-stat-r">Netflix</span>'));
-  assert.doesNotMatch(loaded, /Apparently nobody|<button/);
+  assert.doesNotMatch(loaded, /No suggestions yet|<button/);
 });
 
 test("the Admin suggestions panel keeps its words and buttons in every read state", () => {

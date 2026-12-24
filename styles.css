@@ -73,9 +73,9 @@
   --sr-accent: var(--green);
 
   /* Type: display / section / stat / body / label / caption */
-  --serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --sans: "Newsreader", Georgia, "Times New Roman", serif;
-  --ui: "Bricolage Grotesque", "Bricolage Fallback", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Newsreader", serif;
+  --sans: "Newsreader", serif;
+  --ui: "Bricolage Grotesque", sans-serif;
   --type-display: clamp(36px, 4vw, 52px);
   --type-h2: 28px;
   --type-h3: 20px;
@@ -1509,24 +1509,6 @@ html.dark .sf-field .glide-select__trigger {
   font-style: normal;
   font-display: swap;
 }
-/* A stand-in for Bricolage Grotesque while its woff2 downloads, with the same
-   widths. Measured at 390 wide on the live phone nav: the eight tab labels sum
-   to 420px in Bricolage at weight 500 and 402px in Arial, so the two tab rows
-   broke after a different word with the fallback and the strip jumped a row
-   (7px) when the real face arrived. size-adjust scales Arial to Bricolage's
-   widths - 402 * 1.045 = 420 - so both fonts break at the same word; ascent and
-   descent are Bricolage's own (0.93em and 0.27em) divided by that adjust, so the
-   line box matches and nothing moves when the swap happens. */
-@font-face {
-  font-family: "Bricolage Fallback";
-  src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("Liberation Sans");
-  font-weight: 100 900;
-  size-adjust: 104.5%;
-  ascent-override: 89%;
-  descent-override: 25.8%;
-  line-gap-override: 0%;
-}
-
 @font-face {
   font-family: "Newsreader";
   src: url("/fonts/newsreader-latin.woff2?v=3") format("woff2");
@@ -4549,4 +4531,171 @@ button,
   .ct-grow, .ct-grow.ct-grow-in { transform: none !important; transition: none !important; }
   .taste-bubble.ct-grow, .taste-bubble.ct-grow.ct-grow-in { transform: translate(-50%, -50%) !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
+
+/* ============================================================================
+   DESLOP PASS - less noise, more room, one action hierarchy
+   Section rhythm is larger than the gap inside a section. Titles and their
+   sublines sit 4px apart. Divider dots, decorative squares and stray arrows
+   are gone. Primary buttons stay solid ink; secondary buttons are outlined;
+   a selected state is rust tint and outline, never solid ink.
+   ========================================================================== */
+
+/* ── 1. SPACE: more between sections than inside them ─────────────────── */
+html body .main,
+html body .data-main,
+html body .cal-main,
+html body .readme-main,
+html body .sugg-page { gap: var(--space-4) !important; }
+html body .submit-page:not(.admin-signedin-page) { gap: var(--space-4) !important; }
+.readme-stats { margin-top: var(--space-5) !important; }
+.readme-sidebar .fact-card { padding: 24px 0 28px !important; }
+.fact-row { padding: 11px 0 !important; }
+
+/* Cards own spacing on the parent: the grid gives the gap, the item gives
+   only its own inner padding. */
+.cards-grid.slim { gap: 0 var(--space-4) !important; }
+html body .info-card,
+html body .info-card + .info-card {
+  padding: 14px 0 !important;
+}
+html body .submit-page:not(.admin-signedin-page) .submit-form-card,
+html body .submit-page:not(.admin-signedin-page) .submit-side-card {
+  padding: var(--space-4) 0 0 !important;
+}
+html body .submit-page:not(.admin-signedin-page) .submit-right { gap: var(--space-4) !important; }
+.sr-item { padding: 14px 0 !important; }
+.sr-stat { padding: 12px 0 !important; }
+.sf-field { margin-bottom: var(--space-3) !important; }
+
+/* Content width caps: prose and cards stop at a readable measure. */
+.doc-card p, .doc-card li, .static-doc p, .static-doc li { max-width: 70ch; }
+.fact-card { max-width: 100%; }
+
+/* ── 2. TYPE: title and subline sit 4px apart; one serif voice for headings ── */
+.page-header .ph-left h1 + p,
+.readme-hero h1 + .readme-desc,
+.sugg-moods-head h2 + p {
+  margin-top: 4px !important;
+}
+/* No !important on any .rw-* rule: the shelf has one owner (shelf-css test). */
+.rw-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  border: 0;
+}
+.rw-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  color: var(--text);
+}
+.recap-title {
+  margin: 0 !important;
+  font-family: var(--serif) !important;
+  font-size: 22px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.02em !important;
+  color: var(--text) !important;
+}
+.rw-section { margin-top: var(--space-5); }
+.recap-card, .yoy-card { margin-top: var(--space-5) !important; }
+.recap-head { margin-bottom: var(--space-3) !important; padding-bottom: 0 !important; }
+
+/* ── 3. HOME: masonry shelf, left-aligned recap foot, no stray dots ───── */
+.rw-strip {
+  display: block;
+  column-count: 3;
+  column-gap: var(--space-2);
+}
+.rw-card {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: var(--space-2);
+  padding: 12px;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+@media (max-width: 900px) { .rw-strip { column-count: 2; } }
+@media (max-width: 600px) { .rw-strip { column-count: 1; } }
+.recap-foot {
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  margin-top: 12px !important;
+  padding: 0 !important;
+}
+.nav-brand::after { content: none !important; }
+
+/* ── 4. BUTTONS: sentence case labels, clear weight, rust selected state ─ */
+.tool-btn.active,
+.cal-fy.active {
+  background: var(--rust-pale) !important;
+  border-color: var(--rust) !important;
+  color: var(--rust) !important;
+}
+.cal-month-tab.active,
+.cal-scope-tab.active {
+  background: var(--rust-pale) !important;
+  border-bottom-color: var(--rust) !important;
+  color: var(--rust) !important;
+}
+.cal-month-tab.active .cal-month-name,
+.cal-month-tab.active .cal-month-num { color: var(--rust) !important; }
+.pag-page { margin-left: 8px; }
+.pagination { gap: var(--space-2) !important; padding-top: var(--space-2) !important; }
+
+/* ── 5. SUGGESTIONS: drop the prompt row and steps from the grid ──────── */
+body[data-page="suggestions"] .sugg-inner {
+  grid-template-areas:
+    "filters result"
+    "actions result"
+    "moods moods" !important;
+  gap: var(--space-4) var(--space-5) !important;
+}
+body[data-page="suggestions"] .sugg-moods {
+  margin-top: var(--space-2) !important;
+  padding-top: var(--space-4) !important;
+  gap: var(--space-3) var(--space-5) !important;
+}
+body[data-page="suggestions"] .sugg-moods-foot {
+  border-top: 0 !important;
+  padding-top: 0 !important;
+  justify-content: flex-start !important;
+}
+body[data-page="suggestions"] .result-card {
+  padding: 20px 24px 24px !important;
+  min-height: 280px !important;
+}
+body[data-page="suggestions"] .result-tag::before { content: none !important; }
+body[data-page="suggestions"] .empty-state .empty-title { line-height: 1.15 !important; }
+
+/* ── 6. SUBMIT: no decorative squares; readable sidebar rhythm ────────── */
+.submit-side-title::before { content: none !important; }
+.sf-submit-btn { min-height: 44px !important; }
+
+/* ── 7. TIMELINE: roomier rows and clear month breaks ─────────────────── */
+.tl-head::before { content: none !important; }
+html body .timeline .tl-trend,
+html body .timeline .tl-section { margin-bottom: var(--space-5) !important; }
+.tl-item { padding: 14px 0 !important; }
+
+/* ── 8. WRITTEN PAGES AND FOOTERS ─────────────────────────────────────── */
+.doc-foot { gap: 10px 18px !important; }
+.doc-foot .doc-foot-sep, .doc-foot-sep { display: none !important; }
+.doc-card h2::before, .static-doc h2::before { display: none !important; }
+.static-doc h2, .doc-card h2 { border: 0 !important; }
+
+@media (max-width: 900px) {
+  body[data-page="suggestions"] .sugg-inner {
+    grid-template-areas: "filters" "actions" "result" "moods" !important;
+    gap: var(--space-3) !important;
+  }
 }

@@ -120,22 +120,20 @@ const ROWS = [
   { name: "Severance", type: "Series", genre: "Thriller & Mystery", platform: "Apple TV+", screentime: 540 },
 ];
 
-test("the Random Pick markup has the playful heading, nudge, mood buttons and submit link", () => {
+test("the Random Pick markup has the heading, mood buttons and submit link", () => {
   const view = loadView({ rows: ROWS });
   view.sandbox.renderSuggestions();
   const html = view.app.innerHTML;
   assert.match(html, /<h1>What should I watch\?<\/h1>/);
   assert.match(html, /suggest a missing title/);
   assert.match(html, /href="\/submit"/);
-  assert.match(html, /Tonight's nudge/);
-  assert.match(html, /One spin, no second-guessing\./);
-  assert.match(html, /Your next watch is hiding in the list/);
+  assert.doesNotMatch(html, /Tonight's nudge/);
+  assert.doesNotMatch(html, /sugg-steps/);
+  assert.match(html, /No pick yet/);
   assert.match(html, /data-act="suggMood"/);
   assert.match(html, /Surprise me/);
   assert.match(html, /Movie night/);
   assert.match(html, /Series night/);
-  assert.match(html, /How the pick works/);
-  assert.match(html, /Pick a mood/);
   assert.match(html, /id="sugg-live" role="status" aria-live="polite"/);
   assert.equal(view.count.innerHTML, "<strong>2</strong> titles in the hat");
   assert.equal(view.spin.disabled, false);
@@ -170,7 +168,6 @@ test("the no-match result is a clear, accessible error state", () => {
   assert.match(view.name.innerHTML, /No matches for that mix/);
   assert.match(view.name.innerHTML, /Loosen a filter and spin again\./);
   assert.equal(view.live.textContent, "No titles match these filters. Try looser filters.");
-  assert.match(view.prompt.textContent, /Loosen a filter/);
   assert.equal(view.spin.disabled, true);
   assert.equal(view.tryBtn.disabled, true);
   assert.equal(view.similar.disabled, true);
@@ -198,7 +195,6 @@ test("spinning shows a busy state and lands on a real result with escaped badges
   assert.match(["Arrival", "Severance"].join(" "), new RegExp(view.name.textContent));
   assert.match(view.meta.innerHTML, /rm-badge plat/);
   assert.equal(view.live.textContent.startsWith("Your pick is "), true);
-  assert.match(view.prompt.textContent, /Let the watchlist surprise you\./);
 });
 
 test("a mood button sets both filters and spins for a matching title", () => {
@@ -210,11 +206,11 @@ test("a mood button sets both filters and spins for a matching title", () => {
   assert.deepEqual(view.changes, [["genre", "all"], ["type", "Movie"]]);
   assert.equal(view.name.textContent, "Arrival");
   assert.equal(view.intervals.length, 0, "reduced motion does not start the reel interval");
-  assert.equal(view.card.children.length, 0, "reduced motion does not add confetti dots");
+  assert.equal(view.card.children.length, 0, "the result card gets no extra decorative dots");
   assert.equal(view.live.textContent, "Your pick is Arrival, Science Fiction.");
 });
 
-test("reduced motion skips the reel interval and confetti", () => {
+test("reduced motion skips the reel interval", () => {
   const view = loadView({ rows: ROWS, reduced: true });
   view.sandbox.updateSuggCount();
   view.sandbox.suggSpin();
