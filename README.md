@@ -54,6 +54,9 @@ should delay what is above it.
 | `inline-menu.js` | A row's action menu | Admin only |
 | `swipe-row.js` | Slide a row to confirm | Admin only |
 | `slide-commit.js` | The slide-to-delete dialog | Admin only |
+| `pager.js` | Numbered page links with ellipses (uispace Pagination, plain stack) | Data view |
+| `tooltip.js` | The shared hover/focus hint, on sortable headers and toolbar buttons | Data view |
+| `meter.js` | A value-in-range gauge: the watch goal and rating coverage | Home and Data views |
 | `time-undo.js` | The six-second undo on "Reset filters" | Data view |
 | `timeline-calendar.js` | The timeline's year jump bar and month expanders | Timeline view |
 | `analytics-chart.js` | The small trend chart | Current Year and All Time |

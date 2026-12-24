@@ -1,0 +1,26 @@
+/* Meter - the shared track and fill. Views size and colour it: the home goal
+   card keeps its own .goal-track / .goal-fill rules, the Data toolbar sets
+   .rating-meter. Width arrives as --w written through CSSOM. */
+.meter {
+  display: block;
+  overflow: hidden;
+  background: var(--border, #cdc6b6);
+}
+.meter .meter-fill {
+  display: block;
+  width: var(--w, 0%);
+  height: 100%;
+  background: var(--green, #b9442a);
+  transition: width .6s ease;
+}
+.meter.is-running .meter-fill {
+  animation: meterPulse 1.2s ease-in-out infinite;
+}
+@keyframes meterPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meter .meter-fill { transition: none; }
+  .meter.is-running .meter-fill { animation: none; }
+}

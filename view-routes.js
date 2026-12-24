@@ -26,10 +26,10 @@
   var VIEW_SOURCES = ['index.html', 'app.js', 'view-routes.js'];
 
   var VIEWS = [
-    { page: 'readme', path: '/', kits: ['stepper'], markdown: '/index.md', snapshot: false, dataStamped: false, sources: VIEW_SOURCES },
+    { page: 'readme', path: '/', kits: ['stepper', 'meter'], markdown: '/index.md', snapshot: false, dataStamped: false, sources: VIEW_SOURCES },
     { page: 'current', path: '/current', kits: ['analytics-chart', 'glide-select'], markdown: '/current.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     { page: 'alltime', path: '/alltime', kits: ['analytics-chart', 'glide-select'], markdown: '/alltime.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
-    { page: 'data', path: '/data', kits: ['glide-select', 'time-undo', 'dynamic-button'], markdown: '/data.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
+    { page: 'data', path: '/data', kits: ['glide-select', 'time-undo', 'dynamic-button', 'pager', 'tooltip', 'meter'], markdown: '/data.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     { page: 'timeline', path: '/timeline', kits: ['timeline-calendar', 'analytics-chart'], markdown: '/timeline.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     { page: 'calendar', path: '/calendar', kits: ['glide-select', 'rubber-segment', 'jelly-radio', 'dynamic-button'], markdown: '/calendar.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },
     { page: 'suggestions', path: '/suggestions', kits: ['glide-select', 'dynamic-button'], markdown: '/suggestions.md', snapshot: true, dataStamped: true, sources: VIEW_SOURCES },

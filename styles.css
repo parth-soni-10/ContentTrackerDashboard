@@ -2867,6 +2867,9 @@ html nav {
 #data-reset { order: 3; }
 .data-count { order: 4; margin-left: auto !important; }
 .rating-status { order: 5; }
+/* Rating coverage meter (meter.js): a 64px rule after the status line on a
+   desktop toolbar; the phone block below gives it its own full row. */
+.rating-meter { display: inline-block; order: 6; width: 64px; height: 6px; flex: 0 0 auto; }
 .data-count::before { display: none !important; }
 .data-count strong { font-weight: 600; color: var(--text); }
 html body .data-header-row .tool-btn,
@@ -3310,6 +3313,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   .data-header-row { flex-direction: row !important; align-items: center !important; gap: 8px !important; }
   .data-count { order: 0 !important; flex: 1 0 100% !important; margin-left: 0 !important; }
   .rating-status { order: 1 !important; flex: 1 0 100% !important; padding-left: 0 !important; border-left: 0 !important; }
+  .rating-meter { order: 1 !important; flex: 1 0 100% !important; width: 100% !important; height: 6px !important; }
   .data-header-row .tool-select { order: 2 !important; flex: 1 1 100%; height: var(--control-h) !important; }
   #rat-load, #data-export { order: 3 !important; }
   #data-reset { order: 4 !important; }
