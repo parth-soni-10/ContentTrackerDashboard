@@ -83,15 +83,15 @@ export const HTML_ASSETS = {
  */
 const VIEW_COPY = {
   current: {
-    heading: "Current Year",
+    heading: "Current year numbers",
     detail: "The year's titles and hours, split by shows and films, with platform, genre and month breakdowns.",
   },
   alltime: {
-    heading: "All Time",
+    heading: "All time numbers",
     detail: "Every year of viewing in one place, with totals by year, platform, genre and type.",
   },
   data: {
-    heading: "All Shows & Movies",
+    heading: "All shows & movies",
     detail: "Search, filter and sort every logged title, then export the result as CSV.",
   },
   timeline: {
@@ -99,7 +99,7 @@ const VIEW_COPY = {
     detail: "Each month's titles in watch order, grouped by year and expandable.",
   },
   calendar: {
-    heading: "Release Calendar",
+    heading: "Release calendar",
     detail: "Upcoming film releases and episodes, day by day, with per-service calendar feeds.",
   },
   suggestions: {
@@ -107,7 +107,7 @@ const VIEW_COPY = {
     detail: "Pick a mood, filter by genre or type, and spin the reel for a random title from the watchlist.",
   },
   submit: {
-    heading: "Submit a Suggestion",
+    heading: "New suggestion",
     detail: "Suggest a film or series that is missing; suggestions are stored separately from the watchlist.",
   },
   admin: {

@@ -1142,7 +1142,7 @@ function calItemHTML(item, date) {
     : '';
   const platform = item.platform ? '<span class="cal-plat">' + providerMark(item.platform) + escapeHTML(item.platform) + '</span>' : '';
   const seen = calTracked.has(dupNormTitle(item.title)) ? '<span class="cal-tag seen" title="Already in your watchlist">✓</span>' : '';
-  const forYou = item.forYou ? '<span class="cal-tag foryou" title="' + escapeHTML(calTasteTitle(item)) + '">✦ For you</span>' : '';
+  const forYou = item.forYou ? '<span class="cal-tag foryou" title="' + escapeHTML(calTasteTitle(item)) + '">For you</span>' : '';
   const day = new Date(date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   return '<div class="cal-item">' +
       '<button class="cal-item-open" type="button" data-act="calendarAction" data-cal="day" data-date="' + date + '"' +
@@ -1505,7 +1505,7 @@ function updateCalendar() {
   if (calState.status === 'error' && !calState.data) {
     main.innerHTML = '<div class="note-card note-card-wide"><div class="note-icon" aria-hidden="true">' + ic('alert') + '</div>' +
       '<div class="note-body"><strong>Couldn\'t load the release calendar.</strong>' + escapeHTML(calState.error) + '</div></div>' +
-      '<div class="cal-retry"><button class="try-btn" type="button" data-act="calendarAction" data-cal="retry">↻ Try again</button></div>';
+      '<div class="cal-retry"><button class="try-btn" type="button" data-act="calendarAction" data-cal="retry">Try again</button></div>';
     return;
   }
 
@@ -1635,7 +1635,7 @@ function calRowHTML(item, date) {
   const genres = item.genres.length ? '<span class="cal-row-genres">' + escapeHTML(item.genres.join(' · ')) + '</span>' : '';
   const rating = item.rating > 0 ? '<span class="cal-row-rating">' + ratingStars(item.rating) + '</span>' : '';
   const seen = calTracked.has(dupNormTitle(item.title)) ? '<span class="cal-tag seen" title="Already in your watchlist">✓ in your list</span>' : '';
-  const forYou = item.forYou ? '<span class="cal-tag foryou" title="' + escapeHTML(calTasteTitle(item)) + '">✦ For you</span>' : '';
+  const forYou = item.forYou ? '<span class="cal-tag foryou" title="' + escapeHTML(calTasteTitle(item)) + '">For you</span>' : '';
   return '<div class="cal-row">' + calThumbHTML(item) +
     '<div class="cal-row-main">' +
       '<div class="cal-row-title">' +
@@ -1838,13 +1838,12 @@ function calShellHTML() {
       '<div class="df-select"><select id="cal-plat" aria-label="Platform" data-glide data-glide-menu-width="220" data-filter="platform" data-rebuild="calendar">' +
         '<option value="all">All platforms</option></select></div>' +
       '<div class="df-select"><select id="cal-region" aria-label="Film release region" data-glide data-glide-menu-width="220">' + regionOptions + '</select></div>' +
-      '<div class="df-divider"></div>' +
       '<div class="df-search">' +
         '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' +
         '<input id="cal-search" type="text" aria-label="Search titles" placeholder="Search titles…" data-filter="search" data-rebuild="calendar">' +
       '</div>' +
-      '<button class="tool-btn cal-fy' + (calFilters.forYou ? ' active' : '') + '" id="cal-fy" type="button" data-act="calendarAction" data-cal="foryou" aria-pressed="' + String(Boolean(calFilters.forYou)) + '" title="Rank this month by the genres you watch most">✦ For you</button>' +
-      '<button class="tool-btn" type="button" data-act="calendarAction" data-cal="refresh" title="Fetch the calendar again, bypassing the cache">↻ Refresh</button>' +
+      '<button class="tool-btn cal-fy' + (calFilters.forYou ? ' active' : '') + '" id="cal-fy" type="button" data-act="calendarAction" data-cal="foryou" aria-pressed="' + String(Boolean(calFilters.forYou)) + '" title="Rank this month by the genres you watch most">For you</button>' +
+      '<button class="tool-btn" type="button" data-act="calendarAction" data-cal="refresh" title="Fetch the calendar again, bypassing the cache">Refresh</button>' +
     '</div>' +
     // Paint the scopes and month strip with the shell, before the data arrives.
     // They are the same markup updateCalendar() writes, so the bar occupies its
@@ -1897,7 +1896,7 @@ function renderCalendar() {
   calState.opener = null;
   document.getElementById('app').innerHTML =
     '<div class="page-header">' +
-      '<div class="ph-left"><h1>Release Calendar</h1><p>Rolling: this year month by month, next year at a glance · films from TMDB and the Watchmode service feed, episodes from TVmaze</p></div>' +
+      '<div class="ph-left"><h1>Release calendar</h1><p>Film and episode dates from TMDB, Watchmode and TVmaze</p></div>' +
       '<div class="ph-right">' +
         '<div class="dh-pill">' + ic('film') + ' <strong id="cal-mcount">-</strong> films</div>' +
         '<div class="dh-pill">' + ic('tv') + ' <strong id="cal-ecount">-</strong> episodes</div>' +

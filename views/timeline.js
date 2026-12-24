@@ -108,7 +108,7 @@ function renderTimeline() {
   const futureBlock = model.future.length
     ? '<div class="tl-future" role="note" aria-label="Future-dated entries">' +
         '<div class="tl-future-head"><span class="tl-future-flag">Future date</span>' +
-          '<span class="tl-future-title">' + model.future.length + ' future-dated ' + (model.future.length === 1 ? 'entry is' : 'entries are') + ' not yet watched</span></div>' +
+          '<span class="tl-future-title">' + model.future.length + ' ' + (model.future.length === 1 ? 'entry is' : 'entries are') + ' dated after today</span></div>' +
         model.future.map(entry => {
           const row = entry.row;
           const season = row.season ? ' <span class="tl-season">S' + escapeHTML(row.season) + '</span>' : '';
@@ -119,7 +119,7 @@ function renderTimeline() {
             '<span class="tl-future-date">' + escapeHTML(timelineDate(entry.date, true)) + '</span>' +
           '</div>';
         }).join('') +
-        '<p class="tl-future-note">This date is after today. Check the watch date in Admin. Future-dated rows stay out of the watched-month journal and its header.</p>' +
+        '<p class="tl-future-note">Check these dates in Admin. Future-dated rows stay out of the month journal.</p>' +
       '</div>'
     : '';
 
@@ -137,7 +137,7 @@ function renderTimeline() {
       : '<div class="empty-state"><span>' + ic('calendar') + '</span>No dated titles yet</div>');
 
   document.getElementById('app').innerHTML =
-    '<div class="page-header"><div class="ph-left"><h1>Timeline</h1><p>Your watch history, month by month</p></div></div>' +
+    '<div class="page-header"><div class="ph-left"><h1>Timeline</h1><p>Every watched title, newest month first</p></div></div>' +
     '<div class="timeline' + (jumpBar ? ' has-jump' : '') + '" data-timeline-calendar>' +
       '<div class="tl-trend" id="tlTrend" data-ac-label="titles watched"></div>' +
       futureBlock +

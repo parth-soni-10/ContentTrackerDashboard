@@ -563,7 +563,7 @@ function renderDataError() {
   document.getElementById('app').innerHTML =
     '<div class="page-header"><div class="ph-left"><h1>Couldn\'t load your watchlist</h1><p>The watchlist service didn\'t respond.</p></div></div>' +
     '<div class="note-card note-card-wide"><div class="note-icon" aria-hidden="true">' + ic('alert') + '</div><div class="note-body"><strong>The data service is unreachable right now.</strong> This is usually temporary. Give it a moment and try again.</div></div>' +
-    '<div class="submit-page"><button class="try-btn btn-wide" id="data-retry" type="button">↻ Retry</button></div>';
+    '<div class="submit-page"><button class="try-btn btn-wide" id="data-retry" type="button">Try again</button></div>';
   const btn = document.getElementById('data-retry');
   if (btn) {
     btn.addEventListener('click', () => {
@@ -708,8 +708,8 @@ function updateRatingStatus() {
   const cov = ratingCoverage();
   if (status) {
     status.textContent = ratingScan.running
-      ? '⏳ Ratings ' + cov.have + '/' + cov.total + ' stored · fetching ' + ratingScan.done + '/' + ratingScan.total + ' titles'
-      : 'Ratings ' + cov.have + '/' + cov.total + ' stored' + (cov.dead ? ' · ' + cov.dead + ' unavailable' : '');
+      ? 'Ratings ' + cov.have + '/' + cov.total + ' stored, fetching ' + ratingScan.done + '/' + ratingScan.total + ' titles'
+      : 'Ratings ' + cov.have + '/' + cov.total + ' stored' + (cov.dead ? ', ' + cov.dead + ' unavailable' : '');
     status.classList.toggle('complete', cov.missing === 0);
   }
   // The coverage meter (uispace's Meter in meter.js): stored titles over the
@@ -731,8 +731,8 @@ function updateRatingStatus() {
   if (btn) {
     btn.disabled = ratingScan.running || cov.missing === 0;
     btn.textContent = ratingScan.running
-      ? '⏳ Loading…'
-      : (cov.missing === 0 ? '⭐ Ratings complete' : '⭐ Load all ratings (' + cov.missing + ')');
+      ? 'Loading…'
+      : (cov.missing === 0 ? 'Ratings complete' : 'Load all ratings (' + cov.missing + ')');
   }
 }
 
@@ -1360,7 +1360,7 @@ function buildTreemap(genCounts, totalGen) {
     const pct = totalGen ? (g[1] / totalGen * 100) : 0;
     return `<div class="tm-cell tm-c${i}" data-share="${pct.toFixed(2)}">
       <span class="tm-name">${escapeHTML(g[0])}</span>
-      <span class="tm-pct">${pct.toFixed(1)}% · ${g[1]}</span>
+      <span class="tm-pct">${pct.toFixed(1)}%, ${g[1]}</span>
       <span class="tm-bar" aria-hidden="true"></span>
     </div>`;
   }).join('');

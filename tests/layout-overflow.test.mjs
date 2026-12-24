@@ -419,9 +419,9 @@ test("the nav wraps without sideways scroll at 390, 768 and 1280 and keeps every
   }
 });
 
-test("no visible text is under 12px and only the home H1 kicker keeps uppercase tracking", async () => {
+test("no visible text is under 12px and no label carries uppercase tracking", async () => {
   const pages = [
-    ["/", ".readme-hero h1 em"], ["/current", ".kpi-row"], ["/data", "#dat-table"],
+    ["/", ".readme-hero"], ["/current", ".kpi-row"], ["/data", "#dat-table"],
     ["/timeline", ".page-header"], ["/calendar", "#cal-plat"], ["/suggestions", ".page-header"],
     ["/submit", "#suggestion-form"], ["/admin", "#admin-login-form"], ["/about", ".doc-main"],
     ["/help", ".doc-main"], ["/press", ".doc-main"],
@@ -451,17 +451,10 @@ test("no visible text is under 12px and only the home H1 kicker keeps uppercase 
           const spacing = cs.letterSpacing;
           if (cs.textTransform === 'uppercase' && spacing !== 'normal' && Math.abs(parseFloat(spacing)) > 0.01) upper.push(label + ': ' + text.slice(0, 50));
         }
-        const kicker = document.querySelector('.readme-hero h1 em');
-        return { under, upper, kicker: kicker ? parseFloat(getComputedStyle(kicker).fontSize) : null };
+        return { under, upper };
       })()`);
       assert.deepEqual(m.under, [], `${path} at ${px}px has visible text under 12px`);
-      const allowed = path === "/" ? m.upper : [];
-      if (path === "/") {
-        assert.equal(m.upper.length, 1, `the home page should keep only its H1 kicker uppercase-tracked at ${px}px: ${m.upper.join(' | ')}`);
-        assert.ok(m.kicker >= 12, `the home H1 kicker is ${m.kicker}px at ${px}px`);
-      } else {
-        assert.deepEqual(allowed, [], `${path} at ${px}px still has uppercase-tracked labels: ${m.upper.join(' | ')}`);
-      }
+      assert.deepEqual(m.upper, [], `${path} at ${px}px still has uppercase-tracked labels: ${m.upper.join(' | ')}`);
     }
   }
 });
@@ -861,8 +854,8 @@ test("submit keeps the form and sidebar close on desktop and stacks with the sam
 
   const desktop = await measure();
   assert.match(desktop.cols, /340px$/, `the submit grid is ${desktop.cols}, not a flexible form beside a 340px sidebar`);
-  assert.equal(desktop.gap, "24px", "the submit columns are not 24px apart");
-  assert.ok(Math.abs(desktop.columnGap - 24) <= 1, `the form and sidebar sit ${desktop.columnGap}px apart`);
+  assert.equal(desktop.gap, "32px", "the submit columns are not 32px apart");
+  assert.ok(Math.abs(desktop.columnGap - 32) <= 1, `the form and sidebar sit ${desktop.columnGap}px apart`);
   assert.equal(desktop.pt, "24px", "the submit page adds more than 24px below the header");
   assert.equal(desktop.pb, "48px", "the submit page bottom padding is not the shared 48px");
   assert.ok(desktop.headerH <= 122, `the page header is ${desktop.headerH}px tall on desktop`);
@@ -873,8 +866,8 @@ test("submit keeps the form and sidebar close on desktop and stacks with the sam
   await browser.width(768, false, 900);
   const tablet = await measure();
   assert.equal(tablet.cols.split(" ").length, 1, `the submit grid did not collapse to one column at 768: ${tablet.cols}`);
-  assert.equal(tablet.gap, "24px", "the stacked submit blocks are not 24px apart");
-  assert.ok(Math.abs(tablet.stackGap - 24) <= 1, `the sidebar starts ${tablet.stackGap}px below the form at 768`);
+  assert.equal(tablet.gap, "32px", "the stacked submit blocks are not 32px apart");
+  assert.ok(Math.abs(tablet.stackGap - 32) <= 1, `the sidebar starts ${tablet.stackGap}px below the form at 768`);
   assert.equal(tablet.pt, "20px", "the submit page tablet top padding is not 20px");
   assert.equal(tablet.pb, "40px", "the submit page tablet bottom padding is not 40px");
   assert.ok(tablet.headerH <= 110, `the page header is ${tablet.headerH}px tall on tablet`);
@@ -1391,7 +1384,7 @@ test("main views and written pages share one interior spacing rhythm", async () 
   const current = await measure(".main");
   assert.equal(current.pt, "24px");
   assert.equal(current.pb, "48px");
-  assert.equal(current.gap, "24px");
+  assert.equal(current.gap, "32px");
   assert.ok(current.headerH <= 122, `current header is ${current.headerH}px tall`);
 
   await browser.navigate(base + "/data");
@@ -1399,7 +1392,7 @@ test("main views and written pages share one interior spacing rhythm", async () 
   const data = await measure(".data-main");
   assert.equal(data.pt, "24px");
   assert.equal(data.pb, "48px");
-  assert.equal(data.gap, "24px");
+  assert.equal(data.gap, "32px");
   assert.equal(data.marginTop, "0px", "pagination still adds a margin on top of the section gap");
 
   await browser.navigate(base + "/help");
@@ -1422,7 +1415,7 @@ test("main views and written pages share one interior spacing rhythm", async () 
   const cal = await measure(".cal-main");
   assert.equal(cal.pt, "24px");
   assert.equal(cal.pb, "48px");
-  assert.equal(cal.gap, "24px");
+  assert.equal(cal.gap, "32px");
   assert.equal(cal.minHeight, "320px", "the calendar still reserves half the first screen while loading");
   await browser.evaluate("sessionStorage.removeItem('ct_admin_session')");
 });
@@ -1879,7 +1872,7 @@ test("the Data table paginates with numbered pages, keeps focus and stays inside
       assert.notEqual(initial.nums[0].bg, "rgba(0, 0, 0, 0)", "the current page is filled, not flat");
       assert.equal(initial.prevDisabled, true, "Prev is disabled on the first page");
       assert.equal(initial.nextDisabled, false);
-      assert.match(initial.info, /page 1 of 3/);
+      assert.match(initial.info, /Page 1 of 3/);
       assert.ok(initial.firstRow.includes("Paged Title 01"));
       assert.ok(initial.scroll <= initial.client + 1, `the numbered pager scrolls ${px}px sideways by ${initial.scroll - initial.client}px`);
       if (mobile) {

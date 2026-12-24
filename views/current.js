@@ -21,7 +21,7 @@ function renderCurrentYear() {
 
   document.getElementById('app').innerHTML = `
     <div class="page-header">
-      <div class="ph-left"><h1>Current Year Numbers</h1><p>${cy} · All months so far</p></div>
+      <div class="ph-left"><h1>Current year numbers</h1><p>${cy}, all months so far</p></div>
     </div>
     <div class="filter-bar" role="group" aria-label="Filters">
       ${phFilter('Platform', 'cf-plat', 'platform', 'currentYear', platOptions)}
@@ -92,56 +92,56 @@ function updateCurrentYear() {
   document.getElementById('cy-main').innerHTML = `
     <div class="kpi-row">
       <div class="kpi-card a1">
-        <div class="kpi-label">Shows This Year</div>
+        <div class="kpi-label">Shows this year</div>
         <div class="kpi-val">${shows}</div>
         <div class="kpi-sub"><span class="badge badge-green">${showsPct}%</span> of titles · ${totalEpscy} eps</div>
       </div>
       <div class="kpi-card a2">
-        <div class="kpi-label">Movies This Year</div>
+        <div class="kpi-label">Movies this year</div>
         <div class="kpi-val">${movies}</div>
         <div class="kpi-sub"><span class="badge badge-gold">${moviesPct}%</span> of titles</div>
       </div>
       <div class="kpi-card a3">
-        <div class="kpi-label">Screentime This Year</div>
+        <div class="kpi-label">Screentime this year</div>
         <div class="kpi-val">${Shared.hours(st)}</div>
         <div class="kpi-sub">Across ${d.length} titles</div>
       </div>
       <div class="${diffCardClass}">
-        <div class="kpi-label">Difference YoY</div>
+        <div class="kpi-label">Change year on year</div>
         <div class="${diffValClass}">${diffSign}${diffHrs} <small>hrs</small></div>
         <div class="kpi-sub"><span class="${diffBadgeClass}" title="${yoyTip}">${diffBadge}</span> vs ${escapeHTML(yoyRange || 'last year')} ${cy - 1}</div>
       </div>
     </div>
     <div class="charts-row">
       <div class="chart-card a5">
-        <div class="chart-title">By Platform</div>
+        <div class="chart-title">By platform</div>
         <div class="plat-bars">${buildPlatBars(platCounts)}</div>
       </div>
       <div class="chart-card a6">
-        <div class="chart-title">Titles by Month</div>
+        <div class="chart-title">Titles by month</div>
         <div class="chart-canvas-wrap"><canvas id="cy-monthly"></canvas></div>
       </div>
     </div>
     <div class="bottom-row">
       <div class="chart-card chart-card-late">
-        <div class="chart-title">By Genre</div>
+        <div class="chart-title">By genre</div>
         <div class="treemap">${buildTreemap(genCounts, totalGen)}</div>
       </div>
       <div class="stat-sidebar">
         <div class="stat-card a1">
-          <div class="stat-info"><div class="stat-label">Top Platform</div><div class="stat-val">${escapeHTML(topPlatName)}</div></div>
+          <div class="stat-info"><div class="stat-label">Top platform</div><div class="stat-val">${escapeHTML(topPlatName)}</div></div>
           <span class="stat-badge2">${topPlatCount}</span>
         </div>
         <div class="stat-card a2">
-          <div class="stat-info"><div class="stat-label">Top Genre</div><div class="stat-val">${escapeHTML(topGenre[0])}</div></div>
+          <div class="stat-info"><div class="stat-label">Top genre</div><div class="stat-val">${escapeHTML(topGenre[0])}</div></div>
           <span class="stat-badge2">${genrePct}%</span>
         </div>
         <div class="stat-card a3">
-          <div class="stat-info"><div class="stat-label">Best Month</div><div class="stat-val">${escapeHTML(bestMo[0])}</div></div>
+          <div class="stat-info"><div class="stat-label">Best month</div><div class="stat-val">${escapeHTML(bestMo[0])}</div></div>
           <span class="stat-badge2">${bestMo[1]} titles</span>
         </div>
         <div class="stat-card a4">
-          <div class="stat-info"><div class="stat-label">Total Watched</div><div class="stat-val">${d.length}</div></div>
+          <div class="stat-info"><div class="stat-label">Total watched</div><div class="stat-val">${d.length}</div></div>
           <div class="stat-info"><div class="stat-label stat-label-stack">titles in ${cy}</div></div>
         </div>
       </div>

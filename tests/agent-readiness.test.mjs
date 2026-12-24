@@ -453,7 +453,7 @@ test("the homepage serves real content in raw HTML, under one H1", async () => {
   const all = headingsOf(html);
   assert.equal(all.filter(h => h.level === 1).length, 1, "exactly one H1");
   assert.equal(all[0].level, 1, "the H1 comes first");
-  assert.match(all[0].text, /Content Tracker/);
+  assert.match(all[0].text, /Every hour, kept honestly\./);
   for (let index = 1; index < all.length; index += 1) {
     assert.ok(
       all[index].level <= all[index - 1].level + 1,
@@ -467,7 +467,7 @@ test("the homepage H1 reads as a sentence when its markup is stripped", async ()
   const raw = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html);
   assert.ok(raw, "there is an H1");
   const text = decode(raw[1].replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
-  assert.equal(text, "Content Tracker Every hour, kept honestly.");
+  assert.equal(text, "Every hour, kept honestly.");
   const readme = await read("views/readme.js");
   assert.ok(readme.includes(`<h1>${raw[1]}</h1>`), "the live hero keeps the same H1 markup as the static page");
 });

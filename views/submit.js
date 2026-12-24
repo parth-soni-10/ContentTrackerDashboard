@@ -29,13 +29,11 @@ function renderSubmit() {
 
   document.getElementById('app').innerHTML = `
     <div class="page-header">
-      <div class="ph-left"><h1>Submit a Suggestion</h1><p>Recommend a show or movie to add to the watchlist</p></div>
+      <div class="ph-left"><h1>New suggestion</h1><p>Send a show or movie to add to the wishlist.</p></div>
     </div>
     <div class="submit-page">
       <div class="submit-left">
         <form class="submit-form-card" id="suggestion-form" method="POST" action="/.netlify/functions/suggestions" novalidate>
-            <h2 class="submit-heading">New Suggestion</h2>
-          <p class="submit-sub">Fill in the details below - all submissions are saved straight to the list.</p>
 
           <div class="sf-field">
             <label class="sf-lbl" for="sf-title">Title <span class="sf-req">*</span></label>
@@ -53,7 +51,7 @@ function renderSubmit() {
             <div class="sf-field">
               <label class="sf-lbl" for="sf-genre">Genre</label>
               <select id="sf-genre" name="Genre" class="sf-input" data-glide data-glide-menu-width="220" data-glide-placeholder="Select genre">
-                <option value="">- Select -</option>
+                <option value="">Choose a genre</option>
                 ${genreOpts}
               </select>
             </div>
@@ -62,7 +60,7 @@ function renderSubmit() {
           <div class="sf-field">
             <label class="sf-lbl" for="sf-plat">Platform</label>
             <select id="sf-plat" name="Platform" class="sf-input" data-glide data-glide-menu-width="220" data-glide-placeholder="Select platform">
-              <option value="">- Select -</option>
+              <option value="">Choose a platform</option>
               ${platOpts}
               <option value="Other">Other</option>
             </select>
@@ -76,9 +74,7 @@ function renderSubmit() {
 
           <div id="sf-msg" role="status" aria-live="polite"></div>
 
-          <button class="sf-submit-btn" type="submit">
-            <span>${ic('plus')}</span> Submit Suggestion
-          </button>
+          <button class="sf-submit-btn" type="submit">Submit suggestion</button>
         </form>
       </div>
 
@@ -87,10 +83,6 @@ function renderSubmit() {
           <div class="submit-side-card">
             <div class="submit-side-title">Loading suggestions…</div>
           </div>
-        </div>
-        <div class="note-card">
-          <div class="note-icon">${ic('bulb')}</div>
-          <div class="note-body"><strong>How it works</strong>Submissions go straight into my suggestions list - they won't automatically appear in the main tracker, they're a wishlist to pick from.</div>
         </div>
       </div>
     </div>`;
@@ -112,8 +104,8 @@ function renderSubmitSidebar() {
     box.innerHTML =
       '<div class="submit-side-card">' +
         '<div class="submit-side-title">Recent Suggestions</div>' +
-        '<div class="sr-empty">Couldn\'t load the suggestions just now - this is a failed read, not an empty list.</div>' +
-        '<div class="sr-retry"><button class="try-btn" type="button" data-act="suggRetry">↻ Try again</button></div>' +
+        '<div class="sr-empty">Could not load suggestions.</div>' +
+        '<div class="sr-retry"><button class="try-btn" type="button" data-act="suggRetry">Try again</button></div>' +
       '</div>';
     return;
   }
@@ -138,7 +130,7 @@ function renderSubmitSidebar() {
       '<div class="sr-icon">' + ic('film') + '</div>' +
       '<div><div class="sr-name">' + escapeHTML(r.Title || '-') + '</div><div class="sr-meta">' + (meta || '-') + '</div></div>' +
     '</div>';
-  }).join('') : '<div class="sr-empty">Apparently nobody wants me to watch anything. Rude.</div>';
+  }).join('') : '<div class="sr-empty">No suggestions yet.</div>';
 
   document.getElementById('submit-sidebar-content').innerHTML =
     '<div class="submit-side-card">' +
@@ -173,7 +165,7 @@ async function submitSuggestion() {
   titleField.removeAttribute('aria-invalid');
 
   btn.disabled = true;
-  btn.innerHTML = '<span>⏳</span> Submitting…';
+  btn.textContent = 'Submitting…';
   msg.textContent = '';
 
   const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -187,7 +179,7 @@ async function submitSuggestion() {
     if (!answer.ok || !json || json.status !== 'ok') {
       msg.innerHTML = '<div class="sf-error">' + escapeHTML(json && json.error ? json.error : 'Could not save the suggestion (' + answer.status + '). Please try again.') + '</div>';
       btn.disabled = false;
-      btn.innerHTML = '<span>' + ic('plus') + '</span> Submit Suggestion';
+      btn.textContent = 'Submit suggestion';
       return;
     }
 
@@ -204,16 +196,16 @@ async function submitSuggestion() {
     renderSubmitSidebar();
     const landed = suggState !== 'failed' && suggData.some(r => String(r.Title || '').trim().toLowerCase() === title.toLowerCase());
     msg.innerHTML = landed
-      ? '<div class="sf-success">✓ Suggestion submitted! It\'s now in the suggestions list.</div>'
-      : '<div class="sf-success">✓ Suggestion saved.' + (suggState === 'failed'
-        ? ' The list below could not be refreshed - reload the page to see it.</div>'
-        : ' It is not in the list just read back, which may be a moment behind - reload to check.</div>');
+      ? '<div class="sf-success">Suggestion submitted.</div>'
+      : '<div class="sf-success">Suggestion saved.' + (suggState === 'failed'
+        ? ' Reload the page to see it in the list.</div>'
+        : ' Reload the page to check it is in the list.</div>');
   } catch (e) {
     msg.innerHTML = '<div class="sf-error">Something went wrong. Please try again.</div>';
   }
 
   btn.disabled = false;
-  btn.innerHTML = '<span>' + ic('plus') + '</span> Submit Suggestion';
+  btn.textContent = 'Submit suggestion';
 }
 
 document.addEventListener('submit', event => {
