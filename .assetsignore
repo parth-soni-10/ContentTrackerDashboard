@@ -52,3 +52,6 @@ functions/
 # writes (`.pages-dist/`) are development files. The assets directory is the
 # repository root, so anything not listed here would be uploaded and served.
 .pages-dist/
+
+# UI check screenshots: evidence for the 10-point pass, never served.
+ui-check-shots/

@@ -114,8 +114,20 @@ function renderData() {
   document.getElementById('data-export').addEventListener('click', exportDataCSV);
   document.getElementById('dat-table').addEventListener('click', event => {
     const th = event.target.closest('th[data-sort]');
-    if (!th) return;
-    sortDataBy(th.dataset.sort);
+    if (th) { sortDataBy(th.dataset.sort); return; }
+    // A row with a resolved IMDb link is one click target; the link itself
+    // already handles its own click.
+    if (event.target.closest('a, button')) return;
+    const row = event.target.closest('tr.has-imdb');
+    const link = row && row.querySelector('a.name-link');
+    if (link) window.open(link.href, '_blank', 'noopener');
+  });
+  document.getElementById('dat-table').addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    const row = event.target.closest && event.target.closest('tr.has-imdb');
+    if (!row || event.target.closest('a, button')) return;
+    const link = row.querySelector('a.name-link');
+    if (link) { event.preventDefault(); window.open(link.href, '_blank', 'noopener'); }
   });
   // Same sort, from the keyboard (Enter / Space on a focused header cell).
   document.getElementById('dat-table').addEventListener('keydown', event => {

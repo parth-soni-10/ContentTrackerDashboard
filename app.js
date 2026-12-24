@@ -112,6 +112,12 @@ function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
 
+// One loading placeholder for every view: the same spinner and label everywhere
+// a read is still out (calendar, submit sidebar, admin panels).
+function loadingLineHTML(label) {
+  return '<div class="loading-line" role="status"><span aria-hidden="true"></span><span>' + escapeHTML(label || 'Loading…') + '</span></div>';
+}
+
 // One icon set. The sprite lives at the top of index.html, so every mark is
 // the same 24px line drawing in currentColor rather than an emoji whose shape
 // and colour depend on the reader's font.
@@ -350,6 +356,13 @@ function applyImdbLink(key, imdbId) {
       // rather than cloning them, so lookups still in flight for other rows
       // of the same title update the same live img element.
       while (el.firstChild) a.appendChild(el.firstChild);
+      // A data-table row becomes one click target: the whole row follows the
+      // title's IMDb link and is reachable from the keyboard.
+      const row = el.closest && el.closest('tr');
+      if (row) {
+        row.classList.add('has-imdb');
+        if (!row.hasAttribute('tabindex')) row.tabIndex = 0;
+      }
       el.replaceWith(a);
     } else {
       el.href = 'https://www.imdb.com/title/' + imdbId + '/';

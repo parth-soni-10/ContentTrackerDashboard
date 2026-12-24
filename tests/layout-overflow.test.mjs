@@ -1416,7 +1416,7 @@ test("main views and written pages share one interior spacing rhythm", async () 
   assert.equal(cal.pt, "24px");
   assert.equal(cal.pb, "48px");
   assert.equal(cal.gap, "32px");
-  assert.equal(cal.minHeight, "320px", "the calendar still reserves half the first screen while loading");
+  assert.equal(cal.minHeight, "760px", "the calendar holds the first screen while loading so the credits do not move");
   await browser.evaluate("sessionStorage.removeItem('ct_admin_session')");
 });
 

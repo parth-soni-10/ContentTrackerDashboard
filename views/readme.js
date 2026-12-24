@@ -199,8 +199,8 @@ function renderReadme() {
     <div class="readme-hero">
       <div class="readme-top">
         <div>
-          <h1>Every hour, kept honestly.</h1>
-          <p class="readme-desc">Parth's watchlist, measured by genre, platform, screentime and year.</p>
+          <h1>Parth's watchlist</h1>
+          <p class="readme-desc">Screentime, genres, platforms and years, from the list.</p>
         </div>
         ${heroLatest}
       </div>
@@ -279,7 +279,6 @@ function renderReadme() {
           <div class="ins-row"><div class="ins-l">Most time per title</div><div class="ins-r">${escapeHTML(String(bingePlat[0]))}<span class="ins-sub"> ${Shared.hours(bingePlat[1])}/title</span></div></div>
           ${yoyMonth ? `<div class="ins-row"><div class="ins-l">${escapeHTML(yoyMonth.name)}${yoyMonth.monthRunning ? ' so far' : ''}</div><div class="ins-r">${yoyMonth.curTitles}<span class="ins-sub"> vs ${yoyMonth.prevTitles} ${yoyMonth.monthRunning ? 'by this day in ' + (cy - 1) : 'in ' + (cy - 1)}</span></div></div>` : ''}
           <div class="ins-row"><div class="ins-l">Deepest franchise</div><div class="ins-r">${escapeHTML(String(deepFranchise[0]) || '-')}<span class="ins-sub"> ${Shared.hours(deepFranchise[1])}, ${deepCount} rows</span></div></div>
-          <div class="ins-cta"><a href="/suggestions" data-page="suggestions">Open Random Pick</a></div>
         </div>
         <div class="fact-card">
           <div class="goal-top"><div class="fact-title fact-title-flush">Watch goal · ${cy}</div><div class="goal-count"><strong>${String(Shared.hours(cyrST)).replace(/ hrs$/, '')}</strong> of ${goalHrs} hrs</div></div>
