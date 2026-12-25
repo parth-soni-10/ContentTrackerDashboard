@@ -472,6 +472,34 @@ test("the CSP allows the Web Analytics beacon and the privacy page discloses it"
   assert.match(documents, /Cloudflare Web Analytics/);
 });
 
+test("the Permissions-Policy header names no feature the browser rejects", async () => {
+  const headers = await read("_headers");
+  const line = /^  Permissions-Policy: (.+)$/m.exec(headers);
+  assert.ok(line, "the policy is in _headers");
+  // Chrome 161 logs "Unrecognized feature: 'bluetooth'" on every page when
+  // bluetooth=() is present, which is a console error on an otherwise clean page.
+  assert.doesNotMatch(line[1], /bluetooth=/, "bluetooth=() is not a recognised policy feature");
+  for (const feature of ["camera", "microphone", "geolocation", "payment", "usb", "serial", "midi", "magnetometer", "gyroscope", "accelerometer"]) {
+    assert.match(line[1], new RegExp(`(?:^|, )${feature}=\\(\\)`), `the policy still names ${feature}`);
+  }
+});
+
+test("every written page has a title of 65 characters or fewer and a description of 160 or fewer", async () => {
+  const files = ["index.html", "404.html", "about.html", "contact.html", "help.html", "press.html", "privacy.html", "status.html", "terms.html"];
+  const decode = s => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+  const titles = new Map(), descs = new Map();
+  for (const file of files) {
+    const html = await read(file);
+    const title = decode(/<title>([^<]+)<\/title>/.exec(html)?.[1] || "");
+    assert.ok(title.length > 0 && title.length <= 65, `${file} title is ${title.length} characters: ${title}`);
+    const desc = decode(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] || "");
+    assert.ok(desc.length > 0 && desc.length <= 160, `${file} description is ${desc.length} characters`);
+    assert.ok(!titles.has(title), `${file} repeats the title of ${titles.get(title)}`);
+    assert.ok(!descs.has(desc), `${file} repeats the description of ${descs.get(desc)}`);
+    titles.set(title, file); descs.set(desc, file);
+  }
+});
+
 test("the router sends the preconnect hint with an HTML document", async () => {
   const response = await get("/about");
   const link = response.headers.get("link") || "";

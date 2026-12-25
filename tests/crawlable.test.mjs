@@ -18,6 +18,7 @@ import db from "../netlify/functions/lib/db.js";
 import { clearCalendarSnapshotCache } from "../functions/_calendar-store.js";
 import { clearSnapshotCache } from "../functions/_snapshot.js";
 import { clearSitemapCache } from "../functions/_sitemap.js";
+import { renderArchiveBody } from "../functions/_calendar-archive.js";
 import { SITE_URL } from "../functions/_documents.js";
 import { bundleAssets } from "../tools/bundle-assets.mjs";
 
@@ -664,6 +665,25 @@ test("an archive month outside the published window is not a page", async () => 
   const env = await harness();
   const response = await get(env, "/calendar/2019-04", { Accept: "text/html" });
   assert.equal(response.status, 404, "old months are not generated on demand");
+});
+
+test("month archive links stay inside the published window", () => {
+  const now = new Date("2026-12-25T12:00:00Z");
+  const month = key => {
+    const [year, m] = key.split("-").map(Number);
+    return { key, year, month: m, label: `${key}` };
+  };
+  const body = key => renderArchiveBody(month(key), [
+    { title: "A Film", date: `${key}-02`, platforms: ["Netflix"], rating: 0, url: "" },
+  ], now);
+  const newest = body("2027-01");
+  assert.ok(newest.includes('href="/calendar/2026-12"'), "the newest month links back to the one before it");
+  assert.ok(!newest.includes("/calendar/2027-02"), "the newest month does not link to the 404 month after it");
+  const oldest = body("2024-12");
+  assert.ok(oldest.includes('href="/calendar/2025-01"'), "the oldest month links on to the one after it");
+  assert.ok(!oldest.includes("/calendar/2024-11"), "the oldest month does not link to the 404 month before it");
+  const middle = body("2026-12");
+  assert.ok(middle.includes('href="/calendar/2026-11"') && middle.includes('href="/calendar/2027-01"'), "a month inside the window links both ways");
 });
 
 test("a trailing slash on a month redirects to the month", async () => {

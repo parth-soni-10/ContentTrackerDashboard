@@ -54,6 +54,14 @@ test("a month tab's accessible name contains the word it shows", () => {
   assert.ok(app.includes("escapeHTML(month.short) + '</button>'"), "the visible label stays the abbreviation");
 });
 
+test("a long calendar title word wraps instead of being cut at a narrow tile", () => {
+  // At 768 the month grid leaves a day cell about 52px of text width; the word
+  // "Nuremberg" measures 64px and was cut at the cell edge with no ellipsis.
+  // The 3-line clamp stays; a word longer than the cell now breaks inside itself.
+  assert.match(css, /\.cal-item-title \{[^}]*overflow-wrap: anywhere;[^}]*\}/);
+  assert.match(css, /\.cal-item-title \{[^}]*-webkit-line-clamp: 3;[^}]*\}/);
+});
+
 test("phone title links are a 24px tap target", () => {
   // Lighthouse measured 16.3px-tall links in the agenda and failed WCAG 2.5.8.
   // The poster already makes the row 44px tall, so the min box adds no layout.
