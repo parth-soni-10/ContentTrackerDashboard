@@ -367,6 +367,9 @@ test("the nav wraps without sideways scroll at 390, 768 and 1280 and keeps every
     await browser.width(px, mobile, 900);
     await browser.navigate(base + "/current");
     assert.ok(await browser.waitFor("document.querySelectorAll('.nav-tab').length === 8", 12000), "the eight app tabs never rendered");
+    // The active underline fades in over 150ms (border-color transition). Measure
+    // after it settles so a fast navigation cannot catch the marker at alpha 0.
+    await sleep(250);
     const m = await browser.evaluate(`(() => {
       const nav = document.querySelector('nav');
       const strip = document.querySelector('.nav-tabs');

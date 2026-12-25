@@ -234,11 +234,14 @@ export function renderArchiveBody(month, items, now = new Date(), daily = {}, { 
   const next = new Date(Date.UTC(month.year, month.month, 1));
   const previousKey = keyOf(previous.getUTCFullYear(), previous.getUTCMonth() + 1);
   const nextKey = keyOf(next.getUTCFullYear(), next.getUTCMonth() + 1);
+  // Only link to a neighbour the archive window actually serves: the newest
+  // month's next month and the oldest month's previous month are 404s, so they
+  // stay out of the page rather than shipping a dead link from a sitemap page.
   const neighbours = [
-    `<a href="${esc(archiveHref(previousKey))}">${esc(monthLabel(previousKey))}</a>`,
+    parseArchivePath(archiveHref(previousKey), now) ? `<a href="${esc(archiveHref(previousKey))}">${esc(monthLabel(previousKey))}</a>` : "",
     `<a href="/calendar">Release Calendar</a>`,
-    `<a href="${esc(archiveHref(nextKey))}">${esc(monthLabel(nextKey))}</a>`,
-  ].join(" · ");
+    parseArchivePath(archiveHref(nextKey), now) ? `<a href="${esc(archiveHref(nextKey))}">${esc(monthLabel(nextKey))}</a>` : "",
+  ].filter(Boolean).join(" · ");
 
   const dailyHref = `${archiveHref(month.key)}/daily`;
   const dailyNote = dailyPage

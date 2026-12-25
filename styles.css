@@ -861,7 +861,7 @@ html.dark .cal-scopes[data-rubber-segment] .cal-scope-tab.active {
 .cal-item-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 /* The title is the tile's IMDb link, lifted over .cal-item-open so the click
    lands on it rather than on the day drawer underneath. */
-.cal-item-title { position: relative; z-index: 1; font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--text); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 24px; min-width: 24px; }
+.cal-item-title { position: relative; z-index: 1; font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--text); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; min-height: 24px; min-width: 24px; }
 .cal-item-title:hover, .cal-item-title:focus-visible { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
 .cal-item-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
 .cal-tag { border: 1px solid var(--border); background: transparent; white-space: nowrap; }
