@@ -657,10 +657,17 @@ function calPruneCache(today) {
 // the past in ranges of CAL_BACKFILL_CHUNK days. Each stays inside the free
 // plan's 50-subrequest cap, where the old single union (~250 upstream calls in
 // one invocation) blew past it and arrived as "Too many subrequests" warnings.
-// Every piece caches at the CDN on its own URL, so a warm load is edge hits,
-// and past ranges cache for a day because a day that has aired never changes.
-const CAL_PART_BATCH = 4;     // requests in flight at once
-const CAL_BACKFILL_CHUNK = 10; // past days per episodes request (20 subrequests)
+// Each piece carries its own cache headers, so a returning browser reuses a
+// part for 15 minutes instead of asking again.
+//
+// Order and width are measured, not guessed: with 28 parts (24 region sweeps +
+// 4 episode requests) at four in flight, one load took 5.0-5.5s to paint and a
+// cold one 15.6s. The episode requests are the slow half (1.5-4s against
+// 0.2-0.9s for one region) and used to be queued behind all 24 sweeps, so they
+// started last. They now go first, six days to a backfill request (two server
+// batches instead of four), and twelve parts run at once.
+const CAL_PART_BATCH = 12;    // requests in flight at once
+const CAL_BACKFILL_CHUNK = 6; // past days per episodes request (12 subrequests)
 async function calFetchPart(query) {
   query.set('data', String(CAL_DATA_VERSION));
   const response = await fetch(CALENDAR_URL + '?' + query.toString(), { headers: { accept: 'application/json' }, credentials: 'same-origin' });
@@ -738,9 +745,9 @@ function calMergeEpisodes(parts) {
 async function calFetchWindow(win, fresh) {
   const base = { from: win.from, to: win.to };
   if (fresh) base.fresh = String(Date.now());
+  // The episode pieces go first so the slow half of the window starts at once,
+  // not after the region sweeps have had their turn.
   const queries = [];
-  const movieRegions = calRegion === CAL_REGION_ALL ? CAL_REGIONS.map(region => region[0]) : [calRegion];
-  movieRegions.forEach(code => queries.push(new URLSearchParams({ ...base, region: code, include: 'movies' })));
   queries.push(new URLSearchParams({ ...base, region: 'US', include: 'episodes', backfill: 'none' }));
   // The past of the window in short ranges, oldest first. Days the big response
   // only reaches thinly are fetched here instead, which is what makes a running
@@ -752,6 +759,8 @@ async function calFetchWindow(win, fresh) {
     const chunk = past.slice(at, at + CAL_BACKFILL_CHUNK);
     queries.push(new URLSearchParams({ ...base, region: 'US', include: 'episodes', backfill: chunk[0] + ',' + chunk[chunk.length - 1] }));
   }
+  const movieRegions = calRegion === CAL_REGION_ALL ? CAL_REGIONS.map(region => region[0]) : [calRegion];
+  movieRegions.forEach(code => queries.push(new URLSearchParams({ ...base, region: code, include: 'movies' })));
   const parts = new Array(queries.length);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(CAL_PART_BATCH, queries.length) }, async () => {

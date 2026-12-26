@@ -54,6 +54,20 @@ test("a month tab's accessible name contains the word it shows", () => {
   assert.ok(app.includes("escapeHTML(month.short) + '</button>'"), "the visible label stays the abbreviation");
 });
 
+test("the slow episode parts start first, in smaller pieces, with more in flight", () => {
+  // Measured on the live site before this change: 28 calendar requests at four
+  // in flight painted the grid in 5.0-5.5s (15.6s cold). The episode requests
+  // took 1.5-4s each and were queued behind all 24 region film sweeps.
+  const start = app.indexOf("async function calFetchWindow");
+  const body = app.slice(start, app.indexOf("const parts = new Array", start));
+  const episodesAt = body.indexOf("include: 'episodes', backfill: 'none'");
+  const moviesAt = body.indexOf("include: 'movies'");
+  assert.ok(episodesAt > 0 && moviesAt > 0, "both halves are still requested");
+  assert.ok(episodesAt < moviesAt, "the slow episode requests are queued before the region sweeps");
+  assert.match(app, /const CAL_PART_BATCH = 12;/);
+  assert.match(app, /const CAL_BACKFILL_CHUNK = 6;/);
+});
+
 test("tablets use the agenda until the grid has room", () => {
   // At 768 the grid left a title column about 52px wide: 24 titles were clamped
   // and long words broke mid-word. The grid now starts above 900px; at and below
