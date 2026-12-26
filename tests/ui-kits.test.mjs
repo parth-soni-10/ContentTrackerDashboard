@@ -119,6 +119,9 @@ test("the views use the three components and keep their fallbacks", () => {
   assert.match(tooltip, /addEventListener\('focusin'/, "focus opens the hint");
   assert.match(tooltip, /if \(pointerDown\) return;/, "a pointer press does not open it over the control");
   assert.match(tooltip, /removeAttribute\('aria-describedby'\)/);
+  assert.match(tooltip, /SHOW_DELAY = 140/, "the first hint still waits a moment");
+  assert.match(tooltip, /shownOnce = true/);
+  assert.match(tooltip, /if \(shownOnce\) \{ showTimer = 0; show\(el\); return; \}/, "later hints in the same session show at once");
 
   // Meter: the home goal bar and the Data rating coverage are real values.
   assert.match(readme, /class="goal-track meter"[^>]*data-meter/);

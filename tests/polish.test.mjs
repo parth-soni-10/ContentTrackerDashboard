@@ -54,6 +54,23 @@ test('page and section changes use the View Transitions API with a fallback', ()
   assert.match(css, /::view-transition-new\(root\)/);
 });
 
+test('the UI-details pass keeps its short effects inside 120-250ms and off under reduced motion', () => {
+  // Error shake on form error lines: 180ms, transform only, message stays put.
+  const shake = css.match(/animation: ctShake (\d+)ms ease/);
+  assert.ok(shake && Number(shake[1]) >= 120 && Number(shake[1]) <= 250, 'the error shake is 120-250ms');
+  assert.match(css, /@keyframes ctShake \{[\s\S]*?translateX\(-3px\)[\s\S]*?\}\n/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.sf-error \{ animation: none; \} \}/);
+  // Theme icon blur swap: 160ms, both glyphs in one spot, instant under reduced motion.
+  const blur = css.match(/transition: opacity (\d+)ms ease, filter (\d+)ms ease/);
+  assert.ok(blur && Number(blur[1]) >= 120 && Number(blur[1]) <= 250, 'the icon blur swap is 120-250ms');
+  assert.match(css, /html\.dark \.theme-toggle \.icon-sun \{ opacity: 1; filter: blur\(0\); \}/);
+  assert.match(css, /html\.dark \.theme-toggle \.icon-moon \{ opacity: 0; filter: blur\(3px\); \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.theme-toggle svg \{ transition: none; \} \}/);
+  assert.ok(!/\.theme-toggle \.icon-(sun|moon) \{ display: (none|block); \}/.test(css), 'the icons cross-fade instead of flipping display');
+  // Counters that change while the page is open use equal-width digits.
+  assert.match(css, /\.data-count, \.sugg-count, \.cal-month-sum, \.cal-sum-counts \{ font-variant-numeric: tabular-nums; \}/);
+});
+
 test('one token set is built from the existing values', () => {
   assert.equal((css.match(/^:root \{/gm) || []).length, 1, 'one base :root token block');
   assert.match(css, /TOKENS - one tidy set of colour, type, spacing and motion values/);
