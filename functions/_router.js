@@ -67,6 +67,7 @@ import { PLATFORM_SLUGS } from "./_feeds.js";
 import { snapshotFor } from "./_snapshot.js";
 import {
   archiveDate,
+  archiveMonthRemoved,
   isSubstantive,
   loadArchive,
   parseArchivePath,
@@ -1037,6 +1038,15 @@ export default {
       if (month) {
         wireBindings(env);
         return serveArchive(request, env, month);
+      }
+
+      // A month that has aged out of the published window keeps its old address
+      // working: it redirects to the live calendar instead of 404ing.
+      if (archiveMonthRemoved(pathname)) {
+        return new Response(null, {
+          status: 301,
+          headers: { Location: "/calendar" + url.search, "Cache-Control": "public, max-age=86400" },
+        });
       }
     }
 

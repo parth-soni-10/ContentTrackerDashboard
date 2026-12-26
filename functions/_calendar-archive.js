@@ -10,8 +10,10 @@
  * Deliberately narrow, because a programmatic archive is one bad loop away from
  * being a doorway farm:
  *
- *   - a month is only a page if it is inside the window below (two years back,
- *     one month ahead); anything else is a 404, not an empty page;
+ *   - a month is only a page if it is inside the window below - `archiveMonths()`
+ *     is the one definition (the current month, the 23 before it, one ahead);
+ *     a month older than the window redirects to /calendar so an old link still
+ *     lands somewhere real, and a future month outside it is a 404;
  *   - a month with fewer than MIN_RELEASES releases is served `noindex,follow`
  *     so a thin month cannot be indexed as content;
  *   - the page is a list of what is releasing, with links out - not a funnel.
@@ -131,26 +133,56 @@ export function archiveMonths(now = new Date()) {
 }
 
 /**
- * The month an archive path names, or null.
+ * The month an archive-shaped path names, whether or not it is published.
  *
- * `null` covers both "this is not an archive path" and "this month is outside
- * the published window": the caller answers the first with the normal document
- * path and the second with a 404.
+ * The shape check only: a valid calendar month in `/calendar/YYYY-MM` or
+ * `/calendar/YYYY-MM/daily`. `null` means this is not an archive path at all.
  */
-export function parseArchivePath(pathname, now = new Date()) {
+export function archivePathMonth(pathname) {
   const match = ARCHIVE_PATH.exec(pathname);
   if (!match) return null;
   const year = Number(match[1]);
   const month = Number(match[2]);
   const daily = Boolean(match[3]);
   if (!(month >= 1 && month <= 12)) return null;
-  const key = keyOf(year, month);
   if (year < 1000 || year > 9999) return null;
-  const earliest = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 24, 1));
-  const latest = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
-  const at = new Date(Date.UTC(year, month - 1, 1));
-  if (at < earliest || at > latest) return null;
+  const key = keyOf(year, month);
   return { key, year, month, label: monthLabel(key), daily };
+}
+
+/**
+ * The month an archive path names, or null.
+ *
+ * `null` covers both "this is not an archive path" and "this month is outside
+ * the published window": the caller answers the first with the normal document
+ * path and the second with a redirect (older than the window) or a 404 (future
+ * outside it). The window is the same one `archiveMonths()` lists, so a page
+ * that answers 200 and a sitemap entry can never disagree about which months
+ * exist: 23 months back through one month ahead.
+ */
+export function parseArchivePath(pathname, now = new Date()) {
+  const month = archivePathMonth(pathname);
+  if (!month) return null;
+  const earliest = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 23, 1));
+  const latest = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+  const at = new Date(Date.UTC(month.year, month.month - 1, 1));
+  if (at < earliest || at > latest) return null;
+  return month;
+}
+
+/**
+ * True for an archive address whose month has aged out of the window.
+ *
+ * `/calendar/2024-12` answered 200 for the first time the clock left it behind,
+ * with no snapshot and no sitemap entry, and then 404ed. Such a link keeps
+ * working as a redirect to the live calendar; a month that never existed in the
+ * future is not a removed page and stays a 404.
+ */
+export function archiveMonthRemoved(pathname, now = new Date()) {
+  const month = archivePathMonth(pathname);
+  if (!month) return false;
+  const earliest = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 23, 1));
+  return new Date(Date.UTC(month.year, month.month - 1, 1)) < earliest;
 }
 
 /** The month's releases, newest source data first by date. Throws when a source fails. */
