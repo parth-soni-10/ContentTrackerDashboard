@@ -226,17 +226,19 @@ nav { display: flex; align-items: center; }
 .nav-tab svg { display: none; }
 
 /* ── THEME TOGGLE ── */
-.theme-toggle { width: 34px; height: 34px; flex-shrink: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s, color .15s; }
+/* Both glyphs stay in one spot; the swap is a short blur cross-fade (160ms)
+   instead of an instant display flip, and both icons have aria-hidden so the
+   hidden one never reads to a screen reader. */
+.theme-toggle { position: relative; width: 34px; height: 34px; flex-shrink: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s, color .15s; }
 
 .theme-toggle:hover { color: var(--text); background: var(--surface-soft); }
 .theme-toggle:active { background: var(--surface-soft); }
-.theme-toggle svg { width: 16px; height: 16px; }
-.theme-toggle .icon-sun { display: none; }
-.theme-toggle .icon-moon { display: block; }
-/* the sun glyph is shown only in dark mode (last two rules) */
-/* the sun shows in dark mode and the moon in light (rules below) */
-html.dark .theme-toggle .icon-sun { display: block; }
-html.dark .theme-toggle .icon-moon { display: none; }
+.theme-toggle svg { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; transition: opacity 160ms ease, filter 160ms ease; }
+.theme-toggle .icon-sun { opacity: 0; filter: blur(3px); }
+.theme-toggle .icon-moon { opacity: 1; filter: blur(0); }
+html.dark .theme-toggle .icon-sun { opacity: 1; filter: blur(0); }
+html.dark .theme-toggle .icon-moon { opacity: 0; filter: blur(3px); }
+@media (prefers-reduced-motion: reduce) { .theme-toggle svg { transition: none; } }
 
 /* ── PAGE HEADER ── */
 .page-header { --ph-bg: var(--surface); --ph-accent: var(--green); --ph-accent-2: var(--gold); }
@@ -743,7 +745,11 @@ input::placeholder, textarea::placeholder { color: var(--text-soft); opacity: 1;
 html.dark .sf-submit-btn { background: var(--green); }
 .sf-success, .sf-error { line-height: 1.5; }
 .sf-success { padding: 10px 0 0; font-size: 13.5px; font-weight: 500; margin-bottom: 14px; }
-.sf-error { padding: 10px 0 0; font-size: 13.5px; color: var(--red); font-weight: 500; margin-bottom: 14px; }
+.sf-error { padding: 10px 0 0; font-size: 13.5px; color: var(--red); font-weight: 500; margin-bottom: 14px; animation: ctShake 180ms ease; }
+/* A short sideways shake on the error line itself, with the message always
+   present. Transform only, so nothing around the line moves. */
+@keyframes ctShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .sf-error { animation: none; } }
 .submit-right { display: flex; flex-direction: column; }
 .submit-right .submit-side-card:nth-child(1) { border-top-color: var(--green); }
 .submit-right .submit-side-card:nth-child(2) { border-top-color: var(--gold); }
@@ -761,6 +767,9 @@ html.dark .sf-submit-btn { background: var(--green); }
 .sr-stat:last-child { border-bottom: none; }
 .sr-stat-l { font-size: 14px; color: var(--text-mid); }
 .sr-stat-r { font-family: var(--serif); font-size: 17px; line-height: 24px; font-weight: 600; color: var(--text); letter-spacing: 0; font-variant-numeric: tabular-nums lining-nums; }
+/* Counters that change while the page is open: equal-width digits keep the
+   line from twitching as filters, the watchlist or the calendar counts move. */
+.data-count, .sugg-count, .cal-month-sum, .cal-sum-counts { font-variant-numeric: tabular-nums; }
 .submit-right .submit-side-card:nth-child(2) .sr-stat-r { color: var(--gold); }
 
 /* ── RELEASE CALENDAR ── */

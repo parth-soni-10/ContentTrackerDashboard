@@ -25,6 +25,7 @@
   var ownedDescription = false;
   var showTimer = 0;
   var hideTimer = 0;
+  var shownOnce = false; // after the first hint, the rest of the session shows at once
   var pointerDown = false;
   var EDGE = 8;
 
@@ -73,6 +74,7 @@
     clearTimers();
     if (trigger === el && tip && !tip.hidden) return;
     hideNow();
+    shownOnce = true;
     var node = ensureTip();
     trigger = el;
     node.textContent = text;
@@ -116,6 +118,9 @@
     if (hideTimer) { global.clearTimeout(hideTimer); hideTimer = 0; }
     if (trigger === el) return;
     if (showTimer) global.clearTimeout(showTimer);
+    // The first hint waits a moment so a pointer passing over is not trailed
+    // by labels; every later one in the session is there at once.
+    if (shownOnce) { showTimer = 0; show(el); return; }
     showTimer = global.setTimeout(function () { showTimer = 0; show(el); }, SHOW_DELAY);
   });
 
