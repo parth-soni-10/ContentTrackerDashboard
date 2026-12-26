@@ -971,10 +971,15 @@ export default {
     // this is a pattern rather than an entry in the map above.
     const archiveSlash = ARCHIVE_SLASH.exec(pathname);
     if (archiveSlash) {
+      // A month that has aged out goes straight to /calendar, not through a
+      // second redirect at `/calendar/YYYY-MM`.
+      const target = archiveMonthRemoved(pathname)
+        ? "/calendar"
+        : `/calendar/${archiveSlash[1]}${archiveSlash[2] || ''}`;
       return new Response(null, {
         status: 301,
         headers: {
-          Location: `/calendar/${archiveSlash[1]}${archiveSlash[2] || ''}` + url.search,
+          Location: target + url.search,
           "Cache-Control": "public, max-age=86400",
         },
       });

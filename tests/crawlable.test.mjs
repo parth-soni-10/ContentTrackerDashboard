@@ -703,10 +703,10 @@ test("an archive month older than the window redirects to the calendar", async (
   const now = new Date();
   const pad = value => String(value).padStart(2, "0");
   const removed = `${new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 24, 1)).getUTCFullYear()}-${pad(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 24, 1)).getUTCMonth() + 1)}`;
-  for (const path of [`/calendar/${removed}`, `/calendar/${removed}/daily`]) {
+  for (const path of [`/calendar/${removed}`, `/calendar/${removed}/daily`, `/calendar/${removed}/`, `/calendar/${removed}/daily/`]) {
     const response = await get(env, path, { Accept: "text/html" });
     assert.equal(response.status, 301, `${path} keeps an old link working`);
-    assert.equal(response.headers.get("location"), "/calendar");
+    assert.equal(response.headers.get("location"), "/calendar", `${path} redirects in one hop`);
   }
   const future = `${new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 2, 1)).getUTCFullYear()}-${pad(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 2, 1)).getUTCMonth() + 1)}`;
   const futureResponse = await get(env, `/calendar/${future}`, { Accept: "text/html" });
