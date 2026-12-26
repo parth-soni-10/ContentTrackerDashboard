@@ -54,9 +54,21 @@ test("a month tab's accessible name contains the word it shows", () => {
   assert.ok(app.includes("escapeHTML(month.short) + '</button>'"), "the visible label stays the abbreviation");
 });
 
+test("tablets use the agenda until the grid has room", () => {
+  // At 768 the grid left a title column about 52px wide: 24 titles were clamped
+  // and long words broke mid-word. The grid now starts above 900px; at and below
+  // it the agenda is the view, so every title, meta line and action stays.
+  const blocks = [...css.matchAll(/@media \(max-width: (\d+)px\) \{([\s\S]*?)\n\}/g)];
+  const has = (width, rule) => blocks.some(block => Number(block[1]) === width && block[2].includes(rule));
+  assert.ok(has(900, ".cal-grid { display: none; }"), "the grid is hidden at ≤900px");
+  assert.ok(has(900, ".cal-agenda { display: block; }"), "the agenda is shown at ≤900px");
+  assert.ok(has(900, ".cal-none { display: none; }"), "the desktop-only empty note is hidden with the grid");
+  assert.equal(has(600, ".cal-grid { display: none; }"), false, "the switch is not still phone-only");
+});
+
 test("a long calendar title word wraps instead of being cut at a narrow tile", () => {
-  // At 768 the month grid leaves a day cell about 52px of text width; the word
-  // "Nuremberg" measures 64px and was cut at the cell edge with no ellipsis.
+  // The desktop grid still gets narrow in the 901-1000px band; a title word
+  // longer than its cell used to be cut at the cell edge with no ellipsis.
   // The 3-line clamp stays; a word longer than the cell now breaks inside itself.
   assert.match(css, /\.cal-item-title \{[^}]*overflow-wrap: anywhere;[^}]*\}/);
   assert.match(css, /\.cal-item-title \{[^}]*-webkit-line-clamp: 3;[^}]*\}/);

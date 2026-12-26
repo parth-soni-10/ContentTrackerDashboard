@@ -896,8 +896,8 @@ html.dark .cal-fy.active { color: var(--plum); background: var(--plum-pale); }
 .cal-direct .cal-thumb { width: 34px; height: 50px; }
 .cal-direct .cal-add { align-self: center; margin-top: 0; width: 26px; height: 26px; }
 
-/* The agenda is the ≤600px view (see the mobile block) - the DOM is always
-   there, but only phones show it. */
+/* The agenda is the ≤900px view (see the tablet block) - the DOM is always
+   there, but only tablets and phones show it. */
 .cal-agenda { display: none; }
 .cal-agenda-day { margin-bottom: 10px; box-shadow: var(--shadow-sm); }
 .cal-agenda-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 600; letter-spacing: 0; }
@@ -987,20 +987,16 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   .nav-tab { flex-shrink: 0; }
   .nav-tabs { flex-wrap: wrap; overflow: visible; padding-right: 0;
               -webkit-mask-image: none; mask-image: none; }
-  /* Calendar - seven columns between 601px and 900px are ~90px wide each, so
-     the platform line and the bigger poster give way to keep titles readable. */
+  /* Calendar - the seven-column grid needs more width than a tablet has: at
+     768px a day cell leaves a title about 52px, which split words in two and
+     clamped 24 titles. Up to 900px the agenda is the view: one row per release,
+     empty days skipped, and every title, poster, meta line and action kept. */
+  .cal-grid { display: none; }
+  .cal-agenda { display: block; }
+  .cal-none { display: none; }
   /* Room for a year's worth of month tabs: they wrap onto a second row here
      rather than scrolling, because a hidden month is a month nobody finds. */
   .cal-month-tabs { flex-wrap: wrap; }
-  /* Seven columns are ~73px each at 601px, and a nowrap "Series premiere" tag is
-     81px - wide enough to push the whole document sideways. The tags come out of
-     the cell entirely here, which leaves the poster and a two-line title, and
-     the day drawer (whose rows have the width for it) keeps the detail. The
-     agenda below 600px is a different container and keeps its meta. */
-  .cal-cell .cal-item-meta { display: none; }
-  /* Day number + "today" + count is wider than a 73px cell, so the header row
-     wraps instead of spilling out of it. */
-  .cal-cell-top { flex-wrap: wrap; row-gap: 3px; }
   .page-header::before { left: calc(20px + 84px); }
   .page-header::after { left: 20px; }
   .readme-hero::before { left: calc(24px + 84px); }
@@ -1087,12 +1083,8 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   .bottom-row { grid-template-columns: 1fr; }
 
   /* Data filters - wrap into rows */
-  /* Calendar - a seven-column grid is unreadable at 375px, so phones get the
-     agenda instead: one row per release, empty days skipped entirely. */
-  .cal-grid { display: none; }
-  .cal-agenda { display: block; }
-  /* The agenda carries the message on phones; the desktop note would repeat it. */
-  .cal-none { display: none; }
+  /* Calendar - phones share the agenda view with tablets (see the tablet block);
+     the rules below only size it for a finger. */
   /* A phone cannot wrap twelve months without eating half the screen, so the
      strip scrolls and the render keeps the selected month in view. */
   .cal-month-bar { flex-direction: column; align-items: stretch; }
