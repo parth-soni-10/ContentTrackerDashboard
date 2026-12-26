@@ -39,9 +39,16 @@ function renderAdmin() {
       button.textContent = 'Unlocking…';
       message.textContent = '';
       try {
-        const response = await fetch('/.netlify/functions/admin-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ password }) });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Unable to sign in');
+        let response, result;
+        try {
+          response = await fetch('/.netlify/functions/admin-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ password }) });
+          result = await response.json();
+        } catch (networkError) {
+          // A dropped connection or an edge error page is not a password
+          // answer: "Failed to fetch" / a JSON parse error is not plain copy.
+          throw new Error('The admin service did not answer. Check your connection and try again.');
+        }
+        if (!response.ok) throw new Error(result && result.error ? result.error : 'Unable to sign in');
         adminAuthenticated = true;
         sessionStorage.setItem('ct_admin_session', '1');
         renderAdminForm();

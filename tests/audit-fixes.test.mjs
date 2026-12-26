@@ -174,3 +174,16 @@ test("C7: the Submit form can post without JavaScript and accepts form encoding"
     db.setDatabase(null);
   }
 });
+
+test("admin sign-in reports plain copy when the service does not answer", async () => {
+  // Live crawl item 4: aborting the sign-in request showed the browser's own
+  // "Failed to fetch" in the error line. The fetch and its JSON parse now fail
+  // with one plain sentence, while a real answer keeps the server's message.
+  const admin = await read("views/admin.js");
+  assert.ok(admin.includes("The admin service did not answer. Check your connection and try again."),
+    "the sign-in catch uses a plain sentence");
+  assert.match(admin, /try \{\s*response = await fetch\('\/\.netlify\/functions\/admin-login'[\s\S]{0,220}\} catch \(networkError\) \{/,
+    "the network failure and the JSON parse fail together");
+  assert.ok(admin.includes("if (!response.ok) throw new Error(result && result.error ? result.error : 'Unable to sign in');"),
+    "a real refusal still shows the server's own message");
+});
