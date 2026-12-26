@@ -18,7 +18,12 @@ import db from "../netlify/functions/lib/db.js";
 import { clearCalendarSnapshotCache } from "../functions/_calendar-store.js";
 import { clearSnapshotCache } from "../functions/_snapshot.js";
 import { clearSitemapCache } from "../functions/_sitemap.js";
-import { renderArchiveBody } from "../functions/_calendar-archive.js";
+import {
+  archiveMonthRemoved,
+  archiveMonths,
+  parseArchivePath,
+  renderArchiveBody,
+} from "../functions/_calendar-archive.js";
 import { SITE_URL } from "../functions/_documents.js";
 import { bundleAssets } from "../tools/bundle-assets.mjs";
 
@@ -356,6 +361,9 @@ test("the sitemap dates a data view from its data and lists the month archives",
   assert.ok(xml.includes(`${SITE_URL}/calendar/${monthKey}`), `the current month ${monthKey} is listed`);
   const archives = [...xml.matchAll(/<loc>[^<]*\/calendar\/\d{4}-\d{2}<\/loc>/g)];
   assert.ok(archives.length >= 24, `${archives.length} archive URLs`);
+  const beforeDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 24, 1));
+  const beforeWindow = `${beforeDate.getUTCFullYear()}-${String(beforeDate.getUTCMonth() + 1).padStart(2, "0")}`;
+  assert.ok(!xml.includes(`${SITE_URL}/calendar/${beforeWindow}`), `the month before the window ${beforeWindow} is not listed`);
   assert.match(xml, /<\/urlset>\s*$/, "the document still closes");
   // A stray tag name in a comment is legal XML but reads as an unclosed element
   // to anything counting tags, so the served markup - comments aside - has to
@@ -661,10 +669,48 @@ test("a failing source is a retryable error, not an empty month", async () => {
   }
 });
 
-test("an archive month outside the published window is not a page", async () => {
+test("the archive window is one list for pages and the sitemap", () => {
+  // The handle accepted one month more than archiveMonths() listed, so
+  // /calendar/2024-12 answered 200 while the sitemap started at 2025-01. Pin
+  // the two to the same set on dates either side of a year boundary.
+  for (const iso of ["2026-12-26T12:00:00Z", "2027-01-01T00:00:00Z", "2026-03-01T12:00:00Z", "2028-02-29T12:00:00Z"]) {
+    const now = new Date(iso);
+    const listed = archiveMonths(now).map(month => month.key).sort();
+    const served = listed.filter(key => parseArchivePath(`/calendar/${key}`, now));
+    assert.deepEqual(served, listed, `${iso}: every listed month is served and no other`);
+    assert.equal(listed.length, 25, "24 months back through next month");
+    const year = now.getUTCFullYear(), month = now.getUTCMonth() + 1;
+    const pad = value => String(value).padStart(2, "0");
+    const key = date => `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}`;
+    const before = key(new Date(Date.UTC(year, month - 25, 1)));
+    const ahead = key(new Date(Date.UTC(year, month + 1, 1)));
+    assert.equal(parseArchivePath(`/calendar/${before}`, now), null, `${iso}: the month before the window is not a page`);
+    assert.equal(archiveMonthRemoved(`/calendar/${before}`, now), true, `${iso}: it is a removed month, so it redirects`);
+    assert.equal(parseArchivePath(`/calendar/${ahead}`, now), null, `${iso}: the month after the window stays a 404`);
+    assert.equal(archiveMonthRemoved(`/calendar/${ahead}`, now), false);
+  }
+  // The measured case: December 2026 is the last month of the window, so
+  // 2024-12 is the one that aged out.
+  const now = new Date("2026-12-26T12:00:00Z");
+  assert.equal(parseArchivePath("/calendar/2024-12", now), null);
+  assert.equal(archiveMonthRemoved("/calendar/2024-12", now), true);
+  assert.equal(parseArchivePath("/calendar/2024-12/daily", now), null);
+  assert.equal(archiveMonthRemoved("/calendar/2024-12/daily", now), true);
+});
+
+test("an archive month older than the window redirects to the calendar", async () => {
   const env = await harness();
-  const response = await get(env, "/calendar/2019-04", { Accept: "text/html" });
-  assert.equal(response.status, 404, "old months are not generated on demand");
+  const now = new Date();
+  const pad = value => String(value).padStart(2, "0");
+  const removed = `${new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 24, 1)).getUTCFullYear()}-${pad(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 24, 1)).getUTCMonth() + 1)}`;
+  for (const path of [`/calendar/${removed}`, `/calendar/${removed}/daily`]) {
+    const response = await get(env, path, { Accept: "text/html" });
+    assert.equal(response.status, 301, `${path} keeps an old link working`);
+    assert.equal(response.headers.get("location"), "/calendar");
+  }
+  const future = `${new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 2, 1)).getUTCFullYear()}-${pad(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 2, 1)).getUTCMonth() + 1)}`;
+  const futureResponse = await get(env, `/calendar/${future}`, { Accept: "text/html" });
+  assert.equal(futureResponse.status, 404, "a future month outside the window is not generated on demand");
 });
 
 test("month archive links stay inside the published window", () => {
@@ -679,9 +725,9 @@ test("month archive links stay inside the published window", () => {
   const newest = body("2027-01");
   assert.ok(newest.includes('href="/calendar/2026-12"'), "the newest month links back to the one before it");
   assert.ok(!newest.includes("/calendar/2027-02"), "the newest month does not link to the 404 month after it");
-  const oldest = body("2024-12");
-  assert.ok(oldest.includes('href="/calendar/2025-01"'), "the oldest month links on to the one after it");
-  assert.ok(!oldest.includes("/calendar/2024-11"), "the oldest month does not link to the 404 month before it");
+  const oldest = body("2025-01");
+  assert.ok(oldest.includes('href="/calendar/2025-02"'), "the oldest month links on to the one after it");
+  assert.ok(!oldest.includes("/calendar/2024-12"), "the oldest month does not link to the month before the window");
   const middle = body("2026-12");
   assert.ok(middle.includes('href="/calendar/2026-11"') && middle.includes('href="/calendar/2027-01"'), "a month inside the window links both ways");
 });

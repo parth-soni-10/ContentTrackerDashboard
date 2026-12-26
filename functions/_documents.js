@@ -582,7 +582,7 @@ Upcoming film releases and TV episodes on the streaming services the watchlist f
 
 ## Month archives
 
-Every month has a fixed page at /calendar/YYYY-MM - for example /calendar/2026-12 - listing that month's releases by day, with the previous and next month linked. The archives cover the twenty-four months before the current one and the month after it. A month with fewer than three releases is served with a noindex robots meta tag, because a thin month is not worth a search result; the page is still reachable from the neighbouring months.
+Every month has a fixed page at /calendar/YYYY-MM - for example /calendar/2026-12 - listing that month's releases by day, with the previous and next month linked. The archives cover the current month, the twenty-three months before it and the month after it - the same list the sitemap uses. A month older than that redirects to /calendar, so an old link still lands somewhere real; a future month outside the window is a 404. A month with fewer than three releases is served with a noindex robots meta tag, because a thin month is not worth a search result; the page is still reachable from the neighbouring months.
 
 ## Data sources
 
