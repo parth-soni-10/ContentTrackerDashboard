@@ -907,7 +907,7 @@ test("a film's TMDB genres survive into the calendar payload", async () => {
     const film = body.movies.find(item => item.id === 777001);
     assert.ok(film, "the discover film is in the month");
     assert.deepEqual(film.genres, ["Science Fiction", "Thriller"]);
-    assert.equal(body.dataVersion, 2, "the shape carries the cache-busting version");
+    assert.equal(body.dataVersion, 3, "the shape carries the cache-busting version");
   } finally {
     globalThis.fetch = original;
   }

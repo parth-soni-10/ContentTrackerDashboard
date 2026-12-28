@@ -47,7 +47,7 @@ const IMG_BASE = 'https://image.tmdb.org/t/p/w185';
 // The client appends this to its data URLs (see CAL_DATA_VERSION in app.js), so
 // a response cached before the genre field existed is not reused. Bump both
 // constants together when the payload shape changes.
-const CALENDAR_DATA_VERSION = 2;
+const CALENDAR_DATA_VERSION = 3;
 // TMDB discover returns genre ids, while the page compares names. Keeping the
 // mapping here means the calendar can explain a recommendation without a second
 // request for every film just to read its genres.
@@ -152,6 +152,12 @@ const MAX_UNION_REGIONS = 30;
 const REGION_BUDGET_MS = 20000;
 const UNION_BUDGET_MS = 9000;
 const TMDB_CALL_BUDGET = 30;
+// A union of non-US regions never touches the release feed (it dates the US), so
+// it does not need the feed's 14-subrequest reserve. Pairs of regions can use up
+// to 46 of the platform's 50 subrequests; 46 still leaves room for the retry
+// logic and a TMDB record or two. A union that contains US keeps the 30 budget
+// because the feed and its TMDB records share the same invocation.
+const UNION_TMDB_CALL_BUDGET = 46;
 // The platform's own ceiling on one invocation's external subrequests, counted
 // across every source in it - TMDB, the release feed, and the records the
 // feed's own films need. Past it the request is killed with nothing to show,
@@ -458,7 +464,7 @@ function mergeFilm(movies, item, theater, provider) {
 // was gone before its turn, `partial` = it got its cinema releases but not all of
 // its platform sweeps, `noPlatforms` = TMDB lists none of the watchlist's
 // platforms there.
-async function regionMovies(from, to, region, deadline, warnings, movies, report, usage) {
+async function regionMovies(from, to, region, deadline, warnings, movies, report, usage, callBudget) {
   // Recorded at most once per region, whichever step runs out of time: the
   // warning names a region that did not finish, not every piece it missed.
   const stop = kind => {
@@ -467,7 +473,8 @@ async function regionMovies(from, to, region, deadline, warnings, movies, report
   // Every TMDB call in this invocation is counted here, and past the budget no
   // new work starts - the guard lives beside the time deadline because on the
   // free plan the count is what runs out first.
-  const spent = () => (usage ? usage.tmdb >= TMDB_CALL_BUDGET || (usage.limit && (usage.total || 0) >= usage.limit) : false);
+  const limit = Number(callBudget) || TMDB_CALL_BUDGET;
+  const spent = () => (usage ? usage.tmdb >= limit || (usage.limit && (usage.total || 0) >= usage.limit) : false);
   const tmdbGet = (url, label) => {
     if (usage) {
       usage.tmdb++;
@@ -843,10 +850,13 @@ async function loadMovies(from, to, regions, warnings, state, usage, coverage, t
   if (state) state.complete = true;
   const started = Date.now();
   const deadline = started + (union ? UNION_BUDGET_MS : REGION_BUDGET_MS);
+  // A non-US union skips Watchmode, so it can spend more of the 50-subrequest
+  // cap on TMDB sweeps and complete two regions in one invocation.
+  const callBudget = union && !regions.includes('US') ? UNION_TMDB_CALL_BUDGET : TMDB_CALL_BUDGET;
   const movies = new Map();
   const report = { cut: [], partial: [], noPlatforms: [] };
   await mapLimit(regions, union ? UNION_BATCH : BATCH, region =>
-    regionMovies(from, to, region, deadline, warnings, movies, report, usage)
+    regionMovies(from, to, region, deadline, warnings, movies, report, usage, callBudget)
   );
   if (report.noPlatforms.length) {
     warn(warnings, 'TMDB films · none of your platforms (' + PLATFORMS.length + ' of them) are listed for ' + report.noPlatforms.join(', ') + ' - cinema releases only there');
@@ -912,7 +922,8 @@ function episodeRow(entry) {
     weight: Math.round(Number(show.weight) || 0),
     genres: Array.isArray(show.genres) ? show.genres.slice(0, 2) : [],
     premiere: entry.season === 1 && entry.number === 1 ? 'series' : entry.number === 1 ? 'season' : '',
-    url: entry.url || show.url || '',
+    // The page links every release to IMDb (via `imdb` below); the TVmaze page
+    // URL was dead payload on every episode, ~69 KB on one December window.
     // A release links to the title's own IMDb page rather than to the API it came
     // from. For an episode it costs nothing: the show's IMDb id is already in the
     // payload this function fetches, so no extra upstream call is made. A show
@@ -946,11 +957,11 @@ const BACKFILL_BATCH = 3; // days at a time - two requests each. TVmaze's courte
 // limit is ~20 requests per 10 seconds, so a whole month goes out in small
 // waves rather than one burst.
 const BACKFILL_BUDGET_MS = 7000; // for the whole backfill, not per day
-// The longest past range one invocation backfills on an explicit ask: 12 days is
-// 24 subrequests, inside the free plan's 50 with room for the schedule call
-// beside it. Longer pasts are asked for in several such ranges (see backfillParam),
-// because past days never change and each range caches for a day.
-const BACKFILL_CHUNK_DAYS = 12;
+// The longest past range one invocation backfills on an explicit ask: 18 days is
+// 36 subrequests, inside the free plan's 50 with room to spare. A range request
+// does not also fetch /schedule/full, so two ranges cover a whole month with
+// only two requests instead of five.
+const BACKFILL_CHUNK_DAYS = 18;
 
 // One past day, both halves. null when either half failed: half a day is worse
 // than a day that is visibly missing, and the failure is reported once as a count.

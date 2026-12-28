@@ -54,18 +54,28 @@ test("a month tab's accessible name contains the word it shows", () => {
   assert.ok(app.includes("escapeHTML(month.short) + '</button>'"), "the visible label stays the abbreviation");
 });
 
-test("the slow episode parts start first, in smaller pieces, with more in flight", () => {
+test("the slow episode parts start first, in bounded requests", async () => {
   // Measured on the live site before this change: 28 calendar requests at four
   // in flight painted the grid in 5.0-5.5s (15.6s cold). The episode requests
-  // took 1.5-4s each and were queued behind all 24 region film sweeps.
-  const start = app.indexOf("async function calFetchWindow");
-  const body = app.slice(start, app.indexOf("const parts = new Array", start));
+  // took 1.5-4s each and were queued behind all 24 region film sweeps. Now the
+  // slow parts start first, non-US regions are paired in union requests, and
+  // backfill covers 18 days per request.
+  const js = await readFile(new URL("../views/calendar.js", import.meta.url), "utf8");
+  const api = await readFile(new URL("../netlify/functions/calendar.js", import.meta.url), "utf8");
+  const start = js.indexOf("async function calFetchWindow");
+  const body = js.slice(start, js.indexOf("const parts = new Array", start));
   const episodesAt = body.indexOf("include: 'episodes', backfill: 'none'");
   const moviesAt = body.indexOf("include: 'movies'");
   assert.ok(episodesAt > 0 && moviesAt > 0, "both halves are still requested");
   assert.ok(episodesAt < moviesAt, "the slow episode requests are queued before the region sweeps");
-  assert.match(app, /const CAL_PART_BATCH = 12;/);
-  assert.match(app, /const CAL_BACKFILL_CHUNK = 6;/);
+  assert.match(js, /const CAL_PART_BATCH = 12;/);
+  assert.match(js, /const CAL_REGION_BATCH = 2;/);
+  assert.match(js, /const CAL_BACKFILL_CHUNK = 18;/);
+  assert.match(api, /const BACKFILL_CHUNK_DAYS = 18;/);
+  assert.match(api, /const UNION_TMDB_CALL_BUDGET = 46;/);
+  assert.match(api, /const CALENDAR_DATA_VERSION = 3;/);
+  assert.doesNotMatch(api.slice(api.indexOf("function episodeRow"), api.indexOf("// THE DAYS THE BIG RESPONSE")), /url:/,
+    "episodes no longer carry their unused TVmaze URL");
 });
 
 test("tablets use the agenda until the grid has room", () => {
