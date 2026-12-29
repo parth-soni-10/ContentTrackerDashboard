@@ -930,7 +930,7 @@ html.dark .cal-fy.active { color: var(--plum); background: var(--plum-pale); }
 /* The agenda is the ≤900px view (see the tablet block) - the DOM is always
    there, but only tablets and phones show it. */
 .cal-agenda { display: none; }
-.cal-agenda-day { margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+.cal-agenda-day { margin-bottom: 10px; box-shadow: var(--shadow-sm); content-visibility: auto; contain-intrinsic-size: auto 140px; }
 .cal-agenda-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 600; letter-spacing: 0; }
 .cal-agenda-head .cal-cell-count { margin-left: auto; }
 

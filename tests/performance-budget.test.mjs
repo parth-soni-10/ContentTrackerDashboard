@@ -38,3 +38,12 @@ test("the calendar response carries edge cache headers", () => {
   const api = read("netlify/functions/calendar.js");
   assert.match(api, /'CDN-Cache-Control': cacheable/);
 });
+
+test("the calendar agenda and thumbnails are measured-light", () => {
+  const css = read("styles.css");
+  const calendar = read("views/calendar.js");
+  assert.match(css, /\.cal-agenda-day \{[^}]*content-visibility: auto;[^}]*contain-intrinsic-size: auto 140px;/);
+  assert.match(calendar, /function calPosterUrl\(url\)/);
+  assert.match(calendar, /raw\.replace\('\/t\/p\/w185\/', '\/t\/p\/w92\/'\)/);
+  assert.match(calendar, /raw\.replace\('\/medium_portrait\/', '\/small_portrait\/'\)/);
+});

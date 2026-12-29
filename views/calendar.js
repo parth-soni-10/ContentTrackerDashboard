@@ -1019,8 +1019,19 @@ function calPosters(scope) {
   }, { rootMargin: '300px 0px' });
   imgs.forEach(img => calPosterWatch.observe(img));
 }
+// The calendar's posters are 26-34 CSS px wide (the day drawer keeps the same
+// 34px box), so the payload URLs were 5-7x the pixels needed: TMDB w185 is
+// 20 KB and TVmaze medium_portrait is 17 KB. Serving w92 and small_portrait
+// cuts the poster bytes by about two thirds on the measured December window
+// (1.18 MB of desktop images -> ~0.4 MB) without changing the box.
+function calPosterUrl(url) {
+  const raw = String(url || '');
+  if (raw.indexOf('image.tmdb.org/t/p/w185/') !== -1) return raw.replace('/t/p/w185/', '/t/p/w92/');
+  if (raw.indexOf('static.tvmaze.com/uploads/images/medium_portrait/') !== -1) return raw.replace('/medium_portrait/', '/small_portrait/');
+  return raw;
+}
 function calThumbHTML(item) {
-  if (item.poster) return '<img class="cal-thumb" alt="" loading="lazy" width="26" height="38" src="/poster-placeholder.svg" data-src="' + escapeHTML(item.poster) + '">';
+  if (item.poster) return '<img class="cal-thumb" alt="" loading="lazy" width="26" height="38" src="/poster-placeholder.svg" data-src="' + escapeHTML(calPosterUrl(item.poster)) + '">';
   return '<span class="cal-thumb placeholder" aria-hidden="true">' + (item.media === 'movie' ? ic('film') : ic('tv')) + '</span>';
 }
 // A tile is a release: its poster, its title and its badges. **The title is the

@@ -31,7 +31,9 @@ globalThis.__calTest = {
   calStopAuto: function () { return calStopAuto(); },
   calStartAuto: function () { return calStartAuto(); },
   windowKey: function (win) { return calWindowKey(win); },
-  fetchWindow: function (...args) { return calFetchWindow(...args); }
+  fetchWindow: function (...args) { return calFetchWindow(...args); },
+  thumbHTML: function (item) { return calThumbHTML(item); },
+  posterUrl: function (url) { return calPosterUrl(url); }
 };
 `;
 
@@ -365,6 +367,25 @@ test("the calendar requests are bounded and grouped", async () => {
     assert.ok(!regions.includes("US"), "US never shares a union request");
   }
   assert.ok(parsed.every(u => u.searchParams.get("data") === "3"), "the payload version is bumped");
+});
+
+test("the calendar asks for thumbnail-sized posters", () => {
+  const view = loadCalendarView();
+  assert.equal(
+    view.api.posterUrl("https://image.tmdb.org/t/p/w185/abc.jpg"),
+    "https://image.tmdb.org/t/p/w92/abc.jpg",
+    "TMDB posters use the 92px file for the 26-34px thumbnail",
+  );
+  assert.equal(
+    view.api.posterUrl("https://static.tvmaze.com/uploads/images/medium_portrait/642/1605873.jpg"),
+    "https://static.tvmaze.com/uploads/images/small_portrait/642/1605873.jpg",
+    "TVmaze posters use small_portrait (5.9 KB vs 17.4 KB)",
+  );
+  assert.equal(view.api.posterUrl("https://example.test/other.jpg"), "https://example.test/other.jpg");
+  const movie = view.api.thumbHTML({ media: "movie", title: "Dune", poster: "https://image.tmdb.org/t/p/w185/dune.jpg" });
+  assert.match(movie, /data-src="https:\/\/image\.tmdb\.org\/t\/p\/w92\/dune\.jpg"/);
+  const episode = view.api.thumbHTML({ media: "episode", title: "Show", poster: "https://static.tvmaze.com/uploads/images/medium_portrait/1/2.jpg" });
+  assert.match(episode, /data-src="https:\/\/static\.tvmaze\.com\/uploads\/images\/small_portrait\/1\/2\.jpg"/);
 });
 
 test("changing a filter on a fresh device does not change CAL_FILTER_DEFAULTS", () => {
