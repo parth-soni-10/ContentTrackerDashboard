@@ -37,7 +37,7 @@ export const CORE_TOKENS = {
     "--on-green": "#fff",
     "--accent": "var(--green)",
     "--accent-ink": "#a83a22",
-    "--serif": '"Newsreader", serif',
+    "--serif": '"Newsreader", "Newsreader Fallback", serif',
     "--ui": '"Bricolage Grotesque", sans-serif',
     "--type-body": "16px",
     "--type-label": "12px",

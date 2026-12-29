@@ -55,8 +55,8 @@ and the shared overlays/shadows (`--scrim`, `--scrim-soft`, `--ripple`,
 
 | Token | Value |
 | --- | --- |
-| `--serif` | `"Newsreader", serif` |
-| `--sans` | `"Newsreader", serif` |
+| `--serif` | `"Newsreader", "Newsreader Fallback", serif` |
+| `--sans` | `"Newsreader", "Newsreader Fallback", serif` |
 | `--ui` | `"Bricolage Grotesque", sans-serif` |
 | `--type-display` | `clamp(36px, 4vw, 52px)` |
 | `--type-h2` | `28px` |
