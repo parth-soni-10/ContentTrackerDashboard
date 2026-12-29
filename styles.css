@@ -374,7 +374,6 @@ body:has(#admin-entry-form) .page-header { --ph-bg: var(--green-pale); --ph-acce
 .taste-map-key i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: block; }
 .taste-map-key.movie i { background: var(--gold); }
 .taste-map-key.size i { width: 6px; height: 6px; border: 1px solid var(--text-soft); background: transparent; }
-.taste-map-note { margin-top: 8px; font-size: 12px; color: var(--text-soft); }
 @media (max-width: 600px) { .taste-map-wrap { height: 300px; } }
 
 /* ── PLATFORM BARS ── */
@@ -438,7 +437,6 @@ body:has(#admin-entry-form) .page-header { --ph-bg: var(--green-pale); --ph-acce
 .readme-main { width: 100%; margin: 0 auto; }
 /* The readme's section label. One rule wearing the ledger's final values; the
    12px card heading, its green dot and the overrides that followed are gone. */
-.cards-label { margin: 0 0 10px; padding-top: 10px; border-top: 1px solid var(--border-mid); display: flex; align-items: center; gap: 7px; }
 .cards-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 /* Slim variant - a one-line row of nav shortcuts instead of four big cards, so
    Recently Watched and the recap sit above the fold. Descriptions move to the
@@ -492,7 +490,6 @@ body:has(#admin-entry-form) .page-header { --ph-bg: var(--green-pale); --ph-acce
 .df-search  { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 11px; font-size: 13px; color: var(--text-soft); min-width: 220px; }
 .df-search input { border: none; font-weight: 500; color: var(--text); outline: none; width: 100%; height: 100%; }
 .df-search input::placeholder { color: var(--text-soft); }
-.df-divider { width: 1px; height: 16px; background: var(--border); margin: 0 2px; }
 .data-header-row { justify-content: space-between; margin-bottom: 12px; }
 .data-reset { font: inherit; font-weight: 600; cursor: pointer; padding: 6px 8px; }
 .data-count { display: flex; align-items: center; gap: 7px; font-weight: 400; }
@@ -1163,10 +1160,8 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
   .df-select { flex: 1 1 calc(50% - 7px); min-width: 0; min-height: 36px; }
   /* An odd count leaves one filter alone on its row; it keeps the column width
      instead of stretching across the pair. */
-  .df-select:has(+ .df-divider):nth-child(odd) { flex-grow: 0; }
   .data-reset { align-self: flex-start; }
   .df-search { flex: 1 0 100%; width: 100%; min-width: unset; }
-  .df-divider { display: none; }
 
   /* The phone keeps the scrollport's box and a finger's cue; the columns and the
      frozen name cell are the tablet rules above. */
@@ -1213,9 +1208,6 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
    footer words are the size of the labels they stand in for. */
 .recap-card { margin-top: 24px; background: transparent; border: 0; border-top: 1px solid var(--text); border-radius: 0; padding: 16px 0 0; color: var(--text); box-shadow: none; animation: none; }
 .recap-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; }
-.recap-kicker { display: flex; align-items: center; gap: 7px; }
-.recap-kicker::before { content: ''; width: 5px; height: 5px; flex: none; background: var(--gold); }
-.recap-year { font-family: var(--ui); font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--text); }
 .recap-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin-top: 4px; }
 .recap-cell { background: transparent; border: 0; border-right: 1px solid var(--border); border-radius: 0; padding: 8px 10px 0 0; text-align: left; }
 .recap-cell:last-child { border-right: 0; }
@@ -1226,7 +1218,6 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
 .recap-fill { width: var(--w, 0%); height: 100%; border-radius: 0; background: var(--green); transition: width .6s ease; }
 .recap-foot { font-family: var(--ui); font-size: 12px; font-weight: 600; color: var(--text-soft); margin-top: 7px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; letter-spacing: 0; text-transform: none; }
 .recap-movies { color: var(--gold); font-weight: 600; }
-.recap-foot-sep { color: var(--text-soft); }
 .recap-shows { color: var(--green); font-weight: 600; }
 .recap-foot-note { color: var(--text-soft); }
 
@@ -2149,7 +2140,6 @@ body > main { flex: 1 0 auto; }
 }
 @media (min-width: 601px) and (max-width: 779px) {
   .data-filters--data { gap: 8px !important; }
-  .data-filters--data .df-divider { display: none; }
   .data-filters--data .df-search { flex: 1 0 100%; min-width: 0; max-width: none; }
 }
 @media (min-width: 601px) and (max-width: 620px) {
@@ -2212,16 +2202,6 @@ body > main { flex: 1 0 auto; }
   border: 1px solid var(--border);
 }
 .ru-copy { min-width: 0; }
-.ru-kicker {
-  display: block;
-  margin-bottom: 5px;
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text-soft);
-}
 .ru-title {
   display: block;
   max-width: 205px;
@@ -2485,7 +2465,7 @@ html h1, html h2, html h3, html h4, html h5, html h6,
 }
 /* One label treatment, one caption treatment. */
 .kpi-label, .chart-title, .fact-title, .submit-side-title, .rs-label,
-.recap-kicker, .cards-label, .ph-filter-label, .sf-lbl, .sf-label,
+.ph-filter-label, .sf-lbl, .sf-label,
 .data-count, .pag-info, .cal-month-sum, .cal-year-meta, .cal-year-date,
 .cal-agenda-head, .cal-row-head, .badge, .type-pill,
 .stat-label, .stat-badge2, .tl-meta, .dh-pill, .tool-select, .rating-status,
@@ -2495,7 +2475,7 @@ html h1, html h2, html h3, html h4, html h5, html h6,
   font-family: var(--ui) !important;
 }
 .kpi-label, .chart-title, .fact-title, .submit-side-title, .rs-label,
-.recap-kicker, .cards-label, .ph-filter-label, .sf-lbl, .sf-label,
+.ph-filter-label, .sf-lbl, .sf-label,
 .stat-label, .type-pill, .dh-pill, .tl-type, .cal-tag, .cal-flag {
   font-size: var(--type-label) !important;
   line-height: 1.4 !important;
@@ -2835,7 +2815,6 @@ html nav {
   background: transparent !important;
 }
 .data-filters .df-search input { font-family: var(--ui) !important; font-size: 12px !important; }
-.data-filters .df-divider { display: none !important; }
 .data-filters .tool-btn {
   flex: 0 0 auto !important;
   height: var(--control-h) !important;
@@ -3429,7 +3408,6 @@ html body .readme-stat:last-child { padding-right: 0 !important; }
 .recap-cell:first-child { padding-left: 0 !important; }
 .recap-cell:last-child { padding-right: 0 !important; }
 .recap-head { margin-bottom: 10px !important; padding-bottom: 8px !important; }
-.recap-kicker { font-size: 12px !important; letter-spacing: 0 !important; color: var(--text-mid) !important; }
 .recap-val {
   display: flex !important;
   align-items: flex-end !important;
@@ -3492,29 +3470,6 @@ html body .readme-stat:last-child { padding-right: 0 !important; }
   font-weight: 500 !important;
   color: var(--text-mid) !important;
 }
-.ins-cta {
-  display: flex !important;
-  align-items: center !important;
-  margin: 0 !important;
-  padding: 12px 0 2px !important;
-  border-top: 1px solid var(--text) !important;
-}
-.ins-cta a {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  min-height: 36px;
-  padding: 4px 0 !important;
-  border: 0 !important;
-  font-family: var(--ui) !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  color: var(--green) !important;
-  text-decoration: underline !important;
-  text-decoration-thickness: 1px !important;
-  text-underline-offset: 4px !important;
-}
-.ins-cta a:hover { color: var(--text) !important; }
 
 .goal-top {
   display: flex !important;
@@ -4139,31 +4094,6 @@ body[data-page="suggestions"] .sugg-moods {
   color: var(--text);
 }
 .sugg-mood-text small { font-family: var(--sans); font-size: 12px; line-height: 1.3; color: var(--text-mid); }
-.sugg-moods-foot {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px 16px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  font-family: var(--sans);
-  font-size: 13px;
-  color: var(--text-mid);
-}
-.sugg-moods-foot a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--green);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.sugg-moods-foot a:hover { color: var(--text); }
 body[data-page="suggestions"] .sugg-steps {
   grid-area: steps !important;
   display: grid;
@@ -4173,20 +4103,6 @@ body[data-page="suggestions"] .sugg-steps {
   border-top: 1px solid var(--border);
 }
 .sugg-step { display: flex; align-items: flex-start; gap: 10px; }
-.sugg-step-n {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--border-mid);
-  background: var(--surface-soft);
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text);
-}
 .sugg-step strong {
   display: block;
   margin-bottom: 2px;
@@ -4247,7 +4163,6 @@ body[data-page="suggestions"] .sugg-steps {
   }
   body[data-page="suggestions"] .sugg-moods-head,
   body[data-page="suggestions"] .sugg-mood-grid,
-  body[data-page="suggestions"] .sugg-moods-foot { grid-column: 1 !important; grid-row: auto !important; }
   body[data-page="suggestions"] .sugg-mood-grid { gap: 8px !important; }
   body[data-page="suggestions"] .sugg-mood {
     flex-direction: column;
@@ -4591,8 +4506,6 @@ html body .submit-page:not(.admin-signedin-page) .submit-right { gap: var(--spac
   border-bottom-color: var(--rust) !important;
   color: var(--rust) !important;
 }
-.cal-month-tab.active .cal-month-name,
-.cal-month-tab.active .cal-month-num { color: var(--rust) !important; }
 .pag-page { margin-left: 8px; }
 .pagination { gap: var(--space-2) !important; padding-top: var(--space-2) !important; }
 
@@ -4608,11 +4521,6 @@ body[data-page="suggestions"] .sugg-moods {
   margin-top: var(--space-2) !important;
   padding-top: var(--space-4) !important;
   gap: var(--space-3) var(--space-5) !important;
-}
-body[data-page="suggestions"] .sugg-moods-foot {
-  border-top: 0 !important;
-  padding-top: 0 !important;
-  justify-content: flex-start !important;
 }
 body[data-page="suggestions"] .result-card {
   padding: 20px 24px 24px !important;
@@ -4633,7 +4541,6 @@ html body .timeline .tl-section { margin-bottom: var(--space-5) !important; }
 
 /* ── 8. WRITTEN PAGES AND FOOTERS ─────────────────────────────────────── */
 .doc-foot { gap: 10px 18px !important; }
-.doc-foot .doc-foot-sep, .doc-foot-sep { display: none !important; }
 .doc-card h2::before, .static-doc h2::before { display: none !important; }
 .static-doc h2, .doc-card h2 { border: 0 !important; }
 

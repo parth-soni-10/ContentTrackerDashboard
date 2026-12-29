@@ -13,10 +13,11 @@
  * This runs on the *staged copy* only (`.pages-dist`), never on the repository:
  *
  *   css     the stylesheets referenced by index.html, in document order, are
- *           concatenated into one `bundle.<hash>.css` and the fifteen links
- *           become one. Comments are stripped; declarations are not rewritten,
- *           because a CSS minifier that guesses wrong is a visual bug that no
- *           test in this repo would catch.
+ *           concatenated into one `bundle.<hash>.css`, the links become one,
+ *           comments and whitespace are removed (see minifyCss), and dead rules
+ *           are deleted from the source sheets. Declarations are not rewritten:
+ *           a CSS minifier that guesses wrong is a visual bug no test here would
+ *           catch.
  *   js      every classic script the page loads is copied to
  *           `<name>.<hash>.js` and its src rewritten. They are *not* merged: the
  *           files share a global scope, so concatenating them could collide a
@@ -38,6 +39,59 @@ const hash = text => createHash("sha256").update(text).digest("hex").slice(0, 10
  *  enough here (and a data: URI containing `/*` does not exist) that this is a
  *  smaller risk than any structural rewrite. */
 const stripCssComments = css => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/**
+ * Minify CSS whitespace without rewriting declarations, values or selectors.
+ *
+ * Safe on the two things a naive minifier breaks: strings (quoted data URIs and
+ * font names are copied verbatim) and `calc()` (spaces around + and - are kept,
+ * because CSS requires them). A space is removed only next to `{ } ; , >` or
+ * after `:`; the space in `.a :hover` is before `:` and stays, so descendant
+ * pseudo-class selectors do not become compound selectors. Trailing `;` before
+ * `}` is dropped. The result is exported so the bundle test can pin it.
+ */
+export function minifyCss(css) {
+  const source = stripCssComments(css);
+  let out = "";
+  let quote = "";
+  let pendingSpace = false;
+  for (let i = 0; i < source.length; i += 1) {
+    const ch = source[i];
+    if (quote) {
+      out += ch;
+      if (ch === "\\" && i + 1 < source.length) {
+        out += source[++i];
+        continue;
+      }
+      if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      if (pendingSpace && out && !/[{},;:>]$/.test(out)) out += " ";
+      pendingSpace = false;
+      quote = ch;
+      out += ch;
+      continue;
+    }
+    if (/\s/.test(ch)) {
+      pendingSpace = true;
+      continue;
+    }
+    if (ch === "}" && out.endsWith(";")) out = out.slice(0, -1);
+    if (ch === "{" || ch === "}" || ch === ";" || ch === "," || ch === ">") {
+      pendingSpace = false;
+      out += ch;
+      continue;
+    }
+    if (pendingSpace) {
+      const last = out.slice(-1);
+      if (out && !/[{},;:>]$/.test(last)) out += " ";
+      pendingSpace = false;
+    }
+    out += ch;
+  }
+  return out.trim();
+}
 
 const CSS_LINK = /<link rel="stylesheet" href="([^"?#]+\.css)(?:\?[^"]*)?"[^>]*>/g;
 const SCRIPT = /<script src="([^"?#]+\.js)(?:\?[^"]*)?"([^>]*)><\/script>/g;
@@ -94,7 +148,7 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
   if (styles.length) {
     // No banner: the file has to be a stylesheet with no comments at all, and
     // the generated name plus the header rule are the provenance.
-    const css = styles.map(style => stripCssComments(style.css).trim()).join("\n");
+    const css = minifyCss(styles.map(style => style.css).join("\n"));
     cssName = `bundle.${hash(css)}.css`;
     writeFileSync(join(dir, cssName), css);
     written.push(cssName);
