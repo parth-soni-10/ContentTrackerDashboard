@@ -34,11 +34,11 @@
 /* The whole bar is the button, so the target is as wide as the list. */
 .tlc-trigger {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 34px;
-  padding: 9px 0 8px;
+  min-height: var(--control-h);
+  padding: 8px 0;
   background: none;
   border: 0;
   color: inherit;
