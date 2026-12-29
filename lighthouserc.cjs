@@ -33,11 +33,14 @@ module.exports = {
     },
     assert: {
       assertions: {
-        'largest-contentful-paint': ['error', { maxNumericValue: 6000 }],
-        'cumulative-layout-shift': ['error', { maxNumericValue: 0.3 }],
+        // Tightened in the December 2026 speed pass after the live mobile lab
+        // measured home LCP 2.9s, calendar LCP 3.0s, episode LCP 2.6s,
+        // TBT 0-97 ms and CLS 0-0.006.
+        'largest-contentful-paint': ['error', { maxNumericValue: 3500 }],
+        'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }],
         'total-blocking-time': ['error', { maxNumericValue: 200 }],
         'first-contentful-paint': ['warn', { maxNumericValue: 3000 }],
-        'categories:performance': ['warn', { minScore: 0.6 }],
+        'categories:performance': ['warn', { minScore: 0.75 }],
       },
     },
     upload: {

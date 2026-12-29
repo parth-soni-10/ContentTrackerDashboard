@@ -59,7 +59,7 @@ test("the slow episode parts start first, in bounded requests", async () => {
   // in flight painted the grid in 5.0-5.5s (15.6s cold). The episode requests
   // took 1.5-4s each and were queued behind all 24 region film sweeps. Now the
   // slow parts start first, non-US regions are paired in union requests, and
-  // backfill covers 18 days per request.
+  // backfill covers 14 days per request with six concurrent days per server call.
   const js = await readFile(new URL("../views/calendar.js", import.meta.url), "utf8");
   const api = await readFile(new URL("../netlify/functions/calendar.js", import.meta.url), "utf8");
   const start = js.indexOf("async function calFetchWindow");
@@ -68,12 +68,14 @@ test("the slow episode parts start first, in bounded requests", async () => {
   const moviesAt = body.indexOf("include: 'movies'");
   assert.ok(episodesAt > 0 && moviesAt > 0, "both halves are still requested");
   assert.ok(episodesAt < moviesAt, "the slow episode requests are queued before the region sweeps");
-  assert.match(js, /const CAL_PART_BATCH = 12;/);
+  assert.match(js, /const CAL_PART_BATCH = 16;/);
   assert.match(js, /const CAL_REGION_BATCH = 2;/);
-  assert.match(js, /const CAL_BACKFILL_CHUNK = 18;/);
-  assert.match(api, /const BACKFILL_CHUNK_DAYS = 18;/);
+  assert.match(js, /const CAL_BACKFILL_CHUNK = 14;/);
+  assert.match(api, /const BACKFILL_CHUNK_DAYS = 14;/);
+  assert.match(api, /const BACKFILL_BATCH = 6;/);
   assert.match(api, /const UNION_TMDB_CALL_BUDGET = 46;/);
   assert.match(api, /const CALENDAR_DATA_VERSION = 3;/);
+  assert.match(api, /'CDN-Cache-Control': cacheable/, "the calendar response asks the edge to cache it");
   assert.doesNotMatch(api.slice(api.indexOf("function episodeRow"), api.indexOf("// THE DAYS THE BIG RESPONSE")), /url:/,
     "episodes no longer carry their unused TVmaze URL");
 });

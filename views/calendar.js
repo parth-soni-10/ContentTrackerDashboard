@@ -663,12 +663,14 @@ function calPruneCache(today) {
 // Measured reductions: before, a December window made 30 requests (24 single
 // region sweeps + one schedule + five backfill ranges) and decoded 788 KB. Now
 // non-US regions go in pairs (the server's union merges them, 12 requests), the
-// backfill is 18 days a request (two requests for 27 past days), and episodes
+// backfill is 14 days a request (two requests for 27 past days), and episodes
 // no longer carry their unused TVmaze URL. December 2026 is 16 requests.
-// The slow episode requests still start first, and 12 parts run at once.
-const CAL_PART_BATCH = 12;    // requests in flight at once
+// The slow episode requests still start first, and all 16 parts start at once.
+// A 14-day chunk keeps each server invocation under the 50-subrequest cap while
+// two parallel invocations finish faster than one 18-day invocation.
+const CAL_PART_BATCH = 16;    // requests in flight at once (all parts of a month)
 const CAL_REGION_BATCH = 2;   // non-US regions per union request
-const CAL_BACKFILL_CHUNK = 18; // past days per episodes request (36 subrequests)
+const CAL_BACKFILL_CHUNK = 14; // past days per episodes request (28 subrequests)
 async function calFetchPart(query) {
   query.set('data', String(CAL_DATA_VERSION));
   const response = await fetch(CALENDAR_URL + '?' + query.toString(), { headers: { accept: 'application/json' }, credentials: 'same-origin' });

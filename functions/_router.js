@@ -483,6 +483,7 @@ function renderPage(body, {
   nav,
   noindex = false,
   structured = null,
+  modulePreload = "",
 }) {
   const url = SITE_ORIGIN + canonical;
   // `markdown: false` means the page has no Markdown twin (a month archive):
@@ -523,6 +524,14 @@ function renderPage(body, {
     );
   }
 
+  if (modulePreload) {
+    // Start the route's module at parse time with the shell's other preloads,
+    // not after app.js has downloaded and executed: on a 4G phone the dynamic
+    // import used to start ~1.6 s in and delayed the calendar's first fetch.
+    if (!rendered.includes(`rel="modulepreload" href="${modulePreload}"`)) {
+      rendered = rendered.replace("</head>", `  <link rel="modulepreload" href="${modulePreload}">\n</head>`);
+    }
+  }
   if (noindex) rendered = rendered.replace(/<\/title>/, '</title>\n<meta name="robots" content="noindex">');
   if (structured) {
     rendered = rendered.replace(
@@ -575,6 +584,7 @@ function applyViewHead(body, canonical, snapshot) {
     collection: canonical !== "/submit",
     stamp: snapshot ? snapshot.stamp : "",
   });
+  const page = ViewRoutes.pageFromPath(canonical);
   return renderPage(body, {
     canonical,
     title: meta.title,
@@ -584,6 +594,7 @@ function applyViewHead(body, canonical, snapshot) {
     nav: { href: canonical, page: canonical.replace(/^\//, "") },
     noindex: Boolean(meta.noindex),
     structured,
+    modulePreload: page ? "/" + ViewRoutes.viewModule(page) : "",
   });
 }
 

@@ -93,8 +93,8 @@
   --sr-accent: var(--green);
 
   /* Type: display / section / stat / body / label / caption */
-  --serif: "Newsreader", serif;
-  --sans: "Newsreader", serif;
+  --serif: "Newsreader", "Newsreader Fallback", serif;
+  --sans: "Newsreader", "Newsreader Fallback", serif;
   --ui: "Bricolage Grotesque", sans-serif;
   --type-display: clamp(36px, 4vw, 52px);
   --type-h2: 28px;
@@ -1532,6 +1532,16 @@ html.dark .sf-field .glide-select__trigger {
   src: url("/fonts/newsreader-latin.woff2?v=3") format("woff2");
   font-weight: 400 500;
   font-style: normal;
+  font-display: swap;
+}
+/* The fallback is size-adjusted to Newsreader's metrics (104.5% of Times New
+   Roman) so a slow 4G first paint wraps the description to the same number of
+   lines before the webfont lands. Measured CLS on /calendar and the daily
+   episode page at 390px: 0.204 / 0.198 without it, 0.000 / 0.003 with it. */
+@font-face {
+  font-family: "Newsreader Fallback";
+  src: local("Times New Roman"), local("Liberation Serif"), local("DejaVu Serif");
+  size-adjust: 104.5%;
   font-display: swap;
 }
 
