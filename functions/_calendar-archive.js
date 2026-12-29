@@ -25,7 +25,7 @@
  */
 
 import { readArchiveSnapshot } from "./_calendar-store.js";
-import { itemsFromCalendar } from "./_rules.js";
+import { archiveSnapshotItem, itemsFromCalendar } from "./_rules.js";
 
 /** A month needs at least this many releases to be worth indexing. */
 export const MIN_RELEASES = 3;
@@ -198,13 +198,7 @@ export async function loadArchive(month, env = null) {
   const snapshot = await readArchiveSnapshot(env, month.key);
   if (snapshot) {
     const all = snapshot.items
-      .map(item => ({
-        title: String(item.title || ""),
-        date: String(item.date || ""),
-        platforms: Array.isArray(item.platforms) ? item.platforms.filter(Boolean) : [],
-        rating: Number(item.rating) || 0,
-        url: String(item.url || ""),
-      }))
+      .map(archiveSnapshotItem)
       .filter(item => item.title && item.date);
     const { items, dailyItems, dailyShows, dailyEpisodes } = withoutDailyStrips(all);
     return { items, dailyItems, range: { from, to }, warnings: [], snapshot: true, dailyShows, dailyEpisodes };

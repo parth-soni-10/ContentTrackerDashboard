@@ -463,6 +463,32 @@ async function calOpenImdb(item) {
 // with (the Sheet's own wording for it), as opposed to a service a film
 // arrives on.
 const CAL_THEATER = 'Theater';
+// One film item shape for both the month payload and a title found by name.
+// The direct-search result is the same item with a `d` id, streaming forced on
+// and the `direct` marker, so a field added to the month film is never missing
+// from the strip beside it.
+function calFilmItem(movie, { direct = false, streaming } = {}) {
+  const providers = Array.isArray(movie.providers) ? movie.providers.filter(Boolean) : [];
+  // A cinema release is a platform here (the Sheet's "Theater"), but it is not
+  // a service a film *arrives on*: treating it as one would rank a film that
+  // is only in cinemas alongside the week's streaming drops.
+  const isStreaming = streaming === undefined ? providers.some(name => name !== CAL_THEATER) : streaming;
+  const item = {
+    media: 'movie', id: (direct ? 'd' : 'm') + movie.id, title: movie.title, episode: '',
+    date: movie.date, time: '', season: 0, number: 0,
+    platform: providers[0] || '', platforms: providers, streaming: isStreaming,
+    kind: 'Film', poster: movie.poster || null, rating: Number(movie.rating) || 0,
+    weight: Math.max(0, Math.min(100, Number(movie.popularity) || 0)),
+    genres: Array.isArray(movie.genres) ? movie.genres.filter(Boolean).slice(0, 3) : [],
+    premiere: '', url: movie.id ? 'https://www.themoviedb.org/movie/' + movie.id : '',
+    // A film's IMDb page is not in TMDB's list response (see imdb-id.js), so it
+    // is resolved when the title is clicked - `id` carries the TMDB id the
+    // lookup needs.
+    imdb: ''
+  };
+  if (direct) item.direct = true;
+  return item;
+}
 // Both sources are reshaped into one item shape so the grid, the agenda and the
 // drawer can share a single renderer and a single filter.
 function calIndex(payload, win) {
@@ -480,26 +506,9 @@ function calIndex(payload, win) {
 
   (payload.movies || []).forEach(movie => {
     if (!movie.title || !movie.date) return;
-    const providers = Array.isArray(movie.providers) ? movie.providers.filter(Boolean) : [];
-    // A cinema release is a platform here (the Sheet's "Theater"), but it is not
-    // a service a film *arrives on*: treating it as one would rank a film that
-    // is only in cinemas alongside the week's streaming drops.
-    const streaming = providers.some(name => name !== CAL_THEATER);
-    const film = {
-      media: 'movie', id: 'm' + movie.id, title: movie.title, episode: '',
-      date: movie.date, time: '', season: 0, number: 0,
-      platform: providers[0] || '', platforms: providers, streaming: streaming,
-      kind: 'Film', poster: movie.poster || null, rating: Number(movie.rating) || 0,
-      weight: Math.max(0, Math.min(100, Number(movie.popularity) || 0)),
-      genres: Array.isArray(movie.genres) ? movie.genres.filter(Boolean).slice(0, 3) : [],
-      premiere: '', url: movie.id ? 'https://www.themoviedb.org/movie/' + movie.id : '',
-      // A film's IMDb page is not in TMDB's list response (see imdb-id.js), so it
-      // is resolved when the title is clicked - `id` carries the TMDB id the
-      // lookup needs.
-      imdb: ''
-    };
+    const film = calFilmItem(movie);
     movies.push(film);
-    providers.forEach(name => bump(name, streaming && name !== CAL_THEATER));
+    film.platforms.forEach(name => bump(name, film.streaming && name !== CAL_THEATER));
   });
 
   (payload.episodes || []).forEach(episode => {
@@ -864,18 +873,9 @@ function calDirectSearch(query) {
       const response = await fetch(CALENDAR_URL + '?' + query2.toString(), { headers: { accept: 'application/json' }, credentials: 'same-origin' });
       const payload = response.ok ? await response.json() : null;
       const found = payload && payload.movies && payload.movies[0];
-      // The same item shape the month is built from, so it renders and adds
-      // like any other listing.
-      const item = found ? {
-        media: 'movie', id: 'd' + found.id, title: found.title, episode: '',
-        date: found.date, time: '', season: 0, number: 0,
-        platform: (found.providers || [])[0] || '', platforms: found.providers || [], streaming: true,
-        kind: 'Film', poster: found.poster || null, rating: Number(found.rating) || 0,
-        weight: Math.max(0, Math.min(100, Number(found.popularity) || 0)),
-        genres: Array.isArray(found.genres) ? found.genres.filter(Boolean).slice(0, 3) : [],
-        premiere: '', url: found.id ? 'https://www.themoviedb.org/movie/' + found.id : '',
-        imdb: '', direct: true
-      } : null;
+      // The same item builder the month uses, extended with the direct marker:
+      // found-by-name films render and add like any other listing.
+      const item = found ? calFilmItem(found, { direct: true, streaming: true }) : null;
       // A stale answer must not replace a newer one: the search box may have
       // moved on while this was in flight.
       if (String(calFilters.search || '').trim().toLowerCase() !== text.toLowerCase()) return;

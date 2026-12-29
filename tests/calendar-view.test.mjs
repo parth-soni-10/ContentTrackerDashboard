@@ -128,6 +128,14 @@ function loadCalendarView({ now = new Date(2026, 11, 15, 12), fetchImpl, setTime
   };
 }
 
+const directFilm = (over = {}) => ({
+  media: "movie", id: "d1", title: "Found Film", episode: "", date: "2027-02-14",
+  time: "", season: 0, number: 0, platform: "Netflix", platforms: ["Netflix"],
+  streaming: true, kind: "Film", poster: null, rating: 7, weight: 20,
+  genres: [], premiere: "", url: "", imdb: "", direct: true,
+  ...over,
+});
+
 test("a slow first calendar load cannot overwrite a newer one", async () => {
   const pending = [];
   const view = loadCalendarView();
@@ -186,12 +194,7 @@ test("a failed direct search clears the strip and repaints", async () => {
   api.setUpdateCalendar(() => { updates++; });
   api.state.key = "2026-12-01|2026-12-31|all";
   api.state.data = { days: {}, daily: new Set() };
-  api.state.direct = {
-    media: "movie", id: "d0", title: "Old Film", episode: "", date: "2027-02-14",
-    time: "", season: 0, number: 0, platform: "Netflix", platforms: ["Netflix"],
-    streaming: true, kind: "Film", poster: null, rating: 7, weight: 20,
-    genres: [], premiere: "", url: "", imdb: "", direct: true,
-  };
+  api.state.direct = directFilm({ id: "d0", title: "Old Film" });
   api.filters = { scope: "all", type: "all", platform: "all", search: "Nope", forYou: false };
   api.calDirectSearch("Nope");
   assert.equal(view.timeouts.length, 1, "the lookup is scheduled");
@@ -207,12 +210,7 @@ test("a failed direct search does not clear a newer query's result", async () =>
   api.setUpdateCalendar(() => { updates++; });
   api.state.key = "2026-12-01|2026-12-31|all";
   api.state.data = { days: {}, daily: new Set() };
-  api.state.direct = {
-    media: "movie", id: "d1", title: "New Film", episode: "", date: "2027-02-14",
-    time: "", season: 0, number: 0, platform: "Netflix", platforms: ["Netflix"],
-    streaming: true, kind: "Film", poster: null, rating: 7, weight: 20,
-    genres: [], premiere: "", url: "", imdb: "", direct: true,
-  };
+  api.state.direct = directFilm({ title: "New Film" });
   api.filters = { scope: "all", type: "all", platform: "all", search: "New Query", forYou: false };
   api.calDirectSearch("Old Query");
   await view.timeouts[0].fn();
@@ -225,12 +223,7 @@ test("a direct result outside the active filters is not shown", () => {
   const { api } = view;
   api.state.key = "2026-12-01|2026-12-31|all";
   api.state.data = { days: {}, daily: new Set() };
-  api.state.direct = {
-    media: "movie", id: "d1", title: "Found Film", episode: "", date: "2027-02-14",
-    time: "", season: 0, number: 0, platform: "Hulu", platforms: ["Hulu"],
-    streaming: true, kind: "Film", poster: null, rating: 7, weight: 20,
-    genres: [], premiere: "", url: "", imdb: "", direct: true,
-  };
+  api.state.direct = directFilm({ platform: "Hulu", platforms: ["Hulu"] });
   api.filters = { scope: "all", type: "all", platform: "Netflix", search: "", forYou: false };
   assert.equal(api.calDirectHTML(), "", "the strip is hidden when the active platform excludes it");
   api.filters = { scope: "all", type: "all", platform: "all", search: "", forYou: false };

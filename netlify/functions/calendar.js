@@ -430,11 +430,31 @@ function tmdbUrl(path, params) {
 // the earliest of them), and between two passes of the same rank the earlier date
 // wins. Stated once, so the result cannot depend on which region's sweep happened
 // to land last.
+// One film entry shape for the three places a film enters the window: a TMDB
+// discover pass, a release-feed arrival with no provider filter, and a title
+// found by name. The defaults live here so a field added to one path is on all.
+function calendarFilm({
+  id,
+  title,
+  date,
+  poster = null,
+  rating = 0,
+  popularity = 0,
+  providers = [],
+  theater = false,
+  genres = [],
+  direct = false,
+}) {
+  const film = { id, title, date, poster, rating, popularity, providers, theater, genres };
+  if (direct) film.direct = true;
+  return film;
+}
+
 function mergeFilm(movies, item, theater, provider) {
   const existing = movies.get(item.id);
   const genres = tmdbGenres(item.genre_ids);
   if (!existing) {
-    movies.set(item.id, {
+    movies.set(item.id, calendarFilm({
       id: item.id,
       title: item.title,
       date: item.release_date,
@@ -443,8 +463,8 @@ function mergeFilm(movies, item, theater, provider) {
       popularity: Math.round(Number(item.popularity) || 0),
       providers: provider ? [provider] : [],
       theater: Boolean(theater),
-      genres: genres,
-    });
+      genres,
+    }));
     return;
   }
   if ((!existing.genres || !existing.genres.length) && genres.length) existing.genres = genres;
@@ -788,17 +808,12 @@ async function loadWatchmode(from, to, regions, warnings, usage, deadline, movie
     // A film TMDB's own passes never returned: it carries no watch provider,
     // so no provider-filtered query can reach it. It goes in with the feed's
     // own date and service, and TMDB's record is fetched by id below.
-    movies.set(arrival.id, {
+    movies.set(arrival.id, calendarFilm({
       id: arrival.id,
       title: arrival.title,
       date: arrival.date,
-      poster: null,
-      rating: 0,
-      popularity: 0,
       providers: [arrival.platform],
-      theater: false,
-      genres: [],
-    });
+    }));
     report.added++;
     pending.push(arrival);
   }
@@ -1162,7 +1177,7 @@ async function searchTitle(title, warnings, region, usage) {
     rating: round1(match.vote_average),
     popularity: Math.round(Number(match.popularity) || 0),
   });
-  return {
+  return calendarFilm({
     id: match.id,
     title: match.title || match.name || text,
     date,
@@ -1170,12 +1185,11 @@ async function searchTitle(title, warnings, region, usage) {
     rating: round1(match.vote_average),
     popularity: Math.round(Number(match.popularity) || 0),
     providers: names.length ? names.slice(0, 3) : ['Other'],
-    theater: false,
     genres: tmdbGenres(match.genre_ids),
     // Marked so the page can say where this came from: it is a title asked for
     // by name, not a release the month's list carried.
     direct: true,
-  };
+  });
 }
 
 exports.handler = async event => {

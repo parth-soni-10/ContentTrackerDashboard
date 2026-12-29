@@ -33,12 +33,11 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { itemsFromCalendar } from "../functions/_rules.js";
+import { SITE_URL, archiveSnapshotItem, itemsFromCalendar } from "../functions/_rules.js";
 import { archiveMonths, monthLabel, withoutDailyStrips } from "../functions/_calendar-archive.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "data", "calendar");
-const SITE_URL = "https://contenttrackerdashboard.pages.dev";
 const FEED_DAYS = 100;
 const CHUNK_DAYS = 12;
 const args = new Set(process.argv.slice(2));
@@ -148,13 +147,7 @@ async function buildMonth(key) {
 }
 
 function compact(items) {
-  return items.map(item => ({
-    title: item.title,
-    date: item.date,
-    platforms: item.platforms,
-    rating: item.rating || 0,
-    url: item.url,
-  }));
+  return items.map(archiveSnapshotItem);
 }
 
 function unique(items) {
