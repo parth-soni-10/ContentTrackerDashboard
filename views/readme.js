@@ -185,6 +185,12 @@ function renderReadme() {
   const latestPoster = latest
     ? '<img class="ru-poster" alt="" loading="lazy" width="56" height="84" src="/poster-placeholder.svg" data-poster="' + escapeHTML(latest.name || '') + '" data-type="' + (latestIsMovie ? 'movie' : 'tv') + '" data-row="' + (latest.row || '') + '">'
     : '';
+  // The same poster, blurred and scrimmed behind the hero, lets the newest
+  // watch pull its colour into the header. Decorative: aria-hidden and an empty
+  // alt, and a failed poster collapses to nothing instead of a placeholder box.
+  const heroPhoto = latest
+    ? '<div class="readme-hero-photo" aria-hidden="true"><img class="hero-photo" alt="" loading="lazy" width="56" height="84" src="/poster-placeholder.svg" data-poster="' + escapeHTML(latest.name || '') + '" data-type="' + (latestIsMovie ? 'movie' : 'tv') + '" data-row="' + (latest.row || '') + '"></div>'
+    : '';
   const heroLatest = latest
     ? `<div class="readme-latest" title="Newest watch logged in the watchlist">
         ${latestPoster}
@@ -196,7 +202,8 @@ function renderReadme() {
     : `<div class="readme-updated" title="Newest watch date logged in the watchlist"><strong>${lastWatched}</strong>Last watched</div>`;
 
   document.getElementById('app').innerHTML = `
-    <div class="readme-hero">
+    <div class="readme-hero${latest ? ' has-photo' : ''}">
+      ${heroPhoto}
       <div class="readme-top">
         <div>
           <h1>Parth's watchlist</h1>
@@ -349,7 +356,7 @@ function renderReadme() {
   // the Data table uses).
   const rwStrip = document.getElementById('rw-strip');
   if (rwStrip) loadVisiblePosters(rwStrip);
-  const heroPoster = document.querySelector('.readme-latest');
+  const heroPoster = document.querySelector('.readme-hero');
   if (heroPoster) loadVisiblePosters(heroPoster);
 }
 

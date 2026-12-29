@@ -40,7 +40,7 @@ test("styles.css declares the light and dark core tokens DESIGN.md documents", (
   }
   // The old palette tokens were kept as aliases so the whole site resolves to
   // one palette while the docs name the real values.
-  assert.match(css, /html\.dark \{[\s\S]*?--bg: #171512;[\s\S]*?--text: #efe6d6;/);
+  assert.match(css, /html\.dark \{[\s\S]*?--bg: #111815;[\s\S]*?--text: #e8e3d6;/);
 });
 
 test("no raw colour literals live outside the :root / html.dark token blocks", () => {

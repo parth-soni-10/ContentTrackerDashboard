@@ -223,7 +223,7 @@ function initTheme() {
     btn.querySelector('.icon-sun')?.classList.toggle('show', dark);
     btn.querySelector('.icon-moon')?.classList.toggle('show', !dark);
     document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
-      meta.setAttribute('content', dark ? '#171512' : '#f1eee6');
+      meta.setAttribute('content', dark ? '#111815' : '#f1eee6');
     });
   };
   btn.addEventListener('click', () => {
