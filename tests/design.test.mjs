@@ -80,4 +80,7 @@ test("body and secondary text tokens meet 4.5:1 on the real surfaces in both the
   assert.match(css, /\.timeline \.tlc-count \{ color: var\(--text\);/,
     "the one measured contrast failure (tlc-count at 3.44:1 on green-pale) uses the primary ink");
   assert.match(css, /--control-h: 44px;/, "the shared control height is the 44px touch target");
+  assert.match(css, /\.cal-credits a \{[^}]*min-width: 24px;/);
+  const timelineCss = readFileSync(new URL("../timeline-calendar.css", import.meta.url), "utf8");
+  assert.match(timelineCss, /\.tlc-trigger \{[^}]*min-height: var\(--control-h\);/);
 });

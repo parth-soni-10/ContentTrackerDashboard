@@ -3202,7 +3202,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   .cal-more { min-height: var(--control-h) !important; display: flex !important; align-items: center !important; justify-content: center !important; }
   .cal-item-title { min-height: var(--control-h) !important; }
   .cal-drawer-close, .cal-row-link { width: var(--control-h) !important; height: var(--control-h) !important; }
-  .cal-credits a { display: inline-flex; align-items: center; min-height: var(--control-h) !important; }
+  .cal-credits a { display: inline-flex; align-items: center; min-height: var(--control-h) !important; min-width: 24px; justify-content: center; }
   .doc-foot a { display: inline-flex; align-items: center; min-height: var(--control-h) !important; }
   .sugg-filters .glide-select__trigger { height: var(--control-h) !important; }
   .sugg-inner {
@@ -3315,7 +3315,7 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   /* The two source credits are inline links in a sentence, but they are still
      the only phone targets under 40px; give them the same finger height without
      turning the footer into buttons. */
-  .cal-credits a { display: inline-flex !important; align-items: center !important; min-height: var(--control-h) !important; padding: 0 2px !important; }
+  .cal-credits a { display: inline-flex !important; align-items: center !important; min-height: var(--control-h) !important; min-width: 24px !important; justify-content: center !important; padding: 0 2px !important; }
   .plat-row { gap: 4px 10px !important; }
   .cal-cell { min-height: 132px !important; }
   .cal-scopes { gap: var(--space-2) !important; }
