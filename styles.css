@@ -15,6 +15,7 @@
 :root {
   /* Colour: paper, ink, accents and their pale grounds */
   --bg: #f1eee6;
+  --nav-bg: var(--bg);
   --surface: #f7f3ea;
   --surface-soft: #e8e3d6;
   --paper-deep: #e8e3d6;
@@ -45,6 +46,7 @@
   --on-green: #fff;
   --on-success: #fff;
   --on-danger: #fff;
+  --card-edge: transparent;
   /* Shared overlays, tints and shadows used by the application and the kits. */
   --scrim: rgba(20,18,14,.55);
   --scrim-soft: rgba(16,14,11,.44);
@@ -151,36 +153,38 @@
 }
 html.dark {
   /* Same palette at night: light inks on dark paper. */
-  --bg: #171512;
-  --surface: #1d1a16;
-  --surface-soft: #24201b;
-  --paper-deep: #1d1a16;
-  --green: #d98a6c;
-  --green-mid: #e2a189;
-  --green-lite: #f0c9b8;
-  --green-pale: #33231d;
-  --border: #3a342a;
-  --border-mid: #4d4638;
-  --gold: #d7a15c;
-  --gold-pale: #332817;
-  --blue: #9fbccd;
-  --blue-pale: #1d2a31;
-  --rust: #d99a7c;
-  --rust-pale: #33221b;
-  --plum: #c9a3c2;
-  --plum-pale: #2d222d;
-  --teal: #8dc9c0;
-  --teal-pale: #1c2c29;
-  --text: #efe6d6;
-  --text-mid: #c9bfae;
-  --text-soft: #a99f8f;
-  --red: #e6a38d;
-  --red-pale: #35231e;
-  --success: #9bceb1;
-  --accent-ink: #e2a189;
-  --on-green: #171512;
-  --on-success: #171512;
-  --on-danger: #171512;
+  --bg: #111815;
+  --nav-bg: #0c1210;
+  --card-edge: rgba(232,227,214,.14);
+  --surface: #18211d;
+  --surface-soft: #202b26;
+  --paper-deep: #18211d;
+  --green: #cf9278;
+  --green-mid: #dba58f;
+  --green-lite: #e7c3b2;
+  --green-pale: #2b2622;
+  --border: #33413a;
+  --border-mid: #46564e;
+  --gold: #c99a63;
+  --gold-pale: #2d2719;
+  --blue: #94b1c2;
+  --blue-pale: #18252b;
+  --rust: #cc9a80;
+  --rust-pale: #2e231d;
+  --plum: #bfa3ba;
+  --plum-pale: #27202a;
+  --teal: #88bdb4;
+  --teal-pale: #172725;
+  --text: #e8e3d6;
+  --text-mid: #c3beb1;
+  --text-soft: #9f9b8f;
+  --red: #d99a86;
+  --red-pale: #32231f;
+  --success: #8fbea6;
+  --accent-ink: #dba58f;
+  --on-green: #111815;
+  --on-success: #111815;
+  --on-danger: #111815;
   --p-netflix: #e08b82; --p-netflix-bg: #33201d;
   --p-prime: #8fc4dc; --p-prime-bg: #1b2a31;
   --p-apple: #d8d3c5; --p-apple-bg: #2b2924;
@@ -194,19 +198,47 @@ html.dark {
   --p-crunchy: #e0a36e; --p-crunchy-bg: #33261a;
   --p-mubi: #8fc4b8; --p-mubi-bg: #1e2b28;
   /* Dark reds here are light pastels: white on them would be 2.2:1. */
-  --sc-sheet-bg: var(--bg);
+  --sc-sheet-bg: var(--surface);
   --sc-sheet-rail: var(--surface-soft);
-  --sc-sheet-on-accent: #0e1510;
+  --sc-sheet-on-accent: #111815;
   --sr-surface-bg: var(--bg);
   --sr-pane-bg: var(--surface-soft);
-  --sr-danger-ink: #171512;
+  --sr-danger-ink: #111815;
   --shadow-sm: none;
   --shadow-md: 0 10px 30px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.4);
   color-scheme: dark;
 }
+
+/* Dark mode finish: elevation by lightness, a dimmed nav, softened semantic
+   colours, a thin light top edge on cards, and slightly dimmed posters. The
+   header photo wash lives on the shared .readme-hero component. */
+html.dark .glide-select__menu { background: var(--surface) !important; }
+html.dark .cal-drawer-panel { background: var(--surface) !important; }
+html.dark .cal-drawer-top { background: var(--surface) !important; }
+html.dark .info-card,
+html.dark .fact-card,
+html.dark .chart-card,
+html.dark .stat-card,
+html.dark .admin-card,
+html.dark .doc-card,
+html.dark .goal-card { box-shadow: inset 0 1px 0 var(--card-edge) !important; }
+html.dark .rw-card { box-shadow: inset 0 1px 0 var(--card-edge); }
+html.dark .cal-thumb,
+html.dark .poster,
+html.dark .rw-poster,
+html.dark .ru-poster,
+html.dark .result-poster { filter: brightness(.9); }
+html.dark .readme-hero h1,
+html.dark .ph-left h1,
+html.dark .cal-drawer-title,
+html.dark .submit-heading,
+html.dark .admin-card h2,
+html.dark .doc-card h2,
+html.dark .static-doc h2 { font-weight: 400 !important; }
+
 /* Paper and ink: one serif for display and figures, one sans for the interface.
    Text on a solid --green field uses --on-green, which flips with the theme. */
-html.dark nav { background: var(--surface); border-bottom-color: var(--border); box-shadow: none; }
+html.dark nav { background: var(--nav-bg) !important; border-bottom-color: var(--border); box-shadow: none; }
 html.dark body { background: var(--bg); }
 html.dark .page-header { background: var(--ph-bg, var(--surface)); }
 html.dark .note-body { color: var(--text-mid); }
@@ -1602,6 +1634,15 @@ nav {
   padding: 34px 32px 22px !important;
   position: relative;
 }
+
+/* Hero photo wash: the newest watch's poster, blurred behind the shared hero
+   component, pulled through a scrim so text keeps its contrast. */
+.readme-hero { overflow: hidden; }
+.readme-hero-photo { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .45; filter: blur(28px) saturate(1.2) brightness(.95); transform: scale(1.15); transform-origin: 70% 45%; }
+.readme-hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.readme-hero-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 91%, transparent) 52%, color-mix(in srgb, var(--bg) 84%, transparent) 100%); }
+.readme-hero-photo .placeholder { display: none; }
+.readme-hero > *:not(.readme-hero-photo) { position: relative; z-index: 1; }
 
 /* Readme hero. */
 .readme-hero {

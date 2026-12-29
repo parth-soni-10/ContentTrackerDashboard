@@ -31,6 +31,6 @@ try {
 // Keep the browser UI colour in step with the applied theme before first paint.
 {
   const dark = document.documentElement.classList.contains('dark');
-  const themeColor = dark ? '#171512' : '#f1eee6';
+  const themeColor = dark ? '#111815' : '#f1eee6';
   document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute('content', themeColor));
 }

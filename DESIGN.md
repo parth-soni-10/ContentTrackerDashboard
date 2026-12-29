@@ -12,9 +12,11 @@ these rules, and `tests/design.test.mjs` plus `npm run design:check` enforce it.
 - **The Ledger**: warm paper, ink and one rust accent; rules and type do the work, not cards.
 - Type: **Newsreader** for the record and figures, **Bricolage Grotesque** for labels and UI.
   Both are self-hosted under `fonts/` because the CSP is `font-src 'self'`.
-- Light: paper `#f1eee6`, ink `#1b1a16`, accent `#b9442a`. Dark: paper `#171512`,
-  ink `#efe6d6`, accent `#d98a6c`. Success stays green (`--success`) so a positive
-  state never reads as the brand's warning red.
+- Light: paper `#f1eee6`, ink `#1b1a16`, accent `#b9442a`. Dark: tinted night
+  paper `#111815` (green-blue, not neutral black), ink `#e8e3d6` (about 90% white),
+  accent `#cf9278`. Success is softened green `#8fbea6` and error/red `#d99a86`,
+  both still above 4.5:1 on the night surfaces. Success stays green (`--success`)
+  so a positive state never reads as the brand's warning red.
 
 ## Base tokens (`:root`)
 
@@ -22,23 +24,25 @@ Colour tokens are in `styles.css`. The core set:
 
 | Token | Light | Dark (`html.dark`) | Use |
 | --- | --- | --- | --- |
-| `--bg` | `#f1eee6` | `#171512` | page background |
-| `--surface` | `#f7f3ea` | `#1d1a16` | raised surface / header band |
-| `--surface-soft` | `#e8e3d6` | `#24201b` | quiet inset / hover ground |
-| `--green` | `#b9442a` | `#d98a6c` | accent, main action, current selection |
-| `--green-mid` | `#a83a22` | `#e2a189` | pressed / active accent |
-| `--border` | `#cdc6b6` | `#3a342a` | hairline rules |
-| `--border-mid` | `#b9b09d` | `#4d4638` | control borders |
-| `--text` | `#1b1a16` | `#efe6d6` | primary text |
-| `--text-mid` | `#4a4439` | `#c9bfae` | secondary text |
-| `--text-soft` | `#655f53` | `#a99f8f` | muted text |
-| `--red` | `#a83a22` | `#e6a38d` | error / destructive |
-| `--success` | `#2f5d4a` | `#9bceb1` | success only |
-| `--on-green` | `#fff` | `#171512` | text on a solid accent fill |
-| `--on-success` | `#fff` | `#171512` | text on a solid success fill |
-| `--on-danger` | `#fff` | `#171512` | text on a solid danger fill |
+| `--bg` | `#f1eee6` | `#111815` | page background (night is green-blue tinted, not black) |
+| `--nav-bg` | `var(--bg)` | `#0c1210` | nav/sidebar ground, dimmer than the page |
+| `--surface` | `#f7f3ea` | `#18211d` | raised surface / header band / sheets and menus |
+| `--surface-soft` | `#e8e3d6` | `#202b26` | quiet inset / hover ground |
+| `--green` | `#b9442a` | `#cf9278` | accent, main action, current selection |
+| `--green-mid` | `#a83a22` | `#dba58f` | pressed / active accent |
+| `--border` | `#cdc6b6` | `#33413a` | hairline rules |
+| `--border-mid` | `#b9b09d` | `#46564e` | control borders |
+| `--text` | `#1b1a16` | `#e8e3d6` | primary text (about 90% white at night) |
+| `--text-mid` | `#4a4439` | `#c3beb1` | secondary text |
+| `--text-soft` | `#655f53` | `#9f9b8f` | muted text |
+| `--red` | `#a83a22` | `#d99a86` | error / destructive, softened at night |
+| `--success` | `#2f5d4a` | `#8fbea6` | success only, softened green at night |
+| `--on-green` | `#fff` | `#111815` | text on a solid accent fill |
+| `--on-success` | `#fff` | `#111815` | text on a solid success fill |
+| `--on-danger` | `#fff` | `#111815` | text on a solid danger fill |
+| `--card-edge` | `transparent` | `rgba(232,227,214,.14)` | thin light top edge on night cards |
 | `--accent` | `var(--green)` | inherits | the one accent alias |
-| `--accent-ink` | `#a83a22` | `#e2a189` | accent text on pale ground |
+| `--accent-ink` | `#a83a22` | `#dba58f` | accent text on pale ground |
 
 Other base groups: the provider tiles (`--p-netflix` ... `--p-mubi` and their
 `--p-*-bg` tints), the component sheet/swipe hooks (`--sc-sheet-bg`,
@@ -126,9 +130,12 @@ uppercase tracking; every other label is sentence case with no label tracking.
 - **stress** - every screen is checked with long names, zero items and many items.
 - **tokens** - colours, spacing and radius come from tokens. Raw colour literals
   outside the `:root` / `html.dark` blocks fail the check.
-- **dark** - dark mode uses the tinted night tokens, never pure `#000`/`#fff`,
-  keeps text at 4.5:1 or more, and elevates with lightness (`--surface` above
-  `--bg`).
+- **dark** - dark mode uses the tinted night tokens (`#111815` green-blue paper,
+  never pure `#000`/`#fff`), elevates sheets/menus with `--surface` above `--bg`,
+  dims the nav with `--nav-bg`, keeps text at 4.5:1 or more, uses softened
+  green/red semantic colours, adds `--card-edge` as a thin light top edge on
+  cards, dims photos slightly with `brightness(.9)`, and lets the newest-watch
+  poster wash into the `.readme-hero` header behind a scrim.
 
 ## Component rules
 

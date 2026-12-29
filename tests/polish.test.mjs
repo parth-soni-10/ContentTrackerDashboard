@@ -77,6 +77,6 @@ test('one token set is built from the existing values', () => {
   for (const token of ['--bg: #f1eee6', '--text: #1b1a16', '--space-1: 8px', '--space-6: 64px', '--type-display', '--serif: "Newsreader"', '--ui: "Bricolage Grotesque"']) {
     assert.ok(css.includes(token), `token ${token} is kept`);
   }
-  assert.match(css, /html\.dark \{[\s\S]*?--bg: #171512;[\s\S]*?--text: #efe6d6;/);
+  assert.match(css, /html\.dark \{[\s\S]*?--bg: #111815;[\s\S]*?--text: #e8e3d6;/);
   assert.ok(!css.includes('--bg: #ffffff'), 'no new palette was added');
 });
