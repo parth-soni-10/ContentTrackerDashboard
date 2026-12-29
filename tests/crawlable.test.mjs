@@ -25,7 +25,7 @@ import {
   renderArchiveBody,
 } from "../functions/_calendar-archive.js";
 import { SITE_URL } from "../functions/_documents.js";
-import { bundleAssets } from "../tools/bundle-assets.mjs";
+import { bundleAssets, minifyCss } from "../tools/bundle-assets.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = name => readFile(join(root, name), "utf8");
@@ -765,6 +765,14 @@ test("the staged page loads one stylesheet and content-addressed scripts", async
     assert.ok(bundle.includes(".doc-foot"), "a rule from doc-page.css survived");
     assert.ok(bundle.includes(".nav-tab"), "a rule from styles.css survived");
     assert.ok(!bundle.includes("/*"), "comments are stripped");
+    assert.ok(!bundle.includes("\n"), "the bundle is one minified line, no unminified whitespace");
+    assert.ok(
+      statSync(join(temp, result.css)).size < statSync(join(temp, "styles.css")).size,
+      "the minified bundle is smaller than the single readable stylesheet",
+    );
+    for (const dead of [".taste-map-note", ".cards-label", ".df-divider", ".recap-kicker", ".recap-year", ".ins-cta", ".ru-kicker", ".sugg-moods-foot", ".sugg-step-n", ".doc-foot-sep"]) {
+      assert.ok(!bundle.includes(dead), `${dead} was unused and is purged from the bundle`);
+    }
     assert.ok(
       statSync(join(temp, result.css)).size < statSync(join(temp, "styles.css")).size * 20,
       "the bundle is a stylesheet, not an accident",
@@ -788,6 +796,23 @@ test("the staged page loads one stylesheet and content-addressed scripts", async
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
+});
+
+test("the CSS minifier keeps strings and calc spaces and drops dead whitespace", () => {
+  const minified = minifyCss(`
+    /* comment */
+    .a :hover > .b { color: red ; width: calc(100% - 16px); }
+    .c::before { content: "a  b, ; }"; font-family: "Bricolage Grotesque", sans-serif; }
+    @media (max-width: 600px) { .d { margin: 0 !important; } }
+  `);
+  assert.equal(
+    minified,
+    `.a :hover>.b{color:red;width:calc(100% - 16px)}.c::before{content:"a  b, ; }";font-family:"Bricolage Grotesque",sans-serif}@media (max-width:600px){.d{margin:0 !important}}`,
+  );
+  assert.ok(minified.includes(".a :hover"), "descendant pseudo-class space survives");
+  assert.ok(minified.includes("calc(100% - 16px)"), "calc spaces survive");
+  assert.ok(minified.includes('"a  b, ; }"'), "string contents survive");
+  assert.ok(!minified.includes("/*"), "comments go");
 });
 
 test("the source tree is left alone by the bundler", async () => {
