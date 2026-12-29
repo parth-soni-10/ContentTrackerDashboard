@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 import { renderArchiveBody, withoutDailyStrips } from "../functions/_calendar-archive.js";
+import { archiveSnapshotItem } from "../functions/_rules.js";
 
 const DATA = readFileSync(new URL("../views/data.js", import.meta.url), "utf8");
 const TIMELINE = readFileSync(new URL("../views/timeline.js", import.meta.url), "utf8");
@@ -245,13 +246,7 @@ test("the suggestions read keeps one state, not two flags", () => {
 
 test("January 2027 has 231 releases and an empty daily page that says so", () => {
   const snapshot = JSON.parse(readFileSync(new URL("../data/calendar/2027-01.json", import.meta.url), "utf8"));
-  const all = snapshot.items.map(item => ({
-    title: String(item.title || ""),
-    date: String(item.date || ""),
-    platforms: Array.isArray(item.platforms) ? item.platforms.filter(Boolean) : [],
-    rating: Number(item.rating) || 0,
-    url: String(item.url || ""),
-  })).filter(item => item.title && item.date);
+  const all = snapshot.items.map(archiveSnapshotItem).filter(item => item.title && item.date);
   const { items, dailyItems, dailyShows, dailyEpisodes } = withoutDailyStrips(all);
   assert.equal(items.length, 231, "the month page has 231 releases");
   assert.equal(dailyItems.length, 0, "the daily page has no daily-strip episodes");

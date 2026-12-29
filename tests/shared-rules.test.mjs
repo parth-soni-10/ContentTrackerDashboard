@@ -50,19 +50,35 @@ test("the freshness rule still dates a view from its data and its boundary", () 
   assert.equal(stampFor("/status", { entries: "2026-12-02T09:15:00.000Z" }), "2026-12-02T09:15:00.000Z");
 });
 
+test("the archive snapshot row has one shape for writer, reader and test", async () => {
+  const rules = await import("../functions/_rules.js");
+  const row = rules.archiveSnapshotItem({
+    kind: "film", id: "tmdb-movie-1", title: " Dune ", date: "2026-12-01",
+    platforms: ["Netflix", "", null], rating: "7.4", url: "https://www.imdb.com/title/tt1/",
+    genres: ["Sci-Fi"], description: "ignored in the archive projection",
+  });
+  assert.deepEqual(row, {
+    title: " Dune ", date: "2026-12-01", platforms: ["Netflix"], rating: 7.4,
+    url: "https://www.imdb.com/title/tt1/",
+  });
+  assert.deepEqual(Object.keys(row), ["title", "date", "platforms", "rating", "url"],
+    "the archive projection keeps exactly the five stored fields");
+  assert.deepEqual(rules.archiveSnapshotItem(null), { title: "", date: "", platforms: [], rating: 0, url: "" });
+});
+
 test("no caller reaches through a presenter to get a rule", () => {
   const sitemap = read("functions/_sitemap.js");
   assert.match(sitemap, /import \{ stampFor \} from "\.\/_rules\.js"/, "the sitemap imports the rule");
   assert.doesNotMatch(sitemap, /from "\.\/_snapshot\.js"/, "the sitemap no longer imports the snapshot presenter");
 
   const tool = read("tools/build-calendar-snapshot.mjs");
-  assert.match(tool, /import \{ itemsFromCalendar \} from "\.\.\/functions\/_rules\.js"/, "the build tool imports the rule");
+  assert.match(tool, /import \{[^}]*\bitemsFromCalendar\b[^}]*\} from "\.\.\/functions\/_rules\.js"/, "the build tool imports the rule");
   assert.doesNotMatch(tool, /from "\.\.\/functions\/_feeds\.js"/, "the build tool no longer imports the feed builder");
   assert.doesNotMatch(tool, /^import calendarModule from/m, "the build tool does not import the server handler at load");
   assert.match(tool, /await import\("\.\.\/netlify\/functions\/calendar\.js"\)/, "the handler loads only for local mode");
 
   const archive = read("functions/_calendar-archive.js");
-  assert.match(archive, /import \{ itemsFromCalendar \} from "\.\/_rules\.js"/, "the archive imports the rule from the rules module");
+  assert.match(archive, /import \{[^}]*\bitemsFromCalendar\b[^}]*\} from "\.\/_rules\.js"/, "the archive imports the rule from the rules module");
   assert.doesNotMatch(archive, /from "\.\/_feeds\.js"/, "the archive no longer imports the feed presenter");
   assert.doesNotMatch(archive, /^import calendarModule from/m, "the archive does not import the server handler at load");
   assert.match(archive, /const \{ default: calendarModule \} = await import\("\.\.\/netlify\/functions\/calendar\.js"\)/, "the archive loads the handler only in its fallback");

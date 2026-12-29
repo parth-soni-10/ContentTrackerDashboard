@@ -116,6 +116,26 @@ export function itemsFromCalendar(data, { platform = "" } = {}) {
   return items.sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 }
 
+/**
+ * One row of a committed month archive (`data/calendar/YYYY-MM.json`).
+ *
+ * The snapshot is a deliberate projection of the full feed item - only the
+ * fields a month page and its builder share: title, date, platforms, rating and
+ * the outbound URL. Writer (tools/build-calendar-snapshot.mjs), reader
+ * (functions/_calendar-archive.js) and the snapshot test all derive from this
+ * one function, so the stored shape cannot drift between them. The full feed
+ * item shape stays decoupled in `itemsFromCalendar()`; this is the narrowing.
+ */
+export function archiveSnapshotItem(item) {
+  return {
+    title: String((item && item.title) || ""),
+    date: String((item && item.date) || ""),
+    platforms: Array.isArray(item && item.platforms) ? item.platforms.filter(Boolean) : [],
+    rating: Number(item && item.rating) || 0,
+    url: String((item && item.url) || ""),
+  };
+}
+
 const isoOf = date => date.toISOString().slice(0, 10);
 const startOfDay = date => `${isoOf(date)}T00:00:00.000Z`;
 const startOfYear = date => `${date.getUTCFullYear()}-01-01T00:00:00.000Z`;
