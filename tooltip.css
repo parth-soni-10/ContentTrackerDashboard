@@ -4,9 +4,9 @@
   z-index: 1000;
   max-width: 260px;
   padding: 6px 9px;
-  background: var(--text, #1b1a16);
-  color: var(--bg, #f1eee6);
-  border: 1px solid var(--text, #1b1a16);
+  background: var(--text);
+  color: var(--bg);
+  border: 1px solid var(--text);
   border-radius: 0;
   font-family: var(--ui, sans-serif);
   font-size: 12px;

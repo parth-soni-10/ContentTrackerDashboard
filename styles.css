@@ -43,6 +43,26 @@
   --accent: var(--green);
   --accent-ink: #a83a22;
   --on-green: #fff;
+  --on-success: #fff;
+  --on-danger: #fff;
+  /* Shared overlays, tints and shadows used by the application and the kits. */
+  --scrim: rgba(20,18,14,.55);
+  --scrim-soft: rgba(16,14,11,.44);
+  --ripple: rgba(255,255,255,.3);
+  --mask-ink: #000;
+  --tint-hover: rgba(0,0,0,.045);
+  --tint-hover-dark: rgba(255,255,255,.08);
+  --on-dark-line: rgba(255,255,255,.35);
+  --on-dark-tint: rgba(255,255,255,.55);
+  --shadow-pop: 0 18px 40px rgba(27,26,22,.18), 0 2px 6px rgba(27,26,22,.08);
+  --shadow-pop-dark: 0 18px 44px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.35);
+  --shadow-menu: 0 4px 12px rgba(0,0,0,.07), 0 12px 32px rgba(0,0,0,.06);
+  --shadow-sheet: 0 24px 60px -22px rgba(10,8,6,.5), 0 1px 0 rgba(255,255,255,.6) inset;
+  --shadow-row: -10px 0 18px -12px rgba(12,10,8,.35);
+  --shadow-editor: 0 6px 16px -8px rgba(0,0,0,.28);
+  --shadow-editor-focus: 0 8px 20px -8px rgba(0,0,0,.3);
+  --shadow-tip: 0 8px 18px -12px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.06);
+  --shadow-timeline: 0 18px 40px -20px rgba(0,0,0,.38), 0 2px 8px rgba(0,0,0,.08);
   /* Provider tiles: --p-* is the glyph, --p-*-bg the paper tint behind it. */
   --p-netflix: #a3322b; --p-netflix-bg: #f5e1de;
   --p-prime: #2f6f8f; --p-prime-bg: #e2edf2;
@@ -145,6 +165,8 @@ html.dark {
   --success: #9bceb1;
   --accent-ink: #e2a189;
   --on-green: #171512;
+  --on-success: #171512;
+  --on-danger: #171512;
   --p-netflix: #e08b82; --p-netflix-bg: #33201d;
   --p-prime: #8fc4dc; --p-prime-bg: #1b2a31;
   --p-apple: #d8d3c5; --p-apple-bg: #2b2924;
@@ -551,7 +573,7 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .sugg-count { text-align: center; color: var(--text-soft); }
 .sugg-count strong { color: var(--text-mid); font-weight: 600; }
 @keyframes ripple { 0% { transform: scale(0); opacity: .4 } 100% { transform: scale(4); opacity: 0 } }
-.ripple { position: absolute; width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.3); animation: ripple .6s linear forwards; pointer-events: none; }
+.ripple { position: absolute; width: 60px; height: 60px; border-radius: 50%; background: var(--ripple); animation: ripple .6s linear forwards; pointer-events: none; }
 
 /* ── ANIMATIONS ── */
 @media (prefers-reduced-motion: reduce) {
@@ -965,8 +987,8 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
    until the tablet block drops them. */
 @media (max-width: 1140px) {
   .nav-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-              -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
-              mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
+              -webkit-mask-image: linear-gradient(to right, var(--mask-ink) calc(100% - 16px), transparent);
+              mask-image: linear-gradient(to right, var(--mask-ink) calc(100% - 16px), transparent); }
   .nav-tabs::-webkit-scrollbar { display: none; }
   .nav-tab { flex-shrink: 0; }
 }
@@ -1273,8 +1295,8 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
 .sortable { cursor: pointer; user-select: none; }
 /* A translucent-white wash layered over the green (a plain background would
    replace it, and the cells now carry the header colour themselves). */
-.sortable:hover { background-image: linear-gradient(rgba(0,0,0,.045), rgba(0,0,0,.045)); }
-html.dark .sortable:hover { background-image: linear-gradient(rgba(255,255,255,.08), rgba(255,255,255,.08)); }
+.sortable:hover { background-image: linear-gradient(var(--tint-hover), var(--tint-hover)); }
+html.dark .sortable:hover { background-image: linear-gradient(var(--tint-hover-dark), var(--tint-hover-dark)); }
 .sortable .sort-arrow { display: inline-block; margin-left: 5px; font-size: 12px; opacity: .7; }
 
 /* Data page toolbar (export / save-default) */
@@ -1840,7 +1862,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .cal-year-items { gap: 0 !important; }
 .cal-agenda-day { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; padding: 10px 0 !important; }
 .cal-agenda-head { font-size: 12px !important; color: var(--text-soft) !important; }
-.cal-drawer-scrim { background: rgba(20,18,14,.55) !important; }
+.cal-drawer-scrim { background: var(--scrim) !important; }
 .cal-drawer-panel { background: var(--bg) !important; border-left: 1px solid var(--text) !important; box-shadow: none !important; }
 .cal-drawer-top { background: var(--bg) !important; border-bottom: 1px solid var(--text) !important; padding: 18px 20px 14px !important; }
 .cal-drawer-title { font-size: 26px !important; color: var(--text) !important; }
@@ -1994,7 +2016,7 @@ table { background: transparent !important; border: 0 !important; border-top: 1p
 .badge-green, .sf-success, .cal-tag.seen, .dup-tag.keep, .admin-edit-status.is-ok { color: var(--success) !important; }
 .sf-success { border-top-color: var(--success) !important; }
 .cal-tag.seen { background: var(--paper-deep) !important; color: var(--success) !important; }
-.cal-row-add.done, .cal-add.done { background: var(--success) !important; border-color: var(--success) !important; color: #fff !important; }
+.cal-row-add.done, .cal-add.done { background: var(--success) !important; border-color: var(--success) !important; color: var(--on-success) !important; }
 
 .cal-plat .pm-word { color: var(--text) !important; }
 
@@ -2143,8 +2165,8 @@ body > main { flex: 1 0 auto; }
    edge, so the cut label is masked and that tab keeps full opacity; a fixed
    stop wide enough for the tail dimmed the first whole tab on a 320px phone. */
 .nav-tabs.scrolled {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, transparent var(--nav-fade-left, 0px), #000 var(--nav-fade-left, 0px), #000 calc(100% - 16px), transparent);
-  mask-image: linear-gradient(to right, transparent 0, transparent var(--nav-fade-left, 0px), #000 var(--nav-fade-left, 0px), #000 calc(100% - 16px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, transparent var(--nav-fade-left, 0px), var(--mask-ink) var(--nav-fade-left, 0px), var(--mask-ink) calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to right, transparent 0, transparent var(--nav-fade-left, 0px), var(--mask-ink) var(--nav-fade-left, 0px), var(--mask-ink) calc(100% - 16px), transparent);
 }
 
 /* ── HOME FINISH ──────────────────────────────────────────────────────────

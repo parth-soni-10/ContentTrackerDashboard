@@ -4,13 +4,13 @@
 .meter {
   display: block;
   overflow: hidden;
-  background: var(--border, #cdc6b6);
+  background: var(--border);
 }
 .meter .meter-fill {
   display: block;
   width: var(--w, 0%);
   height: 100%;
-  background: var(--green, #b9442a);
+  background: var(--green);
   transition: width .6s ease;
 }
 .meter.is-running .meter-fill {

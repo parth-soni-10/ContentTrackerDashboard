@@ -10,6 +10,8 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "build:meta": "node tools/build-meta.mjs",
+    "design:check": "node tools/design-rules.mjs --check",
+    "design:shots": "node tools/design-screenshots.mjs",
     "seo:indexnow": "node tools/indexnow.mjs",
     "perf:field": "node tools/cloudflare-analytics.mjs"
   }

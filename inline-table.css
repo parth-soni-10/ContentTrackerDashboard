@@ -6,12 +6,12 @@
  *
  * Theming: six custom properties, pointed at the host's palette in one rule:
  *
- *   --it-ink      typed text and the save tick     #161712
- *   --it-muted    labels and cancel                #6e6e67
- *   --it-line     the frame around the editor      ink at 16%
- *   --it-surface  the editor's own paper           Canvas
- *   --it-focus    the field under the caret        ink at 6%
- *   --it-danger   an invalid value                 #c0402f
+ *   --it-ink      typed text and the save tick     var(--text)
+ *   --it-muted    labels and cancel                var(--text-mid)
+ *   --it-line     the frame around the editor      var(--border-mid)
+ *   --it-surface  the editor's own paper           var(--surface)
+ *   --it-focus    the field under the caret        var(--green-pale)
+ *   --it-danger   an invalid value                 var(--red)
  *
  * The defaults live in each `var()` rather than in a block on `.it`: a value
  * declared on the cell would beat anything an ancestor set, which is exactly
@@ -36,19 +36,19 @@
   padding: 2px;
   max-width: 100%;
   border-radius: 10px;
-  background: var(--it-surface, Canvas);
-  color: var(--it-ink, #161712);
+  background: var(--it-surface, var(--surface));
+  color: var(--it-ink, var(--text));
   box-shadow:
-    0 0 0 1px var(--it-line, rgba(22, 23, 18, 0.16)),
-    0 6px 16px -8px rgba(0, 0, 0, 0.28);
+    0 0 0 1px var(--it-line, var(--border-mid)),
+    var(--shadow-editor);
   animation: it-open 0.16s cubic-bezier(0.22, 1, 0.36, 1);
   vertical-align: middle;
 }
 
 .it-editor:focus-within {
   box-shadow:
-    0 0 0 1px var(--it-ink, #161712),
-    0 8px 20px -8px rgba(0, 0, 0, 0.3);
+    0 0 0 1px var(--it-ink, var(--text)),
+    var(--shadow-editor-focus);
 }
 
 .it-editor[data-it-busy="true"] {
@@ -83,7 +83,7 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: var(--it-ink, #161712);
+  color: var(--it-ink, var(--text));
   font: inherit;
   font-size: 12px;
   line-height: 1.35;
@@ -103,12 +103,12 @@
 }
 
 .it-control:hover {
-  background: var(--it-focus, rgba(22, 23, 18, 0.06));
+  background: var(--it-focus, var(--green-pale));
 }
 
 .it-control:focus {
   outline: none;
-  background: var(--it-focus, rgba(22, 23, 18, 0.06));
+  background: var(--it-focus, var(--green-pale));
 }
 
 .it-select {
@@ -127,8 +127,8 @@
 }
 
 .it-control[aria-invalid="true"] {
-  color: var(--it-danger, #c0402f);
-  background: color-mix(in srgb, var(--it-danger, #c0402f) 9%, transparent);
+  color: var(--it-danger, var(--red));
+  background: color-mix(in srgb, var(--it-danger, var(--red)) 9%, transparent);
 }
 
 .it-actions {
@@ -148,7 +148,7 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: var(--it-muted, #6e6e67);
+  color: var(--it-muted, var(--text-mid));
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
@@ -160,8 +160,8 @@
 }
 
 .it-btn:hover {
-  background: var(--it-focus, rgba(22, 23, 18, 0.06));
-  color: var(--it-ink, #161712);
+  background: var(--it-focus, var(--green-pale));
+  color: var(--it-ink, var(--text));
 }
 
 .it-btn:active {
@@ -169,17 +169,17 @@
 }
 
 .it-btn:focus-visible {
-  outline: 2px solid var(--it-ink, #161712);
+  outline: 2px solid var(--it-ink, var(--text));
   outline-offset: 1px;
 }
 
 .it-save {
-  background: var(--it-ink, #161712);
+  background: var(--it-ink, var(--text));
   color: var(--it-surface, Canvas);
 }
 
 .it-save:hover {
-  background: var(--it-ink, #161712);
+  background: var(--it-ink, var(--text));
   color: var(--it-surface, Canvas);
   transform: scale(1.04);
 }
@@ -205,8 +205,8 @@
 .it-editor.is-invalid {
   animation: it-shake 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97);
   box-shadow:
-    0 0 0 1px var(--it-danger, #c0402f),
-    0 6px 16px -8px color-mix(in srgb, var(--it-danger, #c0402f) 45%, transparent);
+    0 0 0 1px var(--it-danger, var(--red)),
+    0 6px 16px -8px color-mix(in srgb, var(--it-danger, var(--red)) 45%, transparent);
 }
 
 @keyframes it-open {

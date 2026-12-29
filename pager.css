@@ -32,22 +32,22 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: var(--text-mid, #4a4439);
+  color: var(--text-mid);
   cursor: pointer;
   transition: color .15s, background-color .15s, border-color .15s;
 }
 .pag-num:hover {
-  border-color: var(--border-mid, #b9b09d);
-  color: var(--text, #1b1a16);
+  border-color: var(--border-mid);
+  color: var(--text);
 }
 .pag-num[aria-current="page"] {
-  background: var(--rust-pale, #efdcd2);
-  border-color: var(--rust, #9a4a2f);
-  color: var(--rust, #9a4a2f);
+  background: var(--rust-pale);
+  border-color: var(--rust);
+  color: var(--rust);
   font-weight: 600;
 }
 .pag-num:focus-visible {
-  outline: 2px solid var(--text, #1b1a16);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 .pager-gap {
@@ -56,7 +56,7 @@
   min-width: 18px;
   font-family: var(--ui, sans-serif);
   font-size: 12px;
-  color: var(--text-soft, #655f53);
+  color: var(--text-soft);
 }
 
 /* Phones: the page numbers get the first, centred row and Prev / Next share
