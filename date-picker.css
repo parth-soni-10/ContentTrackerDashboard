@@ -245,7 +245,7 @@ html.dark .ct-date__popover {
   width: 3px;
   height: 3px;
   margin-left: -1.5px;
-  border-radius: 50%;
+  border-radius: var(--r-circle);
   background: var(--gold);
 }
 

@@ -50,7 +50,7 @@
 .tlc-trigger:focus-visible {
   outline: 2px solid color-mix(in srgb, currentColor 45%, transparent);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--r-6);
 }
 
 .tlc-caption {
@@ -81,7 +81,7 @@
   margin-left: auto;
   padding: 1px 8px;
   border: 1px solid var(--tlc-line, color-mix(in srgb, currentColor 16%, transparent));
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-size: 12px;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -141,7 +141,7 @@
   padding: 6px;
   background: var(--tlc-menu-bg, var(--tlc-bg, Canvas));
   border: 1px solid var(--tlc-line, color-mix(in srgb, currentColor 16%, transparent));
-  border-radius: 12px;
+  border-radius: var(--r-12);
   box-shadow: var(--shadow-timeline);
 }
 
@@ -157,7 +157,7 @@
   padding: 8px 10px;
   background: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r-8);
   color: inherit;
   font: inherit;
   font-size: 13.5px;

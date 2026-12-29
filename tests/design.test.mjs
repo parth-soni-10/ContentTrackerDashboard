@@ -9,6 +9,10 @@ import {
   auditCssFiles,
   auditCssText,
   auditDesign,
+  auditRadiusFiles,
+  auditRadiusText,
+  auditSpacingFiles,
+  contrastRatio,
   runCheck,
 } from "../tools/design-rules.mjs";
 
@@ -51,5 +55,29 @@ test("the design check passes and has no doc/token drift", () => {
   const result = runCheck();
   assert.deepEqual(result.problems, []);
   assert.deepEqual(result.violations, []);
+  assert.deepEqual(result.radiusViolations, []);
   assert.deepEqual(auditDesign(), []);
+  assert.ok(Array.isArray(result.spacingOneOffs), "one-off spacing values are reported, not hidden");
+});
+
+test("no raw radius literals live outside the token blocks", () => {
+  assert.deepEqual(auditRadiusFiles(), []);
+  const caught = auditRadiusText(".x { border-radius: 9px; }\n:root { --r-9: 9px; }", "probe.css");
+  assert.equal(caught.length, 1, "the guard flags a raw radius in a rule, not a token");
+});
+
+test("body and secondary text tokens meet 4.5:1 on the real surfaces in both themes", () => {
+  const tokens = { ...CORE_TOKENS.light, ...CORE_TOKENS.dark };
+  for (const [theme, group] of Object.entries({ light: CORE_TOKENS.light, dark: CORE_TOKENS.dark })) {
+    for (const fg of ["--text", "--text-mid", "--text-soft"]) {
+      for (const bg of ["--bg", "--surface", "--surface-soft"]) {
+        const ratio = contrastRatio(group[fg] || tokens[fg], group[bg] || tokens[bg]);
+        assert.ok(ratio >= 4.5, `${theme} ${fg} on ${bg} is ${ratio.toFixed(2)}:1, under 4.5:1`);
+      }
+    }
+  }
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.timeline \.tlc-count \{ color: var\(--text\);/,
+    "the one measured contrast failure (tlc-count at 3.44:1 on green-pale) uses the primary ink");
+  assert.match(css, /--control-h: 44px;/, "the shared control height is the 44px touch target");
 });

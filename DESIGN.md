@@ -77,7 +77,7 @@ uppercase tracking; every other label is sentence case with no label tracking.
 | `--gutter` | `32px` |
 | `--page-top` | `24px` |
 | `--page-bottom` | `48px` |
-| `--control-h` | `40px` |
+| `--control-h` | `44px` |
 | `--gap-control` | `12px` |
 | `--space-1` | `8px` |
 | `--space-2` | `16px` |
@@ -93,7 +93,10 @@ uppercase tracking; every other label is sentence case with no label tracking.
 | Token | Value |
 | --- | --- |
 | `--r` | `0` |
-| `--gs-radius`, `--gs-inner-radius`, `--rs-radius`, `--rs-thumb-radius`, `--gn-radius`, `--stp-radius`, `--sr-radius` | `0px` at the root; kit radii are 6px/10px on their own elements |
+| `--r-2`, `--r-4`, `--r-5`, `--r-6`, `--r-7`, `--r-8`, `--r-10`, `--r-11`, `--r-12`, `--r-18`, `--r-20`, `--r-22` | radius tokens used by the application and the component sheets |
+| `--r-pill` | `999px` |
+| `--r-circle` | `50%` |
+| `--gs-radius`, `--gs-inner-radius`, `--rs-radius`, `--rs-thumb-radius`, `--gn-radius`, `--stp-radius`, `--sr-radius` | component radius hooks mapped to the tokens above (0px at the root) |
 | `--shadow-sm` | `none` |
 | `--shadow-md` | `none` light; dark elevation shadow |
 | `--motion-fast` | `160ms` |

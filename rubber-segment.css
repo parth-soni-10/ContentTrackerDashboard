@@ -17,7 +17,7 @@
  */
 .rubber-segment {
   --rs-thumb: var(--green);
-  --rs-thumb-radius: 7px;
+  --rs-thumb-radius: var(--r-7);
   --rs-inset: 3px;
   --rs-h: 36px;
   --rs-font: 13px;
@@ -39,7 +39,7 @@
   gap: 2px;
   height: var(--rs-h);
   padding: var(--rs-inset);
-  border-radius: var(--rs-radius, 10px);
+  border-radius: var(--rs-radius, var(--r-10));
   background: var(--rs-track, var(--surface-soft));
 }
 

@@ -109,7 +109,7 @@
   --gutter: 32px;
   --page-top: 24px;
   --page-bottom: 48px;
-  --control-h: 40px;
+  --control-h: 44px;
   --gap-control: 12px;
   --space-1: 8px;
   --space-2: 16px;
@@ -122,6 +122,20 @@
 
   /* Shape and motion: square corners; opacity and transform only */
   --r: 0;
+  --r-2: 2px;
+  --r-4: 4px;
+  --r-5: 5px;
+  --r-6: 6px;
+  --r-7: 7px;
+  --r-8: 8px;
+  --r-10: 10px;
+  --r-11: 11px;
+  --r-12: 12px;
+  --r-18: 18px;
+  --r-20: 20px;
+  --r-22: 22px;
+  --r-pill: 999px;
+  --r-circle: 50%;
   --shadow-sm: none;
   --shadow-md: none;
   --gs-radius: 0px;
@@ -225,7 +239,7 @@ body { min-height: 100dvh; overflow-x: hidden; text-rendering: optimizeLegibilit
    The app's own first screen has no overlay - it paints from the static shell
    (see doc-page.css). */
 .loading-line { display: flex; align-items: center; gap: 10px; padding: var(--space-3) 0; font-family: var(--ui); font-size: 12px; color: var(--text-soft); }
-.loading-line::before { content: ''; flex: none; width: 14px; height: 14px; border: 2px solid var(--border-mid); border-top-color: var(--green); border-radius: 50%; animation: ctSpin .8s linear infinite; }
+.loading-line::before { content: ''; flex: none; width: 14px; height: 14px; border: 2px solid var(--border-mid); border-top-color: var(--green); border-radius: var(--r-circle); animation: ctSpin .8s linear infinite; }
 @keyframes ctSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .loading-line::before { animation: none; } }
 
@@ -235,7 +249,7 @@ body { min-height: 100dvh; overflow-x: hidden; text-rendering: optimizeLegibilit
    min-height reading it would keep a stale taller value after the breakpoint
    changes (a window widened to desktop kept the two-row phone height). */
 nav { display: flex; align-items: center; }
-.nav-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; padding: 0; white-space: nowrap; cursor: pointer; }
+.nav-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; padding: 0; min-height: var(--control-h); white-space: nowrap; cursor: pointer; }
 .nav-tabs {
   display: flex; flex: 1;
   /* gooey-nav.js draws the active tab's fill and slides it. Full-height tabs,
@@ -251,7 +265,7 @@ nav { display: flex; align-items: center; }
 /* Both glyphs stay in one spot; the swap is a short blur cross-fade (160ms)
    instead of an instant display flip, and both icons have aria-hidden so the
    hidden one never reads to a screen reader. */
-.theme-toggle { position: relative; width: 34px; height: 34px; flex-shrink: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s, color .15s; }
+.theme-toggle { position: relative; width: var(--control-h); height: var(--control-h); flex-shrink: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s, color .15s; }
 
 .theme-toggle:hover { color: var(--text); background: var(--surface-soft); }
 .theme-toggle:active { background: var(--surface-soft); }
@@ -371,7 +385,7 @@ body:has(#admin-entry-form) .page-header { --ph-bg: var(--green-pale); --ph-acce
 .taste-map-wrap { position: relative; height: 340px; }
 .taste-map-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: -4px 0 12px; font-size: 12px; color: var(--text-soft); }
 .taste-map-key { display: inline-flex; align-items: center; gap: 6px; }
-.taste-map-key i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: block; }
+.taste-map-key i { width: 8px; height: 8px; border-radius: var(--r-circle); background: var(--green); display: block; }
 .taste-map-key.movie i { background: var(--gold); }
 .taste-map-key.size i { width: 6px; height: 6px; border: 1px solid var(--text-soft); background: transparent; }
 @media (max-width: 600px) { .taste-map-wrap { height: 300px; } }
@@ -485,7 +499,7 @@ body:has(#admin-entry-form) .page-header { --ph-bg: var(--green-pale); --ph-acce
 .note-body strong { display: block; color: var(--text); font-weight: 600; margin-bottom: 3px; font-size: 13px; }
 
 /* ── DATA TAB ── */
-.df-select { display: flex; align-items: center; gap: 6px; background: transparent; border: 1px solid var(--border-mid); border-radius: 4px; height: 34px; padding: 0 10px; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--text-mid); cursor: pointer; }
+.df-select { display: flex; align-items: center; gap: 6px; background: transparent; border: 1px solid var(--border-mid); border-radius: var(--r-4); height: 34px; padding: 0 10px; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--text-mid); cursor: pointer; }
 .df-select select { border: none; color: var(--text-mid); font-weight: 500; cursor: pointer; outline: none; }
 .df-search  { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 11px; font-size: 13px; color: var(--text-soft); min-width: 220px; }
 .df-search input { border: none; font-weight: 500; color: var(--text); outline: none; width: 100%; height: 100%; }
@@ -570,7 +584,7 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .sugg-count { text-align: center; color: var(--text-soft); }
 .sugg-count strong { color: var(--text-mid); font-weight: 600; }
 @keyframes ripple { 0% { transform: scale(0); opacity: .4 } 100% { transform: scale(4); opacity: 0 } }
-.ripple { position: absolute; width: 60px; height: 60px; border-radius: 50%; background: var(--ripple); animation: ripple .6s linear forwards; pointer-events: none; }
+.ripple { position: absolute; width: 60px; height: 60px; border-radius: var(--r-circle); background: var(--ripple); animation: ripple .6s linear forwards; pointer-events: none; }
 
 /* ── ANIMATIONS ── */
 @media (prefers-reduced-motion: reduce) {
@@ -600,7 +614,7 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .admin-check-btn { width: auto; min-width: 108px; padding: 0 12px; color: var(--green); background: var(--green-pale); border-color: var(--border-mid); }
 .admin-check-btn:hover:not(:disabled), .admin-autofill-btn:hover:not(:disabled) { color: var(--green); background: var(--green-pale); border-color: var(--green-lite); }
 .admin-autofill-btn { color: var(--green); background: var(--green-pale); }
-.autofill-spinner { width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: autofillSpin .7s linear infinite; }
+.autofill-spinner { width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: var(--r-circle); animation: autofillSpin .7s linear infinite; }
 @keyframes autofillSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .autofill-spinner { animation: none; border-right-color: currentColor; } }
 .admin-name-result { min-height: 20px; margin-top: 6px; font-size: 12px; color: var(--text-soft); }
@@ -645,7 +659,7 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
   border: 0;
   padding: 2px 4px;
   margin: -2px -4px;
-  border-radius: 6px;
+  border-radius: var(--r-6);
   cursor: text;
   text-align: left;
   max-width: 100%;
@@ -733,7 +747,7 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .admin-dup-stop > strong { display: block; font-size: 14px; }
 .admin-dup-what { margin: 7px 0 9px; font-size: 14.5px; font-weight: 600; color: var(--text); }
 .admin-dup-kind { font-size: 12.5px; font-weight: 500; color: var(--text-mid); }
-.admin-dup-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px; margin-bottom: 5px; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; font-size: 12.5px; color: var(--text-mid); }
+.admin-dup-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px; margin-bottom: 5px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-7); font-size: 12.5px; color: var(--text-mid); }
 .admin-dup-line strong { font-weight: 600; color: var(--text); white-space: nowrap; }
 .admin-dup-line span { text-align: right; }
 /* The detail line is information rather than alarm, so it takes the body's
@@ -900,7 +914,7 @@ html.dark .cal-scopes[data-rubber-segment] .cal-scope-tab.active {
 .cal-fy.active { color: var(--plum); border-color: var(--plum); background: var(--plum-pale); }
 html.dark .cal-fy.active { color: var(--plum); background: var(--plum-pale); }
 .cal-plat { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cal-plat .pm { min-width: 18px; width: auto; height: 18px; margin-right: 3px; border-radius: 2px; padding: 0 2px; font-size: 12px; vertical-align: -2px; }
+.cal-plat .pm { min-width: 18px; width: auto; height: 18px; margin-right: 3px; border-radius: var(--r-2); padding: 0 2px; font-size: 12px; vertical-align: -2px; }
 .cal-plat .pm svg { width: 12px; height: 12px; }
 .cal-plat .pm-word { font-size: 12px; }
 .cal-more { width: 100%; padding: 3px 0; border: 0; background: transparent; font: inherit; font-weight: 600; text-align: center; cursor: pointer; }
@@ -1249,7 +1263,7 @@ html.cal-lock, html.cal-lock body { overflow: hidden; }
 }
 .timeline > [data-tl-header] { margin-bottom: 4px; }
 .timeline .tlc-caption { color: var(--green); opacity: 1; }
-.timeline .tlc-count { color: var(--green); background: var(--green-pale); border-color: transparent; opacity: 1; }
+.timeline .tlc-count { color: var(--text); background: var(--green-pale); border-color: transparent; opacity: 1; }
 .tl-section { scroll-margin-top: calc(var(--nav-h) + 62px); }
 /* The month headings are the list's own structure and stay visible; the pinned
    bar above names the month under the line while the list scrolls past it.
@@ -1293,7 +1307,7 @@ html.dark .sortable:hover { background-image: linear-gradient(var(--tint-hover-d
 /* Data page toolbar (export / save-default) */
 .data-tools { align-items: center; gap: 8px; flex-wrap: wrap; }
 .tool-select { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-soft); }
-.tool-select select { font: inherit; font-size: 13px; color: var(--text-mid); background: var(--surface-soft); border: 1px solid var(--border-mid); border-radius: 6px; padding: 4px 6px; cursor: pointer; }
+.tool-select select { font: inherit; font-size: 13px; color: var(--text-mid); background: var(--surface-soft); border: 1px solid var(--border-mid); border-radius: var(--r-6); padding: 4px 6px; cursor: pointer; }
 .rating-status { color: var(--text-soft); white-space: nowrap; }
 .rating-status.complete { color: var(--green); font-weight: 600; }
 .pag-page { color: var(--text-soft); }
@@ -1357,8 +1371,8 @@ tbody tr.has-imdb { cursor: pointer; }
   --gs-highlight: var(--green-pale);
   --gs-text: var(--text);
   --gs-accent: var(--green);
-  --gs-radius: 10px;
-  --gs-inner-radius: 6px;
+  --gs-radius: var(--r-10);
+  --gs-inner-radius: var(--r-6);
 }
 
 /* The old 34px pill around the native select would double-frame the chip. */
@@ -3185,6 +3199,11 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   .tl-jump-btn { min-height: var(--control-h) !important; padding: 8px 12px !important; }
   .timeline.has-jump { --tlc-top: calc(var(--nav-h) + 68px); }
   .tl-more { min-height: var(--control-h) !important; }
+  .cal-more { min-height: var(--control-h) !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+  .cal-item-title { min-height: var(--control-h) !important; }
+  .cal-drawer-close, .cal-row-link { width: var(--control-h) !important; height: var(--control-h) !important; }
+  .cal-credits a { display: inline-flex; align-items: center; min-height: var(--control-h) !important; }
+  .doc-foot a { display: inline-flex; align-items: center; min-height: var(--control-h) !important; }
   .sugg-filters .glide-select__trigger { height: var(--control-h) !important; }
   .sugg-inner {
     grid-template-columns: 1fr !important;
@@ -3296,13 +3315,13 @@ html body .doc-foot a:hover { color: var(--text) !important; }
   /* The two source credits are inline links in a sentence, but they are still
      the only phone targets under 40px; give them the same finger height without
      turning the footer into buttons. */
-  .cal-credits a { display: inline-flex !important; align-items: center !important; min-height: 40px !important; padding: 0 2px !important; }
+  .cal-credits a { display: inline-flex !important; align-items: center !important; min-height: var(--control-h) !important; padding: 0 2px !important; }
   .plat-row { gap: 4px 10px !important; }
   .cal-cell { min-height: 132px !important; }
   .cal-scopes { gap: var(--space-2) !important; }
   .cal-month-bar { padding-top: var(--space-2) !important; }
   .result-card { min-height: 300px !important; padding: var(--space-4) var(--space-2) !important; }
-  html body .doc-foot a, html body[data-page] .doc-foot a, .doc-foot a { display: inline-flex !important; align-items: center !important; min-height: 40px !important; }
+  html body .doc-foot a, html body[data-page] .doc-foot a, .doc-foot a { display: inline-flex !important; align-items: center !important; min-height: var(--control-h) !important; }
   .doc-foot { gap: 6px 12px !important; }
 }
 
@@ -3626,7 +3645,7 @@ html body .readme-stat:last-child { padding-right: 0 !important; }
   transform: translate(-50%, -50%);
   padding: 0;
   border: 2px solid var(--bg);
-  border-radius: 50%;
+  border-radius: var(--r-circle);
   box-shadow: none;
   cursor: pointer;
   transition: transform .12s ease;
