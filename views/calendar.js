@@ -36,7 +36,7 @@ const CALENDAR_URL = '/.netlify/functions/calendar';
 // invalidate month responses already sitting in a browser or edge cache. It is
 // part of every data URL, not a proof read after the fact: a cached response
 // cannot be made to reveal that it is missing a new field.
-const CAL_DATA_VERSION = 2;
+const CAL_DATA_VERSION = 3;
 const CAL_TTL_MS = 20 * 60 * 1000;    // how long a loaded window stays fresh
 const CAL_AUTO_MS = 20 * 60 * 1000;   // and how often the open one is refetched
 const CAL_CACHE_MAX = 4;              // windows kept in memory (this year + the year ahead)
@@ -652,22 +652,23 @@ function calPruneCache(today) {
     calState.cache.delete(oldestKey);
   }
 }
-// One window is several small requests, never one big one: a movies request per
-// region plus the episodes in pieces - the schedule response on its own, then
-// the past in ranges of CAL_BACKFILL_CHUNK days. Each stays inside the free
+// One window is several requests, never one giant one: a movies request per
+// region pair plus the episodes in pieces - the schedule response on its own,
+// then the past in ranges of CAL_BACKFILL_CHUNK days. Each stays inside the free
 // plan's 50-subrequest cap, where the old single union (~250 upstream calls in
 // one invocation) blew past it and arrived as "Too many subrequests" warnings.
 // Each piece carries its own cache headers, so a returning browser reuses a
 // part for 15 minutes instead of asking again.
 //
-// Order and width are measured, not guessed: with 28 parts (24 region sweeps +
-// 4 episode requests) at four in flight, one load took 5.0-5.5s to paint and a
-// cold one 15.6s. The episode requests are the slow half (1.5-4s against
-// 0.2-0.9s for one region) and used to be queued behind all 24 sweeps, so they
-// started last. They now go first, six days to a backfill request (two server
-// batches instead of four), and twelve parts run at once.
+// Measured reductions: before, a December window made 30 requests (24 single
+// region sweeps + one schedule + five backfill ranges) and decoded 788 KB. Now
+// non-US regions go in pairs (the server's union merges them, 12 requests), the
+// backfill is 18 days a request (two requests for 27 past days), and episodes
+// no longer carry their unused TVmaze URL. December 2026 is 16 requests.
+// The slow episode requests still start first, and 12 parts run at once.
 const CAL_PART_BATCH = 12;    // requests in flight at once
-const CAL_BACKFILL_CHUNK = 6; // past days per episodes request (12 subrequests)
+const CAL_REGION_BATCH = 2;   // non-US regions per union request
+const CAL_BACKFILL_CHUNK = 18; // past days per episodes request (36 subrequests)
 async function calFetchPart(query) {
   query.set('data', String(CAL_DATA_VERSION));
   const response = await fetch(CALENDAR_URL + '?' + query.toString(), { headers: { accept: 'application/json' }, credentials: 'same-origin' });
@@ -760,7 +761,20 @@ async function calFetchWindow(win, fresh) {
     queries.push(new URLSearchParams({ ...base, region: 'US', include: 'episodes', backfill: chunk[0] + ',' + chunk[chunk.length - 1] }));
   }
   const movieRegions = calRegion === CAL_REGION_ALL ? CAL_REGIONS.map(region => region[0]) : [calRegion];
-  movieRegions.forEach(code => queries.push(new URLSearchParams({ ...base, region: code, include: 'movies' })));
+  // US stays its own request because its response also carries the US-dated
+  // release feed. Other regions go in pairs: the function's union merges them
+  // into one response under the subrequest cap, halving the request count and
+  // dropping duplicate copies of a film that lists in both countries.
+  const nonUs = movieRegions.filter(code => code !== 'US');
+  if (movieRegions.includes('US')) queries.push(new URLSearchParams({ ...base, region: 'US', include: 'movies' }));
+  for (let at = 0; at < nonUs.length; at += CAL_REGION_BATCH) {
+    const group = nonUs.slice(at, at + CAL_REGION_BATCH);
+    if (group.length === 1) {
+      queries.push(new URLSearchParams({ ...base, region: group[0], include: 'movies' }));
+    } else {
+      queries.push(new URLSearchParams({ ...base, region: 'all', regions: group.join(','), include: 'movies' }));
+    }
+  }
   const parts = new Array(queries.length);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(CAL_PART_BATCH, queries.length) }, async () => {

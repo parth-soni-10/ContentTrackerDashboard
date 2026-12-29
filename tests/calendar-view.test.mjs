@@ -30,7 +30,8 @@ globalThis.__calTest = {
   calDropDrawer: function () { return calDropDrawer(); },
   calStopAuto: function () { return calStopAuto(); },
   calStartAuto: function () { return calStartAuto(); },
-  windowKey: function (win) { return calWindowKey(win); }
+  windowKey: function (win) { return calWindowKey(win); },
+  fetchWindow: function (...args) { return calFetchWindow(...args); }
 };
 `;
 
@@ -332,6 +333,38 @@ test("Lock Admin stops the calendar timers and closes the embedded drawer", () =
   assert.equal(view.nodes.has("cal-drawer"), false, "the embedded drawer is removed");
   assert.equal(view.classes.has("cal-lock"), false, "the scroll lock is removed");
   assert.equal(view.intervals.size, 0, "the calendar timers are stopped");
+});
+
+test("the calendar requests are bounded and grouped", async () => {
+  // Measured on the live site: a December window made 30 requests (24 single
+  // region sweeps + one schedule + five backfill ranges) and decoded 788 KB.
+  // The guard: a 31-day all-regions window is at most 16 requests, the slow
+  // episode parts start first, US is never paired (its feed is US-dated),
+  // non-US regions go in pairs and backfill uses 18-day ranges.
+  const urls = [];
+  const view = loadCalendarView({
+    now: new Date(2026, 11, 31, 12),
+    fetchImpl: async url => {
+      urls.push(String(url));
+      return { ok: true, json: async () => ({ movies: [], episodes: [] }) };
+    },
+  });
+  const data = await view.api.fetchWindow({ from: "2026-12-01", to: "2026-12-31" }, false);
+  assert.ok(data && Array.isArray(data.movies), "the window merges into one payload");
+  const parsed = urls.map(item => new URL(item, "https://example.test"));
+  assert.ok(parsed.length <= 16, `a month window makes ${parsed.length} requests, budget is 16`);
+  assert.equal(parsed.filter(u => u.searchParams.get("include") === "episodes").length, 3,
+    "one schedule request plus two 18-day backfill ranges cover the past month");
+  const movieRequests = parsed.filter(u => u.searchParams.get("include") === "movies");
+  assert.equal(movieRequests.length, 13, "US alone plus twelve non-US batches");
+  assert.equal(movieRequests.filter(u => u.searchParams.get("region") === "US").length, 1,
+    "US is requested once on its own");
+  for (const u of movieRequests.filter(u => u.searchParams.get("region") === "all")) {
+    const regions = u.searchParams.get("regions").split(",");
+    assert.equal(regions.length, 2, "each union request carries two regions");
+    assert.ok(!regions.includes("US"), "US never shares a union request");
+  }
+  assert.ok(parsed.every(u => u.searchParams.get("data") === "3"), "the payload version is bumped");
 });
 
 test("changing a filter on a fresh device does not change CAL_FILTER_DEFAULTS", () => {
