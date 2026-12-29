@@ -53,7 +53,12 @@ export const CORE_TOKENS = {
     "--frame": "1360px",
     "--gutter": "32px",
     "--nav-h": "68px",
+    "--control-h": "44px",
     "--r": "0",
+    "--r-6": "6px",
+    "--r-10": "10px",
+    "--r-pill": "999px",
+    "--r-circle": "50%",
     "--motion-fast": "160ms",
     "--motion-slow": "650ms",
   },
@@ -139,6 +144,87 @@ export function auditCssFiles(root = ROOT, extraFiles = []) {
   return all.flatMap(file => auditCssText(readFileSync(join(root, file), "utf8"), file));
 }
 
+/**
+ * Find raw non-zero radius values outside the :root / html.dark token blocks.
+ * `border-radius: 0`, `var(--r-6)` and component hooks that resolve to tokens
+ * are allowed; a literal that was not replaced by a token is reported.
+ */
+export function auditRadiusText(css, name = "styles.css") {
+  const violations = [];
+  const lines = stripForScan(css).split(/\r?\n/);
+  let depth = 0;
+  let tokenDepth = -1;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const trimmed = line.trim();
+    const opensToken = /^(:root|html\.dark)\s*\{/.test(trimmed);
+    if (opensToken) tokenDepth = depth;
+    if (tokenDepth === -1) {
+      const re = /(?:^|[;{\s])((?:--[a-z0-9-]*radius|border-radius)\s*:\s*([^;!}]+))/g;
+      let match;
+      while ((match = re.exec(line))) {
+        const value = match[2].trim();
+        if (/\b(?:[1-9]\d*|\d*\.\d+)(?:px|%)\b/.test(value) && !value.includes("var(")) {
+          violations.push({ file: name, line: index + 1, match: value, text: trimmed.slice(0, 160) });
+        }
+      }
+    }
+    for (const ch of line) {
+      if (ch === "{") depth += 1;
+      if (ch === "}") {
+        depth -= 1;
+        if (tokenDepth !== -1 && depth === tokenDepth) tokenDepth = -1;
+      }
+    }
+  }
+  return violations;
+}
+
+export function auditRadiusFiles(root = ROOT, extraFiles = []) {
+  const files = readdirSync(root).filter(name => name.endsWith(".css"));
+  const all = [...new Set([...files, ...extraFiles])];
+  return all.flatMap(file => auditRadiusText(readFileSync(join(root, file), "utf8"), file));
+}
+
+/**
+ * Flag spacing declarations whose px literals are outside the small scale
+ * (4/8/16/24/32/48/64). Reported for the UI pass rather than failed: the
+ * existing sheets carry one-off values that are named in the report.
+ */
+export function auditSpacingFiles(root = ROOT) {
+  const files = readdirSync(root).filter(name => name.endsWith(".css"));
+  const scale = new Set([0, 4, 8, 16, 24, 32, 48, 64]);
+  const findings = [];
+  for (const file of files) {
+    const lines = stripForScan(readFileSync(join(root, file), "utf8")).split(/\r?\n/);
+    lines.forEach((line, index) => {
+      const re = /(?:^|[;{\s])((?:gap|row-gap|column-gap|padding(?:-[a-z]+)?|margin(?:-[a-z]+)?)\s*:\s*([^;!}]+))/g;
+      let match;
+      while ((match = re.exec(line))) {
+        for (const px of match[2].matchAll(/\b(\d+(?:\.\d+)?)px\b/g)) {
+          if (!scale.has(Number(px[1]))) {
+            findings.push({ file, line: index + 1, property: match[1].split(":")[0].trim(), value: px[0] });
+          }
+        }
+      }
+    });
+  }
+  return findings;
+}
+
+/** WCAG contrast ratio between two hex colours. */
+export function contrastRatio(hexA, hexB) {
+  const luminance = hex => {
+    const clean = hex.replace("#", "");
+    const full = clean.length === 3 ? clean.split("").map(ch => ch + ch).join("") : clean;
+    const [r, g, b] = [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16) / 255)
+      .map(v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [x, y] = [luminance(hexA), luminance(hexB)].sort((a, b) => b - a);
+  return (x + 0.05) / (y + 0.05);
+}
+
 /** Verify styles.css declares the core tokens and DESIGN.md documents them. */
 export function auditDesign(root = ROOT) {
   const css = readFileSync(join(root, "styles.css"), "utf8");
@@ -173,8 +259,16 @@ export function auditDesign(root = ROOT) {
 
 export function runCheck(root = ROOT) {
   const violations = auditCssFiles(root);
+  const radiusViolations = auditRadiusFiles(root);
+  const spacingOneOffs = auditSpacingFiles(root);
   const problems = auditDesign(root);
-  return { violations, problems, ok: violations.length === 0 && problems.length === 0 };
+  return {
+    violations,
+    radiusViolations,
+    spacingOneOffs,
+    problems,
+    ok: violations.length === 0 && radiusViolations.length === 0 && problems.length === 0,
+  };
 }
 
 const invokedDirectly = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
@@ -184,9 +278,10 @@ if (invokedDirectly) {
     if (!result.ok) {
       for (const problem of result.problems) console.error(`design: ${problem}`);
       for (const v of result.violations) console.error(`design: raw colour in ${v.file}:${v.line} (${v.match}) ${v.text}`);
+      for (const v of result.radiusViolations) console.error(`design: raw radius in ${v.file}:${v.line} (${v.match}) ${v.text}`);
       process.exit(1);
     }
-    console.log(`design check passed: ${RULES.length} rules, core tokens match styles.css, 0 raw colour values outside token blocks`);
+    console.log(`design check passed: ${RULES.length} rules, core tokens match styles.css, 0 raw colour values and 0 raw radius values outside token blocks; ${result.spacingOneOffs.length} spacing one-off value(s) flagged for the UI pass`);
   } else {
     console.log(JSON.stringify(result, null, 2));
   }

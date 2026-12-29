@@ -30,7 +30,7 @@
   --jr-text: var(--text-mid);
   --jr-active-text: var(--on-green);
   --jr-gap: 8px;
-  --jr-radius: 18px;
+  --jr-radius: var(--r-18);
   --jr-h: 36px;
   --jr-font: 13px;
   --jr-px: 16px;

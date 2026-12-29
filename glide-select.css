@@ -19,8 +19,8 @@
   --gs-surface: var(--surface);
   --gs-highlight: var(--green-pale);
   --gs-text: var(--text);
-  --gs-radius: 10px;
-  --gs-inner-radius: 6px;
+  --gs-radius: var(--r-10);
+  --gs-inner-radius: var(--r-6);
   --gs-chip: 32px;
   --gs-row: 30px;
   --gs-font: 13px;
