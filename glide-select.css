@@ -15,10 +15,10 @@
  * written as --gs-chip / --gs-row / --gs-font by the script.
  */
 .glide-select {
-  --gs-accent: #f5f5f5;
-  --gs-surface: #27272a;
-  --gs-highlight: #3f3f46;
-  --gs-text: #f5f5f5;
+  --gs-accent: var(--green);
+  --gs-surface: var(--surface);
+  --gs-highlight: var(--green-pale);
+  --gs-text: var(--text);
   --gs-radius: 10px;
   --gs-inner-radius: 6px;
   --gs-chip: 32px;
@@ -200,7 +200,7 @@
   padding: 4px;
   border-radius: var(--gs-radius);
   background: var(--gs-surface);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-menu);
   transform-origin: var(--gs-origin);
   opacity: 0;
   transform: scale(0.96);

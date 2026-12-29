@@ -9,13 +9,13 @@
  */
 
 .sc-scrim {
-  --sc-paper: var(--sc-sheet-bg, #fbf9f4);
-  --sc-ink: var(--sc-sheet-ink, #1c1915);
-  --sc-muted: var(--sc-sheet-muted, #6d655a);
-  --sc-line: var(--sc-sheet-line, rgba(28, 25, 21, 0.14));
-  --sc-rail: var(--sc-sheet-rail, rgba(28, 25, 21, 0.06));
-  --sc-accent: var(--sc-sheet-accent, #a8402c);
-  --sc-on-accent: var(--sc-sheet-on-accent, #fff);
+  --sc-paper: var(--sc-sheet-bg, var(--bg));
+  --sc-ink: var(--sc-sheet-ink, var(--text));
+  --sc-muted: var(--sc-sheet-muted, var(--text-mid));
+  --sc-line: var(--sc-sheet-line, var(--border));
+  --sc-rail: var(--sc-sheet-rail, var(--surface-soft));
+  --sc-accent: var(--sc-sheet-accent, var(--red));
+  --sc-on-accent: var(--sc-sheet-on-accent, var(--on-green));
 
   position: fixed;
   inset: 0;
@@ -24,7 +24,7 @@
   align-items: center;
   justify-content: center;
   padding: 18px;
-  background: rgba(16, 14, 11, 0.44);
+  background: var(--scrim-soft);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   animation: sc-fade 180ms ease-out both;
@@ -43,9 +43,7 @@
   border-radius: 22px;
   background: var(--sc-paper);
   color: var(--sc-ink);
-  box-shadow:
-    0 24px 60px -22px rgba(10, 8, 6, 0.5),
-    0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  box-shadow: var(--shadow-sheet);
   animation: sc-rise 220ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
 }
 
@@ -153,7 +151,7 @@
   color: var(--sc-on-accent);
   transform: translateX(var(--sc-x));
   transition: transform 200ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity 180ms ease;
-  box-shadow: 0 2px 6px -1px rgba(12, 9, 6, 0.28);
+  box-shadow: var(--shadow-editor);
 }
 
 .sc-track.is-dragging .sc-knob,
@@ -176,7 +174,7 @@
 .sc-spinner {
   width: 17px;
   height: 17px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  border: 2px solid var(--on-dark-line);
   border-top-color: var(--sc-on-accent);
   border-radius: 50%;
 }
@@ -194,7 +192,7 @@
 .sc-track.is-done {
   background: var(--sc-accent);
   border-color: var(--sc-accent);
-  box-shadow: 0 6px 18px -8px rgba(12, 9, 6, 0.5);
+  box-shadow: var(--shadow-editor-focus);
 }
 
 .sc-track.is-done .sc-fill { opacity: 0; }
@@ -295,7 +293,7 @@
   }
   .sc-track.is-spin .sc-spinner {
     animation: none;
-    border-top-color: rgba(255, 255, 255, 0.35);
+    border-top-color: var(--on-dark-line);
     border-right-color: var(--sc-on-accent);
   }
   .sc-ico-check path { animation: none; stroke-dashoffset: 0; }

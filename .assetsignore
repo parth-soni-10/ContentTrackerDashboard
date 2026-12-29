@@ -34,6 +34,7 @@ fonts/site-chars.txt
 
 README.md
 CLAUDE.md
+DESIGN.md
 LICENSE
 _headers
 # Netlify-only redirect; Cloudflare Pages would loop on a redirect to itself.
