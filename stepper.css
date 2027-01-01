@@ -21,8 +21,8 @@
   --stp-font: 18px;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px;
+  gap: var(--space-4px);
+  padding: var(--space-3px);
   border: 1px solid var(--stp-line, color-mix(in srgb, currentColor 22%, transparent));
   border-radius: var(--stp-radius, var(--r-10));
   background: var(--stp-bg, transparent);
@@ -39,15 +39,15 @@
 .stp[data-stp-size="sm"] {
   --stp-btn: 27px;
   --stp-font: 14px;
-  gap: 3px;
-  padding: 2px;
+  gap: var(--space-3px);
+  padding: var(--space-2px);
 }
 
 .stp[data-stp-size="lg"] {
   --stp-btn: 40px;
   --stp-font: 23px;
-  gap: 5px;
-  padding: 4px;
+  gap: var(--space-5px);
+  padding: var(--space-4px);
 }
 
 .stp-btn {
@@ -68,7 +68,7 @@
   font-size: 1.12em;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, transform 120ms cubic-bezier(.2,.8,.3,1.4);
+  transition: background-color var(--motion-140) ease, color var(--motion-140) ease, transform var(--motion-120) cubic-bezier(.2,.8,.3,1.4);
 }
 
 .stp-btn:hover:not(:disabled) {
@@ -101,7 +101,7 @@
   align-items: baseline;
   justify-content: flex-end;
   min-width: calc(var(--stp-places, 1) * .62em + .5em);
-  padding: 0 3px;
+  padding: 0 var(--space-3px);
   border-radius: var(--r-6);
   color: inherit;
   font-variant-numeric: tabular-nums;
@@ -130,7 +130,7 @@
 }
 
 .stp-roll {
-  animation: stp-roll 200ms cubic-bezier(.2,.8,.3,1.15);
+  animation: stp-roll var(--motion-200) cubic-bezier(.2,.8,.3,1.15);
 }
 
 .stp-col {
@@ -170,11 +170,11 @@
 }
 
 .stp-out-up {
-  animation: stp-out-up 190ms ease-in both;
+  animation: stp-out-up var(--motion-190) ease-in both;
 }
 
 .stp-out-down {
-  animation: stp-out-down 190ms ease-in both;
+  animation: stp-out-down var(--motion-190) ease-in both;
 }
 
 @keyframes stp-in-up {
@@ -205,7 +205,7 @@
 .stp-unit {
   margin-left: .4em;
   color: var(--stp-unit-ink, color-mix(in srgb, currentColor 58%, transparent));
-  font-size: max(12px, .6em);
+  font-size: max(var(--type-label), .6em);
   font-weight: 550;
   letter-spacing: .01em;
   white-space: nowrap;
@@ -218,7 +218,7 @@
   width: 1px !important;
   height: 1px !important;
   padding: 0 !important;
-  margin: -1px !important;
+  margin: var(--space-neg-1px) !important;
   overflow: hidden !important;
   clip: rect(0 0 0 0) !important;
   white-space: nowrap !important;
@@ -232,7 +232,7 @@
   width: 1px !important;
   height: 1px !important;
   padding: 0 !important;
-  margin: -1px !important;
+  margin: var(--space-neg-1px) !important;
   overflow: hidden !important;
   clip: rect(0 0 0 0) !important;
   white-space: nowrap !important;
@@ -244,7 +244,7 @@
 .stp-host {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-1);
   max-width: 100%;
 }
 

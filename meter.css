@@ -11,7 +11,7 @@
   width: var(--w, 0%);
   height: 100%;
   background: var(--green);
-  transition: width .6s ease;
+  transition: width var(--motion-600) ease;
 }
 .meter.is-running .meter-fill {
   animation: meterPulse 1.2s ease-in-out infinite;

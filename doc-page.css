@@ -49,86 +49,86 @@ html.archive.no-js .nav-tabs {
    The same boxes the application paints, so the hand-over from the static
    introduction to the live dashboard does not change the layout. */
 .static-doc { align-items: start; }
-.static-doc h2 { font-family: var(--serif); font-size: 23px; font-weight: 600; letter-spacing: 0; color: var(--text); margin: 28px 0 10px; display: flex; align-items: center; gap: 8px; }
+.static-doc h2 { font-family: var(--serif); font-size: 23px; font-weight: 600; letter-spacing: 0; color: var(--text); margin: var(--space-28px) 0 var(--space-10px); display: flex; align-items: center; gap: var(--space-1); }
 .static-doc h2::before { content: ''; width: 5px; height: 5px; flex: none; background: var(--green); }
 .static-doc h2:first-child { margin-top: 0; }
-.static-doc h3 { font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--text); margin: 20px 0 6px; }
-.static-doc p, .static-doc li { font-size: 14px; line-height: 1.75; color: var(--text-mid); }
-.static-doc p + p { margin-top: 10px; }
-.static-doc ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.static-doc h3 { font-family: var(--serif); font-size: var(--type-17); font-weight: 600; color: var(--text); margin: var(--space-20px) 0 var(--space-6px); }
+.static-doc p, .static-doc li { font-size: var(--type-14); line-height: 1.75; color: var(--text-mid); }
+.static-doc p + p { margin-top: var(--space-10px); }
+.static-doc ul { margin: var(--space-1) 0 0; padding-left: var(--space-20px); display: grid; gap: var(--space-6px); }
 /* A month archive can hold a thousand releases, so each row is one <li> with
    the title as the only heavy text and one <i> for platform and rating. The
    markup is compact on purpose; the type is the same as the old <strong> and
    <span class="static-unit"> pair. */
 .archive-list li { font-weight: 700; }
 .archive-list li::marker { font-weight: 400; }
-.archive-list li i { font-style: normal; font-weight: 400; color: var(--text-soft); font-size: 13px; }
+.archive-list li i { font-style: normal; font-weight: 400; color: var(--text-soft); font-size: var(--type-caption); }
 .static-doc a { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
-.static-doc code { font-family: var(--ui), sans-serif; font-size: 12.5px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--r-5); padding: 1px 5px; }
+.static-doc code { font-family: var(--ui), sans-serif; font-size: var(--type-12-5); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--r-5); padding: var(--space-1px) var(--space-5px); }
 
 /* ── WRITTEN PAGES ─────────────────────────────────────────────────────────
    /about, /contact and /privacy. One readable column, the same header band as
    the app's pages, and cards for the body so the pages belong to the site. */
-.doc-main { max-width: 900px; width: 100%; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 20px; }
-.doc-card { background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--green); border-radius: var(--r); box-shadow: none; padding: 26px 30px; }
-.doc-card h2 { font-family: var(--serif); font-size: 23px; font-weight: 600; letter-spacing: 0; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.doc-main { max-width: 900px; width: 100%; margin: 0 auto; padding: var(--space-4) var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: var(--space-20px); }
+.doc-card { background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--green); border-radius: var(--r); box-shadow: var(--shadow-sm); padding: var(--space-26px) var(--space-30px); }
+.doc-card h2 { font-family: var(--serif); font-size: 23px; font-weight: 600; letter-spacing: 0; color: var(--text); margin-bottom: var(--space-10px); display: flex; align-items: center; gap: var(--space-1); }
 .doc-card h2::before { content: ''; width: 5px; height: 5px; flex: none; background: var(--green); }
-.doc-card h3 { font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--text); margin: 20px 0 6px; }
-.doc-card h3:first-of-type { margin-top: 14px; }
-.doc-card p, .doc-card li { font-size: 14px; line-height: 1.75; color: var(--text-mid); }
-.doc-card p + p { margin-top: 10px; }
-.doc-card ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.doc-card h3 { font-family: var(--serif); font-size: var(--type-17); font-weight: 600; color: var(--text); margin: var(--space-20px) 0 var(--space-6px); }
+.doc-card h3:first-of-type { margin-top: var(--space-14px); }
+.doc-card p, .doc-card li { font-size: var(--type-14); line-height: 1.75; color: var(--text-mid); }
+.doc-card p + p { margin-top: var(--space-10px); }
+.doc-card ul { margin: var(--space-1) 0 0; padding-left: var(--space-20px); display: grid; gap: var(--space-1); }
 .doc-card a { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
-.doc-card code { font-family: var(--ui), sans-serif; font-size: 12.5px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--r-5); padding: 1px 5px; word-break: break-word; }
-.doc-lead { font-size: 15px !important; color: var(--text) !important; }
-.doc-meta { font-size: 12.5px; color: var(--text-soft); margin-top: 14px; }
+.doc-card code { font-family: var(--ui), sans-serif; font-size: var(--type-12-5); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--r-5); padding: var(--space-1px) var(--space-5px); word-break: break-word; }
+.doc-lead { font-size: var(--type-15) !important; color: var(--text) !important; }
+.doc-meta { font-size: var(--type-12-5); color: var(--text-soft); margin-top: var(--space-14px); }
 
 /* ── PRESS PAGE ───────────────────────────────────────────────────────────
    Four figures, one static SVG chart and its fallback table. The chart uses
    presentation attributes only: an inline style attribute would be dropped by
    style-src 'self'. */
-.press-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 10px; }
-.press-stat { border: 1px solid var(--border); border-radius: var(--r-10); padding: 14px 12px; background: var(--surface-soft); display: grid; gap: 4px; }
-.press-stat strong { font-family: var(--serif); font-size: 26px; font-weight: 600; color: var(--green); line-height: 1; }
-.press-stat span { font-size: 12px; line-height: 1.45; color: var(--text-soft); }
-.press-figure { margin: 14px 0 10px; padding: 14px; border: 1px solid var(--border); border-radius: var(--r-10); background: var(--surface-soft); }
+.press-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12px); margin: var(--space-2) 0 var(--space-10px); }
+.press-stat { border: 1px solid var(--border); border-radius: var(--r-10); padding: var(--space-14px) var(--space-12px); background: var(--surface-soft); display: grid; gap: var(--space-4px); }
+.press-stat strong { font-family: var(--serif); font-size: var(--type-26); font-weight: 600; color: var(--green); line-height: 1; }
+.press-stat span { font-size: var(--type-label); line-height: 1.45; color: var(--text-soft); }
+.press-figure { margin: var(--space-14px) 0 var(--space-10px); padding: var(--space-14px); border: 1px solid var(--border); border-radius: var(--r-10); background: var(--surface-soft); }
 .press-figure img { display: block; width: 100%; height: auto; }
-.press-figure figcaption { margin-top: 8px; }
-.press-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-.press-table th, .press-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-.press-table th { font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--text-soft); }
+.press-figure figcaption { margin-top: var(--space-1); }
+.press-table { width: 100%; border-collapse: collapse; margin-top: var(--space-12px); font-size: var(--type-caption); }
+.press-table th, .press-table td { text-align: left; padding: var(--space-1) var(--space-10px); border-bottom: 1px solid var(--border); }
+.press-table th { font-size: var(--type-label); letter-spacing: 0; text-transform: none; color: var(--text-soft); }
 .press-table td:last-child, .press-table th:last-child { text-align: right; }
-.press-cite { margin: 12px 0 10px; padding: 14px 16px; border: 0; border-top: 1px solid var(--border-mid); border-radius: 0; background: var(--surface-soft); overflow-x: auto; }
-.press-cite code { background: none; border: 0; padding: 0; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.press-cite { margin: var(--space-12px) 0 var(--space-10px); padding: var(--space-14px) var(--space-2); border: 0; border-top: 1px solid var(--border-mid); border-radius: var(--r); background: var(--surface-soft); overflow-x: auto; }
+.press-cite code { background: none; border: 0; padding: 0; font-size: var(--type-12-5); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 900px) {
   .press-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* The error page has no header band and no nav: one card, centred. */
-.doc-error { min-height: calc(100dvh - var(--nav-h)); display: grid; place-items: center; padding: 32px 20px 56px; }
+.doc-error { min-height: calc(100dvh - var(--nav-h)); display: grid; place-items: center; padding: var(--space-4) var(--space-20px) var(--space-56px); }
 .doc-error .doc-card { max-width: 560px; text-align: center; }
-.doc-error .doc-code { font-family: var(--serif); font-size: 48px; font-weight: 600; letter-spacing: 0; color: var(--green); line-height: 1; margin-bottom: 8px; }
-.doc-error .doc-card p { margin-top: 10px; }
-.doc-error .doc-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 20px; }
-.doc-error .doc-actions a { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: var(--r-8); border: 1px solid var(--border-mid); background: var(--surface-soft); color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600; }
+.doc-error .doc-code { font-family: var(--serif); font-size: 48px; font-weight: 600; letter-spacing: 0; color: var(--green); line-height: 1; margin-bottom: var(--space-1); }
+.doc-error .doc-card p { margin-top: var(--space-10px); }
+.doc-error .doc-actions { display: flex; flex-wrap: wrap; gap: var(--space-10px); justify-content: center; margin-top: var(--space-20px); }
+.doc-error .doc-actions a { display: inline-flex; align-items: center; gap: var(--space-6px); padding: var(--space-9px) var(--space-14px); border-radius: var(--r-8); border: 1px solid var(--border-mid); background: var(--surface-soft); color: var(--text); text-decoration: none; font-size: var(--type-caption); font-weight: 600; }
 .doc-error .doc-actions a:hover { border-color: var(--green); color: var(--green); }
 
 /* ── SHARED FOOTER ─────────────────────────────────────────────────────── */
-.doc-foot { max-width: 900px; width: 100%; margin: 0 auto; padding: 0 32px 44px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--text-soft); }
+.doc-foot { max-width: 900px; width: 100%; margin: 0 auto; padding: 0 var(--space-4) var(--space-44px); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-18px); align-items: center; font-size: var(--type-caption); color: var(--text-soft); }
 .doc-foot a { color: var(--text-soft); text-decoration: underline; text-underline-offset: 2px; }
 .doc-foot a:hover { color: var(--green); }
 
 @media (max-width: 900px) {
-  .doc-main { padding: 24px 20px 40px; }
-  .doc-foot { padding: 0 20px 36px; }
+  .doc-main { padding: var(--space-3) var(--space-20px) var(--space-40px); }
+  .doc-foot { padding: 0 var(--space-20px) var(--space-36px); }
 }
 
 @media (max-width: 600px) {
-  .doc-main { padding: 18px 16px 32px; gap: 14px; }
-  .doc-card { padding: 20px 18px; }
-  .doc-foot { padding: 0 16px 32px; }
-  .static-doc h2 { font-size: 17px; }
+  .doc-main { padding: var(--space-18px) var(--space-2) var(--space-4); gap: var(--space-14px); }
+  .doc-card { padding: var(--space-20px) var(--space-18px); }
+  .doc-foot { padding: 0 var(--space-2) var(--space-4); }
+  .static-doc h2 { font-size: var(--type-17); }
 }
 
 
@@ -137,59 +137,59 @@ html.archive.no-js .nav-tabs {
    The server-rendered snapshots of the eight views print real rows, so they
    need a table. It follows the written pages' type scale rather than the
    application's: this is a document, not the dashboard. */
-.static-lede { font-size: 15px !important; line-height: 1.7; color: var(--text) !important; margin-bottom: 4px; }
-.static-unit { color: var(--text-soft); font-size: 13px; }
-.static-note { margin-top: 18px; font-size: 13px !important; color: var(--text-soft) !important; }
-.static-table { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: 13.5px; }
-.static-table th, .static-table td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
-.static-table th { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-soft); border-bottom-color: var(--border-mid); }
+.static-lede { font-size: var(--type-15) !important; line-height: 1.7; color: var(--text) !important; margin-bottom: var(--space-4px); }
+.static-unit { color: var(--text-soft); font-size: var(--type-caption); }
+.static-note { margin-top: var(--space-18px); font-size: var(--type-caption) !important; color: var(--text-soft) !important; }
+.static-table { width: 100%; margin-top: var(--space-6px); border-collapse: collapse; font-size: var(--type-13-5); }
+.static-table th, .static-table td { text-align: left; padding: var(--space-7px) var(--space-10px) var(--space-7px) 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+.static-table th { font-size: var(--type-label); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-soft); border-bottom-color: var(--border-mid); }
 .static-table td { color: var(--text-mid); }
 .static-table .num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .static-table tbody tr:last-child td { border-bottom: 0; }
 @media (max-width: 640px) {
-  .static-table { font-size: 12.5px; }
-  .static-table th, .static-table td { padding: 6px 6px 6px 0; }
+  .static-table { font-size: var(--type-12-5); }
+  .static-table th, .static-table td { padding: var(--space-6px) var(--space-6px) var(--space-6px) 0; }
 }
 
 /* ============================================================================
    THE LEDGER - written pages
    ========================================================================== */
-.doc-main { max-width: 1080px !important; padding: 24px 32px 40px !important; gap: 0 !important; }
+.doc-main { max-width: 1080px !important; padding: var(--space-3) var(--space-4) var(--space-40px) !important; gap: 0 !important; }
 .doc-card {
   background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important;
-  border-radius: 0 !important; box-shadow: none !important; padding: 20px 0 24px !important;
+  border-radius: var(--r) !important; box-shadow: var(--shadow-sm) !important; padding: var(--space-20px) 0 var(--space-3) !important;
 }
 .doc-card h2, .static-doc h2 {
-  font-family: var(--ui) !important; font-size: 24px !important; font-weight: 600 !important;
-  letter-spacing: -.03em !important; color: var(--text) !important; margin-bottom: 10px !important;
+  font-family: var(--ui) !important; font-size: var(--type-24) !important; font-weight: 600 !important;
+  letter-spacing: -.03em !important; color: var(--text) !important; margin-bottom: var(--space-10px) !important;
 }
 .doc-card h2::before, .static-doc h2::before { display: none !important; }
-.doc-card h3, .static-doc h3 { font-family: var(--ui) !important; font-size: 17px !important; font-weight: 600 !important; }
+.doc-card h3, .static-doc h3 { font-family: var(--ui) !important; font-size: var(--type-17) !important; font-weight: 600 !important; }
 .doc-card p, .doc-card li, .static-doc p, .static-doc li {
   font-family: var(--sans) !important; font-size: 16.5px !important; line-height: 1.7 !important; color: var(--text-mid) !important;
 }
-.doc-card p + p, .static-doc p + p { margin-top: 12px !important; }
-.doc-card ul, .static-doc ul { padding-left: 18px !important; gap: 8px !important; }
+.doc-card p + p, .static-doc p + p { margin-top: var(--space-12px) !important; }
+.doc-card ul, .static-doc ul { padding-left: var(--space-18px) !important; gap: var(--space-1) !important; }
 .doc-card a, .static-doc a { color: var(--green) !important; text-decoration: underline !important; text-underline-offset: 3px !important; }
 .doc-card code, .static-doc code {
-  font-family: var(--ui), sans-serif !important; font-size: 12px !important;
-  background: var(--paper-deep) !important; border: 0 !important; border-radius: 0 !important; padding: 1px 5px !important;
+  font-family: var(--ui), sans-serif !important; font-size: var(--type-label) !important;
+  background: var(--paper-deep) !important; border: 0 !important; border-radius: var(--r) !important; padding: var(--space-1px) var(--space-5px) !important;
 }
-.doc-lead { font-size: 20px !important; line-height: 1.45 !important; color: var(--text) !important; }
-.doc-meta { font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; margin-top: 14px !important; }
-.press-stats { gap: 0 !important; margin: 16px 0 12px !important; }
-.press-stat { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: 0 !important; padding: 12px 12px 0 0 !important; }
-.press-stat strong { font-family: var(--ui) !important; font-size: 28px !important; color: var(--text) !important; }
-.press-stat span { font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; }
-.press-figure { border: 0 !important; border-top: 1px solid var(--border) !important; border-radius: 0 !important; background: transparent !important; padding: 14px 0 !important; }
-.press-figure img { border-radius: 0 !important; }
+.doc-lead { font-size: var(--type-h3) !important; line-height: 1.45 !important; color: var(--text) !important; }
+.doc-meta { font-family: var(--ui) !important; font-size: var(--type-label) !important; color: var(--text-soft) !important; margin-top: var(--space-14px) !important; }
+.press-stats { gap: 0 !important; margin: var(--space-2) 0 var(--space-12px) !important; }
+.press-stat { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; border-radius: var(--r) !important; padding: var(--space-12px) var(--space-12px) 0 0 !important; }
+.press-stat strong { font-family: var(--ui) !important; font-size: var(--type-h2) !important; color: var(--text) !important; }
+.press-stat span { font-family: var(--ui) !important; font-size: var(--type-label) !important; color: var(--text-soft) !important; }
+.press-figure { border: 0 !important; border-top: 1px solid var(--border) !important; border-radius: var(--r) !important; background: transparent !important; padding: var(--space-14px) 0 !important; }
+.press-figure img { border-radius: var(--r) !important; }
 .press-figure svg { display: block; width: 100%; height: auto; }
 .press-table { font-family: var(--sans) !important; }
-.press-table th { font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; border-bottom: 1px solid var(--text) !important; }
+.press-table th { font-family: var(--ui) !important; font-size: var(--type-label) !important; color: var(--text-soft) !important; border-bottom: 1px solid var(--text) !important; }
 .press-table td { border-bottom: 1px solid var(--border) !important; }
-.press-cite { background: var(--paper-deep) !important; border: 0 !important; border-top: 1px solid var(--border-mid) !important; border-radius: 0 !important; }
+.press-cite { background: var(--paper-deep) !important; border: 0 !important; border-top: 1px solid var(--border-mid) !important; border-radius: var(--r) !important; }
 .press-cite code { background: transparent !important; border: 0 !important; font-family: var(--ui), sans-serif !important; }
-.doc-foot { border-top: 1px solid var(--text) !important; padding: 16px 0 28px !important; font-family: var(--ui) !important; font-size: 12px !important; color: var(--text-soft) !important; gap: 10px !important; }
+.doc-foot { border-top: 1px solid var(--text) !important; padding: var(--space-2) 0 var(--space-28px) !important; font-family: var(--ui) !important; font-size: var(--type-label) !important; color: var(--text-soft) !important; gap: var(--space-10px) !important; }
 .doc-foot a { color: var(--text) !important; text-decoration: none !important; }
 .doc-foot a:hover { color: var(--green) !important; }
 .doc-error { min-height: calc(100dvh - var(--nav-h)) !important; }
@@ -202,7 +202,7 @@ html.archive.no-js .nav-tabs {
    Each of these three tables has one right edge and one left edge, and the
    status table reads as label + value rather than as a page of headings.
    ========================================================================== */
-.press-table th, .press-table td { padding: 8px 10px; }
+.press-table th, .press-table td { padding: var(--space-1) var(--space-10px); }
 /* The first column starts on the card's text edge and the last ends on it. */
 .press-table th:first-child, .press-table td:first-child { padding-left: 0; }
 .press-table th:last-child, .press-table td:last-child { padding-right: 0; }
@@ -216,37 +216,37 @@ html.archive.no-js .nav-tabs {
 .status-table th:last-child, .status-table td:last-child { text-align: left !important; }
 .status-table th {
   font-family: var(--sans) !important;
-  font-size: 13px !important;
+  font-size: var(--type-caption) !important;
   font-weight: 400 !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
   color: var(--text-mid) !important;
 }
-.status-table td { font-size: 13.5px !important; color: var(--text) !important; font-variant-numeric: tabular-nums; }
+.status-table td { font-size: var(--type-13-5) !important; color: var(--text) !important; font-variant-numeric: tabular-nums; }
 /* The label column hugs its longest label instead of taking half the sheet,
    so a value starts a short step after the label rather than across a void. */
-.status-table th[scope="row"] { width: 1%; white-space: nowrap; padding-right: 20px; }
+.status-table th[scope="row"] { width: 1%; white-space: nowrap; padding-right: var(--space-20px); }
 @media (max-width: 600px) {
-  .status-table th[scope="row"] { width: 45%; white-space: normal; padding-right: 10px; }
+  .status-table th[scope="row"] { width: 45%; white-space: normal; padding-right: var(--space-10px); }
 }
 
 /* Numbers in a snapshot table keep a column's gap to the next one, and the last
    one ends on the card's own edge. */
-.static-table .num { padding-right: 10px; }
+.static-table .num { padding-right: var(--space-10px); }
 .static-table .num:last-child { padding-right: 0; }
 /* A snapshot table keeps its columns on a phone by scrolling in its own port
    rather than running past the card (the page body hides horizontal overflow). */
-.static-table-wrap { margin-top: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.static-table-wrap { margin-top: var(--space-6px); overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .static-table-wrap .static-table { margin-top: 0; }
 
 /* The Ledger gives .doc-main its desktop measure. At tablet and phone widths
    the prose should sit on the page header's own margin instead of a 32px
    desktop inset. */
 @media (max-width: 900px) {
-  .doc-main { padding: 20px 20px 32px !important; }
+  .doc-main { padding: var(--space-20px) var(--space-20px) var(--space-4) !important; }
 }
 @media (max-width: 600px) {
-  .doc-main { padding: 16px 16px 28px !important; }
+  .doc-main { padding: var(--space-2) var(--space-2) var(--space-28px) !important; }
 }
 
 /* The Ledger footer override above zeroes its horizontal padding at every
@@ -254,10 +254,10 @@ html.archive.no-js .nav-tabs {
    rest of the page keeps its 16/20px gutter. Restore the gutter inside the
    footer; its top rule can still run edge to edge. */
 @media (max-width: 900px) {
-  .doc-foot { padding: 16px 20px 28px !important; }
+  .doc-foot { padding: var(--space-2) var(--space-20px) var(--space-28px) !important; }
 }
 @media (max-width: 600px) {
-  .doc-foot { padding: 16px 16px 28px !important; }
+  .doc-foot { padding: var(--space-2) var(--space-2) var(--space-28px) !important; }
   .doc-foot a { display: inline-flex; align-items: center; min-height: 40px; }
 }
 
@@ -265,8 +265,8 @@ html.archive.no-js .nav-tabs {
    scrollbar takes its 15px: the active last tab sat under the right fade.
    Ten-pixel gaps let the row fit without a centring script. */
 @media (max-width: 600px) {
-  body:has(#doc) .nav-tabs { gap: 10px !important; }
+  body:has(#doc) .nav-tabs { gap: var(--space-10px) !important; }
 }
 /* Written pages: the error page's buttons and the code chips are square too. */
-.doc-actions a, .static-doc code { border-radius: 0 !important; }
+.doc-actions a, .static-doc code { border-radius: var(--r) !important; }
 .static-doc code { background: var(--paper-deep) !important; border: 0 !important; }

@@ -69,7 +69,7 @@
   stroke-width: 1;
   stroke-dasharray: 3 3;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--motion-140) ease;
 }
 
 .ac-dot {
@@ -77,7 +77,7 @@
   stroke: var(--ac-accent, currentColor);
   stroke-width: 2;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--motion-140) ease;
 }
 
 .ac-plot.is-live .ac-cross,
@@ -88,7 +88,7 @@
 .ac-axis {
   fill: var(--ac-ink, currentColor);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--type-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -98,8 +98,8 @@
   top: var(--ac-y, 0);
   z-index: 2;
   display: grid;
-  gap: 1px;
-  padding: 6px 9px;
+  gap: var(--space-1px);
+  padding: var(--space-6px) var(--space-9px);
   border-radius: var(--r-4);
   background: var(--ac-tip-bg, Canvas);
   color: var(--ac-tip-ink, inherit);
@@ -109,7 +109,7 @@
   pointer-events: none;
   opacity: 0;
   white-space: nowrap;
-  transition: opacity 120ms ease;
+  transition: opacity var(--motion-120) ease;
 }
 
 .ac-plot.is-live .ac-tip {
@@ -117,14 +117,14 @@
 }
 
 .ac-tip-label {
-  font-size: 12px;
+  font-size: var(--type-label);
   letter-spacing: 0;
   text-transform: none;
   opacity: .7;
 }
 
 .ac-tip-value {
-  font-size: 13.5px;
+  font-size: var(--type-13-5);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.01em;
@@ -139,7 +139,7 @@
   position: absolute;
   width: 1px;
   height: 1px;
-  margin: -1px;
+  margin: var(--space-neg-1px);
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
@@ -150,23 +150,23 @@
 
 /* The focused reading, in words. Visible: it is the keyboard user's tooltip. */
 .ac-live {
-  margin: 6px 0 0;
+  margin: var(--space-6px) 0 0;
   min-height: 1.4em;
-  font-size: 12px;
+  font-size: var(--type-label);
   font-variant-numeric: tabular-nums;
   color: var(--ac-ink, currentColor);
 }
 
 .ac-empty {
   margin: 0;
-  padding: 18px 0;
-  font-size: 12.5px;
+  padding: var(--space-18px) 0;
+  font-size: var(--type-12-5);
   color: var(--ac-ink, currentColor);
 }
 
 @media (max-width: 560px) {
   .ac { --ac-height: 148px; }
-  .ac-tip { padding: 5px 8px; }
+  .ac-tip { padding: var(--space-5px) var(--space-1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

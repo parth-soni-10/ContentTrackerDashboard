@@ -45,10 +45,10 @@
 
 .gn-blob {
   transition:
-    left var(--gn-dur, 380ms) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1)),
-    top var(--gn-dur, 380ms) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1)),
-    width var(--gn-dur, 380ms) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1)),
-    height var(--gn-dur, 380ms) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1));
+    left var(--gn-dur, var(--motion-380)) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1)),
+    top var(--gn-dur, var(--motion-380)) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1)),
+    width var(--gn-dur, var(--motion-380)) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1)),
+    height var(--gn-dur, var(--motion-380)) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1));
 }
 
 /* The reach: the same pill, grown toward the target at a shorter duration, so
@@ -79,7 +79,7 @@
 .gooey-nav.gn-on > [aria-current='page'],
 .gooey-nav.gn-on > [aria-selected='true'] {
   background-color: transparent !important;
-  box-shadow: none !important;
+  box-shadow: var(--shadow-sm) !important;
 }
 
 /* Everything but the two liquid layers sits above them. A column (a phone

@@ -73,7 +73,7 @@
   white-space: nowrap;
   cursor: pointer;
   outline: none;
-  transition: background-color 200ms ease, color 200ms ease;
+  transition: background-color var(--motion-200) ease, color var(--motion-200) ease;
 }
 
 /* The hover wash the original paints as a skin overlay. */
@@ -85,7 +85,7 @@
   background: var(--jr-text);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 160ms ease;
+  transition: opacity var(--motion-fast) ease;
 }
 
 @media (hover: hover) and (pointer: fine) {

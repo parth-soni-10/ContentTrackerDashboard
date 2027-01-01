@@ -4,12 +4,12 @@
 .pager {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-1);
 }
 .pager-list {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-4px);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -23,18 +23,18 @@
   justify-content: center;
   min-width: 30px;
   height: 30px;
-  padding: 0 8px;
+  padding: 0 var(--space-1);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--r);
   font-family: var(--ui, sans-serif);
-  font-size: 12px;
+  font-size: var(--type-label);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   color: var(--text-mid);
   cursor: pointer;
-  transition: color .15s, background-color .15s, border-color .15s;
+  transition: color var(--motion-150), background-color var(--motion-150), border-color var(--motion-150);
 }
 .pag-num:hover {
   border-color: var(--border-mid);
@@ -55,7 +55,7 @@
   justify-content: center;
   min-width: 18px;
   font-family: var(--ui, sans-serif);
-  font-size: 12px;
+  font-size: var(--type-label);
   color: var(--text-soft);
 }
 
@@ -67,7 +67,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     width: 100%;
-    gap: 8px;
+    gap: var(--space-1);
   }
   .pager-list {
     grid-column: 1 / -1;

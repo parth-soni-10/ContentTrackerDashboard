@@ -20,18 +20,18 @@
   z-index: 90;
   min-width: 172px;
   max-width: min(260px, calc(100vw - 16px));
-  padding: 4px;
+  padding: var(--space-4px);
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: var(--space-1px);
   background: var(--im-bg);
   color: var(--im-ink);
   border: 1px solid var(--im-line);
   border-radius: var(--r-10);
   box-shadow: var(--shadow-menu);
   transform-origin: top right;
-  animation: im-in 120ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: im-in var(--motion-120) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 .im-menu[data-im-side="bottom"] {
@@ -57,23 +57,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-12px);
   width: 100%;
   min-height: 34px;
-  padding: 7px 10px;
+  padding: var(--space-7px) var(--space-10px);
   border: 0;
   border-radius: var(--r-7);
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-caption);
   font-weight: 500;
   line-height: 1.2;
   text-align: left;
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
-  transition: background-color 110ms linear, color 110ms linear;
+  transition: background-color var(--motion-110) linear, color var(--motion-110) linear;
 }
 
 .im-item:hover {
@@ -121,7 +121,7 @@
 
 .im-hint {
   color: var(--im-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
@@ -137,7 +137,7 @@
   position: absolute;
   width: 1px;
   height: 1px;
-  margin: -1px;
+  margin: var(--space-neg-1px);
   padding: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
@@ -164,12 +164,12 @@
   background: transparent;
   color: var(--im-muted);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--type-body);
   line-height: 1;
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
-  transition: background-color 110ms linear, color 110ms linear, border-color 110ms linear;
+  transition: background-color var(--motion-110) linear, color var(--motion-110) linear, border-color var(--motion-110) linear;
 }
 
 .im-trigger:hover,

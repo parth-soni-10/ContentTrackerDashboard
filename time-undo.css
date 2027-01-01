@@ -14,7 +14,7 @@
   position: relative;
   overflow: hidden;
   font-variant-numeric: tabular-nums;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  transition: background-color var(--motion-180) ease, border-color var(--motion-180) ease, color var(--motion-180) ease;
 }
 
 .tu-btn[data-tu-state="counting"].tu-btn {
@@ -33,7 +33,7 @@
   height: 2px;
   background: var(--tu-progress-ink, currentColor);
   opacity: 0.6;
-  transition: width 100ms linear;
+  transition: width var(--motion-100) linear;
   pointer-events: none;
 }
 
@@ -50,7 +50,7 @@
   width: 1px !important;
   height: 1px !important;
   padding: 0 !important;
-  margin: -1px !important;
+  margin: var(--space-neg-1px) !important;
   overflow: hidden !important;
   clip: rect(0 0 0 0) !important;
   white-space: nowrap !important;

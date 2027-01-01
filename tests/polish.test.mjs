@@ -55,14 +55,20 @@ test('page and section changes use the View Transitions API with a fallback', ()
 });
 
 test('the UI-details pass keeps its short effects inside 120-250ms and off under reduced motion', () => {
+  const motionMs = (literal, token) => {
+    if (literal) return Number(literal);
+    const def = css.match(new RegExp(`--${token}: (\\d+)ms;`));
+    return def ? Number(def[1]) : NaN;
+  };
   // Error shake on form error lines: 180ms, transform only, message stays put.
-  const shake = css.match(/animation: ctShake (\d+)ms ease/);
-  assert.ok(shake && Number(shake[1]) >= 120 && Number(shake[1]) <= 250, 'the error shake is 120-250ms');
+  const shake = css.match(/animation: ctShake (?:var\(--([a-z0-9-]+)\)|(\d+)ms) ease/);
+  assert.ok(shake && motionMs(shake[2], shake[1]) >= 120 && motionMs(shake[2], shake[1]) <= 250, 'the error shake is 120-250ms');
   assert.match(css, /@keyframes ctShake \{[\s\S]*?translateX\(-3px\)[\s\S]*?\}\n/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.sf-error \{ animation: none; \} \}/);
   // Theme icon blur swap: 160ms, both glyphs in one spot, instant under reduced motion.
-  const blur = css.match(/transition: opacity (\d+)ms ease, filter (\d+)ms ease/);
-  assert.ok(blur && Number(blur[1]) >= 120 && Number(blur[1]) <= 250, 'the icon blur swap is 120-250ms');
+  const blur = css.match(/transition: opacity (?:var\(--([a-z0-9-]+)\)|(\d+)ms) ease, filter (?:var\(--([a-z0-9-]+)\)|(\d+)ms) ease/);
+  assert.ok(blur && motionMs(blur[2], blur[1]) >= 120 && motionMs(blur[2], blur[1]) <= 250, 'the icon blur swap is 120-250ms');
+  assert.ok(blur && motionMs(blur[4], blur[3]) >= 120 && motionMs(blur[4], blur[3]) <= 250, 'the icon filter swap is 120-250ms');
   assert.match(css, /html\.dark \.theme-toggle \.icon-sun \{ opacity: 1; filter: blur\(0\); \}/);
   assert.match(css, /html\.dark \.theme-toggle \.icon-moon \{ opacity: 0; filter: blur\(3px\); \}/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.theme-toggle svg \{ transition: none; \} \}/);

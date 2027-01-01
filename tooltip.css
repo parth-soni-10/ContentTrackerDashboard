@@ -3,20 +3,20 @@
   position: fixed;
   z-index: 1000;
   max-width: 260px;
-  padding: 6px 9px;
+  padding: var(--space-6px) var(--space-9px);
   background: var(--text);
   color: var(--bg);
   border: 1px solid var(--text);
-  border-radius: 0;
+  border-radius: var(--r);
   font-family: var(--ui, sans-serif);
-  font-size: 12px;
+  font-size: var(--type-label);
   font-weight: 500;
   line-height: 1.35;
   text-align: left;
   pointer-events: none;
   opacity: 0;
   transform: translateY(3px);
-  transition: opacity .12s ease, transform .12s ease;
+  transition: opacity var(--motion-120) ease, transform var(--motion-120) ease;
 }
 .ct-tip[hidden] { display: none; }
 .ct-tip.is-open {
