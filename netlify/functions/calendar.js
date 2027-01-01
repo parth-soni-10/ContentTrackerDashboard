@@ -112,6 +112,7 @@ const isRegion = code => ISO_REGIONS.has(code);
 // provider sweeps, which are region-aware.
 const WM_CALL_BUDGET = 8; // Watchmode requests - one credit each
 const WM_DETAIL_BUDGET = 10; // TMDB records fetched for the films only the feed knows
+const WM_DETAIL_BATCH = 5; // concurrent record lookups for those films
 const WM_BUDGET_MS = 6000; // the wall clock the feed and the records share
 // How many pages one platform's sweep may walk. A window that is short
 // enough to be listed to the day is walked in release-date order, which is
@@ -821,28 +822,35 @@ async function loadWatchmode(from, to, regions, warnings, usage, deadline, movie
   // The films only the feed knows need TMDB's own record: the poster, the
   // rating, and the canonical title. Each record is fetched once and kept, so
   // the second load of a month costs nothing, and the films still waiting are
-  // counted rather than left to look like films with no poster at all.
+  // counted rather than left to look like films with no poster at all. The
+  // lookups do not depend on each other, so they go a few at a time instead of
+  // one after another: on the live US January 2027 window the response reported
+  // 20 films added by the feed and 10 records looked up, and those 10
+  // sequential TMDB calls were the largest share of the slowest calendar part.
   let budget = WM_DETAIL_BUDGET;
-  for (const arrival of pending) {
-    const film = movies.get(arrival.id);
-    if (!film) continue;
-    const cached = await db.readWmLookup(arrival.id);
-    if (cached) {
-      applyLookup(film, cached);
+  for (let at = 0; at < pending.length && budget > 0; at += WM_DETAIL_BATCH) {
+    const batch = pending.slice(at, at + WM_DETAIL_BATCH);
+    await mapLimit(batch, WM_DETAIL_BATCH, async arrival => {
+      const film = movies.get(arrival.id);
+      if (!film) return;
+      const cached = await db.readWmLookup(arrival.id);
+      if (cached) {
+        applyLookup(film, cached);
+        report.resolved++;
+        return;
+      }
+      if (budget <= 0) return;
+      budget--;
+      const record = await filmRecord(arrival.id, usage, deadline);
+      // No record to be had, or no budget left to ask: the feed's own title,
+      // date and service are already on the entry, so the calendar has a
+      // release to show either way - a missing poster is a smaller loss than a
+      // page that says something went wrong.
+      if (!record) return;
+      await db.writeWmLookup(record);
+      applyLookup(film, record);
       report.resolved++;
-      continue;
-    }
-    if (budget <= 0) break;
-    budget--;
-    const record = await filmRecord(arrival.id, usage, deadline);
-    // No record to be had, or no budget left to ask: the feed's own title, date
-    // and service are already on the entry, so the calendar has a release to
-    // show either way - a missing poster is a smaller loss than a page that
-    // says something went wrong.
-    if (!record) continue;
-    await db.writeWmLookup(record);
-    applyLookup(film, record);
-    report.resolved++;
+    });
   }
   report.pending = pending.length - report.resolved;
   report.calls = client.calls.calls;
