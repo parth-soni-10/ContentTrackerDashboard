@@ -36,7 +36,7 @@
 .rubber-segment[data-rs-track] {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-2px);
   height: var(--rs-h);
   padding: var(--rs-inset);
   border-radius: var(--rs-radius, var(--r-10));
@@ -84,7 +84,7 @@
   cursor: pointer;
   padding: 0 var(--rs-pad);
   border-radius: var(--rs-thumb-radius);
-  transition: color 180ms ease;
+  transition: color var(--motion-180) ease;
 }
 
 .rubber-segment__chip:disabled {

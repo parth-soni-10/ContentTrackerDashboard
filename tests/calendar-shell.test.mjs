@@ -105,6 +105,6 @@ test("phone title links are a 24px tap target", () => {
   // The poster already makes the row 44px tall, so the min box adds no layout.
   assert.match(
     css,
-    /\.cal-item-title \{ font-size: 13px; -webkit-line-clamp: 3; min-height: 24px; min-width: 24px; \}/,
+    /\.cal-item-title \{ font-size: var\(--type-caption\); -webkit-line-clamp: 3; min-height: 24px; min-width: 24px; \}/,
   );
 });

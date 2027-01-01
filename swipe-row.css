@@ -17,7 +17,7 @@
   position: relative;
   z-index: 1;
   background: var(--sr-surface-bg, var(--bg));
-  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity 160ms ease;
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity var(--motion-fast) ease;
   touch-action: pan-y;
   will-change: transform;
 }
@@ -52,17 +52,17 @@
 
 .sr-action {
   min-width: 88px;
-  padding: 0 16px;
+  padding: 0 var(--space-2);
   border: 0;
   border-left: 1px solid var(--sr-line, var(--border));
   background: var(--sr-pane-bg, var(--surface-soft));
   color: var(--sr-ink, var(--text));
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--type-12-5);
   font-weight: 650;
   letter-spacing: 0.01em;
   cursor: pointer;
-  transition: filter 120ms ease, background 120ms ease;
+  transition: filter var(--motion-120) ease, background var(--motion-120) ease;
   -webkit-tap-highlight-color: transparent;
 }
 

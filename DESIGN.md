@@ -69,9 +69,27 @@ and the shared overlays/shadows (`--scrim`, `--scrim-soft`, `--ripple`,
 | `--type-body` | `16px` |
 | `--type-label` | `12px` |
 | `--type-caption` | `13px` |
+| `--type-12-5` | `12.5px` |
+| `--type-13-5` | `13.5px` |
+| `--type-14` | `14px` |
+| `--type-14-5` | `14.5px` |
+| `--type-15` | `15px` |
+| `--type-17` | `17px` |
+| `--type-18` | `18px` |
+| `--type-19` | `19px` |
+| `--type-22` | `22px` |
+| `--type-24` | `24px` |
+| `--type-26` | `26px` |
+| `--type-34` | `34px` |
 
 **Type floor:** no visible text is under 12px. Only `.readme-hero h1 em` uses
 uppercase tracking; every other label is sentence case with no label tracking.
+
+**Type scale:** the rendered scale runs 12, 12.5, 13, 13.5, 14, 14.5, 15, 16,
+17, 18, 19, 20, 22, 24, 26, 28, 34px, plus the fluid display and stat clamps
+(`--type-display`, `--type-stat`). Every fixed size used three or more times
+is a token above; the remaining raw sizes are one-offs inside a single rule or
+clamp (16.5, 21, 23, 30, 31, 32, 36, 38, 44, 46, 48, 64, 68px).
 
 ### Spacing tokens
 
@@ -89,23 +107,99 @@ uppercase tracking; every other label is sentence case with no label tracking.
 | `--space-4` | `32px` |
 | `--space-5` | `48px` |
 | `--space-6` | `64px` |
+| `--space-1px` | `1px` |
+| `--space-2px` | `2px` |
+| `--space-3px` | `3px` |
+| `--space-4px` | `4px` |
+| `--space-5px` | `5px` |
+| `--space-6px` | `6px` |
+| `--space-7px` | `7px` |
+| `--space-9px` | `9px` |
+| `--space-10px` | `10px` |
+| `--space-11px` | `11px` |
+| `--space-12px` | `12px` |
+| `--space-14px` | `14px` |
+| `--space-18px` | `18px` |
+| `--space-20px` | `20px` |
+| `--space-22px` | `22px` |
+| `--space-26px` | `26px` |
+| `--space-28px` | `28px` |
+| `--space-30px` | `30px` |
+| `--space-36px` | `36px` |
+| `--space-40px` | `40px` |
+| `--space-44px` | `44px` |
+| `--space-56px` | `56px` |
+| `--space-neg-1px` | `-1px` |
+| `--space-neg-4px` | `-4px` |
+| `--space-full` | `100%` |
 | `--rule-gap` | `16px` |
 | `--nav-h` | `68px` desktop, measured at breakpoints (`80px` mobile) |
 
-### Shape and motion tokens
+**Spacing scale:** measured spacing steps in the CSS are 1, 2, 3, 4, 5, 6, 7,
+8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 56,
+64px, plus `-1px`, `-4px` and `100%`. The layout rhythm is `--space-1` to
+`--space-6` (8/16/24/32/48/64px); dense component steps are the value-named
+`--space-Npx` tokens. A few true one-offs remain inline and are reported by
+`auditSpacingFiles`: `-8px`, `13px`, `-1.5px`, `62px`, `-23px`, `-22px`, `-2px`,
+`34px`, `4vw`, `6vw`, `72px`, `42px`, `-6px`, `104px`.
+
+### Radius scale
 
 | Token | Value |
 | --- | --- |
 | `--r` | `0` |
-| `--r-2`, `--r-4`, `--r-5`, `--r-6`, `--r-7`, `--r-8`, `--r-10`, `--r-11`, `--r-12`, `--r-18`, `--r-20`, `--r-22` | radius tokens used by the application and the component sheets |
+| `--r-2` | `2px` |
+| `--r-4` | `4px` |
+| `--r-5` | `5px` |
+| `--r-6` | `6px` |
+| `--r-7` | `7px` |
+| `--r-8` | `8px` |
+| `--r-10` | `10px` |
+| `--r-11` | `11px` |
+| `--r-12` | `12px` |
+| `--r-18` | `18px` |
+| `--r-20` | `20px` |
+| `--r-22` | `22px` |
 | `--r-pill` | `999px` |
 | `--r-circle` | `50%` |
 | `--gs-radius`, `--gs-inner-radius`, `--rs-radius`, `--rs-thumb-radius`, `--gn-radius`, `--stp-radius`, `--sr-radius` | component radius hooks mapped to the tokens above (0px at the root) |
-| `--shadow-sm` | `none` |
+
+The Ledger is square-cornered: `--r` is `0` and is the value used by every
+zero-radius reset (`border-radius: var(--r)`); nonzero radius tokens above are
+for component sheets and are only used through `var(...)`. Raw colour literals
+and raw non-zero radius literals outside `:root` / `html.dark` fail
+`npm run design:check`.
+
+### Shadow tokens
+
+| Token | Value |
+| --- | --- |
+| `--shadow-sm` | `none` (flat; the token for `box-shadow: none`) |
 | `--shadow-md` | `none` light; dark elevation shadow |
+| `--shadow-pop`, `--shadow-pop-dark`, `--shadow-menu`, `--shadow-sheet`, `--shadow-row`, `--shadow-editor`, `--shadow-editor-focus`, `--shadow-tip`, `--shadow-timeline` | overlay and component shadows declared in `:root` |
+
+### Motion durations
+
+| Token | Value |
+| --- | --- |
+| `--motion-100` | `100ms` |
+| `--motion-110` | `110ms` |
+| `--motion-120` | `120ms` |
+| `--motion-140` | `140ms` |
+| `--motion-150` | `150ms` |
 | `--motion-fast` | `160ms` |
+| `--motion-180` | `180ms` |
+| `--motion-190` | `190ms` |
+| `--motion-200` | `200ms` |
+| `--motion-380` | `380ms` |
+| `--motion-600` | `600ms` |
 | `--motion-slow` | `650ms` |
 | `--ease-out` | `cubic-bezier(.22, .8, .3, 1)` |
+
+**Motion rule:** durations come from the tokens above; `160ms` is the standard
+quick transition and `650ms` the slow one. Remaining raw durations (for example
+`220ms`, `230ms`, `.45s`) are one-off transitions in component sheets; the
+`prefers-reduced-motion: reduce` block turns off transitions and animations.
 
 ## Rules (checked by `tools/design-rules.mjs --check`)
 
@@ -129,13 +223,30 @@ uppercase tracking; every other label is sentence case with no label tracking.
   links), labels on icon buttons, sequential heading levels that never skip.
 - **stress** - every screen is checked with long names, zero items and many items.
 - **tokens** - colours, spacing and radius come from tokens. Raw colour literals
-  outside the `:root` / `html.dark` blocks fail the check.
+  and raw non-zero radius literals outside the `:root` / `html.dark` blocks fail
+  the check. Raw spacing literals in `margin`/`padding`/`gap` fail when they
+  match a declared spacing token value or appear three or more times across the
+  CSS; `0`, keywords, `var(...)` fallbacks and true one-offs are allowed, and
+  one-offs are still reported by `auditSpacingFiles`.
 - **dark** - dark mode uses the tinted night tokens (`#111815` green-blue paper,
   never pure `#000`/`#fff`), elevates sheets/menus with `--surface` above `--bg`,
   dims the nav with `--nav-bg`, keeps text at 4.5:1 or more, uses softened
   green/red semantic colours, adds `--card-edge` as a thin light top edge on
   cards, dims photos slightly with `brightness(.9)`, and lets the newest-watch
   poster wash into the `.readme-hero` header behind a scrim.
+
+## State rules (hover, focus, selected, disabled)
+
+| State | How it looks | Tokens and selectors |
+| --- | --- | --- |
+| **hover** | On pointer devices (`@media (hover: hover)`), controls shift their border or ground instead of moving: border to `--border-mid`, `--green-mid` or `--green-lite`; ground to `--surface-soft`, `--green-pale` or the `--tint-hover` wash (dark: `--tint-hover-dark`). Destructive actions use `--red` on `--red-pale`; primary buttons brighten with `filter: brightness(1.08)`; links move to `--green` and underline; rows use `--green-pale`. Active press feedback is transform/filter only, never a layout shift. | `:hover`, `:hover:not(:disabled)`, `--tint-hover`, `--tint-hover-dark`, `--green-pale`, `--red-pale`, `--motion-*` |
+| **focus** | Keyboard focus always draws a visible ring: `:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }`. Filter and search fields use the same 2px ring in `--gold`; spin/submit buttons use `--text`; calendar tiles use offset 0 and the admin name button offset 1px. `#app` (the programmatic view region) is the only outline removed. | `:focus-visible`, `--green`, `--gold`, `--text` |
+| **selected** | Current state is marked by the accent and a second cue, never colour alone: the active nav tab has `--text` ink, a 2px `--green` bottom border and weight 600; active month and scope tabs have a 2px `--green` bottom border and `--text` ink, with `--green-mid` fill and `--on-green` text in dark mode for the active month; picker options use the accent tint and check mark. Hooks are `.active`, `aria-selected`, `aria-pressed` and `aria-current`. | `.nav-tab.active`, `.cal-month-tab.active`, `.cal-scope-tab.active`, `.cal-fy.active`, `[aria-selected='true']` |
+| **disabled** | Disabled controls drop to 0.3-0.6 opacity and do not offer a pointer action: `cursor: not-allowed` (or `default` for inert admin/calendar controls). Hover and press transforms are scoped with `:not(:disabled)`, so a disabled button never moves or brightens. | `:disabled`, `:not(:disabled)`, `--green` |
+
+Loading, error, empty and success states keep the `states` rule: a failed read
+names the failure and offers retry instead of painting an empty state, and a
+success tick is only painted after the store or response backs it.
 
 ## Component rules
 
@@ -158,11 +269,17 @@ uppercase tracking; every other label is sentence case with no label tracking.
 `tools/design-rules.mjs` exports:
 
 - `CORE_TOKENS` - the light and dark token values above;
+- `SCALE_TOKENS` - the fine spacing, type and motion tokens added for the
+  repeated literals, checked against `styles.css` and `DESIGN.md`;
 - `RULES` - the rule list checked against `DESIGN.md`;
 - `auditCssText` / `auditCssFiles` - scans top-level CSS for raw colour literals
   outside token blocks;
-- `auditDesign` - checks `styles.css` declares the core tokens and `DESIGN.md`
-  documents every rule and core token;
+- `auditRadiusText` / `auditRadiusFiles` - scans for raw non-zero radius literals;
+- `auditHardcodedSpacingText` / `auditHardcodedSpacingFiles` - scans margin,
+  padding and gap declarations for raw spacing values that match a token value
+  or repeat three or more times;
+- `auditDesign` - checks `styles.css` declares the core and scale tokens and
+  `DESIGN.md` documents every rule and token;
 - `runCheck` - combined result used by `npm run design:check` and
   `tests/design.test.mjs`.
 

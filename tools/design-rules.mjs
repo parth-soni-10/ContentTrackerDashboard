@@ -85,6 +85,57 @@ export const CORE_TOKENS = {
   },
 };
 
+/** Scale tokens added for the dense values the pages render, mirrored in DESIGN.md. */
+export const SCALE_TOKENS = {
+  "--space-1px": "1px",
+  "--space-2px": "2px",
+  "--space-3px": "3px",
+  "--space-4px": "4px",
+  "--space-5px": "5px",
+  "--space-6px": "6px",
+  "--space-7px": "7px",
+  "--space-9px": "9px",
+  "--space-10px": "10px",
+  "--space-11px": "11px",
+  "--space-12px": "12px",
+  "--space-14px": "14px",
+  "--space-18px": "18px",
+  "--space-20px": "20px",
+  "--space-22px": "22px",
+  "--space-26px": "26px",
+  "--space-28px": "28px",
+  "--space-30px": "30px",
+  "--space-36px": "36px",
+  "--space-40px": "40px",
+  "--space-44px": "44px",
+  "--space-56px": "56px",
+  "--space-neg-1px": "-1px",
+  "--space-neg-4px": "-4px",
+  "--space-full": "100%",
+  "--type-12-5": "12.5px",
+  "--type-13-5": "13.5px",
+  "--type-14": "14px",
+  "--type-14-5": "14.5px",
+  "--type-15": "15px",
+  "--type-17": "17px",
+  "--type-18": "18px",
+  "--type-19": "19px",
+  "--type-22": "22px",
+  "--type-24": "24px",
+  "--type-26": "26px",
+  "--type-34": "34px",
+  "--motion-100": "100ms",
+  "--motion-110": "110ms",
+  "--motion-120": "120ms",
+  "--motion-140": "140ms",
+  "--motion-150": "150ms",
+  "--motion-180": "180ms",
+  "--motion-190": "190ms",
+  "--motion-200": "200ms",
+  "--motion-380": "380ms",
+  "--motion-600": "600ms",
+};
+
 /** The rules every new component is checked against, mirrored in DESIGN.md. */
 export const RULES = [
   { id: "colour", rule: "Body text at least 4.5:1 and large text at least 3:1 on the real rendered background." },
@@ -96,7 +147,7 @@ export const RULES = [
   { id: "space", rule: "Reserve layout space so content arrival does not shift the page (CLS under 0.1)." },
   { id: "access", rule: "Visible focus rings, 44px touch targets (24px minimum for inline links), labels on icon buttons, sequential heading levels." },
   { id: "stress", rule: "Every screen is checked with long names, zero items and many items." },
-  { id: "tokens", rule: "Colours, spacing and radius come from tokens; tools/design-rules.mjs --check fails on raw values." },
+  { id: "tokens", rule: "Colours, spacing, radius, type and motion come from tokens; tools/design-rules.mjs --check fails on raw colour or radius literals and on raw spacing literals that match a token value or repeat 3+ times." },
   { id: "dark", rule: "Dark mode uses the tinted night tokens, never pure #000/#fff, and keeps text at 4.5:1 or more." },
 ];
 
@@ -197,6 +248,129 @@ export function auditRadiusFiles(root = ROOT, extraFiles = []) {
  * (4/8/16/24/32/48/64). Reported for the UI pass rather than failed: the
  * existing sheets carry one-off values that are named in the report.
  */
+/** Blank CSS comments without changing line numbers. */
+function blankComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, match => match.replace(/[^\n]/g, " "));
+}
+
+/** Blank the :root and html.dark token blocks, keeping line numbers. */
+function maskTokenBlocks(css) {
+  const out = css.split("");
+  const re = /(?:^|\n)\s*(:root|html\.dark)\s*\{/g;
+  let match;
+  while ((match = re.exec(css))) {
+    const open = css.indexOf("{", match.index);
+    let index = open + 1;
+    let depth = 1;
+    while (index < css.length && depth) {
+      if (css[index] === "{") depth += 1;
+      else if (css[index] === "}") depth -= 1;
+      index += 1;
+    }
+    for (let i = match.index; i < index; i += 1) if (out[i] !== "\n") out[i] = " ";
+    re.lastIndex = index;
+  }
+  return out.join("");
+}
+
+/** Remove var(...) fallbacks so their contents are not read as raw spacing. */
+function stripVarCalls(value) {
+  let out = "";
+  let index = 0;
+  while (index < value.length) {
+    const start = value.indexOf("var(", index);
+    if (start === -1) { out += value.slice(index); break; }
+    out += value.slice(index, start);
+    let cursor = start + 4;
+    let depth = 1;
+    while (cursor < value.length && depth) {
+      if (value[cursor] === "(") depth += 1;
+      else if (value[cursor] === ")") depth -= 1;
+      cursor += 1;
+    }
+    out += " ";
+    index = cursor;
+  }
+  return out;
+}
+
+/** Spacing declarations outside the token blocks, with line numbers. */
+function spacingDeclarations(css) {
+  const clean = maskTokenBlocks(blankComments(css)).replace(/url\([^)]*\)/g, match => " ".repeat(match.length));
+  const decls = [];
+  const re = /([a-zA-Z-]+)\s*:\s*([^;{}]+);/g;
+  let match;
+  while ((match = re.exec(clean))) {
+    const prop = match[1].toLowerCase();
+    if (!/^(?:gap|row-gap|column-gap|padding(?:-[a-z]+)?|margin(?:-[a-z]+)?)$/.test(prop)) continue;
+    const line = clean.slice(0, match.index).split("\n").length;
+    decls.push({ line, prop, value: match[2].trim() });
+  }
+  return decls;
+}
+
+/** Non-zero raw spacing lengths in a declaration value, outside var() fallbacks. */
+function rawSpacingLiterals(value) {
+  const literals = [];
+  for (const match of stripVarCalls(value).matchAll(/(?<![\w.-])(-?\d+(?:\.\d+)?(?:px|rem|em|vh|vw|vmin|vmax|ch|%))/g)) {
+    if (Number.parseFloat(match[1]) !== 0) literals.push(match[0]);
+  }
+  return literals;
+}
+
+/** Spacing token values declared in :root, used to detect a hardcoded copy. */
+export function spacingTokenValues(root = ROOT) {
+  const css = readFileSync(join(root, "styles.css"), "utf8");
+  const darkStart = css.indexOf("html.dark {");
+  const lightBlock = darkStart > -1 ? css.slice(0, darkStart) : css;
+  const values = new Set();
+  for (const match of lightBlock.matchAll(/--(?:space-[a-z0-9-]+|gap-control|rule-gap)\s*:\s*([^;!]+);/gi)) {
+    values.add(match[1].trim());
+  }
+  return values;
+}
+
+/**
+ * Flag raw spacing literals in margin/padding/gap declarations outside the
+ * token blocks. Narrow on purpose: a literal fails when it matches a declared
+ * spacing token value (a hardcoded copy of the scale) or repeats three or
+ * more times across the scanned CSS. Zero, keywords and var() fallbacks are
+ * ignored; true one-offs are left to auditSpacingFiles to report.
+ */
+export function auditHardcodedSpacingText(css, name = "styles.css", tokenValues = null, counts = null) {
+  const tokens = tokenValues || spacingTokenValues();
+  const decls = spacingDeclarations(css);
+  let tally = counts;
+  if (!tally) {
+    tally = {};
+    for (const decl of decls) for (const lit of rawSpacingLiterals(decl.value)) tally[lit] = (tally[lit] || 0) + 1;
+  }
+  const violations = [];
+  for (const decl of decls) {
+    for (const lit of rawSpacingLiterals(decl.value)) {
+      if (tokens.has(lit) || (tally[lit] || 0) >= 3) {
+        violations.push({ file: name, line: decl.line, match: lit, text: `${decl.prop}: ${decl.value}`.slice(0, 160) });
+      }
+    }
+  }
+  return violations;
+}
+
+export function auditHardcodedSpacingFiles(root = ROOT) {
+  const files = readdirSync(root).filter(name => name.endsWith(".css"));
+  const tokens = spacingTokenValues(root);
+  const parsed = [];
+  const tally = {};
+  for (const file of files) {
+    const css = readFileSync(join(root, file), "utf8");
+    parsed.push({ file, css });
+    for (const decl of spacingDeclarations(css)) {
+      for (const lit of rawSpacingLiterals(decl.value)) tally[lit] = (tally[lit] || 0) + 1;
+    }
+  }
+  return parsed.flatMap(({ file, css }) => auditHardcodedSpacingText(css, file, tokens, tally));
+}
+
 export function auditSpacingFiles(root = ROOT) {
   const files = readdirSync(root).filter(name => name.endsWith(".css"));
   const scale = new Set([0, 4, 8, 16, 24, 32, 48, 64]);
@@ -207,7 +381,7 @@ export function auditSpacingFiles(root = ROOT) {
       const re = /(?:^|[;{\s])((?:gap|row-gap|column-gap|padding(?:-[a-z]+)?|margin(?:-[a-z]+)?)\s*:\s*([^;!}]+))/g;
       let match;
       while ((match = re.exec(line))) {
-        for (const px of match[2].matchAll(/\b(\d+(?:\.\d+)?)px\b/g)) {
+        for (const px of stripVarCalls(match[2]).matchAll(/\b(\d+(?:\.\d+)?)px\b/g)) {
           if (!scale.has(Number(px[1]))) {
             findings.push({ file, line: index + 1, property: match[1].split(":")[0].trim(), value: px[0] });
           }
@@ -248,12 +422,20 @@ export function auditDesign(root = ROOT) {
       problems.push(`html.dark is missing ${token}: ${value}`);
     }
   }
+  for (const [token, value] of Object.entries(SCALE_TOKENS)) {
+    if (!new RegExp(`${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*:\\s*${value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*;`).test(lightBlock)) {
+      problems.push(`styles.css is missing ${token}: ${value}`);
+    }
+  }
   const designPath = join(root, "DESIGN.md");
   if (!existsSync(designPath)) {
     problems.push("DESIGN.md is missing at the repository root");
   } else {
     const doc = readFileSync(designPath, "utf8");
     for (const token of ["--bg", "--text", "--green", "--success", "--space-1", "--space-6", "--type-body", "--motion-fast", "--on-green"]) {
+      if (!doc.includes(token)) problems.push(`DESIGN.md does not document ${token}`);
+    }
+    for (const token of Object.keys(SCALE_TOKENS)) {
       if (!doc.includes(token)) problems.push(`DESIGN.md does not document ${token}`);
     }
     for (const rule of RULES) {
@@ -266,14 +448,16 @@ export function auditDesign(root = ROOT) {
 export function runCheck(root = ROOT) {
   const violations = auditCssFiles(root);
   const radiusViolations = auditRadiusFiles(root);
+  const spacingViolations = auditHardcodedSpacingFiles(root);
   const spacingOneOffs = auditSpacingFiles(root);
   const problems = auditDesign(root);
   return {
     violations,
     radiusViolations,
+    spacingViolations,
     spacingOneOffs,
     problems,
-    ok: violations.length === 0 && radiusViolations.length === 0 && problems.length === 0,
+    ok: violations.length === 0 && radiusViolations.length === 0 && spacingViolations.length === 0 && problems.length === 0,
   };
 }
 
@@ -285,9 +469,10 @@ if (invokedDirectly) {
       for (const problem of result.problems) console.error(`design: ${problem}`);
       for (const v of result.violations) console.error(`design: raw colour in ${v.file}:${v.line} (${v.match}) ${v.text}`);
       for (const v of result.radiusViolations) console.error(`design: raw radius in ${v.file}:${v.line} (${v.match}) ${v.text}`);
+      for (const v of result.spacingViolations) console.error(`design: raw spacing in ${v.file}:${v.line} (${v.match}) ${v.text}`);
       process.exit(1);
     }
-    console.log(`design check passed: ${RULES.length} rules, core tokens match styles.css, 0 raw colour values and 0 raw radius values outside token blocks; ${result.spacingOneOffs.length} spacing one-off value(s) flagged for the UI pass`);
+    console.log(`design check passed: ${RULES.length} rules, core tokens match styles.css, 0 raw colour values, 0 raw radius values and 0 hardcoded spacing values outside token blocks; ${result.spacingOneOffs.length} spacing one-off value(s) flagged for the UI pass`);
   } else {
     console.log(JSON.stringify(result, null, 2));
   }

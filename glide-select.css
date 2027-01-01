@@ -58,7 +58,7 @@
  * page decides its typography. */
 .glide-select__caption {
   display: block;
-  margin: 0 0 6px;
+  margin: 0 0 var(--space-6px);
   color: var(--gs-text);
   opacity: 0.7;
   font-size: calc(var(--gs-font) - 1px);
@@ -75,7 +75,7 @@
   position: absolute !important;
   width: 1px !important;
   height: 1px !important;
-  margin: -1px !important;
+  margin: var(--space-neg-1px) !important;
   padding: 0 !important;
   border: 0 !important;
   opacity: 0 !important;
@@ -89,12 +89,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-1);
   box-sizing: border-box;
   max-width: 100%;
   height: var(--gs-chip);
   margin: 0;
-  padding: 0 10px 0 12px;
+  padding: 0 var(--space-10px) 0 var(--space-12px);
   border: 0;
   border-radius: var(--gs-inner-radius);
   background: var(--gs-surface);
@@ -110,7 +110,7 @@
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: background-color 100ms ease, transform 160ms var(--gs-ease-out);
+  transition: background-color var(--motion-100) ease, transform var(--motion-fast) var(--gs-ease-out);
 }
 
 .glide-select__trigger:focus-visible {
@@ -156,7 +156,7 @@
 }
 
 .glide-select[data-swap] .glide-select__label {
-  animation: gs-swap 160ms ease;
+  animation: gs-swap var(--motion-fast) ease;
 }
 
 @keyframes gs-swap {
@@ -171,7 +171,7 @@
   flex: 0 0 auto;
   color: var(--gs-text);
   opacity: 0.55;
-  transition: transform 200ms var(--gs-ease-out);
+  transition: transform var(--motion-200) var(--gs-ease-out);
 }
 
 .glide-select__chevron svg {
@@ -197,7 +197,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px;
+  padding: var(--space-4px);
   border-radius: var(--gs-radius);
   background: var(--gs-surface);
   box-shadow: var(--shadow-menu);
@@ -238,7 +238,7 @@
 .glide-select__list {
   position: relative;
   display: grid;
-  gap: 1px;
+  gap: var(--space-1px);
   touch-action: none;
 }
 
@@ -252,7 +252,7 @@
   background: var(--gs-highlight);
   opacity: 0;
   pointer-events: none;
-  transition: transform var(--gs-glide) var(--gs-ease-out), opacity 150ms ease;
+  transition: transform var(--gs-glide) var(--gs-ease-out), opacity var(--motion-150) ease;
 }
 
 .glide-select__option {
@@ -260,10 +260,10 @@
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-1);
   box-sizing: border-box;
   height: var(--gs-row);
-  padding: 0 8px 0 10px;
+  padding: 0 var(--space-1) 0 var(--space-10px);
   border-radius: var(--gs-inner-radius);
   color: var(--gs-text);
   font-size: var(--gs-font);
@@ -271,7 +271,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 150ms ease;
+  transition: background-color var(--motion-150) ease;
 }
 
 .glide-select__option[aria-selected='true'] {
@@ -330,7 +330,7 @@
   }
 
   .glide-select__pill {
-    transition: opacity 150ms ease;
+    transition: opacity var(--motion-150) ease;
   }
 
   .glide-select__chevron {
@@ -338,7 +338,7 @@
   }
 
   .glide-select__trigger {
-    transition: background-color 100ms ease;
+    transition: background-color var(--motion-100) ease;
   }
 
   .glide-select__trigger:not(:disabled):active {

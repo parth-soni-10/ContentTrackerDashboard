@@ -6,9 +6,12 @@ import { readFileSync } from "node:fs";
 import {
   CORE_TOKENS,
   RULES,
+  SCALE_TOKENS,
   auditCssFiles,
   auditCssText,
   auditDesign,
+  auditHardcodedSpacingFiles,
+  auditHardcodedSpacingText,
   auditRadiusFiles,
   auditRadiusText,
   auditSpacingFiles,
@@ -56,8 +59,20 @@ test("the design check passes and has no doc/token drift", () => {
   assert.deepEqual(result.problems, []);
   assert.deepEqual(result.violations, []);
   assert.deepEqual(result.radiusViolations, []);
+  assert.deepEqual(result.spacingViolations, []);
   assert.deepEqual(auditDesign(), []);
+  assert.ok(Object.keys(SCALE_TOKENS).length >= 40, "the fine scale tokens are declared");
   assert.ok(Array.isArray(result.spacingOneOffs), "one-off spacing values are reported, not hidden");
+});
+
+test("no hardcoded spacing values live outside the token blocks", () => {
+  assert.deepEqual(auditHardcodedSpacingFiles(), []);
+  const caught = auditHardcodedSpacingText(".x { padding: 10px 0; margin: 0 auto; gap: var(--space-2, 10px); }", "probe.css");
+  assert.equal(caught.length, 1, "a token-scale spacing literal is caught; 0, auto and a var() fallback are not");
+  assert.equal(caught[0].match, "10px");
+  const repeated = auditHardcodedSpacingText(".a { margin-top: 17px; } .b { padding-left: 17px; } .c { gap: 17px; }", "probe.css");
+  assert.equal(repeated.length, 3, "a raw spacing value repeated three times is caught before it has a token");
+  assert.deepEqual(auditHardcodedSpacingText(".a { margin: -1.5px 0; padding: 0 62px; }", "probe.css"), [], "true one-offs stay allowed");
 });
 
 test("no raw radius literals live outside the token blocks", () => {

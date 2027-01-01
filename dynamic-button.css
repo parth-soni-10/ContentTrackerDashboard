@@ -21,8 +21,8 @@
    padding, and nothing below it moves. */
 [data-db-ready] .db-face {
   transition:
-    opacity var(--db-fade, 200ms) ease,
-    transform var(--db-fade, 200ms) ease;
+    opacity var(--db-fade, var(--motion-200)) ease,
+    transform var(--db-fade, var(--motion-200)) ease;
 }
 
 /* The resting layer keeps the button's own layout, so an icon-and-label pair
