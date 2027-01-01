@@ -18,8 +18,9 @@
  *           are deleted from the source sheets. Declarations are not rewritten:
  *           a CSS minifier that guesses wrong is a visual bug no test here would
  *           catch.
- *   js      every classic script the page loads is copied to
- *           `<name>.<hash>.js` and its src rewritten. They are *not* merged: the
+ *   js      every classic script the page loads is stripped of comments and
+ *           indentation (see minifyJs) and written to `<name>.<hash>.js`, and its
+ *           src rewritten. They are *not* merged: the
  *           files share a global scope, so concatenating them could collide a
  *           top-level binding and take the whole page down.
  *   headers a rule per generated file, so the hashed names - which cannot go
@@ -29,7 +30,7 @@
  * tests that read the repository's index.html and the CSP are untouched.
  */
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -91,6 +92,158 @@ export function minifyCss(css) {
     out += ch;
   }
   return out.trim();
+}
+
+/**
+ * Remove comments and redundant whitespace from a classic script without
+ * rewriting a token or an expression.
+ *
+ * The deploy used to hash the scripts verbatim, so every comment written for
+ * the next reader shipped to the browser: `/calendar` transferred 119 KiB of
+ * JavaScript of which Lighthouse reported 45 KiB as unminified, the largest
+ * single byte cost after the fonts. The build already strips stylesheet
+ * comments; scripts now get the same treatment. The repository keeps its
+ * readable files - this runs on the staged copy only.
+ *
+ * Safety rules, in order of importance:
+ *   - strings, template literals (including `${...}` expressions), and regular
+ *     expression literals are copied byte for byte, so `//` inside a URL, a
+ *     multi-line template, or a regex is never read as a comment;
+ *   - a block comment becomes one space, or one newline when it contained a
+ *     line break, so two tokens cannot merge and ASI sees the same newline;
+ *   - a line comment loses only its text, and its line break stays;
+ *   - runs of code whitespace collapse to one space, or one newline if the run
+ *     crossed a line, and leading indentation is dropped.
+ * It does not rename identifiers or rewrite expressions; those are the changes
+ * that need a full parser to get right.
+ */
+export function minifyJs(source) {
+  const KEYWORDS_BEFORE_REGEX = new Set([
+    "await", "case", "delete", "do", "else", "in", "instanceof", "new", "of",
+    "return", "throw", "typeof", "void", "yield",
+  ]);
+  const stack = [{ type: "code", expr: false, braces: 0 }];
+  let out = "";
+  let i = 0;
+  let regexAllowed = true;
+  let lastWord = "";
+  const n = source.length;
+  const top = () => stack[stack.length - 1];
+  const emit = ch => { out += ch; };
+  const copyString = quote => {
+    emit(source[i++]);
+    while (i < n) {
+      const ch = source[i++];
+      emit(ch);
+      if (ch === "\\" && i < n) { emit(source[i++]); continue; }
+      if (ch === quote) break;
+      if (ch === "\n") break; // malformed literal: stop at the line end, do not swallow the file
+    }
+    regexAllowed = false;
+    lastWord = "";
+  };
+  const copyRegex = () => {
+    emit(source[i++]); // opening /
+    let inClass = false;
+    while (i < n) {
+      const ch = source[i++];
+      emit(ch);
+      if (ch === "\\" && i < n) { emit(source[i++]); continue; }
+      if (ch === "[") { inClass = true; continue; }
+      if (ch === "]") { inClass = false; continue; }
+      if (ch === "/" && !inClass) break;
+      if (ch === "\n") break; // not a regex after all: do not run to the end of the file
+    }
+    while (i < n && /[a-z]/i.test(source[i])) emit(source[i++]);
+    regexAllowed = false;
+    lastWord = "";
+  };
+
+  while (i < n) {
+    const mode = top();
+    const ch = source[i];
+    if (mode.type === "template") {
+      if (ch === "\\" && i + 1 < n) { emit(ch); emit(source[i + 1]); i += 2; continue; }
+      if (ch === "`") { emit(ch); i++; stack.pop(); regexAllowed = false; lastWord = ""; continue; }
+      if (ch === "$" && source[i + 1] === "{") {
+        emit("${"); i += 2;
+        stack.push({ type: "code", expr: true, braces: 0 });
+        regexAllowed = true; lastWord = "";
+        continue;
+      }
+      emit(ch); i++;
+      continue;
+    }
+
+    // code mode
+    if (ch === "'" || ch === '"') { copyString(ch); continue; }
+    if (ch === "`") { emit(ch); i++; stack.push({ type: "template" }); continue; }
+    if (ch === "/" && source[i + 1] === "/") {
+      i += 2;
+      while (i < n && source[i] !== "\n" && source[i] !== "\r") i++;
+      continue;
+    }
+    if (ch === "/" && source[i + 1] === "*") {
+      const start = i;
+      i += 2;
+      let hasBreak = false;
+      while (i < n && !(source[i] === "*" && source[i + 1] === "/")) {
+        if (source[i] === "\n" || source[i] === "\r") hasBreak = true;
+        i++;
+      }
+      i = Math.min(n, i + 2);
+      if (start > 0 && i < n) out += hasBreak ? "\n" : " ";
+      continue;
+    }
+    if (ch === "/") {
+      if (regexAllowed) copyRegex();
+      else { emit(ch); i++; regexAllowed = true; lastWord = ""; }
+      continue;
+    }
+    if (/\s/.test(ch)) {
+      let hasBreak = false;
+      while (i < n && /\s/.test(source[i])) {
+        if (source[i] === "\n" || source[i] === "\r") hasBreak = true;
+        i++;
+      }
+      if (!out || out.endsWith("\n") || out.endsWith(" ")) continue;
+      out += hasBreak ? "\n" : " ";
+      continue;
+    }
+    if (/[A-Za-z0-9_$]/.test(ch) || ch.charCodeAt(0) > 127) {
+      let word = ch;
+      emit(ch); i++;
+      while (i < n && (/[A-Za-z0-9_$]/.test(source[i]) || source[i].charCodeAt(0) > 127)) {
+        word += source[i]; emit(source[i]); i++;
+      }
+      lastWord = /^[0-9]/.test(word) ? "" : word;
+      regexAllowed = KEYWORDS_BEFORE_REGEX.has(word);
+      continue;
+    }
+    if (ch === "{") { mode.braces += 1; emit(ch); i++; regexAllowed = true; lastWord = ""; continue; }
+    if (ch === "}") {
+      if (mode.expr && mode.braces === 0) {
+        emit(ch); i++; stack.pop(); // back into the template literal
+        continue;
+      }
+      if (mode.braces > 0) mode.braces -= 1;
+      emit(ch); i++; regexAllowed = true; lastWord = ""; continue;
+    }
+    if (ch === "(" || ch === "[" || ch === "," || ch === ";" || ch === ":" || ch === "?" ||
+        ch === "=" || ch === "!" || ch === "&" || ch === "|" || ch === "+" || ch === "-" ||
+        ch === "*" || ch === "%" || ch === "^" || ch === "~" || ch === "<" || ch === ">") {
+      emit(ch); i++;
+      regexAllowed = !(ch === ")" || ch === "]");
+      lastWord = "";
+      if (ch === "+" && source[i] === "+") { emit(source[i++]); regexAllowed = false; }
+      if (ch === "-" && source[i] === "-") { emit(source[i++]); regexAllowed = false; }
+      continue;
+    }
+    if (ch === ")" || ch === "]") { emit(ch); i++; regexAllowed = false; lastWord = ""; continue; }
+    emit(ch); i++;
+    regexAllowed = false; lastWord = "";
+  }
+  return out.replace(/\s+$/, "");
 }
 
 const CSS_LINK = /<link rel="stylesheet" href="([^"?#]+\.css)(?:\?[^"]*)?"[^>]*>/g;
@@ -172,16 +325,45 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
     if (!existsSync(file)) throw new Error(`bundle: ${href} is referenced but missing`);
     scripts.push({ href, file });
   }
+  const hashedSources = new Set();
   for (const script of scripts) {
-    const code = readFileSync(script.file, "utf8");
+    const code = minifyJs(readFileSync(script.file, "utf8"));
     const name = `${basename(script.href, ".js")}.${hash(code)}.js`;
-    copyFileSync(script.file, join(dir, name));
+    writeFileSync(join(dir, name), code);
     written.push(name);
     addedHeaders.push(name);
+    hashedSources.add(basename(script.href));
     // The src in the page may carry a cache-busting query (`app.js?v=…`), so the
     // whole attribute value is replaced rather than the bare name.
     const escaped = script.href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     next = next.replace(new RegExp(`src="${escaped}(?:\\?[^"]*)?"`, "g"), `src="${name}"`);
+  }
+
+  /* ── JS loaded by name: minify it in place ─────────────────────────────
+     The widget kits (glide-select.js, the chart, …) are fetched by app.js
+     from KIT_SOURCES and the views (`views/*.js`) are imported dynamically, so
+     neither list appears in a <script src> tag and neither gets a content
+     hash. They still keep their names but ship minified - the staged copy
+     only; the repository keeps the readable sources. The original copies of
+     the hashed shell scripts are not requested by the page, so they are left
+     as they are. */
+  const plainJs = [];
+  const plainNames = new Set([...kitScripts(dir), ...scripts.map(script => script.href), "archive-nav.js"]);
+  for (const name of plainNames) {
+    // The original shell files are not requested by the page after the rewrite.
+    if (hashedSources.has(basename(name))) continue;
+    if (!/^[A-Za-z0-9_.-]+\.js$/.test(name)) continue;
+    if (!existsSync(join(dir, name))) continue;
+    plainJs.push(name);
+  }
+  if (existsSync(join(dir, "views"))) {
+    for (const name of readdirSync(join(dir, "views"))) {
+      if (name.endsWith(".js")) plainJs.push("views/" + name);
+    }
+  }
+  for (const name of plainJs) {
+    const file = join(dir, name);
+    writeFileSync(file, minifyJs(readFileSync(file, "utf8")));
   }
 
   if (next !== html) writeFileSync(indexPath, next);
