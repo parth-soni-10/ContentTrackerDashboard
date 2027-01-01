@@ -892,6 +892,9 @@ test("the staged page loads one stylesheet and content-addressed scripts", async
     const kitCode = readFileSync(join(temp, "glide-select.js"), "utf8");
     assert.ok(kitCode.length < readFileSync(join(root, "glide-select.js"), "utf8").length * 0.9,
       "the widget kit shipped by name is minified in the staged copy");
+    const stateCode = readFileSync(join(temp, "state-machine.js"), "utf8");
+    assert.ok(stateCode.length < readFileSync(join(root, "state-machine.js"), "utf8").length * 0.8,
+      "the state-machine/app-states pair loaded at idle is minified in the staged copy");
 
     const headers = readFileSync(join(temp, "_headers"), "utf8");
     // Pages merges matching rules, so a blanket block would give the bundle two

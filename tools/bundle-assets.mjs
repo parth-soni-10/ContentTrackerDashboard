@@ -347,15 +347,12 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
      only; the repository keeps the readable sources. The original copies of
      the hashed shell scripts are not requested by the page, so they are left
      as they are. */
-  const plainJs = [];
-  const plainNames = new Set([...kitScripts(dir), ...scripts.map(script => script.href), "archive-nav.js"]);
-  for (const name of plainNames) {
-    // The original shell files are not requested by the page after the rewrite.
-    if (hashedSources.has(basename(name))) continue;
-    if (!/^[A-Za-z0-9_.-]+\.js$/.test(name)) continue;
-    if (!existsSync(join(dir, name))) continue;
-    plainJs.push(name);
-  }
+  // Every root script that is not one of the hashed shell files is fetched by
+  // name somewhere: the widget kits from KIT_SOURCES, the state-machine.js ->
+  // app-states.js pair app.js loads at idle, and archive-nav.js on an archive.
+  // Minify all of them; the original shell copies are not requested after the
+  // rewrite above and keep their source form.
+  const plainJs = readdirSync(dir).filter(name => name.endsWith(".js") && !hashedSources.has(name));
   if (existsSync(join(dir, "views"))) {
     for (const name of readdirSync(join(dir, "views"))) {
       if (name.endsWith(".js")) plainJs.push("views/" + name);
