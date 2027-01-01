@@ -1917,12 +1917,23 @@ test("the Data table paginates with numbered pages, keeps focus and stays inside
 });
 
 test("the sortable headers open a focus tooltip that Escape closes, and the goal meter carries its value", async () => {
+  // maxYear() reads the browser clock, so the fixture's years follow it: its
+  // 2026 rows become this year and its 2025 rows last year. Then this year
+  // watched 1030 min (17 hrs) against a 12 hr goal set from last year.
+  const thisYear = new Date().getFullYear();
+  server.state.rows = ROWS.map(row => {
+    const target = row.Year === "2026" ? thisYear : thisYear - 1;
+    return {
+      ...row,
+      Year: String(target),
+      "Watch Date": row["Watch Date"].replace(/-\d{2}$/, `-${String(target).slice(-2)}`),
+    };
+  });
   await browser.width(1280, false, 900);
   await browser.navigate(base + "/");
   // The home page paints the last snapshot first and corrects it when the
-  // live read lands, so wait for the meter of the fixture's own figures:
-  // 2026 watched 1030 min (17 hrs) against a 12 hr goal set from 2025.
-  assert.ok(await browser.waitFor("(document.getElementById('goal-meter') || { getAttribute: () => '' }).getAttribute && document.getElementById('goal-meter').getAttribute('aria-valuetext') === '17.2 of 12 hrs watched in 2026'", 15000), "the goal meter did not show the live figures");
+  // live read lands, so wait for the meter of the fixture's own figures.
+  assert.ok(await browser.waitFor(`(document.getElementById('goal-meter') || { getAttribute: () => '' }).getAttribute && document.getElementById('goal-meter').getAttribute('aria-valuetext') === '17.2 of 12 hrs watched in ${thisYear}'`, 15000), "the goal meter did not show the live figures");
   const meter = await browser.evaluate(`(() => {
     const el = document.getElementById('goal-meter');
     const fill = el.querySelector('.meter-fill');
@@ -2001,4 +2012,5 @@ test("the sortable headers open a focus tooltip that Escape closes, and the goal
   assert.equal(dismissed.onHover.describedby, "ct-tip");
   assert.equal(dismissed.onLeave.hidden, true, "leaving hides it");
   assert.equal(dismissed.onLeave.describedby, null);
+  server.state.rows = ROWS;
 });
