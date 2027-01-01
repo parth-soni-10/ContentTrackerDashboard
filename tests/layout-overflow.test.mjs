@@ -1535,6 +1535,23 @@ for (const [px, mobile] of [[390, true], [360, true], [390, false]]) {
     await browser.navigate(base + "/calendar");
     const ready = await browser.waitFor("!!document.getElementById('cal-plat')", 12000);
     assert.ok(ready, "the calendar platform select did not render");
+    // Let the first calendar paint finish before opening the menu: its month
+    // strip calls scrollIntoView when the data lands, and an open menu closes
+    // on any page scroll. Opening mid-load tested the load order, not the menu.
+    const settled = await browser.waitFor("(document.getElementById('cal-main') || { classList: { contains: () => true } }).classList.contains('cal-waiting') === false && !!document.querySelector('#cal-main').innerHTML.trim()", 12000);
+    assert.ok(settled, "the calendar did not finish its first paint");
+    // That first paint brings the active month tab into view; on a 500px tall
+    // viewport that scrolls the page, and html sets scroll-behavior: smooth. An
+    // open menu closes on any page scroll, so let the animated scroll stop first.
+    await browser.evaluate(`new Promise(resolve => {
+      let last = -1, still = 0;
+      const id = setInterval(() => {
+        const y = window.scrollY;
+        if (y === last) { if (++still >= 4) { clearInterval(id); resolve(true); } }
+        else { last = y; still = 0; }
+      }, 50);
+      setTimeout(() => { clearInterval(id); resolve(true); }, 1500);
+    })`, true);
     const index = await browser.evaluate(PLATFORM_405);
     assert.ok(index >= 0, "the calendar platform select did not enhance");
     await openMenu(index);
