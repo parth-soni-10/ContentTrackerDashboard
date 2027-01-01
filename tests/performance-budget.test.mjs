@@ -27,11 +27,18 @@ test("the lab budgets stay at or below the measured mobile numbers", () => {
   const require = createRequire(import.meta.url);
   const config = require("../lighthouserc.cjs");
   const assertMap = config.ci.assert.assertions;
-  assert.ok(assertMap["largest-contentful-paint"][1].maxNumericValue <= 3500,
-    "mobile LCP ceiling is tightened from the 6000 ms placeholder");
-  assert.ok(assertMap["cumulative-layout-shift"][1].maxNumericValue <= 0.1,
-    "mobile CLS ceiling is the good threshold");
-  assert.ok(assertMap["total-blocking-time"][1].maxNumericValue <= 200);
+  assert.ok(assertMap["largest-contentful-paint"][1].maxNumericValue <= 3000,
+    "mobile LCP ceiling matches the 2.3-2.8 s live measurements");
+  assert.ok(assertMap["cumulative-layout-shift"][1].maxNumericValue <= 0.05,
+    "mobile CLS ceiling is tightened from 0.1");
+  assert.ok(assertMap["total-blocking-time"][1].maxNumericValue <= 150,
+    "mobile TBT ceiling is tightened from 200 ms");
+  assert.ok(assertMap["categories:performance"][1].minScore >= 0.9,
+    "a mobile performance score below 90 now fails the check");
+  assert.ok(assertMap["resource-summary:script:size"][1].maxNumericValue <= 90000,
+    "the /calendar script transfer cap catches an unminified deploy");
+  assert.ok(assertMap["total-byte-weight"][1].maxNumericValue <= 400000,
+    "the total transfer cap stays below the unminified /calendar baseline");
 });
 
 test("the calendar response carries edge cache headers", () => {

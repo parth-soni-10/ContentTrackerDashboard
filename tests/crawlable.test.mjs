@@ -25,7 +25,7 @@ import {
   renderArchiveBody,
 } from "../functions/_calendar-archive.js";
 import { SITE_URL } from "../functions/_documents.js";
-import { bundleAssets, minifyCss } from "../tools/bundle-assets.mjs";
+import { bundleAssets, minifyCss, minifyJs } from "../tools/bundle-assets.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = name => readFile(join(root, name), "utf8");
@@ -881,6 +881,17 @@ test("the staged page loads one stylesheet and content-addressed scripts", async
       assert.ok(existsSync(join(temp, src)), `${src} was written`);
     }
     assert.ok(!html.includes('src="app.js"'), "the unbundled name is gone");
+    const appScript = scripts.find(src => src.startsWith("app."));
+    const appCode = readFileSync(join(temp, appScript), "utf8");
+    assert.ok(!appCode.includes("// ── CONFIG"), "a script's header comment is stripped from the deploy");
+    assert.ok(appCode.length < readFileSync(join(root, "app.js"), "utf8").length * 0.75,
+      "the staged script is much smaller than its readable source");
+    const viewCode = readFileSync(join(temp, "views/calendar.js"), "utf8");
+    assert.ok(viewCode.length < readFileSync(join(root, "views/calendar.js"), "utf8").length * 0.75,
+      "the dynamically imported view module is minified in the staged copy");
+    const kitCode = readFileSync(join(temp, "glide-select.js"), "utf8");
+    assert.ok(kitCode.length < readFileSync(join(root, "glide-select.js"), "utf8").length * 0.9,
+      "the widget kit shipped by name is minified in the staged copy");
 
     const headers = readFileSync(join(temp, "_headers"), "utf8");
     // Pages merges matching rules, so a blanket block would give the bundle two
@@ -909,6 +920,28 @@ test("the CSS minifier keeps strings and calc spaces and drops dead whitespace",
   assert.ok(minified.includes("calc(100% - 16px)"), "calc spaces survive");
   assert.ok(minified.includes('"a  b, ; }"'), "string contents survive");
   assert.ok(!minified.includes("/*"), "comments go");
+});
+
+test("the JS minifier leaves strings, templates and regexes byte for byte", () => {
+  const source = [
+    "/* head */",
+    "function keep(url, x) {",
+    "  const a = \"http://x/*y*/\"; // tail",
+    "  const b = /\\/\\/not-comment/i;",
+    "  const c = `  two  spaces",
+    "    ${ x + 1 }`;",
+    "  return url + a + b.source + c; // end",
+    "}",
+  ].join("\n");
+  const out = minifyJs(source);
+  const run = code => new Function(code + "; return keep;")()("u", 2);
+  assert.equal(run(out), run(source), "the minified function returns the same value");
+  assert.ok(!out.includes("/* head */") && !out.includes("// tail") && !out.includes("// end"), "comments go");
+  assert.ok(out.includes('\"http://x/*y*/\"'), "a comment marker inside a string survives");
+  assert.ok(out.includes("/\\/\\/not-comment/i"), "a regex containing // survives");
+  assert.ok(out.includes("  two  spaces\n    "), "template literal whitespace survives");
+  assert.ok(!out.includes("\n  const"), "code indentation is dropped");
+  assert.ok(out.length < source.length, "the output is smaller");
 });
 
 test("the source tree is left alone by the bundler", async () => {
