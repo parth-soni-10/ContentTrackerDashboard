@@ -32,6 +32,7 @@ globalThis.__calTest = {
   calStartAuto: function () { return calStartAuto(); },
   windowKey: function (win) { return calWindowKey(win); },
   fetchWindow: function (...args) { return calFetchWindow(...args); },
+  warm: function () { return calWarm(); },
   thumbHTML: function (item) { return calThumbHTML(item); },
   posterUrl: function (url) { return calPosterUrl(url); }
 };
@@ -328,6 +329,32 @@ test("Lock Admin stops the calendar timers and closes the embedded drawer", () =
   assert.equal(view.nodes.has("cal-drawer"), false, "the embedded drawer is removed");
   assert.equal(view.classes.has("cal-lock"), false, "the scroll lock is removed");
   assert.equal(view.intervals.size, 0, "the calendar timers are stopped");
+});
+
+test("a calendar request started at boot is shared, not repeated, when the shell loads", async () => {
+  let calls = 0;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const view = loadCalendarView({
+    now: new Date(2027, 0, 1, 12),
+    fetchImpl: async () => {
+      calls++;
+      await gate;
+      return { ok: true, json: async () => ({ movies: [], episodes: [], warnings: [] }) };
+    },
+  });
+  const { api } = view;
+  api.setUpdateCalendar(() => {});
+  const warm = api.warm();
+  const started = calls;
+  assert.ok(started > 0, "boot starts the month's requests at once");
+  const shell = api.loadCalendar("");
+  assert.equal(calls, started, "the shell joins the in-flight request instead of fetching again");
+  release();
+  await Promise.all([warm, shell]);
+  assert.equal(calls, started, "the month is fetched once, not twice");
+  assert.equal(api.state.status, "ready", "the shell paints the shared answer");
+  assert.ok(api.state.data, "the warm answer is on screen");
 });
 
 test("the calendar requests are bounded and grouped", async () => {

@@ -908,6 +908,41 @@ function calDirectHTML() {
   '</div>';
 }
 
+// One window fetch in flight per window key, so the shell's first load joins
+// the request boot started instead of asking for the same month twice.
+const calInflight = new Map();
+async function calLoadEntry(win, mode) {
+  return {
+    data: calIndex(await calFetchWindow(win, mode === 'fresh'), win),
+    loadedAt: Date.now(),
+    updatedAt: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  };
+}
+// Started from bootData() on the calendar route, before the watchlist, the goal
+// and the calendar's widget scripts the shell would otherwise wait behind.
+// Measured live: the 13 calendar requests began at 1123 ms only after those
+// finished, while the server's slowest part took 2.3-4.3 s on a cold edge. The
+// answer lands in the same window cache the shell reads, so nothing is fetched
+// twice and the painted data is unchanged.
+function calWarmFor(win) {
+  const key = calWindowKey(win);
+  const running = calInflight.get(key);
+  if (running) return running;
+  const request = calLoadEntry(win, '').then(entry => {
+    const cached = calState.cache.get(key);
+    if (!cached || cached.loadedAt < entry.loadedAt) calState.cache.set(key, entry);
+    calPruneCache(calISO(new Date()));
+    return entry;
+  });
+  calInflight.set(key, request);
+  // A caller that has not awaited it yet must not see an unhandled rejection;
+  // loadCalendar() still receives the error through the same promise.
+  request.catch(() => {}).finally(() => { if (calInflight.get(key) === request) calInflight.delete(key); });
+  return request;
+}
+function calWarm() {
+  return calWarmFor(calScopeWindow());
+}
 async function loadCalendar(mode) {
   const seq = ++calLoadSeq;
   const win = calScopeWindow();
@@ -932,11 +967,7 @@ async function loadCalendar(mode) {
   calState.notice = '';
   updateCalendar();
   try {
-    const entry = {
-      data: calIndex(await calFetchWindow(win, mode === 'fresh'), win),
-      loadedAt: Date.now(),
-      updatedAt: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-    };
+    const entry = hard ? await calLoadEntry(win, mode) : await calWarmFor(win);
     if (seq !== calLoadSeq) return;
     calState.cache.set(key, entry);
     calPruneCache(calISO(new Date()));
@@ -1948,5 +1979,5 @@ function renderCalendar() {
 // The app and the other views reach this one through the global object: a module's
 // declarations are private to it, and navigateTo calls a view by name.
 Object.assign(window, {
-  renderCalendar, updateCalendar, calDropDrawer, calStopAuto, calDirectSearch, calShellHTML, calInitShell, calendarAction
+  renderCalendar, updateCalendar, calDropDrawer, calStopAuto, calDirectSearch, calShellHTML, calInitShell, calendarAction, calWarm
 });

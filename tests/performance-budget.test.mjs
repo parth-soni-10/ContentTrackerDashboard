@@ -39,6 +39,33 @@ test("the calendar response carries edge cache headers", () => {
   assert.match(api, /'CDN-Cache-Control': cacheable/);
 });
 
+test("the calendar data request starts at boot and is shared with the shell", () => {
+  // Measured live: the 13 calendar requests began at 1123 ms, after the
+  // watchlist, the goal and the calendar's widget scripts. Boot now starts the
+  // module's warm request first; the shell joins that same in-flight request.
+  const app = read("app.js");
+  const calendar = read("views/calendar.js");
+  const boot = app.slice(app.indexOf("async function bootData()"), app.indexOf("async function loadData("));
+  assert.match(boot, /if \(bootPage === 'calendar'\) \{/);
+  assert.match(boot, /loadView\('calendar'\)\.then\(\(\) => \{ if \(window\.calWarm\) window\.calWarm\(\); \}\)/);
+  assert.ok(boot.indexOf("calWarm") < boot.indexOf("readDataSnapshot()"),
+    "the calendar request starts before the watchlist snapshot branch");
+  assert.match(calendar, /const calInflight = new Map\(\);/);
+  assert.match(calendar, /const entry = hard \? await calLoadEntry\(win, mode\) : await calWarmFor\(win\);/);
+  assert.match(calendar, /calendarAction, calWarm\n\}\);/);
+});
+
+test("the feed-only film lookups run in parallel, not one at a time", () => {
+  // The live US January 2027 response reported 20 films added by the feed and
+  // 10 records resolved: 10 sequential TMDB record calls sat inside the slowest
+  // calendar part. They are independent, so they run WM_DETAIL_BATCH at a time.
+  const api = read("netlify/functions/calendar.js");
+  assert.match(api, /const WM_DETAIL_BATCH = 5;/);
+  const body = api.slice(api.indexOf("const pending = [];"), api.indexOf("report.pending = pending.length"));
+  assert.match(body, /await mapLimit\(batch, WM_DETAIL_BATCH,/);
+  assert.doesNotMatch(body, /for \(const arrival of pending\)/);
+});
+
 test("the calendar agenda and thumbnails are measured-light", () => {
   const css = read("styles.css");
   const calendar = read("views/calendar.js");

@@ -962,6 +962,15 @@ function readDataSnapshot() {
 // only when the data actually changed, and never on stateful pages (admin /
 // submit forms) where a surprise re-render would lose what you typed.
 async function bootData() {
+  // The calendar's data request starts here, before the watchlist, the goal and
+  // the calendar's widget scripts it would otherwise wait behind: the module
+  // is already preloaded by the server's head, and the shell's own first load
+  // joins this request (see calWarm in views/calendar.js) instead of repeating
+  // it. Measured live: the 13 parts began at 1123 ms only after those finished.
+  const bootPage = currentPage();
+  if (bootPage === 'calendar') {
+    loadView('calendar').then(() => { if (window.calWarm) window.calWarm(); }).catch(() => {});
+  }
   const snap = readDataSnapshot();
   if (new URLSearchParams(location.search).get('fresh') || !snap) {
     await loadData(false);
