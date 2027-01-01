@@ -32,10 +32,19 @@ const read = name => readFile(join(root, name), "utf8");
 
 /* ── THE STORE, AS D1 WOULD ANSWER ───────────────────────────────────────── */
 
+// The fixture years follow the clock: the Current Year view and the twelve-month
+// Timeline are calendar-aware, so fixed 2026 dates made these pages empty on
+// 1 January 2027. Arrival sits on New Year's Day so it is in both the current
+// year and the last twelve months whenever the suite runs.
+const YEAR = new Date().getUTCFullYear();
+const YEAR_START = `${YEAR}-01-01T00:00:00.000Z`;
+/** The /current stamp: the data date, or 1 January when that is later. */
+const currentStamp = stamp => (String(stamp) >= YEAR_START ? String(stamp) : YEAR_START);
+
 const ENTRIES = [
-  { id: 1, name: "Arrival", season: "", type: "Movie", genre: "Science Fiction", platform: "Netflix", episodes: 0, screentime: 6960, watch_date: "2026-02-14" },
-  { id: 2, name: "The Bear", season: "S2", type: "Series", genre: "Drama", platform: "Disney+", episodes: 10, screentime: 300, watch_date: "2026-03-02" },
-  { id: 3, name: "Dune", season: "", type: "Movie", genre: "Science Fiction", platform: "Prime Video", episodes: 0, screentime: 9300, watch_date: "2025-11-20" },
+  { id: 1, name: "Arrival", season: "", type: "Movie", genre: "Science Fiction", platform: "Netflix", episodes: 0, screentime: 6960, watch_date: `${YEAR}-01-01` },
+  { id: 2, name: "The Bear", season: "S2", type: "Series", genre: "Drama", platform: "Disney+", episodes: 10, screentime: 300, watch_date: `${YEAR}-01-02` },
+  { id: 3, name: "Dune", season: "", type: "Movie", genre: "Science Fiction", platform: "Prime Video", episodes: 0, screentime: 9300, watch_date: `${YEAR - 1}-12-15` },
 ];
 
 const SUGGESTIONS = [
@@ -211,8 +220,9 @@ test("a view carries its own page and a Home > view breadcrumb", async () => {
   assert.equal(page["@id"], SITE_URL + "/current#webpage");
   assert.equal(page.isPartOf["@id"], SITE_URL + "/#website");
   assert.equal(page.breadcrumb["@id"], SITE_URL + "/current#breadcrumb");
-  assert.equal(page.dateModified, "2026-12-02", "the data's own date, not a fixed one");
-  assert.equal(page.dateModified, STAMPS.entries_at.slice(0, 10));
+  assert.equal(page.dateModified, currentStamp(STAMPS.entries_at).slice(0, 10), "the data's own date, not a fixed one");
+  assert.equal(page.dateModified, STAMPS.entries_at.slice(0, 10) >= YEAR_START.slice(0, 10)
+    ? STAMPS.entries_at.slice(0, 10) : YEAR_START.slice(0, 10), "the later of the data date and 1 January");
 
   // The site identity nodes survive; a crawler still learns what the site is.
   for (const type of ["Organization", "Person", "WebSite", "SoftwareApplication"]) {
@@ -227,7 +237,11 @@ test("no page carries a Dataset node, and /press states no redistribution licenc
   // download page: the JSON endpoints are not pages. A node here would describe
   // a page that does not exist, and its `license` pointed at /press, which says
   // the opposite of a licence grant.
-  for (const path of ["/", "/data", "/calendar/2025-01"]) {
+  const archiveKey = (() => {
+    const at = new Date(Date.UTC(YEAR, new Date().getUTCMonth() - 2, 1));
+    return `${at.getUTCFullYear()}-${String(at.getUTCMonth() + 1).padStart(2, "0")}`;
+  })();
+  for (const path of ["/", "/data", `/calendar/${archiveKey}`]) {
     const html = await (await get(env, path, { Accept: "text/html" })).text();
     const datasets = graphOf(html).filter(node => node["@type"] === "Dataset");
     assert.equal(datasets.length, 0, `${path} carries no Dataset node`);
@@ -245,7 +259,7 @@ test("a data view dates itself from its data, and its tag follows the data", asy
   const env = await harness();
   clearSnapshotCache();
   const first = await get(env, "/current", { Accept: "text/html" });
-  assert.equal(first.headers.get("last-modified"), "Wed, 02 Dec 2026 09:15:00 GMT");
+  assert.equal(first.headers.get("last-modified"), new Date(currentStamp(STAMPS.entries_at)).toUTCString());
   const etag = first.headers.get("etag");
   assert.match(etag, /^"[a-f0-9]{32}"$/);
 
@@ -259,18 +273,20 @@ test("a data view dates itself from its data, and its tag follows the data", asy
 
   // Once a row moves, the date, the body and the tag all move with it, so an
   // If-None-Match from before the write cannot return a stale 304.
+  const movedStamp = `${YEAR}-01-03T07:00:00.000Z`;
   const moved = await harness(fakeDatabase({
     entries: [...ENTRIES, {
       id: 4, name: "Severance", season: "S1", type: "Series", genre: "Drama",
-      platform: "Apple TV+", episodes: 9, screentime: 540, watch_date: "2026-12-01",
+      platform: "Apple TV+", episodes: 9, screentime: 540, watch_date: `${YEAR}-01-03`,
     }],
-    stamps: { ...STAMPS, entries_at: "2026-12-03T07:00:00.000Z" },
+    stamps: { ...STAMPS, entries_at: movedStamp },
   }));
   clearSnapshotCache();
   const after = await get(moved, "/current", { Accept: "text/html", "If-None-Match": etag });
   assert.equal(after.status, 200, "the old tag no longer matches");
   assert.notEqual(after.headers.get("etag"), etag);
-  assert.equal(after.headers.get("last-modified"), "Thu, 03 Dec 2026 07:00:00 GMT");
+  assert.equal(after.headers.get("last-modified"), new Date(movedStamp).toUTCString());
+  assert.ok(currentStamp(movedStamp) > currentStamp(STAMPS.entries_at), "the write moves the date forward");
   assert.ok((await after.text()).includes("Severance"));
 });
 
@@ -349,7 +365,7 @@ test("the sitemap dates a data view from its data and lists the month archives",
 
   const current = /<loc>https:\/\/contenttrackerdashboard\.pages\.dev\/current<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/.exec(xml);
   assert.ok(current, "/current carries a lastmod");
-  assert.equal(current[1], "2026-12-02", "the data's date, not the source commit");
+  assert.equal(current[1], currentStamp(STAMPS.entries_at).slice(0, 10), "the data's date, not the source commit");
 
   const about = /<loc>https:\/\/contenttrackerdashboard\.pages\.dev\/about<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/.exec(xml);
   assert.ok(about, "a written page keeps its source stamp");
@@ -696,6 +712,86 @@ test("the archive window is one list for pages and the sitemap", () => {
   assert.equal(archiveMonthRemoved("/calendar/2024-12", now), true);
   assert.equal(parseArchivePath("/calendar/2024-12/daily", now), null);
   assert.equal(archiveMonthRemoved("/calendar/2024-12/daily", now), true);
+});
+
+test("the sitemap lists every window month the snapshots serve, even before the index catches up", async () => {
+  // On 1 January 2027 the index (built 6 December 2026) ended at 2027-01 while
+  // /calendar/2027-02 already answered 200 from its snapshot: the new month
+  // ahead was a feed-only month when the builder wrote the manifest. The page
+  // served real releases, the sitemap left it out. Pin the two to one set for
+  // the whole window, with the ahead month's index entry missing on purpose.
+  const now = new Date();
+  const pad = value => String(value).padStart(2, "0");
+  const keyOf = date => `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}`;
+  const window = archiveMonths(now).map(month => month.key).sort();
+  const ahead = keyOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)));
+  const removed = keyOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 24, 1)));
+  const films = key => [1, 2, 3].map(n => ({
+    title: `${key} film ${n}`,
+    date: `${key}-${pad(n + 2)}`,
+    platforms: ["Netflix"],
+    rating: 7.1,
+    url: SITE_URL + "/calendar",
+  }));
+  const snapshot = (key, extra = []) => JSON.stringify({
+    key, label: key, generatedAt: now.toISOString(), count: films(key).length + extra.length, items: [...films(key), ...extra],
+  });
+  // A nightly show in the ahead month is a daily strip: its own page is served
+  // and must be listed with the month's date omitted, like the month entry.
+  const strip = Array.from({ length: 10 }, (_, n) => ({
+    title: `Nightly Show · Episode ${n + 1}`,
+    date: `${ahead}-${pad(n + 1)}`,
+    platforms: ["CBS"],
+    rating: 0,
+    url: SITE_URL + "/calendar",
+  }));
+  const index = { generatedAt: now.toISOString(), months: {} };
+  for (const key of window) {
+    if (key !== ahead) index.months[key] = { label: key, count: 3, dailyCount: 0 };
+  }
+  const extra = {
+    "/data/calendar/index.json": { body: JSON.stringify(index), type: "application/json" },
+  };
+  for (const key of [...window, removed]) {
+    extra[`/data/calendar/${key}.json`] = {
+      body: snapshot(key, key === ahead ? strip : []),
+      type: "application/json",
+    };
+  }
+  const env = await harness(fakeDatabase(), extra);
+  clearSitemapCache();
+  clearCalendarSnapshotCache();
+  const original = calendarModule.handler;
+  calendarModule.handler = async () => {
+    throw new Error("every window month is served from its snapshot");
+  };
+  try {
+    const xml = await (await get(env, "/sitemap.xml")).text();
+    const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
+    const listed = [...xml.matchAll(/<loc>[^<]*\/calendar\/(\d{4}-\d{2})<\/loc>/g)].map(match => match[1]).sort();
+    assert.deepEqual(listed, window, "one calendar month entry per served month, and no other");
+
+    const aheadBlock = blocks.find(block => block.includes(`<loc>${SITE_URL}/calendar/${ahead}</loc>`));
+    assert.ok(aheadBlock, `${ahead}: the ahead month is listed though the index omits it`);
+    assert.doesNotMatch(aheadBlock, /<lastmod>/, "a month ahead is listed without a date");
+    const aheadDaily = blocks.filter(block => block.includes(`<loc>${SITE_URL}/calendar/${ahead}/daily</loc>`));
+    assert.equal(aheadDaily.length, 1, "the ahead month's substantive daily page is listed once");
+    assert.doesNotMatch(aheadDaily[0], /<lastmod>/, "the future daily page carries no date yet");
+    assert.ok(!xml.includes(`${SITE_URL}/calendar/${removed}`), "a month before the window stays out of the sitemap");
+
+    for (const key of window) {
+      const page = await get(env, `/calendar/${key}`, { Accept: "text/html" });
+      assert.equal(page.status, 200, `${key}: the calendar serves the month the sitemap lists`);
+      assert.match(await page.text(), new RegExp(`<link rel="canonical" href="${SITE_URL}/calendar/${key}">`));
+    }
+    const old = await get(env, `/calendar/${removed}`, { Accept: "text/html" });
+    assert.equal(old.status, 301, `${removed}: the month before the window redirects`);
+    assert.equal(old.headers.get("location"), "/calendar");
+  } finally {
+    calendarModule.handler = original;
+    clearCalendarSnapshotCache();
+    clearSitemapCache();
+  }
 });
 
 test("an archive month older than the window redirects to the calendar", async () => {

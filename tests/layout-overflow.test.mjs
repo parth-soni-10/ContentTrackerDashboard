@@ -1535,6 +1535,23 @@ for (const [px, mobile] of [[390, true], [360, true], [390, false]]) {
     await browser.navigate(base + "/calendar");
     const ready = await browser.waitFor("!!document.getElementById('cal-plat')", 12000);
     assert.ok(ready, "the calendar platform select did not render");
+    // Let the first calendar paint finish before opening the menu: its month
+    // strip calls scrollIntoView when the data lands, and an open menu closes
+    // on any page scroll. Opening mid-load tested the load order, not the menu.
+    const settled = await browser.waitFor("(document.getElementById('cal-main') || { classList: { contains: () => true } }).classList.contains('cal-waiting') === false && !!document.querySelector('#cal-main').innerHTML.trim()", 12000);
+    assert.ok(settled, "the calendar did not finish its first paint");
+    // That first paint brings the active month tab into view; on a 500px tall
+    // viewport that scrolls the page, and html sets scroll-behavior: smooth. An
+    // open menu closes on any page scroll, so let the animated scroll stop first.
+    await browser.evaluate(`new Promise(resolve => {
+      let last = -1, still = 0;
+      const id = setInterval(() => {
+        const y = window.scrollY;
+        if (y === last) { if (++still >= 4) { clearInterval(id); resolve(true); } }
+        else { last = y; still = 0; }
+      }, 50);
+      setTimeout(() => { clearInterval(id); resolve(true); }, 1500);
+    })`, true);
     const index = await browser.evaluate(PLATFORM_405);
     assert.ok(index >= 0, "the calendar platform select did not enhance");
     await openMenu(index);
@@ -1917,12 +1934,23 @@ test("the Data table paginates with numbered pages, keeps focus and stays inside
 });
 
 test("the sortable headers open a focus tooltip that Escape closes, and the goal meter carries its value", async () => {
+  // maxYear() reads the browser clock, so the fixture's years follow it: its
+  // 2026 rows become this year and its 2025 rows last year. Then this year
+  // watched 1030 min (17 hrs) against a 12 hr goal set from last year.
+  const thisYear = new Date().getFullYear();
+  server.state.rows = ROWS.map(row => {
+    const target = row.Year === "2026" ? thisYear : thisYear - 1;
+    return {
+      ...row,
+      Year: String(target),
+      "Watch Date": row["Watch Date"].replace(/-\d{2}$/, `-${String(target).slice(-2)}`),
+    };
+  });
   await browser.width(1280, false, 900);
   await browser.navigate(base + "/");
   // The home page paints the last snapshot first and corrects it when the
-  // live read lands, so wait for the meter of the fixture's own figures:
-  // 2026 watched 1030 min (17 hrs) against a 12 hr goal set from 2025.
-  assert.ok(await browser.waitFor("(document.getElementById('goal-meter') || { getAttribute: () => '' }).getAttribute && document.getElementById('goal-meter').getAttribute('aria-valuetext') === '17.2 of 12 hrs watched in 2026'", 15000), "the goal meter did not show the live figures");
+  // live read lands, so wait for the meter of the fixture's own figures.
+  assert.ok(await browser.waitFor(`(document.getElementById('goal-meter') || { getAttribute: () => '' }).getAttribute && document.getElementById('goal-meter').getAttribute('aria-valuetext') === '17.2 of 12 hrs watched in ${thisYear}'`, 15000), "the goal meter did not show the live figures");
   const meter = await browser.evaluate(`(() => {
     const el = document.getElementById('goal-meter');
     const fill = el.querySelector('.meter-fill');
@@ -2001,4 +2029,5 @@ test("the sortable headers open a focus tooltip that Escape closes, and the goal
   assert.equal(dismissed.onHover.describedby, "ct-tip");
   assert.equal(dismissed.onLeave.hidden, true, "leaving hides it");
   assert.equal(dismissed.onLeave.describedby, null);
+  server.state.rows = ROWS;
 });

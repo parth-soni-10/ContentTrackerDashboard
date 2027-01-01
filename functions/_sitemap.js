@@ -21,8 +21,8 @@
  */
 
 import db from "../netlify/functions/lib/db.js";
-import { MIN_RELEASES, archiveDate, archiveHref, archiveMonths } from "./_calendar-archive.js";
-import { readCalendarIndex } from "./_calendar-store.js";
+import { MIN_RELEASES, archiveDate, archiveHref, archiveMonths, withoutDailyStrips } from "./_calendar-archive.js";
+import { readArchiveSnapshot, readCalendarIndex } from "./_calendar-store.js";
 import { stampFor } from "./_rules.js";
 import { writeLastmod } from "./_sitemap-stamp.js";
 import ViewRoutes from "../view-routes.js";
@@ -88,6 +88,35 @@ export function renderSitemap(xml, stamps, now = new Date(), monthCounts = null)
 }
 
 /**
+ * The month counts for the window, from the index and from any snapshot the
+ * index has not caught up with yet.
+ *
+ * The index is written when the snapshot builder runs, so on the first day of a
+ * month its manifest can still end at the previous month: the new month-ahead
+ * (2027-02 on 1 January 2027) was a feed-only month at build time. The page is
+ * served from that month's snapshot, but the sitemap read no count for it and
+ * left it out. Read the snapshot for any window month the index does not name,
+ * so the list follows the data the pages actually serve. A month with no index
+ * entry and no snapshot stays out, as before.
+ */
+async function withSnapshotMonths(env, now, months) {
+  const counts = { ...months };
+  let added = false;
+  for (const month of archiveMonths(now)) {
+    if (counts[month.key]) continue;
+    const snapshot = await readArchiveSnapshot(env, month.key, now);
+    if (!snapshot) continue;
+    counts[month.key] = {
+      label: month.label,
+      count: snapshot.items.length,
+      dailyCount: withoutDailyStrips(snapshot.items).dailyItems.length,
+    };
+    added = true;
+  }
+  return added ? counts : months;
+}
+
+/**
  * The sitemap as a response. Falls back to the static asset on any failure, and
  * answers HEAD and a conditional request like every other document.
  */
@@ -115,7 +144,8 @@ export async function sitemapResponse(env, request, now = new Date()) {
       }
     }
     const index = await readCalendarIndex(env, now);
-    body = renderSitemap(xml, stamps, now, index ? index.months : null);
+    const monthCounts = index ? await withSnapshotMonths(env, now, index.months) : null;
+    body = renderSitemap(xml, stamps, now, monthCounts);
     cache.set(cacheKey, { body, expires: now.getTime() + CACHE_TTL_MS });
   }
 
