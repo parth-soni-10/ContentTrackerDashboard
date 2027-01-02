@@ -17,8 +17,8 @@
  */
 
 .stp {
-  --stp-btn: 32px;
-  --stp-font: 18px;
+  --stp-btn: var(--space-4);
+  --stp-font: var(--type-18);
   display: inline-flex;
   align-items: center;
   gap: var(--space-4px);
@@ -38,14 +38,14 @@
 
 .stp[data-stp-size="sm"] {
   --stp-btn: 27px;
-  --stp-font: 14px;
+  --stp-font: var(--type-14);
   gap: var(--space-3px);
   padding: var(--space-2px);
 }
 
 .stp[data-stp-size="lg"] {
-  --stp-btn: 40px;
-  --stp-font: 23px;
+  --stp-btn: var(--space-40px);
+  --stp-font: var(--type-23);
   gap: var(--space-5px);
   padding: var(--space-4px);
 }

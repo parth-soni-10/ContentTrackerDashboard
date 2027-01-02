@@ -21,9 +21,9 @@
   --gs-text: var(--text);
   --gs-radius: var(--r-10);
   --gs-inner-radius: var(--r-6);
-  --gs-chip: 32px;
-  --gs-row: 30px;
-  --gs-font: 13px;
+  --gs-chip: var(--space-4);
+  --gs-row: var(--space-30px);
+  --gs-font: var(--type-caption);
   --gs-menu-w: 176px;
   --gs-pop: 180ms;
   --gs-pop-out: 120ms;

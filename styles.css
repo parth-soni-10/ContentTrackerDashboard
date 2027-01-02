@@ -115,6 +115,7 @@
   --type-18: 18px;
   --type-19: 19px;
   --type-22: 22px;
+  --type-23: 23px;
   --type-24: 24px;
   --type-26: 26px;
   --type-34: 34px;
@@ -707,7 +708,7 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .admin-edit-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-10px); padding: var(--space-10px) var(--space-14px); margin-bottom: var(--space-14px); }
 .admin-edit-bar[hidden] { display: none; }
 .admin-edit-bar strong { font-weight: 600; }
-.admin-edit-actions { display: inline-flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; justify-content: flex-end; }
+.admin-edit-actions { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
 .admin-edit-cancel { width: auto; padding: var(--space-1) var(--space-14px); min-height: 0; }
 .admin-edit-delete { width: auto; padding: var(--space-1) var(--space-14px); min-height: 0; color: var(--red); }
 .admin-edit-delete:hover:not(:disabled) { border-color: var(--red); background: var(--red-pale); color: var(--red); }
@@ -761,7 +762,6 @@ html.dark .sf-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .admin-edit-status:empty { display: none; }
 .admin-edit-status.is-error { color: var(--red); }
 .admin-edit-meta { font-size: var(--type-label); color: var(--text-soft); margin-top: var(--space-2px); }
-.admin-edit-actions { display: flex; gap: var(--space-1); flex-shrink: 0; }
 .admin-edit-btn,
 .admin-del-btn { width: auto; min-width: 84px; padding: var(--space-1) var(--space-14px); min-height: 0; }
 .admin-del-btn { color: var(--red); }
@@ -3507,7 +3507,6 @@ html body .readme-stat:last-child { padding-right: 0 !important; }
   line-height: 1.05 !important;
 }
 .kpi-sub {
-  margin: 0 !important;
   min-height: 1.45em;
   align-items: flex-start !important;
   flex-wrap: wrap !important;
@@ -3518,7 +3517,6 @@ html body .readme-stat:last-child { padding-right: 0 !important; }
 }
 .rs-sub {
   display: block !important;
-  margin: 0 !important;
   min-height: 1.45em;
   font-size: var(--type-14) !important;
   line-height: 1.45 !important;
@@ -3617,7 +3615,6 @@ html body .readme-stat:last-child { padding-right: 0 !important; }
 }
 .goal-top .fact-title { margin-bottom: 0 !important; }
 .goal-count {
-  font-family: var(--ui) !important;
   font-size: var(--type-14) !important;
   line-height: 1.4 !important;
   color: var(--text-mid) !important;
@@ -4563,8 +4560,6 @@ html body .submit-page:not(.admin-signedin-page) .submit-side-card {
 html body .submit-page:not(.admin-signedin-page) .submit-right { gap: var(--space-4) !important; }
 .sr-item { padding: var(--space-14px) 0 !important; }
 .sr-stat { padding: var(--space-12px) 0 !important; }
-.sf-field { margin-bottom: var(--space-3) !important; }
-
 /* Content width caps: prose and cards stop at a readable measure. */
 .doc-card p, .doc-card li, .static-doc p, .static-doc li { max-width: 70ch; }
 .fact-card { max-width: 100%; }
@@ -4617,7 +4612,6 @@ html body .submit-page:not(.admin-signedin-page) .submit-right { gap: var(--spac
   width: 100%;
   box-sizing: border-box;
   margin-bottom: var(--space-2);
-  padding: 0;
   break-inside: avoid;
   -webkit-column-break-inside: avoid;
 }

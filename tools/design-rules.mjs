@@ -121,6 +121,7 @@ export const SCALE_TOKENS = {
   "--type-18": "18px",
   "--type-19": "19px",
   "--type-22": "22px",
+  "--type-23": "23px",
   "--type-24": "24px",
   "--type-26": "26px",
   "--type-34": "34px",

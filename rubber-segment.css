@@ -18,11 +18,11 @@
 .rubber-segment {
   --rs-thumb: var(--green);
   --rs-thumb-radius: var(--r-7);
-  --rs-inset: 3px;
-  --rs-h: 36px;
-  --rs-font: 13px;
-  --rs-pad: 14px;
-  --rs-min: 44px;
+  --rs-inset: var(--space-3px);
+  --rs-h: var(--space-36px);
+  --rs-font: var(--type-caption);
+  --rs-pad: var(--space-14px);
+  --rs-min: var(--control-h);
   --rs-x: 0px;
   --rs-w: 0px;
   position: relative;
