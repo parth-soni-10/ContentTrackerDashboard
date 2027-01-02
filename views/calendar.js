@@ -1681,7 +1681,7 @@ function updateCalendar() {
   } else {
     const monthDays = Object.keys(days).filter(date => date >= month.first && date <= month.last);
     const none = monthDays.length ? '' : '<div class="cal-none">Nothing matches these filters in ' + escapeHTML(month.label) + ' - try “Everything” or a different platform.</div>';
-    main.innerHTML = notice + calDirectHTML() + calGridHTML(month, days, today) + calAgendaHTML(month, days) + none;
+    main.innerHTML = notice + calDirectHTML() + none + calGridHTML(month, days, today) + calAgendaHTML(month, days);
   }
   calPosters(main);
   paintCalDrawer();
