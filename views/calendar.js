@@ -1669,19 +1669,22 @@ function updateCalendar() {
   if (mCount) mCount.textContent = counts.films;
   if (eCount) eCount.textContent = counts.episodes;
 
-  // Nothing about the upstream is shown here. A calendar's reader cannot act on
-  // "TMDB film · HTTP 404", and a source that dropped one film is not the
-  // reader's problem: the function falls back (the release feed's own title,
-  // date and service stand in for a record TMDB does not have), what did arrive
-  // is painted, and Refresh asks again. The one thing worth a line is the result
-  // of something the reader just did, which is `calState.notice`.
+  // Aggregated source warnings are the one upstream signal worth showing: when
+  // a source is rate limited or a request failed, the month may be partial.
+  // Raw per-item upstream errors stay hidden: the function falls back and
+  // Refresh asks again. `calState.notice` is the result of a reader action.
+  const warningList = Array.isArray(data.warnings) ? data.warnings : [];
+  const warnings = warningList.length
+    ? '<div class="cal-warnings" role="status"><strong>Some release data may be partial.</strong><ul>' +
+      warningList.map(text => '<li>' + escapeHTML(text) + '</li>').join('') + '</ul></div>'
+    : '';
   const notice = calState.notice ? '<div class="cal-notice">' + escapeHTML(calState.notice) + '</div>' : '';
   if (calState.scope === 'next') {
-    main.innerHTML = notice + calDirectHTML() + calYearHTML(days);
+    main.innerHTML = warnings + notice + calDirectHTML() + calYearHTML(days);
   } else {
     const monthDays = Object.keys(days).filter(date => date >= month.first && date <= month.last);
     const none = monthDays.length ? '' : '<div class="cal-none">Nothing matches these filters in ' + escapeHTML(month.label) + ' - try “Everything” or a different platform.</div>';
-    main.innerHTML = notice + calDirectHTML() + none + calGridHTML(month, days, today) + calAgendaHTML(month, days);
+    main.innerHTML = warnings + notice + calDirectHTML() + none + calGridHTML(month, days, today) + calAgendaHTML(month, days);
   }
   calPosters(main);
   paintCalDrawer();
