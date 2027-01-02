@@ -19,6 +19,14 @@
 // transfer at 39,000 B (largest after run 37,314 B, down from 41,533 B before),
 // so the old unsplit deploy fails both new caps on every measured page. Never
 // raise a number to hide a regression.
+//
+// Calendar first-load pass, 2 January 2027: posters now wait for the viewport
+// instead of prefetching 300px below it. Live profile (beacon included):
+//   390x844   47 req / 350,753 B median -> 45 req / 342,644 B median
+//   1280x900  70 req / 506,108 B median -> 57 req / 407,630 B median
+// The /calendar matrix entry pins the beacon-blocked mobile run: total
+// requests <= 43 (45 before), total bytes <= 336,000 (340,136 B before),
+// image requests <= 3 and image bytes <= 16,500 (5 / 23,437 B before).
 module.exports = {
   ci: {
     collect: {
@@ -42,22 +50,36 @@ module.exports = {
       },
     },
     assert: {
-      assertions: {
-        // Tightened 1 January 2027 to the live mobile medians above. Script
-        // transfer had been 123 KB on /calendar before the deploy-time JS
-        // minifier; the 90 KB cap fails if an unminified script ships again.
-        'largest-contentful-paint': ['error', { maxNumericValue: 3000 }],
-        'cumulative-layout-shift': ['error', { maxNumericValue: 0.05 }],
-        'total-blocking-time': ['error', { maxNumericValue: 150 }],
-        'first-contentful-paint': ['warn', { maxNumericValue: 2500 }],
-        'categories:performance': ['error', { minScore: 0.9 }],
-        'total-byte-weight': ['error', { maxNumericValue: 370000 }],
-        'resource-summary:script:size': ['error', { maxNumericValue: 90000 }],
-        // Added 2 January 2027: the split fonts and route CSS must stay below
-        // the old full-font/single-bundle transfer on every mobile run.
-        'resource-summary:font:size': ['error', { maxNumericValue: 132000 }],
-        'resource-summary:stylesheet:size': ['error', { maxNumericValue: 39000 }],
-      },
+      assertMatrix: [
+        {
+          matchingUrlPattern: '.*',
+          assertions: {
+            // Tightened 1 January 2027 to the live mobile medians above. Script
+            // transfer had been 123 KB on /calendar before the deploy-time JS
+            // minifier; the 90 KB cap fails if an unminified script ships again.
+            'largest-contentful-paint': ['error', { maxNumericValue: 3000 }],
+            'cumulative-layout-shift': ['error', { maxNumericValue: 0.05 }],
+            'total-blocking-time': ['error', { maxNumericValue: 150 }],
+            'first-contentful-paint': ['warn', { maxNumericValue: 2500 }],
+            'categories:performance': ['error', { minScore: 0.9 }],
+            'total-byte-weight': ['error', { maxNumericValue: 370000 }],
+            'resource-summary:script:size': ['error', { maxNumericValue: 90000 }],
+            // Added 2 January 2027: the split fonts and route CSS must stay below
+            // the old full-font/single-bundle transfer on every mobile run.
+            'resource-summary:font:size': ['error', { maxNumericValue: 132000 }],
+            'resource-summary:stylesheet:size': ['error', { maxNumericValue: 39000 }],
+          },
+        },
+        {
+          matchingUrlPattern: '/calendar/?$',
+          assertions: {
+            'total-byte-weight': ['error', { maxNumericValue: 336000 }],
+            'resource-summary:total:count': ['error', { maxNumericValue: 43 }],
+            'resource-summary:image:count': ['error', { maxNumericValue: 3 }],
+            'resource-summary:image:size': ['error', { maxNumericValue: 16500 }],
+          },
+        },
+      ],
     },
     upload: {
       target: 'temporary-public-storage',

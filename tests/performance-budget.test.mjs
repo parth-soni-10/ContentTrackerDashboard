@@ -52,7 +52,10 @@ test("the view module is preloaded from the server's head, not after app.js runs
 test("the lab budgets stay at or below the measured mobile numbers", () => {
   const require = createRequire(import.meta.url);
   const config = require("../lighthouserc.cjs");
-  const assertMap = config.ci.assert.assertions;
+  const matrix = config.ci.assert.assertMatrix;
+  assert.ok(Array.isArray(matrix) && matrix.length === 2, "one site-wide matrix entry plus the /calendar first-load entry");
+  const assertMap = matrix.find(entry => entry.matchingUrlPattern === ".*").assertions;
+  const calendar = matrix.find(entry => entry.matchingUrlPattern === "/calendar/?$").assertions;
   assert.ok(assertMap["largest-contentful-paint"][1].maxNumericValue <= 3000,
     "mobile LCP ceiling matches the 2.3-2.8 s live measurements");
   assert.ok(assertMap["cumulative-layout-shift"][1].maxNumericValue <= 0.05,
@@ -64,11 +67,31 @@ test("the lab budgets stay at or below the measured mobile numbers", () => {
   assert.ok(assertMap["resource-summary:script:size"][1].maxNumericValue <= 90000,
     "the /calendar script transfer cap catches an unminified deploy");
   assert.ok(assertMap["total-byte-weight"][1].maxNumericValue <= 370000,
-    "the total transfer cap is tightened to the 356,568 B largest after run");
+    "the site-wide total transfer cap stays at the 356,568 B largest after run");
   assert.ok(assertMap["resource-summary:font:size"][1].maxNumericValue <= 132000,
     "the font transfer cap holds the split fonts to the 128,775 B largest after run");
   assert.ok(assertMap["resource-summary:stylesheet:size"][1].maxNumericValue <= 39000,
     "the stylesheet transfer cap holds core + one kit to the 37,314 B largest after run");
+  // Calendar first-load pins: 43 total requests (45 before), 336,000 B total
+  // (340,136 B before), 3 image requests / 16,500 B (5 / 23,437 B before).
+  assert.ok(calendar["total-byte-weight"][1].maxNumericValue <= 336000,
+    "/calendar total transfer is pinned below the 340,136 B pre-fix mobile run");
+  assert.ok(calendar["resource-summary:total:count"][1].maxNumericValue <= 43,
+    "/calendar request count is pinned at 43 (pre-fix 45, analytics blocked)");
+  assert.ok(calendar["resource-summary:image:count"][1].maxNumericValue <= 3,
+    "/calendar loads only the placeholder plus the two in-viewport posters");
+  assert.ok(calendar["resource-summary:image:size"][1].maxNumericValue <= 16500,
+    "/calendar image transfer is pinned below the pre-fix 23,443 B");
+});
+
+test("the calendar waits for viewport posters instead of prefetching below the fold", () => {
+  // Live profile at 1280x900: the old 300px rootMargin fetched 27 posters
+  // (206,380 B) before a scroll; a 0px margin loads only the 14 that intersect.
+  const calendar = read("views/calendar.js");
+  assert.match(calendar, /rootMargin: '0px 0px'/, "posters start only when they enter the viewport");
+  assert.doesNotMatch(calendar, /rootMargin: '300px/, "the below-fold poster prefetch must not come back");
+  assert.match(calendar, /loading="lazy"[^>]*src="\/poster-placeholder\.svg"[^>]*data-src=/, "poster URLs stay in data-src until observed");
+  assert.match(calendar, /const calPosterWatches = new WeakMap\(\)/, "grid and drawer keep separate observers so opening the drawer does not stop grid loading");
 });
 
 test("the calendar response carries edge cache headers", () => {
