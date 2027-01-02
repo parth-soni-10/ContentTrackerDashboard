@@ -571,6 +571,18 @@ function viewMain(meta, markdown, snapshotHtml) {
     `</div></div>`;
 }
 
+/** The built shell's per-view kit CSS file, or "" when the source page is unbundled. */
+function pageKitCss(body, page) {
+  const match = body.match(/<script type="application\/json" id="route-css-map">([\s\S]*?)<\/script>/);
+  if (!match) return "";
+  try {
+    const map = JSON.parse(match[1]);
+    return map[page] || map.all || "";
+  } catch {
+    return "";
+  }
+}
+
 /** Each view: its head, its static body and its place in the graph. */
 function applyViewHead(body, canonical, snapshot) {
   const meta = viewMetaFor(canonical);
@@ -585,7 +597,7 @@ function applyViewHead(body, canonical, snapshot) {
     stamp: snapshot ? snapshot.stamp : "",
   });
   const page = ViewRoutes.pageFromPath(canonical);
-  return renderPage(body, {
+  const rendered = renderPage(body, {
     canonical,
     title: meta.title,
     description: meta.description,
@@ -596,6 +608,15 @@ function applyViewHead(body, canonical, snapshot) {
     structured,
     modulePreload: page ? "/" + ViewRoutes.viewModule(page) : "",
   });
+  // The staged page links the readme kit bundle by default; point it at this
+  // view's kit bundle so a direct load downloads only this view's component CSS.
+  // The source tree has no route-css link or map, so this is a no-op there.
+  const kit = pageKitCss(body, page);
+  if (!kit) return rendered.replace(/<link rel="stylesheet" id="route-css"[^>]*>\s*/, "");
+  return rendered.replace(
+    /<link rel="stylesheet" id="route-css"[^>]*>/,
+    `<link rel="stylesheet" id="route-css" data-route-css="${page}" href="${kit}">`,
+  );
 }
 
 /**
@@ -616,6 +637,11 @@ function archiveShell(shell) {
     // shell's indentation (head, nav, footer) was another 2 KB of the same
     // archive on every request. Text nodes are untouched.
     .replace(/>\s+</g, '><')
+    // An archive does not boot the app and has none of the app's widget kits,
+    // so it drops the per-view kit CSS and its filename map. The shared core
+    // bundle (styles.css, gooey-nav, date-picker, doc-page) stays.
+    .replace(/<link rel="stylesheet" id="route-css"[^>]*>/g, '')
+    .replace(/<script type="application\/json" id="route-css-map">[\s\S]*?<\/script>/g, '')
     // An archive does not boot the app: no <use> references the icon sprite,
     // and doc-page.css already hides the theme toggle. Dropping the unused
     // blocks keeps the busiest month under the weight target without changing
