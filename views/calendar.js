@@ -1020,7 +1020,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ── CALENDAR RENDER ──────────────────────────────────────────────────────
-let calPosterWatch = null;
+const calPosterWatches = new WeakMap();
 function calPosters(scope) {
   if (!scope) return;
   const imgs = Array.from(scope.querySelectorAll('img.cal-thumb[data-src]'));
@@ -1034,21 +1034,21 @@ function calPosters(scope) {
     img.src = img.dataset.src;
     delete img.dataset.src;
   };
-  // A month is up to sixty grid tiles and a ninety-day phone agenda: setting
-  // every src at once made the page fetch every poster in the month, most of
-  // them far below the fold. Only the tiles near the viewport get a src now, and
-  // scrolling brings in the next ones. A browser without IntersectionObserver
-  // keeps the old all-at-once path.
+  // Only tiles in the viewport get a src now; the old 300px margin prefetched
+  // a screenful below it (27 posters / 206 KB at 1280x900 vs 14). A browser
+  // without IntersectionObserver keeps the old all-at-once path.
   if (!('IntersectionObserver' in window)) { imgs.forEach(show); return; }
-  if (calPosterWatch) calPosterWatch.disconnect();
-  calPosterWatch = new IntersectionObserver(entries => {
+  const previous = calPosterWatches.get(scope);
+  if (previous) previous.disconnect();
+  const watch = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
-      calPosterWatch.unobserve(entry.target);
+      watch.unobserve(entry.target);
       show(entry.target);
     });
-  }, { rootMargin: '300px 0px' });
-  imgs.forEach(img => calPosterWatch.observe(img));
+  }, { rootMargin: '0px 0px' });
+  calPosterWatches.set(scope, watch);
+  imgs.forEach(img => watch.observe(img));
 }
 // The calendar's posters are 26-34 CSS px wide (the day drawer keeps the same
 // 34px box), so the payload URLs were 5-7x the pixels needed: TMDB w185 is

@@ -357,6 +357,29 @@ test("a calendar request started at boot is shared, not repeated, when the shell
   assert.ok(api.state.data, "the warm answer is on screen");
 });
 
+test("a running month makes only 15 calendar requests (13 films + 2 episode parts)", async () => {
+  // Measured live on 2 January 2027 for the open January window: 15 parts,
+  // 60,355 B transferred and 322,849 B decoded. This pins the request count so
+  // a single-region fan-out or extra backfill range cannot creep back in.
+  const urls = [];
+  const view = loadCalendarView({
+    now: new Date(2027, 0, 2, 12),
+    fetchImpl: async url => {
+      urls.push(String(url));
+      return { ok: true, json: async () => ({ movies: [], episodes: [] }) };
+    },
+  });
+  const data = await view.api.fetchWindow({ from: "2027-01-01", to: "2027-01-31" }, false);
+  assert.ok(data && Array.isArray(data.movies), "the window merges into one payload");
+  const parsed = urls.map(item => new URL(item, "https://example.test"));
+  assert.equal(parsed.length, 15, `a running month must make 15 requests, got ${parsed.length}`);
+  const episodeRequests = parsed.filter(u => u.searchParams.get("include") === "episodes");
+  assert.equal(episodeRequests.length, 2, "one schedule request plus the one past day (1 January)");
+  const movieRequests = parsed.filter(u => u.searchParams.get("include") === "movies");
+  assert.equal(movieRequests.length, 13, "US alone plus twelve non-US batches");
+  assert.ok(parsed.every(u => u.searchParams.get("data") === "3"), "the payload version is bumped");
+});
+
 test("the calendar requests are bounded and grouped", async () => {
   // Measured on the live site: a December window made 30 requests (24 single
   // region sweeps + one schedule + five backfill ranges) and decoded 788 KB.
