@@ -2,17 +2,23 @@
 // simulated throttling. A .cjs file (not .json) so the numbers can carry the
 // date and the reason they are where they are.
 //
-// Re-measured 1 January 2027, three mobile runs per URL, on the live site:
-//   /                LCP 2.3 s, TBT 22-33 ms, CLS 0.004, 324-332 KiB
-//   /data            LCP 2.8 s, TBT 41-89 ms, CLS 0,     418 KiB
-//   /calendar        LCP 2.6 s, TBT 38-97 ms, CLS 0,     414 KiB
-//   /calendar/2026-12/daily  LCP 2.3 s, TBT 0 ms, CLS 0, 200 KiB
-//   /submit          LCP 2.4 s, TBT 0-19 ms, CLS 0-0.023, 284 KiB
+// Re-measured 2 January 2027 after the font split and per-view CSS bundles,
+// three mobile runs per URL, on the live site:
+//   /                LCP 2.2 s, TBT 32 ms, CLS 0.003, 253 KiB (259,350 B)
+//   /data            LCP 2.5 s, TBT 38 ms, CLS 0,     348 KiB (356,559 B)
+//   /calendar        LCP 2.3 s, TBT 47 ms, CLS 0,     332 KiB (340,150 B)
+//   /calendar/2026-12/daily  LCP 2.0 s, TBT 0 ms, CLS 0, 134 KiB (137,651 B)
+//   /submit          LCP 2.1 s, TBT 0 ms, CLS 0,      223 KiB (228,227 B)
 //
 // THESE ARE CEILINGS, NOT TARGETS. They are tightened to those measured mobile
 // numbers: LCP was 3500 ms, TBT 200 ms and CLS 0.1. `/calendar/2026-12/daily`
 // (the episode page) and `/submit` join the lab list so the pages this pass
-// measured stay guarded. Never raise a number to hide a regression.
+// measured stay guarded. The total-byte cap moved from 400,000 to 370,000 B
+// (largest after run 356,568 B). Font transfer is capped at 132,000 B (largest
+// after run 128,775 B, down from 150,484 B before the split) and stylesheet
+// transfer at 39,000 B (largest after run 37,314 B, down from 41,533 B before),
+// so the old unsplit deploy fails both new caps on every measured page. Never
+// raise a number to hide a regression.
 module.exports = {
   ci: {
     collect: {
@@ -45,8 +51,12 @@ module.exports = {
         'total-blocking-time': ['error', { maxNumericValue: 150 }],
         'first-contentful-paint': ['warn', { maxNumericValue: 2500 }],
         'categories:performance': ['error', { minScore: 0.9 }],
-        'total-byte-weight': ['error', { maxNumericValue: 400000 }],
+        'total-byte-weight': ['error', { maxNumericValue: 370000 }],
         'resource-summary:script:size': ['error', { maxNumericValue: 90000 }],
+        // Added 2 January 2027: the split fonts and route CSS must stay below
+        // the old full-font/single-bundle transfer on every mobile run.
+        'resource-summary:font:size': ['error', { maxNumericValue: 132000 }],
+        'resource-summary:stylesheet:size': ['error', { maxNumericValue: 39000 }],
       },
     },
     upload: {

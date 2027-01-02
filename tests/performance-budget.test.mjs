@@ -63,8 +63,12 @@ test("the lab budgets stay at or below the measured mobile numbers", () => {
     "a mobile performance score below 90 now fails the check");
   assert.ok(assertMap["resource-summary:script:size"][1].maxNumericValue <= 90000,
     "the /calendar script transfer cap catches an unminified deploy");
-  assert.ok(assertMap["total-byte-weight"][1].maxNumericValue <= 400000,
-    "the total transfer cap stays below the unminified /calendar baseline");
+  assert.ok(assertMap["total-byte-weight"][1].maxNumericValue <= 370000,
+    "the total transfer cap is tightened to the 356,568 B largest after run");
+  assert.ok(assertMap["resource-summary:font:size"][1].maxNumericValue <= 132000,
+    "the font transfer cap holds the split fonts to the 128,775 B largest after run");
+  assert.ok(assertMap["resource-summary:stylesheet:size"][1].maxNumericValue <= 39000,
+    "the stylesheet transfer cap holds core + one kit to the 37,314 B largest after run");
 });
 
 test("the calendar response carries edge cache headers", () => {
