@@ -419,13 +419,29 @@ async function setEntryRatingByName(name, type, rating) {
 
 async function appendSuggestion(values) {
   // The sheet's Suggestions layout is fixed: title, type, genre, platform, note,
-  // date.
+  // date. A double-click or retry carries the same fields and day; the insert's
+  // NOT EXISTS guard is one atomic statement, so two requests arriving together
+  // cannot both store the same suggestion.
   const [title, type, genre, platform, note, date] = values;
-  await write(
-    'INSERT INTO suggestions (title, type, genre, platform, note, submitted_date, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [clean(title, 160), clean(type, 30), clean(genre, 80), clean(platform, 80), clean(note, 200),
-      isoOf(parseDateParts(date)), nowIso()]
+  const fields = {
+    title: clean(title, 160),
+    type: clean(type, 30),
+    genre: clean(genre, 80),
+    platform: clean(platform, 80),
+    note: clean(note, 200),
+    submitted: isoOf(parseDateParts(date))
+  };
+  const meta = await write(
+    'INSERT INTO suggestions (title, type, genre, platform, note, submitted_date, created_at)' +
+    ' SELECT ?, ?, ?, ?, ?, ?, ?' +
+    ' WHERE NOT EXISTS (SELECT 1 FROM suggestions WHERE lower(title) = lower(?)' +
+    ' AND type = ? AND genre = ? AND platform = ? AND note = ?' +
+    " AND COALESCE(submitted_date, '') = COALESCE(?, ''))",
+    [fields.title, fields.type, fields.genre, fields.platform, fields.note,
+      fields.submitted, nowIso(),
+      fields.title, fields.type, fields.genre, fields.platform, fields.note, fields.submitted]
   );
+  return Number(meta.changes) > 0;
 }
 
 // ── Yearly goal ────────────────────────────────────────────────────────────
@@ -437,51 +453,80 @@ async function appendSuggestion(values) {
 // decides whether the year is locked from this return value - so one transient
 // D1 error during a Set read as "no goal set" and replaced a goal the docs call
 // locked for the year. A failure has to be distinguishable to be refusable.
-async function readGoal() {
+async function readGoalRecord() {
   try {
     const result = await rows('SELECT value FROM settings WHERE key = ?', [GOAL_PROPERTY]);
-    if (!result.length) return { hrs: 0, year: '' };
-    const raw = String(result[0].value || '').trim();
-    if (!raw) return { hrs: 0, year: '' };
+    if (!result.length) return { exists: false, raw: null, goal: { hrs: 0, year: '' } };
+    const raw = String(result[0].value == null ? '' : result[0].value);
+    if (!raw.trim()) return { exists: true, raw, goal: { hrs: 0, year: '' } };
     const parsed = JSON.parse(raw);
-    return { hrs: Math.max(0, Number(parsed.hrs) || 0), year: String(parsed.year || '') };
+    return {
+      exists: true,
+      raw,
+      goal: { hrs: Math.max(0, Number(parsed.hrs) || 0), year: String(parsed.year || '') }
+    };
   } catch (error) {
     console.error('Reading the goal failed:', error.message);
     return null;
   }
 }
 
+async function readGoal() {
+  const record = await readGoalRecord();
+  return record ? record.goal : null;
+}
+
 // Returns { status: 'ok', goal } or { status: 'error', message }. A set goal for
 // a year stays locked until 1 January - enforced here so no device can change it
 // mid-year (an identical re-set is a no-op).
 async function setGoal(hrs, year) {
-  const current = await readGoal();
-  // A read that failed is not "no goal set": refusing the write is what keeps
-  // the year's lock meaningful when the store hiccups.
-  if (!current) {
-    return { status: 'error', message: 'Could not read the current goal, so nothing was changed. Try again.' };
-  }
-  const locked = (goal, wanted) => goal.hrs > 0 && goal.year === wanted;
+  const wants = hrs > 0 ? Math.round(hrs * 100) / 100 : 0;
+  const goal = wants > 0 ? { hrs: wants, year } : null;
+  const targetValue = goal ? JSON.stringify(goal) : '';
+  const locked = (current, wanted) => current.hrs > 0 && current.year === wanted;
   const refuse = { status: 'error', message: `The goal for ${year} is already set and locked until 1 January` };
-  if (locked(current, year)) {
-    if (hrs !== current.hrs) return refuse;
-    return { status: 'ok', goal: current };
+
+  // The lock check and the write used to be separate statements: two saves
+  // arriving together could both pass the check, and each could report ok for
+  // a goal the other then overwrote. The write is now a compare-and-swap on the
+  // exact value that was read, in one statement, so only a writer that still
+  // holds the value it read can change the row. A loser re-reads and is refused
+  // by the lock (or reports the same value as a no-op).
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const current = await readGoalRecord();
+    // A read that failed is not "no goal set": refusing the write is what keeps
+    // the year's lock meaningful when the store hiccups.
+    if (!current) {
+      return { status: 'error', message: 'Could not read the current goal, so nothing was changed. Try again.' };
+    }
+    if (locked(current.goal, year)) {
+      if (wants !== current.goal.hrs) return refuse;
+      return { status: 'ok', goal: current.goal };
+    }
+    if (current.exists && current.raw === targetValue) {
+      return { status: 'ok', goal: current.goal };
+    }
+    const meta = await write(
+      'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value' +
+      ' WHERE settings.value = ?',
+      [GOAL_PROPERTY, targetValue, current.exists ? current.raw : null]
+    );
+    if (!meta.changes) continue;
+    // Report what the store actually holds rather than what this call intended.
+    const stored = await readGoal();
+    if (!stored) {
+      return { status: 'error', message: 'The goal was saved but could not be read back. Reload to check it.' };
+    }
+    if (locked(stored, year) && (!goal || stored.hrs !== goal.hrs)) return refuse;
+    return { status: 'ok', goal: stored };
   }
-  const goal = hrs > 0 ? { hrs: Math.round(hrs * 100) / 100, year } : null;
-  await write(
-    'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
-    [GOAL_PROPERTY, goal ? JSON.stringify(goal) : '']
-  );
-  // The check above and the write are two statements, so two clicks on 1 January
-  // can both pass it. Report what the store actually holds rather than what this
-  // call intended: the caller that lost the race gets the lock, not a success
-  // for a value that is not there.
   const stored = await readGoal();
   if (!stored) {
-    return { status: 'error', message: 'The goal was saved but could not be read back. Reload to check it.' };
+    return { status: 'error', message: 'Could not read the current goal, so nothing was changed. Try again.' };
   }
   if (locked(stored, year) && (!goal || stored.hrs !== goal.hrs)) return refuse;
-  return { status: 'ok', goal: stored };
+  if (goal && stored.hrs === goal.hrs && stored.year === goal.year) return { status: 'ok', goal: stored };
+  return { status: 'error', message: 'The goal was changed by another save, so nothing was changed. Try again.' };
 }
 
 // ── The Watchmode cache ────────────────────────────────────────────────────
