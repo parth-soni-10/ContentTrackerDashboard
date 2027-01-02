@@ -3061,6 +3061,8 @@ html body .data-filters .df-search input { height: var(--control-h) !important; 
 #dat-table thead th:nth-child(9) { width: 8%; }
 #dat-table .poster { width: 40px !important; height: 60px !important; object-fit: cover !important; }
 #dat-table .name-link { gap: var(--space-12px) !important; align-items: center !important; }
+/* The episode count is outside the clamped title, so a long title cannot clip it. */
+#dat-table .name-text { display: flex; flex-direction: column; min-width: 0; }
 #dat-table .title-cell { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #dat-table .type-pill { padding: var(--space-2px) var(--space-6px) !important; }
 /* The provider mark and the rating stars are inline-flex boxes. The global

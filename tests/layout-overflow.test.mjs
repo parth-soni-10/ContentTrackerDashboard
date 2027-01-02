@@ -2086,6 +2086,97 @@ test("the Platform column lines up with its header and long platform names wrap 
   }
 });
 
+test("a long title does not clip its episode count at 768px", async () => {
+  const longRow = {
+    _row: 601, Name: "The Hunting Wives", Season: "2", Type: "Series", "Details/Genre": "Drama",
+    Platform: "Netflix", "Episode Count": "8", Screentime: "449", "Watch Date": "18-Dec-26",
+    Month: "December", Year: "2026", Rating: "7.2",
+  };
+  const shortRow = {
+    _row: 602, Name: "The Body", Season: "1", Type: "Series", "Details/Genre": "Mystery",
+    Platform: "Netflix", "Episode Count": "8", Screentime: "446", "Watch Date": "17-Dec-26",
+    Month: "December", Year: "2026", Rating: "7.9",
+  };
+  server.state.rows = [longRow, shortRow];
+  try {
+    // Establish the origin before setting the theme in localStorage.
+    await browser.width(1280, false, 900);
+    await browser.navigate(base + "/data");
+    for (const [px, mobile, theme] of [[768, true, "light"], [768, true, "dark"], [390, true, "light"], [1280, false, "light"]]) {
+      await browser.width(px, mobile, 900);
+      await browser.evaluate(`localStorage.setItem('ct-theme', ${JSON.stringify(theme)})`);
+      await browser.navigate(base + "/data");
+      const ready = await browser.waitFor("document.querySelectorAll('#dat-table tbody tr').length === 2", 15000);
+      assert.ok(ready, `${theme} ${px}px: the Data table did not paint`);
+      await sleep(150);
+      const m = await browser.evaluate(`(() => {
+        const norm = value => String(value || '').replace(/\\s+/g, ' ').trim();
+        const info = tr => {
+          const cell = tr.querySelector('.title-cell');
+          const td = tr.children[1];
+          const meta = tr.querySelector('.meta-mobile');
+          const dr = td.getBoundingClientRect();
+          const mr = meta ? meta.getBoundingClientRect() : null;
+          const trr = tr.getBoundingClientRect();
+          const eps = tr.children[5];
+          return {
+            rowHeight: Number(trr.height.toFixed(2)),
+            titleText: norm(cell.innerText),
+            titleClientHeight: cell.clientHeight,
+            titleScrollHeight: cell.scrollHeight,
+            lineClamp: getComputedStyle(cell).webkitLineClamp,
+            metaText: meta ? norm(meta.innerText) : null,
+            metaDisplay: meta ? getComputedStyle(meta).display : null,
+            metaVisibility: meta ? getComputedStyle(meta).visibility : null,
+            metaHeight: mr ? mr.height : 0,
+            metaInsideCell: !!meta && mr.height > 0 && mr.top >= dr.top - 0.5 && mr.bottom <= dr.bottom + 0.5,
+            metaOutsideClamp: !!meta && !meta.closest('.title-cell'),
+            episodeColumn: { text: norm(eps.innerText), display: getComputedStyle(eps).display },
+          };
+        };
+        const rows = [...document.querySelectorAll('#dat-table tbody tr')];
+        const longTr = rows.find(tr => norm(tr.querySelector('.title-cell').innerText).startsWith('The Hunting Wives'));
+        const shortTr = rows.find(tr => norm(tr.querySelector('.title-cell').innerText).startsWith('The Body'));
+        return {
+          theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+          scroll: document.documentElement.scrollWidth,
+          client: document.documentElement.clientWidth,
+          long: longTr ? info(longTr) : null,
+          short: shortTr ? info(shortTr) : null,
+        };
+      })()`);
+      const where = `${theme} ${px}px`;
+      assert.equal(m.theme, theme, `${where}: the theme did not apply`);
+      assert.ok(m.long && m.short, `${where}: the long or short fixture row is missing`);
+      assert.ok(m.scroll <= m.client + 1, `${where}: the Data table scrolls sideways (${m.scroll} vs ${m.client})`);
+      assert.ok(m.long.titleScrollHeight <= m.long.titleClientHeight + 1,
+        `${where}: the long title overflows its cell (scroll ${m.long.titleScrollHeight}, client ${m.long.titleClientHeight})`);
+      if (px === 1280) {
+        assert.equal(m.long.lineClamp, "2", `${where}: the two-line clamp changed at 1280px`);
+        assert.equal(m.long.metaDisplay, "none", `${where}: the inline episode count should be hidden at 1280px`);
+        assert.equal(m.long.episodeColumn.display, "table-cell", `${where}: the Episodes column should show at 1280px`);
+        assert.equal(m.long.episodeColumn.text, "8 eps", `${where}: the Episodes column lost its count`);
+      } else {
+        assert.equal(m.long.metaDisplay, "block", `${where}: the episode count is not shown under the title`);
+        assert.equal(m.long.metaVisibility, "visible", `${where}: the episode count is hidden`);
+        assert.equal(m.long.metaText, "8 eps", `${where}: the episode count text is wrong`);
+        assert.ok(m.long.metaHeight > 0, `${where}: the episode count has no height`);
+        assert.ok(m.long.metaOutsideClamp, `${where}: the episode count is still inside the clamped title`);
+        assert.ok(m.long.metaInsideCell, `${where}: the episode count sits outside its table cell`);
+        assert.ok(m.long.metaInsideCell && m.long.metaHeight > 0, `${where}: the long-title episode count is clipped`);
+        assert.ok(m.short.metaInsideCell, `${where}: the short-title episode count is clipped`);
+        assert.equal(m.long.episodeColumn.display, "none", `${where}: the Episodes column should be hidden at ${px}px`);
+      }
+      assert.equal(m.long.rowHeight, m.short.rowHeight, `${where}: the long title changed the row height`);
+      if (px === 768) assert.equal(m.long.lineClamp, "2", `${where}: the two-line clamp changed at 768px`);
+      if (px === 390) assert.equal(m.long.lineClamp, "4", `${where}: the four-line clamp changed at 390px`);
+    }
+  } finally {
+    server.state.rows = ROWS;
+    try { await browser.evaluate("localStorage.removeItem('ct-theme')"); } catch {}
+  }
+});
+
 test("the Data table paginates with numbered pages, keeps focus and stays inside the viewport", async () => {
   // 60 rows at 25 a page makes three pages, enough for the numbered pager
   // (uispace's Pagination rebuilt in pager.js) to render beside Prev / Next.
