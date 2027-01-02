@@ -2166,6 +2166,106 @@ test("the Current Year By platform card shows an empty state when empty and bars
   }
 });
 
+test("the Readme recap card uses current-year streak and split, not all-time values", async () => {
+  const year = new Date().getFullYear();
+  const lastYear = year - 1;
+  const yy = String(year).slice(-2);
+  const ly = String(lastYear).slice(-2);
+  const row = (n, type, mins, date, month, y) => ({
+    _row: n, Name: `Recap ${n}`, Season: type === "Series" ? "S1" : "", Type: type,
+    "Details/Genre": "Drama", Platform: "Netflix", "Episode Count": type === "Series" ? "1" : "0",
+    Screentime: String(mins), "Watch Date": date, Month: month, Year: String(y), Rating: "",
+  });
+  const previousYear = [
+    row(1, "Series", 100, `1-Dec-${ly}`, "December", lastYear),
+    row(2, "Series", 100, `2-Dec-${ly}`, "December", lastYear),
+    row(3, "Movie", 300, `3-Dec-${ly}`, "December", lastYear),
+  ];
+  const thisYear = [
+    row(4, "Series", 100, `2-Mar-${yy}`, "March", year),
+    row(5, "Movie", 300, `3-Mar-${yy}`, "March", year),
+  ];
+  const readCard = () => browser.evaluate(`(() => {
+    const norm = s => String(s || '').replace(/\\s+/g, ' ').trim();
+    const cell = label => {
+      const c = [...document.querySelectorAll('.recap-cell')].find(x => norm(x.querySelector('.recap-lbl')?.innerText) === label);
+      return c ? norm(c.querySelector('.recap-val')?.innerText) : null;
+    };
+    const ins = label => {
+      const r = [...document.querySelectorAll('.ins-row')].find(x => norm(x.querySelector('.ins-l')?.innerText) === label);
+      return r ? norm(r.querySelector('.ins-r')?.innerText) : null;
+    };
+    return {
+      title: norm(document.querySelector('.recap-title')?.innerText),
+      titles: cell('titles'),
+      hours: cell('hours'),
+      streak: cell('day streak'),
+      movies: norm(document.querySelector('.recap-movies')?.innerText),
+      shows: norm(document.querySelector('.recap-shows')?.innerText),
+      fill: document.querySelector('.recap-fill')?.dataset.w ?? null,
+      sidebarStreak: ins('Longest binge streak'),
+      sidebarSplit: ins('Screen-time split'),
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    };
+  })()`);
+  const sidebarStreakIs = (days) => `(() => [...document.querySelectorAll('.ins-row')].some(r => (r.querySelector('.ins-l')?.innerText || '').trim() === 'Longest binge streak' && (r.querySelector('.ins-r')?.innerText || '').trim() === '${days} days'))()`;
+  const meterIs = text => `(document.getElementById('goal-meter')?.getAttribute('aria-valuetext') || '') === ${JSON.stringify(text)}`;
+  await browser.navigate(base + "/");
+  try {
+    // Zero-title current year: the card must not show the 3-day all-time streak
+    // or the 40%/60% all-time split beside it.
+    server.state.rows = previousYear;
+    for (const [px, mobile] of [[390, true], [768, true], [1280, false]]) {
+      await browser.width(px, mobile, 900);
+      const tag = `zero-${px}`;
+      await browser.evaluate("localStorage.removeItem('ct-data-snap-v1'); true");
+      await browser.navigate(base + `/?issue88=${tag}`);
+      const ready = `location.search === '?issue88=${tag}' && document.querySelectorAll('.recap-cell').length === 6 && ${sidebarStreakIs(3)} && ${meterIs(`0 of 8 hrs watched in ${year}`)}`;
+      assert.ok(await browser.waitFor(ready, 15000), `${px}px: the Readme live data did not render`);
+      // The count-up animation runs for 650ms on visible summary numbers.
+      await sleep(1000);
+      const m = await readCard();
+      assert.equal(m.title, `Your year in ${year}`, `${px}px: the recap card is for the wrong year`);
+      assert.equal(m.titles, "0", `${px}px: the zero-title year card shows titles`);
+      assert.equal(m.hours, "0", `${px}px: the zero-title year card shows hours`);
+      assert.equal(m.streak, "0", `${px}px: a zero-title year shows the all-time streak (${m.streak})`);
+      assert.equal(m.movies, "0% movies", `${px}px: a zero-title year shows all-time movie share (${m.movies})`);
+      assert.equal(m.shows, "0% shows", `${px}px: a zero-title year shows all-time show share (${m.shows})`);
+      assert.equal(m.fill, "0", `${px}px: a zero-title year fills the split bar (${m.fill})`);
+      assert.equal(m.sidebarStreak, "3 days", `${px}px: the sidebar lost its all-time streak`);
+      assert.equal(m.sidebarSplit, "40% shows / 60% movies", `${px}px: the sidebar lost its all-time split`);
+      assert.ok(m.scroll <= m.client + 1, `${px}px: Readme scrolls sideways (${m.scroll} vs ${m.client})`);
+    }
+
+    // A year with real data: its own 2-day streak and 25% shows / 75% movies,
+    // still different from the all-time 3-day streak and 33%/67% split.
+    server.state.rows = [...previousYear, ...thisYear];
+    for (const [px, mobile] of [[390, true], [768, true], [1280, false]]) {
+      await browser.width(px, mobile, 900);
+      const tag = `real-${px}`;
+      await browser.evaluate("localStorage.removeItem('ct-data-snap-v1'); true");
+      await browser.navigate(base + `/?issue88=${tag}`);
+      const live = `location.search === '?issue88=${tag}' && document.querySelectorAll('.recap-cell').length === 6 && ${sidebarStreakIs(3)} && ${meterIs(`6.7 of 8 hrs watched in ${year}`)} && [...document.querySelectorAll('.readme-stat')].some(s => s.innerText.includes('2 titles watched in ${year}'))`;
+      assert.ok(await browser.waitFor(live, 15000), `${px}px: the Readme real-data figures did not render`);
+      await sleep(1000);
+      const m = await readCard();
+      assert.equal(m.title, `Your year in ${year}`, `${px}px: the recap card is for the wrong year`);
+      assert.equal(m.titles, "2", `${px}px: the real-data year card lost its titles`);
+      assert.equal(m.hours, "7", `${px}px: the real-data year card lost its hours`);
+      assert.equal(m.streak, "2", `${px}px: the real-data year card does not show its own streak (${m.streak})`);
+      assert.equal(m.movies, "75% movies", `${px}px: the real-data year card does not show its own movie share (${m.movies})`);
+      assert.equal(m.shows, "25% shows", `${px}px: the real-data year card does not show its own show share (${m.shows})`);
+      assert.equal(m.fill, "25", `${px}px: the real-data split bar is wrong (${m.fill})`);
+      assert.equal(m.sidebarStreak, "3 days", `${px}px: the sidebar lost its all-time streak`);
+      assert.equal(m.sidebarSplit, "33% shows / 67% movies", `${px}px: the sidebar lost its all-time split`);
+      assert.ok(m.scroll <= m.client + 1, `${px}px: Readme with real data scrolls sideways (${m.scroll} vs ${m.client})`);
+    }
+  } finally {
+    server.state.rows = ROWS;
+  }
+});
+
 test("a long title does not clip its episode count at 768px", async () => {
   const longRow = {
     _row: 601, Name: "The Hunting Wives", Season: "2", Type: "Series", "Details/Genre": "Drama",

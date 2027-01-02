@@ -24,9 +24,14 @@ function renderReadme() {
   const avgMo    = distinctMonths ? (total / distinctMonths).toFixed(1) : '-';
 
   // ── Insights + watch goal ────────────────────────────────────────────────
-  const dayList = [...new Set(rawData.map(r => r.watchDate ? Shared.dateStamp(r.watchDate) : 0).filter(t => t > 0))].sort((a, b) => a - b);
-  let streak = 0, curStreak = 0, prevDay = 0;
-  dayList.forEach(t => { curStreak = (!prevDay || t - prevDay <= 90000000) ? curStreak + 1 : 1; prevDay = t; if (curStreak > streak) streak = curStreak; });
+  const longestStreak = rows => {
+    const dayList = [...new Set(rows.map(r => r.watchDate ? Shared.dateStamp(r.watchDate) : 0).filter(t => t > 0))].sort((a, b) => a - b);
+    let best = 0, curStreak = 0, prevDay = 0;
+    dayList.forEach(t => { curStreak = (!prevDay || t - prevDay <= 90000000) ? curStreak + 1 : 1; prevDay = t; if (curStreak > best) best = curStreak; });
+    return best;
+  };
+  const streak = longestStreak(rawData);
+  const cyStreak = longestStreak(cyrData);
   // Shared yearly goal: stored server-side so every device sees the same
   // target and lock state (set once per year, unlocks on 1 January).
   let goalHrs = Number(goalState.hrs) || 0;
@@ -43,6 +48,9 @@ function renderReadme() {
   const movieST = movies ? rawData.filter(r => r.type.toLowerCase() === 'movie').reduce((s, r) => s + r.screentime, 0) : 0;
   const showST = allST - movieST;
   const stShowsPct = allST ? Math.round(showST / allST * 100) : 0;
+  const cyMovieST = cyrData.filter(r => r.type.toLowerCase() === 'movie').reduce((s, r) => s + r.screentime, 0);
+  const cyShowsPct = cyrST ? Math.round((cyrST - cyMovieST) / cyrST * 100) : 0;
+  const cyMoviesPct = cyrST ? 100 - cyShowsPct : 0;
 
   const platAgg = {};
   countBy(rawData, 'platform').forEach(([p, n]) => { if (p && n >= 3) platAgg[p] = Math.round(rawData.filter(r => r.platform === p).reduce((s, r) => s + r.screentime, 0) / n); });
@@ -254,10 +262,10 @@ function renderReadme() {
             <div class="recap-cell"><div class="recap-val recap-name">${escapeHTML(String(cyTopGenre[0]))}</div><div class="recap-lbl">top genre</div></div>
             <div class="recap-cell"><div class="recap-val recap-name">${escapeHTML(String(cyTopPlat[0]))}</div><div class="recap-lbl">top platform</div></div>
             <div class="recap-cell"><div class="recap-val">${escapeHTML(String(cyBestMo[0]))}</div><div class="recap-lbl">best month</div></div>
-            <div class="recap-cell"><div class="recap-val">${streak}</div><div class="recap-lbl">day streak</div></div>
+            <div class="recap-cell"><div class="recap-val">${cyStreak}</div><div class="recap-lbl">day streak</div></div>
           </div>
-          <div class="recap-bar"><div class="recap-fill" data-w="${stShowsPct}"></div></div>
-          <div class="recap-foot"><span class="recap-movies">${100 - stShowsPct}% movies</span><span class="recap-shows">${stShowsPct}% shows</span><span class="recap-foot-note">by time</span></div>
+          <div class="recap-bar"><div class="recap-fill" data-w="${cyShowsPct}"></div></div>
+          <div class="recap-foot"><span class="recap-movies">${cyMoviesPct}% movies</span><span class="recap-shows">${cyShowsPct}% shows</span><span class="recap-foot-note">by time</span></div>
         </div>
         <div class="yoy-card">
           <div class="yoy-title">Year on year</div>
