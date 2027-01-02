@@ -271,7 +271,8 @@ html.dark .chart-card,
 html.dark .stat-card,
 html.dark .admin-card,
 html.dark .doc-card,
-html.dark .goal-card { box-shadow: inset 0 1px 0 var(--card-edge) !important; }
+html.dark .goal-card,
+html.dark .sugg-mood { box-shadow: inset 0 1px 0 var(--card-edge) !important; }
 html.dark .rw-card { box-shadow: inset 0 1px 0 var(--card-edge); }
 html.dark .cal-thumb,
 html.dark .poster,
@@ -290,11 +291,16 @@ html.dark .static-doc h2 { font-weight: 400 !important; }
    Text on a solid --green field uses --on-green, which flips with the theme. */
 html.dark nav { background: var(--nav-bg) !important; border-bottom-color: var(--border); box-shadow: var(--shadow-sm); }
 html.dark body { background: var(--bg); }
-html.dark .page-header { background: var(--ph-bg, var(--surface)); }
+/* These selectors carry enough weight to beat the late Ledger `!important`
+   rules below: the dark page headers keep their tinted --ph-bg band, the filter
+   bar and chart tooltip lift to --surface, and the slide sheet keeps its
+   --sc-sheet-bg hook so every popup, menu and sheet is lighter than the page. */
+html.dark body .page-header { background: var(--ph-bg, var(--surface)) !important; }
+html.dark .ac-tip { background: var(--surface) !important; }
 html.dark .note-body { color: var(--text-mid); }
 html.dark .note-body strong { color: var(--text); }
 html.dark tbody tr:nth-child(even) td { background: transparent; }
-html.dark .data-filters { background: var(--surface); }
+html.dark .data-filters { background: var(--surface) !important; }
 html.dark .df-select, html.dark .df-search { background: var(--surface-soft); }
 html.dark select option { background: var(--surface); color: var(--text); }
 
@@ -2495,7 +2501,7 @@ body[data-page="timeline"] .doc-foot {
 .im-menu, .im-item, .im-trigger,
 .it-editor, .it-control, .it-input, .it-select, .it-btn, .it-save, .it-field,
 .stp, .stp-btn, .stp-value { border-radius: var(--r) !important; box-shadow: var(--shadow-sm) !important; }
-.sc-sheet { border: 1px solid var(--text) !important; background: var(--bg) !important; }
+.sc-sheet { border: 1px solid var(--text) !important; background: var(--sc-sheet-bg) !important; }
 .sc-track { border: 1px solid var(--text) !important; }
 .sc-track.is-armed { box-shadow: inset 0 0 0 1px var(--green) !important; }
 .sc-fill { background: var(--green) !important; }

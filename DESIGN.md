@@ -235,7 +235,11 @@ quick transition and `650ms` the slow one. Remaining raw durations (for example
   dims the nav with `--nav-bg`, keeps text at 4.5:1 or more, uses softened
   green/red semantic colours, adds `--card-edge` as a thin light top edge on
   cards, dims photos slightly with `brightness(.9)`, and lets the newest-watch
-  poster wash into the `.readme-hero` header behind a scrim.
+  poster wash into the `.readme-hero` header behind a scrim. The late Ledger
+  `!important` rules keep the dark hooks: `html.dark body .page-header` stays on
+  `--ph-bg`, `.data-filters` and `.ac-tip` use `--surface`, `.sc-sheet` reads
+  `--sc-sheet-bg` (dark `--surface`), and the goal, quick-pick and written cards
+  all keep `--card-edge`.
 
 ## State rules (hover, focus, selected, disabled)
 

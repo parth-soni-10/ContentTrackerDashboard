@@ -1,0 +1,4305 @@
+{
+  "base": "http://127.0.0.1:8897",
+  "widths": [
+    1440,
+    1280,
+    768,
+    390
+  ],
+  "categories": {
+    "body": {
+      "ratio": 9.71,
+      "width": 1440,
+      "route": "/",
+      "sel": ".readme-desc",
+      "text": "Screentime, genres, platforms and years,",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)"
+    },
+    "secondary": {
+      "ratio": 5.78,
+      "width": 1440,
+      "route": "/alltime",
+      "sel": ".tm-pct",
+      "text": "31.6%, 98",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(51, 65, 58)"
+    },
+    "link": {
+      "ratio": 6.82,
+      "width": 1440,
+      "route": "/missing-page",
+      "sel": ".doc-card a",
+      "text": "Back to the dashboard",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(32, 43, 38)"
+    },
+    "button": {
+      "ratio": 12.86,
+      "width": 1440,
+      "route": "/data",
+      "sel": ".glide-select__trigger",
+      "text": "All Years",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)"
+    },
+    "badge": {
+      "ratio": 5.93,
+      "width": 1440,
+      "route": "/calendar",
+      "sel": ".cal-tag",
+      "text": "Film",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(24, 33, 29)"
+    },
+    "heading": {
+      "ratio": 11.58,
+      "width": 1440,
+      "route": "/data",
+      "sel": "h1",
+      "text": "All shows & movies",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(45, 39, 25)"
+    },
+    "muted": {
+      "ratio": 6.49,
+      "width": 1440,
+      "route": "/current",
+      "sel": ".stat-label",
+      "text": "Top platform",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)"
+    },
+    "empty": {
+      "ratio": 9.71,
+      "width": 1440,
+      "route": "/current",
+      "sel": ".tm-empty",
+      "text": "No platform data for this view",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)"
+    }
+  },
+  "samples": [
+    {
+      "width": 1440,
+      "route": "/",
+      "cat": "body",
+      "sel": ".readme-desc",
+      "text": "Screentime, genres, platforms and years,",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/",
+      "cat": "secondary",
+      "sel": ".fact-l",
+      "text": "Top genre",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/",
+      "cat": "link",
+      "sel": ".rw-head a",
+      "text": "View all",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/",
+      "cat": "button",
+      "sel": ".try-btn",
+      "text": "Set",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/",
+      "cat": "button",
+      "sel": ".stp-btn",
+      "text": "−",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "-",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 1440,
+      "route": "/",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Parth's watchlist",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/current",
+      "cat": "secondary",
+      "sel": ".kpi-sub",
+      "text": "0%\nof titles · 0 eps",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/current",
+      "cat": "muted",
+      "sel": ".stat-label",
+      "text": "Top platform",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 1440,
+      "route": "/current",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/current",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/current",
+      "cat": "badge",
+      "sel": ".stat-badge2",
+      "text": "0%",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 7.68
+    },
+    {
+      "width": 1440,
+      "route": "/current",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "0%",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 1440,
+      "route": "/current",
+      "cat": "empty",
+      "sel": ".tm-empty",
+      "text": "No platform data for this view",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/current",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Current year numbers",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 1440,
+      "route": "/alltime",
+      "cat": "secondary",
+      "sel": ".kpi-sub",
+      "text": "303 shows + 97 movies",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/alltime",
+      "cat": "secondary",
+      "sel": ".tm-pct",
+      "text": "31.6%, 98",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(51, 65, 58)",
+      "ratio": 5.78
+    },
+    {
+      "width": 1440,
+      "route": "/alltime",
+      "cat": "muted",
+      "sel": ".stat-label",
+      "text": "Top platform",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 1440,
+      "route": "/alltime",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/alltime",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All Years",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/alltime",
+      "cat": "badge",
+      "sel": ".stat-badge2",
+      "text": "185 titles",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 7.68
+    },
+    {
+      "width": 1440,
+      "route": "/alltime",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "75.8%",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 1440,
+      "route": "/alltime",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "All time numbers",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 1440,
+      "route": "/data",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/data",
+      "cat": "button",
+      "sel": ".tool-btn",
+      "text": "Load all ratings (1)",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/data",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All Years",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1440,
+      "route": "/data",
+      "cat": "badge",
+      "sel": ".rating-status",
+      "text": "Ratings 399/400 stored",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 1440,
+      "route": "/data",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "All shows & movies",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(45, 39, 25)",
+      "ratio": 11.58
+    },
+    {
+      "width": 1440,
+      "route": "/timeline",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/timeline",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Timeline",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(46, 35, 29)",
+      "ratio": 11.93
+    },
+    {
+      "width": 1440,
+      "route": "/calendar",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/calendar",
+      "cat": "link",
+      "sel": ".cal-credits a",
+      "text": "TVmaze",
+      "color": "rgb(158, 158, 255)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 7.54
+    },
+    {
+      "width": 1440,
+      "route": "/calendar",
+      "cat": "button",
+      "sel": ".tool-btn",
+      "text": "For you",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1440,
+      "route": "/calendar",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "Everything",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1440,
+      "route": "/calendar",
+      "cat": "badge",
+      "sel": ".cal-tag",
+      "text": "Film",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 5.93
+    },
+    {
+      "width": 1440,
+      "route": "/calendar",
+      "cat": "badge",
+      "sel": ".cal-tag.seen",
+      "text": "✓",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 7.91
+    },
+    {
+      "width": 1440,
+      "route": "/calendar",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Release calendar",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(23, 39, 37)",
+      "ratio": 12.11
+    },
+    {
+      "width": 1440,
+      "route": "/suggestions",
+      "cat": "muted",
+      "sel": ".result-tag",
+      "text": "Your pick",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 8.89
+    },
+    {
+      "width": 1440,
+      "route": "/suggestions",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".spin-btn",
+      "text": "Spin for a suggestion",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".try-btn",
+      "text": "Try another",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All genres",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1440,
+      "route": "/suggestions",
+      "cat": "badge",
+      "sel": ".result-tag",
+      "text": "Your pick",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 8.89
+    },
+    {
+      "width": 1440,
+      "route": "/suggestions",
+      "cat": "empty",
+      "sel": ".empty-title",
+      "text": "No pick yet",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1440,
+      "route": "/suggestions",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "What should I watch?",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 1440,
+      "route": "/submit",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/submit",
+      "cat": "button",
+      "sel": ".sf-submit-btn",
+      "text": "Submit suggestion",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/submit",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "Show",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1440,
+      "route": "/submit",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "New suggestion",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(39, 32, 42)",
+      "ratio": 12.36
+    },
+    {
+      "width": 1440,
+      "route": "/admin",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/admin",
+      "cat": "button",
+      "sel": ".sf-submit-btn",
+      "text": "Unlock Admin",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/admin",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Admin",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 1440,
+      "route": "/about",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/about",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/about",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 21 October 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/about",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "privacy page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1440,
+      "route": "/about",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/about",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "About Content Tracker",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 1440,
+      "route": "/about",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "What this site is",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/contact",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal project ma",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/contact",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal project ma",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/contact",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 21 October 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/contact",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "soni.soni.parth@gmail.com",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1440,
+      "route": "/contact",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/contact",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Contact Content Tracker",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(45, 39, 25)",
+      "ratio": 11.58
+    },
+    {
+      "width": 1440,
+      "route": "/contact",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "Email is the way to reach me",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/help",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Every title stores its screentime in min",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/help",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 11 December 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/help",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "Submit page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1440,
+      "route": "/help",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/help",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Help & FAQ",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1440,
+      "route": "/help",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "How are viewing hours calculated?",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/press",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/press",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/press",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Totals are the sum of the stored screent",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/press",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "data status page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1440,
+      "route": "/press",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/press",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Press & citation",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1440,
+      "route": "/press",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "What Content Tracker is",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/privacy",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal dashboard.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/privacy",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal dashboard.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/privacy",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 20 December 2026. Question",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/privacy",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "soni.soni.parth@gmail.com",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1440,
+      "route": "/privacy",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/privacy",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Privacy",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 1440,
+      "route": "/privacy",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/status",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "The dashboard shows the figures; this pa",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/status",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "The dashboard shows the figures; this pa",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/status",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Related: About · Help · Press & citation",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/status",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "contact page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1440,
+      "route": "/status",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/status",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Data status",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1440,
+      "route": "/status",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/terms",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal, non-comme",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/terms",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal, non-comme",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/terms",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 6 December 2026. Related: ",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/terms",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "MIT licence",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1440,
+      "route": "/terms",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/terms",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Terms of use",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1440,
+      "route": "/terms",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1440,
+      "route": "/missing-page",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "That address does not exist on Content T",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/missing-page",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Agents: request any page with Accept: te",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1440,
+      "route": "/missing-page",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "Back to the dashboard",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(32, 43, 38)",
+      "ratio": 6.82
+    },
+    {
+      "width": 1440,
+      "route": "/missing-page",
+      "cat": "link",
+      "sel": ".doc-error a",
+      "text": "Back to the dashboard",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(32, 43, 38)",
+      "ratio": 6.82
+    },
+    {
+      "width": 1440,
+      "route": "/missing-page",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Page not found",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/",
+      "cat": "body",
+      "sel": ".readme-desc",
+      "text": "Screentime, genres, platforms and years,",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/",
+      "cat": "secondary",
+      "sel": ".fact-l",
+      "text": "Top genre",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/",
+      "cat": "link",
+      "sel": ".rw-head a",
+      "text": "View all",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/",
+      "cat": "button",
+      "sel": ".try-btn",
+      "text": "Set",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/",
+      "cat": "button",
+      "sel": ".stp-btn",
+      "text": "−",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "-",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 1280,
+      "route": "/",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Parth's watchlist",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/current",
+      "cat": "secondary",
+      "sel": ".kpi-sub",
+      "text": "0%\nof titles · 0 eps",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/current",
+      "cat": "muted",
+      "sel": ".stat-label",
+      "text": "Top platform",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 1280,
+      "route": "/current",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/current",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/current",
+      "cat": "badge",
+      "sel": ".stat-badge2",
+      "text": "0%",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 7.68
+    },
+    {
+      "width": 1280,
+      "route": "/current",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "0%",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 1280,
+      "route": "/current",
+      "cat": "empty",
+      "sel": ".tm-empty",
+      "text": "No platform data for this view",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/current",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Current year numbers",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 1280,
+      "route": "/alltime",
+      "cat": "secondary",
+      "sel": ".kpi-sub",
+      "text": "303 shows + 97 movies",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/alltime",
+      "cat": "secondary",
+      "sel": ".tm-pct",
+      "text": "31.6%, 98",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(51, 65, 58)",
+      "ratio": 5.78
+    },
+    {
+      "width": 1280,
+      "route": "/alltime",
+      "cat": "muted",
+      "sel": ".stat-label",
+      "text": "Top platform",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 1280,
+      "route": "/alltime",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/alltime",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All Years",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/alltime",
+      "cat": "badge",
+      "sel": ".stat-badge2",
+      "text": "185 titles",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 7.68
+    },
+    {
+      "width": 1280,
+      "route": "/alltime",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "75.8%",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 1280,
+      "route": "/alltime",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "All time numbers",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 1280,
+      "route": "/data",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/data",
+      "cat": "button",
+      "sel": ".tool-btn",
+      "text": "Load all ratings (1)",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/data",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All Years",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1280,
+      "route": "/data",
+      "cat": "badge",
+      "sel": ".rating-status",
+      "text": "Ratings 399/400 stored",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 1280,
+      "route": "/data",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "All shows & movies",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(45, 39, 25)",
+      "ratio": 11.58
+    },
+    {
+      "width": 1280,
+      "route": "/timeline",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/timeline",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Timeline",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(46, 35, 29)",
+      "ratio": 11.93
+    },
+    {
+      "width": 1280,
+      "route": "/calendar",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/calendar",
+      "cat": "link",
+      "sel": ".cal-credits a",
+      "text": "TVmaze",
+      "color": "rgb(158, 158, 255)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 7.54
+    },
+    {
+      "width": 1280,
+      "route": "/calendar",
+      "cat": "button",
+      "sel": ".tool-btn",
+      "text": "For you",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1280,
+      "route": "/calendar",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "Everything",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1280,
+      "route": "/calendar",
+      "cat": "badge",
+      "sel": ".cal-tag",
+      "text": "Film",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 5.93
+    },
+    {
+      "width": 1280,
+      "route": "/calendar",
+      "cat": "badge",
+      "sel": ".cal-tag.seen",
+      "text": "✓",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 7.91
+    },
+    {
+      "width": 1280,
+      "route": "/calendar",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Release calendar",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(23, 39, 37)",
+      "ratio": 12.11
+    },
+    {
+      "width": 1280,
+      "route": "/suggestions",
+      "cat": "muted",
+      "sel": ".result-tag",
+      "text": "Your pick",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 8.89
+    },
+    {
+      "width": 1280,
+      "route": "/suggestions",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".spin-btn",
+      "text": "Spin for a suggestion",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".try-btn",
+      "text": "Try another",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All genres",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1280,
+      "route": "/suggestions",
+      "cat": "badge",
+      "sel": ".result-tag",
+      "text": "Your pick",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 8.89
+    },
+    {
+      "width": 1280,
+      "route": "/suggestions",
+      "cat": "empty",
+      "sel": ".empty-title",
+      "text": "No pick yet",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1280,
+      "route": "/suggestions",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "What should I watch?",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 1280,
+      "route": "/submit",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/submit",
+      "cat": "button",
+      "sel": ".sf-submit-btn",
+      "text": "Submit suggestion",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/submit",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "Show",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1280,
+      "route": "/submit",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "New suggestion",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(39, 32, 42)",
+      "ratio": 12.36
+    },
+    {
+      "width": 1280,
+      "route": "/admin",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/admin",
+      "cat": "button",
+      "sel": ".sf-submit-btn",
+      "text": "Unlock Admin",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/admin",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Admin",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 1280,
+      "route": "/about",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/about",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/about",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 21 October 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/about",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "privacy page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1280,
+      "route": "/about",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/about",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "About Content Tracker",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 1280,
+      "route": "/about",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "What this site is",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/contact",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal project ma",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/contact",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal project ma",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/contact",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 21 October 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/contact",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "soni.soni.parth@gmail.com",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1280,
+      "route": "/contact",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/contact",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Contact Content Tracker",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(45, 39, 25)",
+      "ratio": 11.58
+    },
+    {
+      "width": 1280,
+      "route": "/contact",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "Email is the way to reach me",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/help",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Every title stores its screentime in min",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/help",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 11 December 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/help",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "Submit page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1280,
+      "route": "/help",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/help",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Help & FAQ",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1280,
+      "route": "/help",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "How are viewing hours calculated?",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/press",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/press",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/press",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Totals are the sum of the stored screent",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/press",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "data status page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1280,
+      "route": "/press",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/press",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Press & citation",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1280,
+      "route": "/press",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "What Content Tracker is",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/privacy",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal dashboard.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/privacy",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal dashboard.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/privacy",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 20 December 2026. Question",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/privacy",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "soni.soni.parth@gmail.com",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1280,
+      "route": "/privacy",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/privacy",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Privacy",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 1280,
+      "route": "/privacy",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/status",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "The dashboard shows the figures; this pa",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/status",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "The dashboard shows the figures; this pa",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/status",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Related: About · Help · Press & citation",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/status",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "contact page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1280,
+      "route": "/status",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/status",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Data status",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1280,
+      "route": "/status",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/terms",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal, non-comme",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/terms",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal, non-comme",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/terms",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 6 December 2026. Related: ",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/terms",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "MIT licence",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 1280,
+      "route": "/terms",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/terms",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Terms of use",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 1280,
+      "route": "/terms",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 1280,
+      "route": "/missing-page",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "That address does not exist on Content T",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/missing-page",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Agents: request any page with Accept: te",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 1280,
+      "route": "/missing-page",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "Back to the dashboard",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(32, 43, 38)",
+      "ratio": 6.82
+    },
+    {
+      "width": 1280,
+      "route": "/missing-page",
+      "cat": "link",
+      "sel": ".doc-error a",
+      "text": "Back to the dashboard",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(32, 43, 38)",
+      "ratio": 6.82
+    },
+    {
+      "width": 1280,
+      "route": "/missing-page",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Page not found",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "cat": "body",
+      "sel": ".readme-desc",
+      "text": "Screentime, genres, platforms and years,",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "cat": "secondary",
+      "sel": ".fact-l",
+      "text": "Top genre",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "cat": "link",
+      "sel": ".rw-head a",
+      "text": "View all",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "cat": "button",
+      "sel": ".try-btn",
+      "text": "Set",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "cat": "button",
+      "sel": ".stp-btn",
+      "text": "−",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "-",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Parth's watchlist",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/current",
+      "cat": "secondary",
+      "sel": ".kpi-sub",
+      "text": "0%\nof titles · 0 eps",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/current",
+      "cat": "muted",
+      "sel": ".stat-label",
+      "text": "Top platform",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 768,
+      "route": "/current",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/current",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/current",
+      "cat": "badge",
+      "sel": ".stat-badge2",
+      "text": "0%",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 7.68
+    },
+    {
+      "width": 768,
+      "route": "/current",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "0%",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 768,
+      "route": "/current",
+      "cat": "empty",
+      "sel": ".tm-empty",
+      "text": "No platform data for this view",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/current",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Current year numbers",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 768,
+      "route": "/alltime",
+      "cat": "secondary",
+      "sel": ".kpi-sub",
+      "text": "303 shows + 97 movies",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/alltime",
+      "cat": "secondary",
+      "sel": ".tm-pct",
+      "text": "31.6%, 98",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(51, 65, 58)",
+      "ratio": 5.78
+    },
+    {
+      "width": 768,
+      "route": "/alltime",
+      "cat": "muted",
+      "sel": ".stat-label",
+      "text": "Top platform",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 768,
+      "route": "/alltime",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/alltime",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All Years",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/alltime",
+      "cat": "badge",
+      "sel": ".stat-badge2",
+      "text": "185 titles",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 7.68
+    },
+    {
+      "width": 768,
+      "route": "/alltime",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "75.8%",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 768,
+      "route": "/alltime",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "All time numbers",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 768,
+      "route": "/data",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/data",
+      "cat": "button",
+      "sel": ".tool-btn",
+      "text": "Load all ratings (1)",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/data",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All Years",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 768,
+      "route": "/data",
+      "cat": "badge",
+      "sel": ".rating-status",
+      "text": "Ratings 399/400 stored",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 768,
+      "route": "/data",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "All shows & movies",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(45, 39, 25)",
+      "ratio": 11.58
+    },
+    {
+      "width": 768,
+      "route": "/timeline",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/timeline",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Timeline",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(46, 35, 29)",
+      "ratio": 11.93
+    },
+    {
+      "width": 768,
+      "route": "/calendar",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/calendar",
+      "cat": "link",
+      "sel": ".cal-credits a",
+      "text": "TVmaze",
+      "color": "rgb(158, 158, 255)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 7.54
+    },
+    {
+      "width": 768,
+      "route": "/calendar",
+      "cat": "button",
+      "sel": ".tool-btn",
+      "text": "For you",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 768,
+      "route": "/calendar",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "Everything",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 768,
+      "route": "/calendar",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Release calendar",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(23, 39, 37)",
+      "ratio": 12.11
+    },
+    {
+      "width": 768,
+      "route": "/suggestions",
+      "cat": "muted",
+      "sel": ".result-tag",
+      "text": "Your pick",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 8.89
+    },
+    {
+      "width": 768,
+      "route": "/suggestions",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".spin-btn",
+      "text": "Spin for a suggestion",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".try-btn",
+      "text": "Try another",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All genres",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 768,
+      "route": "/suggestions",
+      "cat": "badge",
+      "sel": ".result-tag",
+      "text": "Your pick",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 8.89
+    },
+    {
+      "width": 768,
+      "route": "/suggestions",
+      "cat": "empty",
+      "sel": ".empty-title",
+      "text": "No pick yet",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 768,
+      "route": "/suggestions",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "What should I watch?",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 768,
+      "route": "/submit",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/submit",
+      "cat": "button",
+      "sel": ".sf-submit-btn",
+      "text": "Submit suggestion",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/submit",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "Show",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 768,
+      "route": "/submit",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "New suggestion",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(39, 32, 42)",
+      "ratio": 12.36
+    },
+    {
+      "width": 768,
+      "route": "/admin",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/admin",
+      "cat": "button",
+      "sel": ".sf-submit-btn",
+      "text": "Unlock Admin",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/admin",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Admin",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 768,
+      "route": "/about",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/about",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/about",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 21 October 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/about",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "privacy page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 768,
+      "route": "/about",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/about",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "About Content Tracker",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 768,
+      "route": "/about",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "What this site is",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/contact",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal project ma",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/contact",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal project ma",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/contact",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 21 October 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/contact",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "soni.soni.parth@gmail.com",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 768,
+      "route": "/contact",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/contact",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Contact Content Tracker",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(45, 39, 25)",
+      "ratio": 11.58
+    },
+    {
+      "width": 768,
+      "route": "/contact",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "Email is the way to reach me",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/help",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Every title stores its screentime in min",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/help",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 11 December 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/help",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "Submit page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 768,
+      "route": "/help",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/help",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Help & FAQ",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 768,
+      "route": "/help",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "How are viewing hours calculated?",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/press",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/press",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/press",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Totals are the sum of the stored screent",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/press",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "data status page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 768,
+      "route": "/press",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/press",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Press & citation",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 768,
+      "route": "/press",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "What Content Tracker is",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/privacy",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal dashboard.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/privacy",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal dashboard.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/privacy",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 20 December 2026. Question",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/privacy",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "soni.soni.parth@gmail.com",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 768,
+      "route": "/privacy",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/privacy",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Privacy",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 768,
+      "route": "/privacy",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/status",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "The dashboard shows the figures; this pa",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/status",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "The dashboard shows the figures; this pa",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/status",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Related: About · Help · Press & citation",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/status",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "contact page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 768,
+      "route": "/status",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/status",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Data status",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 768,
+      "route": "/status",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/terms",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal, non-comme",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/terms",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal, non-comme",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/terms",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 6 December 2026. Related: ",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/terms",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "MIT licence",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 768,
+      "route": "/terms",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/terms",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Terms of use",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 768,
+      "route": "/terms",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 768,
+      "route": "/missing-page",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "That address does not exist on Content T",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/missing-page",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Agents: request any page with Accept: te",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 768,
+      "route": "/missing-page",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "Back to the dashboard",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(32, 43, 38)",
+      "ratio": 6.82
+    },
+    {
+      "width": 768,
+      "route": "/missing-page",
+      "cat": "link",
+      "sel": ".doc-error a",
+      "text": "Back to the dashboard",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(32, 43, 38)",
+      "ratio": 6.82
+    },
+    {
+      "width": 768,
+      "route": "/missing-page",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Page not found",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "cat": "body",
+      "sel": ".readme-desc",
+      "text": "Screentime, genres, platforms and years,",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "cat": "secondary",
+      "sel": ".fact-l",
+      "text": "Top genre",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "cat": "link",
+      "sel": ".rw-head a",
+      "text": "View all",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "cat": "button",
+      "sel": ".try-btn",
+      "text": "Set",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "cat": "button",
+      "sel": ".stp-btn",
+      "text": "−",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "-",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Parth's watchlist",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/current",
+      "cat": "secondary",
+      "sel": ".kpi-sub",
+      "text": "0%\nof titles · 0 eps",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/current",
+      "cat": "muted",
+      "sel": ".stat-label",
+      "text": "Top platform",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 390,
+      "route": "/current",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/current",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/current",
+      "cat": "badge",
+      "sel": ".stat-badge2",
+      "text": "0%",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 7.68
+    },
+    {
+      "width": 390,
+      "route": "/current",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "0%",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 390,
+      "route": "/current",
+      "cat": "empty",
+      "sel": ".tm-empty",
+      "text": "No platform data for this view",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/current",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Current year numbers",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 390,
+      "route": "/alltime",
+      "cat": "secondary",
+      "sel": ".kpi-sub",
+      "text": "303 shows + 97 movies",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/alltime",
+      "cat": "secondary",
+      "sel": ".tm-pct",
+      "text": "31.6%, 98",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(51, 65, 58)",
+      "ratio": 5.78
+    },
+    {
+      "width": 390,
+      "route": "/alltime",
+      "cat": "muted",
+      "sel": ".stat-label",
+      "text": "Top platform",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 390,
+      "route": "/alltime",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/alltime",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All Years",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/alltime",
+      "cat": "badge",
+      "sel": ".stat-badge2",
+      "text": "185 titles",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 7.68
+    },
+    {
+      "width": 390,
+      "route": "/alltime",
+      "cat": "badge",
+      "sel": ".badge",
+      "text": "75.8%",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 8.65
+    },
+    {
+      "width": 390,
+      "route": "/alltime",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "All time numbers",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 390,
+      "route": "/data",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/data",
+      "cat": "button",
+      "sel": ".tool-btn",
+      "text": "Load all ratings (1)",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/data",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All Years",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 390,
+      "route": "/data",
+      "cat": "badge",
+      "sel": ".rating-status",
+      "text": "Ratings 399/400 stored",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 390,
+      "route": "/data",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "All shows & movies",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(45, 39, 25)",
+      "ratio": 11.58
+    },
+    {
+      "width": 390,
+      "route": "/timeline",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/timeline",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Timeline",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(46, 35, 29)",
+      "ratio": 11.93
+    },
+    {
+      "width": 390,
+      "route": "/calendar",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/calendar",
+      "cat": "link",
+      "sel": ".cal-credits a",
+      "text": "TVmaze",
+      "color": "rgb(158, 158, 255)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 7.54
+    },
+    {
+      "width": 390,
+      "route": "/calendar",
+      "cat": "button",
+      "sel": ".tool-btn",
+      "text": "For you",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 390,
+      "route": "/calendar",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "Everything",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 390,
+      "route": "/calendar",
+      "cat": "badge",
+      "sel": ".cal-tag",
+      "text": "Film",
+      "color": "rgb(159, 155, 143)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.49
+    },
+    {
+      "width": 390,
+      "route": "/calendar",
+      "cat": "badge",
+      "sel": ".cal-tag.seen",
+      "text": "✓",
+      "color": "rgb(143, 190, 166)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 7.91
+    },
+    {
+      "width": 390,
+      "route": "/calendar",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Release calendar",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(23, 39, 37)",
+      "ratio": 12.11
+    },
+    {
+      "width": 390,
+      "route": "/suggestions",
+      "cat": "muted",
+      "sel": ".result-tag",
+      "text": "Your pick",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 8.89
+    },
+    {
+      "width": 390,
+      "route": "/suggestions",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".spin-btn",
+      "text": "Spin for a suggestion",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".try-btn",
+      "text": "Try another",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/suggestions",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "All genres",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 390,
+      "route": "/suggestions",
+      "cat": "badge",
+      "sel": ".result-tag",
+      "text": "Your pick",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 8.89
+    },
+    {
+      "width": 390,
+      "route": "/suggestions",
+      "cat": "empty",
+      "sel": ".empty-title",
+      "text": "No pick yet",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 390,
+      "route": "/suggestions",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "What should I watch?",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 390,
+      "route": "/submit",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/submit",
+      "cat": "button",
+      "sel": ".sf-submit-btn",
+      "text": "Submit suggestion",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/submit",
+      "cat": "button",
+      "sel": ".glide-select__trigger",
+      "text": "Show",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 390,
+      "route": "/submit",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "New suggestion",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(39, 32, 42)",
+      "ratio": 12.36
+    },
+    {
+      "width": 390,
+      "route": "/admin",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "About",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/admin",
+      "cat": "button",
+      "sel": ".sf-submit-btn",
+      "text": "Unlock Admin",
+      "color": "rgb(17, 24, 21)",
+      "bg": "rgb(232, 227, 214)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/admin",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Admin",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 390,
+      "route": "/about",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/about",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/about",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 21 October 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/about",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "privacy page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 390,
+      "route": "/about",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/about",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "About Content Tracker",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(43, 38, 34)",
+      "ratio": 11.68
+    },
+    {
+      "width": 390,
+      "route": "/about",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "What this site is",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/contact",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal project ma",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/contact",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal project ma",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/contact",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 21 October 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/contact",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "soni.soni.parth@gmail.com",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 390,
+      "route": "/contact",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/contact",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Contact Content Tracker",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(45, 39, 25)",
+      "ratio": 11.58
+    },
+    {
+      "width": 390,
+      "route": "/contact",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "Email is the way to reach me",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/help",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Every title stores its screentime in min",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/help",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 11 December 2026.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/help",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "Submit page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 390,
+      "route": "/help",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/help",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Help & FAQ",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 390,
+      "route": "/help",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "How are viewing hours calculated?",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/press",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/press",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal media watc",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/press",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Totals are the sum of the stored screent",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/press",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "data status page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 390,
+      "route": "/press",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/press",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Press & citation",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 390,
+      "route": "/press",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "What Content Tracker is",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/privacy",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal dashboard.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/privacy",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal dashboard.",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/privacy",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 20 December 2026. Question",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/privacy",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "soni.soni.parth@gmail.com",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 390,
+      "route": "/privacy",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/privacy",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Privacy",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 37, 43)",
+      "ratio": 12.25
+    },
+    {
+      "width": 390,
+      "route": "/privacy",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/status",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "The dashboard shows the figures; this pa",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/status",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "The dashboard shows the figures; this pa",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/status",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Related: About · Help · Press & citation",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/status",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "contact page",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 390,
+      "route": "/status",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/status",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Data status",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 390,
+      "route": "/status",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/terms",
+      "cat": "body",
+      "sel": ".doc-lead",
+      "text": "Content Tracker is a personal, non-comme",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/terms",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "Content Tracker is a personal, non-comme",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/terms",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Last updated: 6 December 2026. Related: ",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/terms",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "MIT licence",
+      "color": "rgb(207, 146, 120)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 6.9
+    },
+    {
+      "width": 390,
+      "route": "/terms",
+      "cat": "link",
+      "sel": ".doc-foot a",
+      "text": "Dashboard",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/terms",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Terms of use",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(24, 33, 29)",
+      "ratio": 12.86
+    },
+    {
+      "width": 390,
+      "route": "/terms",
+      "cat": "heading",
+      "sel": ".doc-card h2",
+      "text": "The short version",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    },
+    {
+      "width": 390,
+      "route": "/missing-page",
+      "cat": "body",
+      "sel": ".doc-card p",
+      "text": "That address does not exist on Content T",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/missing-page",
+      "cat": "muted",
+      "sel": ".doc-meta",
+      "text": "Agents: request any page with Accept: te",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 9.71
+    },
+    {
+      "width": 390,
+      "route": "/missing-page",
+      "cat": "link",
+      "sel": ".doc-card a",
+      "text": "Back to the dashboard",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(32, 43, 38)",
+      "ratio": 6.82
+    },
+    {
+      "width": 390,
+      "route": "/missing-page",
+      "cat": "link",
+      "sel": ".doc-error a",
+      "text": "Back to the dashboard",
+      "color": "rgb(219, 165, 143)",
+      "bg": "rgb(32, 43, 38)",
+      "ratio": 6.82
+    },
+    {
+      "width": 390,
+      "route": "/missing-page",
+      "cat": "heading",
+      "sel": "h1",
+      "text": "Page not found",
+      "color": "rgb(232, 227, 214)",
+      "bg": "rgb(17, 24, 21)",
+      "ratio": 14.06
+    }
+  ]
+}
