@@ -113,13 +113,17 @@
     s.base = s.open ? -s.paneW : 0;
     s.startX = ev.clientX;
     s.startY = ev.clientY;
+    s.pointerId = ev.pointerId;
     s.drag = false;
     s.moved = false;
-    try { s.surface.setPointerCapture(ev.pointerId); } catch (err) { /* fine without */ }
+    // Capture only once a drag starts (onMove). Capturing on pointerdown
+    // retargets the following click to the row, so buttons inside it never
+    // see their own click and do nothing with a mouse or a tap.
   }
 
   function onMove(s, ev) {
-    if (!s.surface.hasPointerCapture || !ev.buttons) return;
+    if (ev.pointerId !== s.pointerId) return;
+    if (ev.pointerType === 'mouse' && !ev.buttons) return;
     var dx = ev.clientX - s.startX;
     var dy = ev.clientY - s.startY;
     if (!s.drag) {
@@ -127,6 +131,7 @@
       // Vertical wins: this is a scroll, not a swipe.
       if (Math.abs(dy) > Math.abs(dx) * 1.1) return;
       s.drag = true;
+      try { s.surface.setPointerCapture(ev.pointerId); } catch (err) { /* fine without */ }
       if (openRow && openRow !== s) close(openRow, false);
       s.wrap.classList.add('is-dragging');
       if (s.open) s.base = -s.paneW;
@@ -138,6 +143,8 @@
   }
 
   function onUp(s, ev) {
+    if (ev.pointerId !== s.pointerId) return;
+    s.pointerId = null;
     if (!s.drag) {
       if (s.moved) s.suppress = true;
       return;

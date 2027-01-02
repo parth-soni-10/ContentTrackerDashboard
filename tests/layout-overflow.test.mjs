@@ -303,8 +303,17 @@ async function startBrowser() {
     await sleep(180);
   }
 
+  // A real pointer press/release, not element.click(): pointer capture and
+  // click retargeting only show up when the browser routes the whole gesture.
+  async function click(x, y) {
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", buttons: 1, clickCount: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", buttons: 0, clickCount: 1 });
+    await sleep(100);
+  }
+
   return {
-    evaluate, waitFor, navigate, width,
+    evaluate, waitFor, navigate, width, click,
     consoleLines: () => consoleLog.slice(),
     clearConsole: () => { consoleLog.length = 0; },
     async close() {
@@ -1259,6 +1268,104 @@ test("the Edit a Title flow offers Delete this title behind a confirm step", asy
       // Put the fixture row back for the next width.
       server.state.rows = [...ROWS, bodyRow];
     }
+  } finally {
+    server.state.rows = ROWS;
+    await browser.evaluate("sessionStorage.removeItem('ct_admin_session')");
+  }
+});
+
+test("a real mouse click reaches the action buttons inside an admin search row", async () => {
+  const bodyRow = {
+    _row: 98, Name: "The Body", Season: "S1", Type: "Series", "Details/Genre": "Drama",
+    Platform: "Netflix", "Episode Count": "8", Screentime: "400", "Watch Date": "11-Dec-26",
+    Month: "December", Year: "2026", Rating: "7.5",
+  };
+  server.state.rows = [...ROWS, bodyRow];
+  try {
+    await browser.width(1280, false, 900);
+    await browser.navigate(base + "/");
+    await browser.evaluate("sessionStorage.setItem('ct_admin_session', '1')");
+    await browser.navigate(base + "/admin");
+    assert.ok(await browser.waitFor("!!document.querySelector('#admin-entry-form')", 20000), "the admin form never rendered");
+    await browser.evaluate(`(() => {
+      const input = document.getElementById('admin-edit-search');
+      input.value = 'the body';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    })()`);
+    assert.ok(
+      await browser.waitFor("document.querySelectorAll('.admin-edit-item').length === 1 && !!document.querySelector('.sr-row .sr-pane .sr-action')", 12000),
+      "the admin search row never appeared",
+    );
+    await sleep(200);
+
+    const rest = await browser.evaluate(`(() => {
+      const item = document.querySelector('.admin-edit-item');
+      const wrap = item.closest('.sr-row');
+      const pane = wrap.querySelector('.sr-pane');
+      const r = item.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + r.top - window.innerHeight / 2 });
+      return { paneOpacity: getComputedStyle(pane).opacity };
+    })()`);
+    assert.equal(rest.paneOpacity, "0", "a closed swipe row leaves its action pane painted behind the surface");
+    await sleep(400);
+
+    const editAt = await browser.evaluate(`(() => {
+      const btn = document.querySelector('.admin-edit-item .admin-edit-btn');
+      const r = btn.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      return { x, y, hit: document.elementFromPoint(x, y) === btn };
+    })()`);
+    assert.equal(editAt.hit, true, "the Edit button is not under the pointer");
+    await browser.click(editAt.x, editAt.y);
+    assert.ok(
+      await browser.waitFor("document.getElementById('admin-form-heading').textContent === 'Edit a Title'", 3000),
+      "a real mouse click on Edit did not switch the form to edit mode",
+    );
+    await browser.evaluate("document.getElementById('admin-cancel-edit').click()");
+    assert.ok(await browser.waitFor("document.getElementById('admin-form-heading').textContent === 'Add a Title'", 3000), "Cancel edit did not restore the form");
+
+    await browser.evaluate(`(() => {
+      const r = document.querySelector('.admin-edit-item .admin-name-btn').getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + r.top - window.innerHeight / 2 });
+      return true;
+    })()`);
+    await sleep(400);
+    const nameAt = await browser.evaluate(`(() => {
+      const btn = document.querySelector('.admin-edit-item .admin-name-btn');
+      const q = btn.getBoundingClientRect();
+      const x = q.left + q.width / 2, y = q.top + q.height / 2;
+      const at = document.elementFromPoint(x, y);
+      return { x, y, hit: at === btn || btn.contains(at), hitTag: at ? at.tagName + '.' + at.className : 'none' };
+    })()`);
+    assert.equal(nameAt.hit, true, `the title rename button is covered by ${nameAt.hitTag}`);
+    await browser.click(nameAt.x, nameAt.y);
+    assert.ok(
+      await browser.waitFor("!!document.querySelector('.admin-name-edit input')", 3000),
+      "a real mouse click on the title did not open the rename field",
+    );
+    await browser.evaluate("document.querySelector('.it-cancel').click(); true");
+    assert.ok(await browser.waitFor("!document.querySelector('.admin-name-edit input')", 3000), "Cancel did not close the rename field");
+
+    await browser.evaluate(`(() => {
+      const r = document.querySelector('.admin-menu-btn').getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + r.top - window.innerHeight / 2 });
+      return true;
+    })()`);
+    await sleep(400);
+    const menuAt = await browser.evaluate(`(() => {
+      const btn = document.querySelector('.admin-menu-btn');
+      const q = btn.getBoundingClientRect();
+      const x = q.left + q.width / 2, y = q.top + q.height / 2;
+      const at = document.elementFromPoint(x, y);
+      return { x, y, hit: at === btn || btn.contains(at), hitTag: at ? at.tagName + '.' + at.className : 'none' };
+    })()`);
+    assert.equal(menuAt.hit, true, `the row menu button is covered by ${menuAt.hitTag}`);
+    await browser.click(menuAt.x, menuAt.y);
+    assert.ok(
+      await browser.waitFor("document.querySelectorAll('[role=menu] [role=menuitem]').length === 2", 3000),
+      "a real mouse click on the row menu button did not open the Edit/Delete menu",
+    );
   } finally {
     server.state.rows = ROWS;
     await browser.evaluate("sessionStorage.removeItem('ct_admin_session')");
