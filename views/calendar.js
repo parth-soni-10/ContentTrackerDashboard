@@ -1074,8 +1074,8 @@ function calThumbHTML(item) {
 // opener is a transparent button laid over the whole tile and the title is lifted
 // above it - whichever one you aim at is the one that acts.
 // The Admin embed's one extra button: a release added straight to the
-// watchlist, with no form in between. Tiles get a compact ＋ (a 145px cell has
-// no room for a label), drawer rows get "＋ Add". Done state survives repaints
+// watchlist, with no form in between. Tiles get a compact + (a 145px cell has
+// no room for a label), drawer rows get "+ Add". Done state survives repaints
 // through calAdded; anything the watchlist already held answers from the
 // server as a duplicate and lands in the same state.
 function calAddTitle(item, added) {
@@ -1092,7 +1092,7 @@ function calAddAttrs(item, date, cls, label) {
 }
 function calAddHTML(item, date) {
   if (!calAdminAdd) return '';
-  return '<button ' + calAddAttrs(item, date, 'cal-add', '＋') + '</button>';
+  return '<button ' + calAddAttrs(item, date, 'cal-add', '+') + '</button>';
 }
 function calRowAddHTML(item, date) {
   if (!calAdminAdd) return '';
@@ -1101,7 +1101,7 @@ function calRowAddHTML(item, date) {
     const where = calAddTitle(item, true);
     return '<button class="cal-row-add done" type="button" disabled title="' + escapeHTML(where) + '">✓ Added</button>';
   }
-  return '<button ' + calAddAttrs(item, date, 'cal-row-add', '＋ Add') + '</button>';
+  return '<button ' + calAddAttrs(item, date, 'cal-row-add', '+ Add') + '</button>';
 }
 // The item behind an Add button, looked up by the day it was painted on: ids
 // are unique within a day on both halves (films merge by id, episodes dedupe).
@@ -1156,7 +1156,7 @@ async function calQuickAdd(button) {
   const date = button.dataset.date || '';
   const item = calFindItem(button.dataset.id || '', date);
   if (!item) return;
-  const idle = button.classList.contains('cal-row-add') ? '＋ Add' : '＋';
+  const idle = button.classList.contains('cal-row-add') ? '+ Add' : '+';
   const payload = calQuickAddPayload(item, date);
   button.disabled = true;
   button.textContent = '…';

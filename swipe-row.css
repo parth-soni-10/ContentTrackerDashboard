@@ -50,6 +50,21 @@
   z-index: 0;
 }
 
+/* A closed row hides its pane. Fractional row heights otherwise leave a 1px
+   gap at the surface's bottom edge, where the danger action's red shows
+   through under the closed row. The delay keeps the pane visible while the
+   surface finishes sliding back; opening or dragging shows it at once. */
+.sr-row:not(.is-dragging):not(.is-open) .sr-pane {
+  opacity: 0;
+  transition: opacity 0s linear 220ms;
+}
+
+.sr-row.is-dragging .sr-pane,
+.sr-row.is-open .sr-pane {
+  opacity: 1;
+  transition: none;
+}
+
 .sr-action {
   min-width: 88px;
   padding: 0 var(--space-2);
@@ -91,5 +106,9 @@
   .sr-surface,
   .sr-action {
     transition: none !important;
+  }
+
+  .sr-row:not(.is-dragging):not(.is-open) .sr-pane {
+    transition-delay: 0s;
   }
 }
