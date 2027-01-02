@@ -1,0 +1,348 @@
+[
+  {
+    "route": "/",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 83,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  },
+  {
+    "route": "/current",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 56,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ]
+  },
+  {
+    "route": "/alltime",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 106,
+    "contrastIncompleteNodes": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/data",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 156,
+    "contrastIncompleteNodes": 239,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/calendar",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 177,
+    "contrastIncompleteNodes": 303,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/timeline",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 953,
+    "contrastIncompleteNodes": 4,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/about",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 45,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  },
+  {
+    "route": "/help",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 51,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  },
+  {
+    "route": "/",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 83,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  },
+  {
+    "route": "/current",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 56,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ]
+  },
+  {
+    "route": "/alltime",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 106,
+    "contrastIncompleteNodes": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/data",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 156,
+    "contrastIncompleteNodes": 239,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/calendar",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 177,
+    "contrastIncompleteNodes": 303,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/timeline",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 953,
+    "contrastIncompleteNodes": 4,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/about",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 45,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  },
+  {
+    "route": "/help",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 51,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  },
+  {
+    "route": "/",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 107,
+    "contrastIncompleteNodes": 24,
+    "incompleteIds": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/current",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 56,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ]
+  },
+  {
+    "route": "/alltime",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 107,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ]
+  },
+  {
+    "route": "/data",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 301,
+    "contrastIncompleteNodes": 126,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/calendar",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 257,
+    "contrastIncompleteNodes": 236,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/timeline",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 952,
+    "contrastIncompleteNodes": 5,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/about",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 45,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  },
+  {
+    "route": "/help",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 51,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  },
+  {
+    "route": "/",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 107,
+    "contrastIncompleteNodes": 24,
+    "incompleteIds": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/current",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 56,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ]
+  },
+  {
+    "route": "/alltime",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 107,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ]
+  },
+  {
+    "route": "/data",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 301,
+    "contrastIncompleteNodes": 126,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/calendar",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 257,
+    "contrastIncompleteNodes": 236,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/timeline",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 952,
+    "contrastIncompleteNodes": 5,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/about",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 45,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  },
+  {
+    "route": "/help",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 51,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  }
+]
