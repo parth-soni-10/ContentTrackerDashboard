@@ -1759,6 +1759,58 @@ function assertSummaryShown(m, label, phone) {
   }
 }
 
+test("the calendar no-results note is visible with the empty wide grid", async () => {
+  await browser.width(1280, false, 900);
+  await browser.navigate(base + "/calendar");
+  const ready = await browser.waitFor("!!document.querySelector('.cal-grid-body .cal-cell, .cal-agenda-day')", 15000);
+  assert.ok(ready, "calendar data did not paint");
+  await browser.evaluate(`(() => {
+    const input = document.getElementById('cal-search');
+    input.value = 'zzzzzz';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  const empty = await browser.waitFor("!!document.querySelector('.cal-none') && !!document.querySelector('.cal-grid-body .cal-cell') && document.querySelectorAll('.cal-grid-body .cal-item').length === 0", 5000);
+  assert.ok(empty, "the empty wide search state did not render");
+  const wide = await browser.evaluate(`(() => {
+    const none = document.querySelector('.cal-none');
+    const grid = document.querySelector('.cal-grid');
+    const nr = none.getBoundingClientRect(), gr = grid.getBoundingClientRect();
+    return {
+      scrollY: window.scrollY, innerHeight: window.innerHeight,
+      display: getComputedStyle(none).display, top: nr.top, bottom: nr.bottom, height: nr.height,
+      gridTop: gr.top, text: none.textContent.trim(),
+      cells: document.querySelectorAll('.cal-grid-body .cal-cell').length,
+    };
+  })()`);
+  assert.equal(wide.scrollY, 0, "the page must not need to scroll to show the message");
+  assert.notEqual(wide.display, "none", ".cal-none is hidden on the wide layout");
+  assert.ok(wide.height > 0, ".cal-none has no height");
+  assert.ok(wide.top >= 0 && wide.bottom <= wide.innerHeight,
+    `.cal-none sits outside the first screen: top ${Math.round(wide.top)}, bottom ${Math.round(wide.bottom)}, viewport ${wide.innerHeight}`);
+  assert.ok(wide.top < wide.gridTop, `.cal-none sits below the grid top (${Math.round(wide.top)} vs ${Math.round(wide.gridTop)}); it must show with the empty grid`);
+  assert.match(wide.text, /Nothing matches these filters/);
+  assert.equal(wide.cells, 35, "the full empty month grid stays on screen");
+
+  // The narrow agenda keeps its own empty-state at 390 and 768, and .cal-none stays hidden.
+  for (const px of [390, 768]) {
+    await browser.width(px, true, 900);
+    await sleep(250);
+    const narrow = await browser.evaluate(`(() => {
+      const agenda = document.querySelector('.cal-agenda .empty-state');
+      const none = document.querySelector('.cal-none');
+      const ar = agenda ? agenda.getBoundingClientRect() : null;
+      return {
+        noneDisplay: none ? getComputedStyle(none).display : null,
+        agendaVisible: !!agenda && getComputedStyle(agenda).display !== 'none' && ar.height > 0 && ar.top >= 0 && ar.top < window.innerHeight,
+        agendaText: (agenda ? agenda.innerText : '').trim(),
+      };
+    })()`);
+    assert.equal(narrow.noneDisplay, "none", `.cal-none must stay hidden at ${px}px`);
+    assert.ok(narrow.agendaVisible, `the agenda empty-state must stay visible at ${px}px`);
+    assert.match(narrow.agendaText, /Nothing matches these filters/, `the agenda message is missing at ${px}px`);
+  }
+});
+
 const setCalendarFilters = filters =>
   browser.evaluate(`localStorage.setItem("ct-cal-filters", ${JSON.stringify(JSON.stringify(filters))})`);
 
