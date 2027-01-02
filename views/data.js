@@ -413,7 +413,7 @@ function updateDataTable() {
     var epsMobile  = (r.episodes && !isMovie) ? '<span class="meta-mobile">' + escapeHTML(r.episodes + ' eps') + '</span>' : '';
     rowsHTML += '<td class="td-strong"><span class="name-link" data-tk="' + escapeHTML(ratingKey) + '">' +
       '<img class="poster" alt="" loading="lazy" width="42" height="60" src="/poster-placeholder.svg" data-poster="' + posterTitle + '" data-type="' + (isMovie ? 'movie' : 'tv') + '" data-row="' + (r.row || '') + '">' +
-      '<span class="title-cell">' + name + '<span class="season-note">' + escapeHTML(seasonStr) + '</span>' + epsMobile + '</span>' +
+      '<span class="name-text"><span class="title-cell">' + name + '<span class="season-note">' + escapeHTML(seasonStr) + '</span></span>' + epsMobile + '</span>' +
       '</span></td>';
     rowsHTML += '<td><span class="' + pillClass + '">' + typeLabel + '</span></td>';
     rowsHTML += '<td>' + genre + '</td>';
