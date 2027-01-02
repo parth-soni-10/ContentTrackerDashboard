@@ -31,8 +31,14 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
+
+const require = createRequire(import.meta.url);
+// view-routes.js is the one list of views and the widget kits each draws with;
+// the CSS split reads the same list so a route cannot ship another view's kits.
+const ViewRoutes = require("../view-routes.js");
 
 const hash = text => createHash("sha256").update(text).digest("hex").slice(0, 10);
 
@@ -284,7 +290,17 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
   const written = [];
   const addedHeaders = [];
 
-  /* ── CSS: fifteen links become one ───────────────────────────────────── */
+  /* ── CSS: shared core plus one kit bundle per view ─────────────────────
+     Every view used to download one bundle with every component kit's CSS,
+     so Lighthouse measured 33-36 KiB of 40 KiB unused on the measured pages.
+     The core sheets (Ledger styles, doc-page, gooey-nav and date-picker) stay
+     in one shared, content-addressed file. Each view gets only its own kit
+     sheets (ViewRoutes.VIEWS kits) in a second hashed file. The kit link sits
+     before the core link in the document, the same order the source sheets
+     had, so the Ledger layer still overrides the kits. date-picker stays in
+     the core because in the source it loads after styles.css and before
+     doc-page.css; keeping it there preserves that cascade on Admin.
+     `gooey-nav.css` is core too: its selectors are only the nav's own. */
   const styles = [];
   const seen = new Set();
   for (const match of html.matchAll(CSS_LINK)) {
@@ -295,24 +311,55 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
     seen.add(href);
     styles.push({ href, css: readFileSync(file, "utf8") });
   }
+  const kitNames = new Set(ViewRoutes.VIEWS.flatMap(view => view.kits.map(name => name + ".css")));
+  const CORE_KITS = new Set(["date-picker.css"]);
+  const isCore = style => !kitNames.has(basename(style.href)) || CORE_KITS.has(basename(style.href));
+  const coreStyles = styles.filter(isCore);
 
   let next = html;
   let cssName = "";
-  if (styles.length) {
+  const kitByPage = {};
+  const kitFiles = new Map();
+  if (coreStyles.length) {
     // No banner: the file has to be a stylesheet with no comments at all, and
     // the generated name plus the header rule are the provenance.
-    const css = minifyCss(styles.map(style => style.css).join("\n"));
+    const css = minifyCss(coreStyles.map(style => style.css).join("\n"));
     cssName = `bundle.${hash(css)}.css`;
     writeFileSync(join(dir, cssName), css);
     written.push(cssName);
     addedHeaders.push(cssName);
-
+  }
+  const addKitBundle = sheets => {
+    if (!sheets.length) return "";
+    const css = minifyCss(sheets.map(style => style.css).join("\n"));
+    const name = `kits.${hash(css)}.css`;
+    if (!kitFiles.has(name)) {
+      kitFiles.set(name, css);
+      writeFileSync(join(dir, name), css);
+      written.push(name);
+      addedHeaders.push(name);
+    }
+    return name;
+  };
+  for (const view of ViewRoutes.VIEWS) {
+    const wanted = new Set(view.kits.map(name => name + ".css"));
+    kitByPage[view.page] = addKitBundle(styles.filter(style => wanted.has(style.href) && !isCore(style)));
+  }
+  // An unknown route falls back to every kit, never to a page with a missing
+  // widget: over-fetching is the safe direction.
+  kitByPage.all = addKitBundle(styles.filter(style => !isCore(style)));
+  if (styles.length) {
+    const defaultKit = kitByPage.readme || "";
     let placed = false;
     next = next.replace(CSS_LINK, (match, href) => {
       if (!seen.has(href)) return match;
       if (placed) return "";
       placed = true;
-      return `<link rel="stylesheet" href="${cssName}">`;
+      const links = [];
+      if (defaultKit) links.push(`<link rel="stylesheet" id="route-css" data-route-css="readme" href="${defaultKit}">`);
+      if (cssName) links.push(`<link rel="stylesheet" id="core-css" href="${cssName}">`);
+      links.push(`<script type="application/json" id="route-css-map">${JSON.stringify(kitByPage)}</script>`);
+      return links.join("\n  ");
     });
   }
 
@@ -405,8 +452,8 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
   }
   if (missing.length) throw new Error(`bundle: the page references missing files: ${[...new Set(missing)].join(", ")}`);
 
-  log(`bundle: ${styles.length} stylesheet(s) -> ${cssName || "(none)"}, ${scripts.length} script(s) hashed, ${addedHeaders.length} header rule(s).`);
-  return { css: cssName, scripts: scripts.map(script => basename(script.href)), written, headers: addedHeaders };
+  log(`bundle: ${styles.length} stylesheet(s) -> ${cssName || "(none)"} + ${kitFiles.size} kit bundle(s), ${scripts.length} script(s) hashed, ${addedHeaders.length} header rule(s).`);
+  return { css: cssName, cssByPage: kitByPage, kitFiles: [...kitFiles.keys()], scripts: scripts.map(script => basename(script.href)), written, headers: addedHeaders };
 }
 
 const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

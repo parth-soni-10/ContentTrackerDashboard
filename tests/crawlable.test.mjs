@@ -837,7 +837,7 @@ test("a trailing slash on a month redirects to the month", async () => {
 
 /* ── THE DEPLOY-TIME BUNDLE ──────────────────────────────────────────────── */
 
-test("the staged page loads one stylesheet and content-addressed scripts", async () => {
+test("the staged page loads a shared core stylesheet, one route kit stylesheet, and content-addressed scripts", async () => {
   const temp = mkdtempSync(join(tmpdir(), "ct-bundle-"));
   try {
     const excluded = /(^|[\\/])(\.git|\.pages-dist|\.wrangler|\.freebuff|node_modules|tests|functions|netlify|tools|migrations|perf|audit|brag-output|hairline)([\\/]|$)/;
@@ -852,19 +852,32 @@ test("the staged page loads one stylesheet and content-addressed scripts", async
     const result = bundleAssets(temp);
     const html = readFileSync(join(temp, "index.html"), "utf8");
 
-    assert.equal((html.match(/rel="stylesheet"/g) || []).length, 1, "one stylesheet request");
+    assert.equal((html.match(/rel="stylesheet"/g) || []).length, 2, "one core stylesheet and one route kit stylesheet");
     assert.match(result.css, /^bundle\.[a-f0-9]{10}\.css$/);
-    assert.ok(html.includes(`href="${result.css}"`), "the page links the bundle");
-    assert.ok(existsSync(join(temp, result.css)), "the bundle exists");
+    assert.ok(html.includes(`id="core-css" href="${result.css}"`), "the page links the core bundle");
+    assert.ok(existsSync(join(temp, result.css)), "the core bundle exists");
+    assert.ok(html.indexOf('id="route-css"') < html.indexOf('id="core-css"'), "the kit sheet loads before the core sheet, preserving the cascade");
+    const mapMatch = html.match(/<script type="application\/json" id="route-css-map">([\s\S]*?)<\/script>/);
+    assert.ok(mapMatch, "the page carries the view-to-kit-stylesheet map");
+    const cssMap = JSON.parse(mapMatch[1]);
+    for (const view of ["readme", "current", "alltime", "data", "timeline", "calendar", "suggestions", "submit", "admin", "all"]) {
+      assert.match(cssMap[view], /^kits\.[a-f0-9]{10}\.css$/, `${view} has a hashed kit stylesheet`);
+      assert.ok(existsSync(join(temp, cssMap[view])), `${view}'s kit stylesheet exists`);
+    }
+    assert.equal(cssMap.calendar, result.cssByPage.calendar);
+    assert.ok(html.includes(`id="route-css" data-route-css="readme" href="${cssMap.readme}"`), "the static page links the readme kit sheet");
+    assert.notEqual(cssMap.calendar, cssMap.submit, "calendar and submit do not share a kit bundle");
 
     const bundle = readFileSync(join(temp, result.css), "utf8");
-    assert.ok(bundle.includes(".doc-foot"), "a rule from doc-page.css survived");
-    assert.ok(bundle.includes(".nav-tab"), "a rule from styles.css survived");
+    assert.ok(bundle.includes(".doc-foot"), "a rule from doc-page.css survived in the core");
+    assert.ok(bundle.includes(".nav-tab"), "a rule from styles.css survived in the core");
+    assert.ok(bundle.includes(".ct-date"), "date-picker stays in the core where its cascade sat");
+    assert.ok(!bundle.includes(".ac-axis"), "chart kit CSS is not in the core bundle");
     assert.ok(!bundle.includes("/*"), "comments are stripped");
     assert.ok(!bundle.includes("\n"), "the bundle is one minified line, no unminified whitespace");
     assert.ok(
       statSync(join(temp, result.css)).size < statSync(join(temp, "styles.css")).size,
-      "the minified bundle is smaller than the single readable stylesheet",
+      "the minified core bundle is smaller than the single readable stylesheet",
     );
     for (const dead of [".taste-map-note", ".cards-label", ".df-divider", ".recap-kicker", ".recap-year", ".ins-cta", ".ru-kicker", ".sugg-moods-foot", ".sugg-step-n", ".doc-foot-sep"]) {
       assert.ok(!bundle.includes(dead), `${dead} was unused and is purged from the bundle`);
@@ -873,6 +886,14 @@ test("the staged page loads one stylesheet and content-addressed scripts", async
       statSync(join(temp, result.css)).size < statSync(join(temp, "styles.css")).size * 20,
       "the bundle is a stylesheet, not an accident",
     );
+    const calendarKit = readFileSync(join(temp, cssMap.calendar), "utf8");
+    assert.ok(calendarKit.includes(".rubber-segment"), "calendar's kit CSS carries its segment widget");
+    assert.ok(calendarKit.includes(".jelly-radio"), "calendar's kit CSS carries its radio widget");
+    assert.ok(!calendarKit.includes(".ac-axis"), "calendar's kit CSS does not carry the chart widget");
+    const submitKit = readFileSync(join(temp, cssMap.submit), "utf8");
+    assert.ok(submitKit.includes(".glide-select"), "submit's kit CSS carries the select widget");
+    assert.ok(!submitKit.includes(".rubber-segment"), "submit's kit CSS does not carry calendar's widgets");
+    assert.ok(submitKit.length < calendarKit.length, "submit's single-widget kit is smaller than calendar's");
 
     const scripts = [...html.matchAll(/<script src="([^"]+)"[^>]*><\/script>/g)].map(match => match[1]);
     assert.ok(scripts.length > 5, `${scripts.length} scripts`);
@@ -903,6 +924,18 @@ test("the staged page loads one stylesheet and content-addressed scripts", async
     assert.doesNotMatch(headers, /^\/\*\.js$/m, "the blanket js rule is removed from the staged copy");
     assert.match(headers, /^\/doc-page\.css$/m, "a fixed-name asset keeps a rule of its own");
     assert.match(headers, new RegExp(`/${result.css.replace(/\./g, "\\.")}\\s*\\n\\s*Cache-Control: public, max-age=31536000, immutable`));
+    for (const kitFile of new Set(Object.values(cssMap))) {
+      assert.match(headers, new RegExp(`/${kitFile.replace(/\./g, "\\.")}\\s*\\n\\s*Cache-Control: public, max-age=31536000, immutable`), `${kitFile} is content-addressed`);
+    }
+
+    // The router points a direct view load at that view's kit CSS and an archive
+    // at the core bundle only. The raw source tree has neither link, so this
+    // runs against the staged index just built.
+    const env = await harness(fakeDatabase(), {"/index.html": { body: html, type: "text/html; charset=utf-8" }});
+    clearSnapshotCache();
+    const submitHtml = await (await get(env, "/submit", { Accept: "text/html" })).text();
+    assert.ok(submitHtml.includes(`id="route-css" data-route-css="submit" href="${cssMap.submit}"`), "a direct /submit load links submit's kit CSS");
+    assert.ok(submitHtml.includes(`id="core-css" href="${result.css}"`), "a direct view load still links the core CSS");
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }

@@ -36,17 +36,16 @@ const KIT_SOURCES = [
   'tooltip.js',
   'meter.js',
 ];
-const kitLoads = new Map();
+const kitLoads = new Map([[document.getElementById('route-css')?.getAttribute('href'), Promise.resolve()]]);
 function loadScript(src) {
   if (kitLoads.has(src)) return kitLoads.get(src);
   const promise = new Promise(resolve => {
-    const el = document.createElement('script');
-    el.src = src;
-    // Dynamically inserted scripts are async by default; a failed one resolves
-    // the promise too, because every kit is optional by design (app.js writes
-    // plain text where the kit is absent) and its absence is never a hang.
-    el.onload = el.onerror = () => resolve();
-    document.head.appendChild(el);
+    const css = src.endsWith('.css');
+    const el = document.createElement(css ? 'link' : 'script');
+    if (css) { el.rel = 'stylesheet'; el.href = src; } else el.src = src;
+    el.onload = el.onerror = resolve;
+    const core = css ? document.getElementById('core-css') : null;
+    (core ? core.parentNode : document.head).insertBefore(el, core);
   });
   kitLoads.set(src, promise);
   return promise;
@@ -62,11 +61,13 @@ function loadObserverKits() {
 // the page for their own data attributes have to find the markup already in the
 // document. The list is view-routes.js's, so a view is described in one place.
 const KITS_BY_PAGE = ViewRoutes.kitsByPage();
+const ROUTE_CSS = JSON.parse((document.getElementById('route-css-map') || {}).textContent || 'null');
 function kitsForFirstPaint(page) {
   // An unknown view gets all of them: a wrong list must over-fetch, never draw
   // a view with a widget missing.
   const needed = KITS_BY_PAGE[page] || KIT_SOURCES.map(source => source.replace(/\.js$/, ''));
-  return Promise.all(needed.map(name => loadScript(name + '.js')));
+  const css = ROUTE_CSS && (ROUTE_CSS[page] || ROUTE_CSS.all);
+  return Promise.all([css ? loadScript(css) : Promise.resolve(), ...needed.map(name => loadScript(name + '.js'))]);
 }
 // What starts after the first paint is the observer pair, which every page uses.
 // A view's own widgets were loaded by kitsForFirstPaint() before it drew, so the
