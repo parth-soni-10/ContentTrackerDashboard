@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1200" viewBox="0 0 800 1200" role="img">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.18"/></feComponentTransfer>
+    <feBlend in="SourceGraphic" mode="soft-light"/>
+  </filter>
+  <filter id="grainHeavy" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.28"/></feComponentTransfer>
+    <feBlend in="SourceGraphic" mode="overlay"/>
+  </filter>
+  <filter id="b8"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="b18"><feGaussianBlur stdDeviation="18"/></filter>
+  <filter id="b40"><feGaussianBlur stdDeviation="40"/></filter>
+  <filter id="b80"><feGaussianBlur stdDeviation="80"/></filter>
+  
+</defs>
+<g filter="url(#grain)"><defs><linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1417"/><stop offset="1" stop-color="#26110d"/></linearGradient><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b20"/><stop offset=".5" stop-color="#824a2c"/><stop offset=".72" stop-color="#dd8d4f"/><stop offset="1" stop-color="#1b2a2a"/></linearGradient>
+<linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d4a37"/><stop offset="1" stop-color="#0b1112"/></linearGradient></defs><rect width="800" height="1200" fill="url(#pbg)"/><rect width="800" height="1200" fill="url(#sky)"/>
+<circle cx="540" cy="570" r="96" fill="#ffc27a" opacity=".5" filter="url(#b40)"/>
+<circle cx="540" cy="570" r="44" fill="#ffd89d" opacity=".9"/>
+<path d="M0 640 Q120 600 250 625 T520 612 T800 640 L800 760 L0 760 Z" fill="#13211f"/>
+<path d="M0 680 Q90 650 170 670 T350 650 T560 675 T800 655 L800 780 L0 780 Z" fill="#0b1514" opacity=".9"/>
+<rect y="710" width="800" height="490" fill="url(#road)"/>
+<polygon points="400,710 470,710 800,1200 40,1200" fill="#141714" opacity=".82"/>
+<path d="M400 730 L400 1200" stroke="#f5c27e" stroke-width="10" stroke-dasharray="38 46" opacity=".7"/>
+<path d="M360 730 L60 1200 M440 730 L740 1200" stroke="#b68b63" stroke-width="3" opacity=".4"/>
+<g fill="#090b0b"><ellipse cx="416" cy="742" rx="30" ry="12"/><path d="M390 690 Q416 650 442 690 L446 735 Q416 752 386 735 Z"/><circle cx="416" cy="640" r="22"/><rect x="396" y="735" width="14" height="66" rx="6"/><rect x="424" y="735" width="14" height="66" rx="6"/></g><radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="55%" stop-color="#05070a" stop-opacity="0"/><stop offset="100%" stop-color="#05070a" stop-opacity="0.62"/></radialGradient><rect width="800" height="1200" fill="url(#vig)"/></g>
+</svg>

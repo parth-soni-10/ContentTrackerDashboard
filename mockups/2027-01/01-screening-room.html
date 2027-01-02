@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c0d0d">
+<title>The Screening Room · Content Tracker · 2026</title>
+<style>
+  @font-face{font-family:"Newsreader";src:url("assets/fonts/newsreader-latin.woff2") format("woff2");font-weight:400 500;font-style:normal;font-display:swap}
+  @font-face{font-family:"Bricolage Grotesque";src:url("assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+  :root{
+    --bg:#0c0d0d; --bg-2:#121011; --panel:#171313; --panel-2:#1e1817;
+    --ink:#f4ead8; --mid:#d2c5b2; --muted:#a89b89; --line:rgba(244,234,216,.16); --line-strong:rgba(244,234,216,.30);
+    --amber:#f2a65a; --amber-soft:#ffd3a2; --ember:#d96335; --teal:#6bb9b0; --dark-ink:#1a110b;
+    --serif:"Newsreader",Georgia,serif; --ui:"Bricolage Grotesque",system-ui,sans-serif;
+    --shadow:0 24px 60px rgba(0,0,0,.42);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;background:var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+  .skip{position:absolute;left:16px;top:-60px;z-index:99;background:var(--amber);color:var(--dark-ink);padding:10px 14px;border-radius:2px;font-weight:600;transition:top .16s ease}
+  .skip:focus{top:16px}
+  .wrap{width:min(1240px,calc(100% - 64px));margin-inline:auto}
+  .nav{position:sticky;top:0;z-index:40;background:rgba(12,13,13,.82);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+  .nav-inner{display:flex;align-items:center;gap:28px;min-height:70px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:21px;letter-spacing:-.01em;white-space:nowrap}
+  .brand svg{width:22px;height:22px;color:var(--amber)}
+  .nav-links{display:flex;align-items:center;gap:22px;margin-left:auto;flex-wrap:wrap}
+  .nav-links a{font-size:13px;color:var(--mid);padding:8px 0;position:relative;white-space:nowrap;transition:color .16s ease}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a[aria-current="page"]{color:var(--ink);font-weight:600}
+  .nav-links a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--amber)}
+  .nav-year{font-size:12px;letter-spacing:.08em;color:var(--amber-soft);border:1px solid var(--line-strong);padding:7px 10px;border-radius:999px;white-space:nowrap}
+  .hero{position:relative;min-height:640px;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate;border-bottom:1px solid var(--line)}
+  .hero-bg{position:absolute;inset:0;z-index:-2;background:#0a0707 url("assets/art/hero-screening.svg") center/cover no-repeat;transform:scale(1.03);animation:drift 22s ease-in-out infinite alternate}
+  .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,7,7,.94) 0%,rgba(8,7,7,.68) 42%,rgba(8,7,7,.18) 75%,rgba(8,7,7,.46) 100%),linear-gradient(0deg,var(--bg) 0%,rgba(12,13,13,0) 38%)}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.72fr);gap:48px;align-items:end;padding-block:76px 56px}
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber-soft);margin:0 0 4px}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,6.4vw,92px);line-height:.95;letter-spacing:-.035em;margin:0;text-wrap:balance}
+  h1 em{font-style:italic;color:var(--amber-soft)}
+  .hero-sub{font-family:var(--serif);font-size:clamp(18px,2vw,24px);line-height:1.35;color:var(--mid);max-width:520px;margin:16px 0 0;text-wrap:pretty}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(15,12,12,.54);backdrop-filter:blur(8px);padding:7px 11px;border-radius:999px;font-size:12px;color:var(--mid);white-space:nowrap}
+  .chip strong{color:var(--ink);font-weight:600}
+  .feature{background:rgba(18,15,14,.78);border:1px solid var(--line-strong);border-radius:4px;padding:14px;box-shadow:var(--shadow);backdrop-filter:blur(18px);display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;transition:transform .3s ease,border-color .3s ease}
+  .feature:hover{transform:translateY(-3px);border-color:rgba(242,166,90,.55)}
+  .feature img{width:96px;height:144px;object-fit:cover;border-radius:2px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  .feature .tiny{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin:0 0 4px}
+  .feature h2{font-family:var(--serif);font-weight:400;font-size:27px;line-height:1.04;letter-spacing:-.02em;margin:0}
+  .feature p{font-size:13px;color:var(--mid);margin:8px 0 0;line-height:1.45}
+  .feature .score{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;color:var(--ink);border-top:1px solid var(--line);padding-top:9px;width:100%}
+  .feature .score b{color:var(--amber-soft);font-size:17px;font-family:var(--serif);font-weight:500}
+  .ticker{border-bottom:1px solid var(--line);background:var(--bg-2)}
+  .ticker-inner{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:22px 0}
+  .tick{padding:0 22px;border-left:1px solid var(--line);min-width:0}
+  .tick:first-child{padding-left:0;border-left:0}
+  .tick .n{font-family:var(--serif);font-size:clamp(26px,3vw,36px);line-height:1;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tick .l{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.35}
+  .tick .n small{font-size:13px;color:var(--mid);font-family:var(--ui);letter-spacing:0;margin-left:3px}
+  section{padding:72px 0;border-bottom:1px solid var(--line)}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:30px}
+  .section-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.7vw,48px);line-height:1;letter-spacing:-.025em;margin:0}
+  .section-head p{font-size:13px;color:var(--muted);max-width:380px;margin:0;line-height:1.5;text-align:right}
+  .label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin:0 0 8px}
+  .grid-2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:28px;align-items:start}
+  .panel{border:1px solid var(--line);background:var(--panel);border-radius:3px;padding:26px}
+  .panel-soft{background:var(--bg-2)}
+  .goal{display:flex;flex-direction:column;gap:22px}
+  .goal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .goal h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1;margin:0}
+  .goal .big{font-family:var(--serif);font-size:clamp(44px,5vw,64px);line-height:.92;letter-spacing:-.035em;color:var(--amber-soft);font-variant-numeric:tabular-nums}
+  .goal p{margin:0;color:var(--mid);font-size:14px;line-height:1.5}
+  .ring{width:112px;height:112px;flex:0 0 112px;position:relative}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:22px;color:var(--ink)}
+  .mini-years{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-top:1px solid var(--line);padding-top:18px}
+  .mini-years div{min-width:0}
+  .mini-years b{display:block;font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .mini-years span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+  .goal-note{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);flex:0 0 6px}
+  .chart-panel{padding:26px 26px 18px}
+  .bar-chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:250px;margin-top:22px;padding-top:26px}
+  .bar{position:relative;display:flex;align-items:flex-end;height:100%;border:0;background:transparent;padding:0;cursor:default;min-width:0}
+  .bar i{display:block;width:100%;height:var(--h);min-height:3px;background:linear-gradient(180deg,var(--amber-soft) 0%,var(--amber) 38%,rgba(217,99,53,.62) 100%);border-radius:2px 2px 0 0;transition:filter .2s ease,transform .2s ease;transform-origin:bottom}
+  .bar:hover i,.bar:focus-visible i{filter:brightness(1.16);transform:scaleY(1.02)}
+  .bar span{position:absolute;bottom:calc(var(--h) + 6px);left:50%;transform:translateX(-50%);font-size:12px;color:var(--mid);font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .18s ease}
+  .bar:hover span,.bar:focus-visible span,.bar.hot span{opacity:1}
+  .bar.hot span{color:var(--amber-soft)}
+  .bar-x{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-top:9px;font-size:12px;color:var(--muted);text-align:center}
+  .chart-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:13px;font-size:12px;color:var(--muted)}
+  .two-col-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+  .work-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}
+  .work-row:first-of-type{padding-top:0}
+  .work-row:last-of-type{border-bottom:0;padding-bottom:0}
+  .work-row img{width:56px;height:84px;object-fit:cover;border-radius:2px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .work-row h3{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.1;margin:0;letter-spacing:-.015em}
+  .work-row .meta{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4}
+  .work-row .meta b{color:var(--mid);font-weight:500}
+  .work-row .rate{font-family:var(--serif);font-size:27px;line-height:1;color:var(--amber-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .work-row .rate small{font-family:var(--ui);font-size:11px;color:var(--muted);display:block;text-align:right;margin-top:4px;letter-spacing:.04em}
+  .hours-list{display:flex;flex-direction:column}
+  .hour-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+  .hour-row:first-child{padding-top:0}
+  .hour-row:last-child{border-bottom:0;padding-bottom:0}
+  .hour-row .t{font-family:var(--serif);font-size:22px;line-height:1.08;margin:0}
+  .hour-row .m{font-size:12px;color:var(--muted);margin-top:4px}
+  .hour-row .h{font-family:var(--serif);font-size:23px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hour-row .h small{font-family:var(--ui);font-size:11px;color:var(--muted);margin-left:2px}
+  .recent-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .calendar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .recent-card{border:1px solid var(--line);background:linear-gradient(160deg,var(--panel-2),var(--panel));border-radius:3px;padding:18px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .25s ease,border-color .25s ease}
+  .recent-card:hover{transform:translateY(-3px);border-color:rgba(242,166,90,.42)}
+  .recent-card .date{font-size:12px;color:var(--amber);letter-spacing:.05em}
+  .recent-card h3{font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.02;letter-spacing:-.02em;margin:26px 0 0}
+  .recent-card .meta{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+  .recent-card .foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:16px;padding-top:11px;font-size:12px;color:var(--mid)}
+  .recent-card .foot b{font-family:var(--serif);font-size:18px;font-weight:400;color:var(--amber-soft)}
+  .taste-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start}
+  .map-panel{position:relative;min-height:430px;padding:24px;overflow:hidden}
+  .map-panel::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(242,166,90,.10),transparent 42%),radial-gradient(circle at 76% 70%,rgba(107,185,176,.07),transparent 40%);pointer-events:none}
+  .bubble-field{position:relative;height:340px;margin-top:14px}
+  .bubble{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid rgba(244,234,216,.22);background:radial-gradient(circle at 32% 28%,rgba(242,166,90,.33),rgba(80,42,27,.62) 52%,rgba(26,19,17,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 34px rgba(0,0,0,.26);backdrop-filter:blur(4px);padding:8px;transition:transform .25s ease,border-color .25s ease}
+  .bubble:hover{border-color:var(--amber-soft);transform:translate(-50%,-50%) scale(1.04)}
+  .bubble b{font-family:var(--serif);font-weight:400;font-size:clamp(13px,1.3vw,17px);line-height:1.05;color:var(--ink)}
+  .bubble small{font-size:12px;color:var(--amber-soft);margin-top:4px;font-variant-numeric:tabular-nums}
+  .bubble.small b{font-size:12px}
+  .bubble.small small{font-size:12px}
+  .taste-side{display:flex;flex-direction:column;gap:22px}
+  .bar-list{display:flex;flex-direction:column;gap:15px;margin-top:4px}
+  .bar-item{display:grid;grid-template-columns:112px minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:13px}
+  .bar-item .name{color:var(--mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-item .track{height:8px;background:rgba(244,234,216,.10);border-radius:99px;overflow:hidden}
+  .bar-item .fill{height:100%;width:var(--w);background:linear-gradient(90deg,var(--amber) 0%,var(--amber-soft) 100%);border-radius:99px}
+  .bar-item .val{font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;font-size:12px}
+  .quote-card{padding:24px;border-left:2px solid var(--amber)}
+  .quote-card p{font-family:var(--serif);font-size:22px;line-height:1.28;margin:0;color:var(--ink);letter-spacing:-.01em}
+  .quote-card small{display:block;font-size:12px;color:var(--muted);margin-top:12px}
+  footer{padding:34px 0 42px;color:var(--muted);font-size:12px}
+  .foot-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+  .foot-inner a{color:var(--mid);border-bottom:1px solid var(--line-strong);padding-bottom:1px}
+  .foot-inner a:hover{color:var(--amber-soft);border-color:var(--amber)}
+  @keyframes drift{from{transform:scale(1.03) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1.2%,-1%,0)}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+  @media (max-width:1000px){
+    .hero-grid{grid-template-columns:minmax(0,1fr);gap:34px}
+    .feature{max-width:460px}
+    .grid-2,.two-col-list,.taste-grid{grid-template-columns:minmax(0,1fr)}
+    .recent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .section-head p{text-align:left}
+    .section-head{align-items:flex-start;flex-direction:column;gap:10px}
+  }
+  @media (max-width:720px){
+    .wrap{width:min(100% - 32px,1240px)}
+    .nav-inner{min-height:auto;padding:13px 0;gap:12px;flex-wrap:wrap}
+    .brand{font-size:19px}
+    .nav-year{display:none}
+    .nav-links{gap:14px;margin-left:0;width:100%;justify-content:flex-start}
+    .nav-links a{font-size:12px;padding:6px 0}
+    .hero{min-height:620px}
+    .hero-grid{padding-block:56px 34px;gap:28px}
+    .hero-bg{background-position:62% center}
+    .hero::after{background:linear-gradient(180deg,rgba(8,7,7,.50) 0%,rgba(8,7,7,.76) 45%,rgba(12,13,13,.98) 100%)}
+    h1{font-size:clamp(46px,14vw,64px)}
+    .hero-sub{font-size:18px}
+    .feature{grid-template-columns:76px minmax(0,1fr);padding:12px;gap:12px}
+    .feature img{width:76px;height:114px}
+    .feature h2{font-size:22px}
+    .ticker-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0;padding:18px 0}
+    .tick{padding:0 14px;border-left:0}
+    .tick:first-child{padding-left:14px}
+    .tick .n{font-size:28px}
+    section{padding:48px 0}
+    .section-head{margin-bottom:22px}
+    .panel{padding:20px}
+    .bar-chart{gap:4px;height:190px}
+    .bar-x{gap:4px;font-size:0}
+    .bar-x span{font-size:12px;display:block;width:100%;text-align:center}
+    .bar-chart{padding-top:22px}
+    .bar span{font-size:12px}
+    .recent-grid,.calendar-grid{grid-template-columns:minmax(0,1fr)}
+    .recent-card{min-height:154px}
+    .recent-card h3{margin-top:18px}
+    .map-panel{min-height:auto;padding:18px}
+    .bubble-field{height:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:16px 0 6px}
+    .bubble{position:static;transform:none;width:max(90px,calc(var(--s) * .8));height:max(90px,calc(var(--s) * .8));flex:0 0 auto;padding:6px}
+    .bubble:hover{transform:none}
+    .bubble b{font-size:12px}
+    .bubble.small b{font-size:12px;line-height:1.05}
+    .bubble small{font-size:12px;margin-top:2px}
+    .bar-item{grid-template-columns:92px minmax(0,1fr) 50px;font-size:12px}
+    .work-row{grid-template-columns:48px minmax(0,1fr) auto;gap:12px}
+    .work-row img{width:48px;height:72px}
+    .work-row h3{font-size:20px}
+    .work-row .rate{font-size:23px}
+  }
+  @media (max-width:400px){
+    .tick{padding:0 10px}
+    .tick:first-child{padding-left:10px}
+    .bar-item{grid-template-columns:78px minmax(0,1fr) 44px}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Content Tracker, The Screening Room">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="14" rx="2"/><path d="M8 2.8 10.2 4.5M14 2.8 16.2 4.5M2.5 9h19M7 18.5V21h10v-2.5"/></svg>
+      Content Tracker
+    </a>
+    <nav class="nav-links" aria-label="Main views">
+      <a href="#top">Readme</a>
+      <a href="#year" aria-current="page">Current Year</a>
+      <a href="#taste">Taste map</a>
+      <a href="#recent">Timeline</a>
+      <a href="#calendar">Calendar</a>
+      <a href="#submit">Submit</a>
+    </nav>
+    <span class="nav-year" aria-label="Viewing year 2026">2026</span>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">The Screening Room · 2026 in review</p>
+        <h1 id="hero-title">Parth’s watchlist,<br><em>seen in the dark.</em></h1>
+        <p class="hero-sub">111 titles and 697 hours logged in 2026. A year of long seasons, sharp thrillers and a handful of films.</p>
+        <div class="hero-meta" aria-label="2026 quick facts">
+          <span class="chip"><strong>111</strong> titles</span>
+          <span class="chip"><strong>697</strong> hours</span>
+          <span class="chip"><strong>7.3</strong> average rating</span>
+          <span class="chip"><strong>Netflix</strong> top service</span>
+        </div>
+      </div>
+      <aside class="feature" aria-label="Featured watch from 2026">
+        <img src="assets/art/poster-the-bear.svg" width="96" height="144" alt="Original poster art for The Bear, warm kitchen lights and steel counters">
+        <div>
+          <p class="tiny">A top score of 2026</p>
+          <h2>The Bear<br>Season 5</h2>
+          <p>Series · Disney Plus<br>26 Jun 2026 · 4h 44m</p>
+          <div class="score"><span>Rated</span> <b>8.5</b><span>/ 10</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="ticker" aria-label="Watchlist totals">
+    <div class="wrap ticker-inner">
+      <div class="tick"><div class="n">111</div><div class="l">titles logged in 2026</div></div>
+      <div class="tick"><div class="n">697<small>hrs</small></div><div class="l">watched across the year</div></div>
+      <div class="tick"><div class="n">7.3</div><div class="l">average rating, 110 rated</div></div>
+      <div class="tick"><div class="n">70<small>%</small></div><div class="l">of the 1,000 hour goal</div></div>
+      <div class="tick"><div class="n">400</div><div class="l">titles on record, 2024 to 2026</div></div>
+    </div>
+  </div>
+
+  <section id="year" aria-labelledby="year-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="label">The year at a glance</p>
+          <h2 id="year-title">Hours that shaped 2026</h2>
+        </div>
+        <p>February was the heaviest month at 162 hours. March and July went quiet, at 14 and 10 hours. The 1,000 hour goal closed at 70%.</p>
+      </div>
+      <div class="grid-2">
+        <div class="panel chart-panel">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap">
+            <h3 style="font-family:var(--serif);font-weight:400;font-size:25px;margin:0;letter-spacing:-.015em">Hours by month</h3>
+            <span style="font-size:12px;color:var(--muted)">2026 · 697 hours total</span>
+          </div>
+          <div class="bar-chart" role="img" aria-label="Hours watched each month in 2026: January 141, February 162, March 14, April 64, May 46, June 65, July 10, August 39, September 46, October 68, November 10, December 33.">
+            <div class="bar hot" style="--h:87%"><span>141</span><i></i></div>
+            <div class="bar hot" style="--h:100%"><span>162</span><i></i></div>
+            <div class="bar" style="--h:9%"><span>14</span><i></i></div>
+            <div class="bar" style="--h:40%"><span>64</span><i></i></div>
+            <div class="bar" style="--h:28%"><span>46</span><i></i></div>
+            <div class="bar" style="--h:40%"><span>65</span><i></i></div>
+            <div class="bar" style="--h:6%"><span>10</span><i></i></div>
+            <div class="bar" style="--h:24%"><span>39</span><i></i></div>
+            <div class="bar" style="--h:28%"><span>46</span><i></i></div>
+            <div class="bar" style="--h:42%"><span>68</span><i></i></div>
+            <div class="bar" style="--h:6%"><span>10</span><i></i></div>
+            <div class="bar" style="--h:20%"><span>33</span><i></i></div>
+          </div>
+          <div class="bar-x" aria-hidden="true"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+          <div class="chart-foot"><span>Monthly total from the 111 dated rows in 2026</span><span>Average: 58 hours a month</span></div>
+        </div>
+        <div class="panel goal">
+          <div class="goal-top">
+            <div>
+              <p class="label">2026 goal</p>
+              <h3>One thousand<br>hours</h3>
+            </div>
+            <div class="ring" role="img" aria-label="70 percent of the 2026 goal reached">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(244,234,216,.14)" stroke-width="8"/><circle cx="60" cy="60" r="50" fill="none" stroke="#f2a65a" stroke-width="8" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="94.25"/></svg>
+              <div class="pct">70%</div>
+            </div>
+          </div>
+          <div>
+            <div class="big">697 <span style="font-family:var(--ui);font-size:15px;color:var(--mid);letter-spacing:0">of 1,000 hrs</span></div>
+            <p style="margin-top:10px">303 hours short of the target. The goal is locked for 2026 and rolls over on 1 January.</p>
+          </div>
+          <div class="mini-years" aria-label="Hours by year">
+            <div><b>1,073</b><span>2024 · 130 titles</span></div>
+            <div><b>1,352</b><span>2025 · 159 titles</span></div>
+            <div><b>697</b><span>2026 · 111 titles</span></div>
+          </div>
+          <div class="goal-note"><span class="dot" aria-hidden="true"></span> 2026 was 48% lighter than 2025 in hours.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="rated-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="label">What stayed with you</p>
+          <h2 id="rated-title">The ones that earned the score</h2>
+        </div>
+        <p>True Detective season 1 led the year at 8.8. Three more titles finished close behind on 8.5.</p>
+      </div>
+      <div class="two-col-list">
+        <div class="panel">
+          <div class="work-row">
+            <img src="assets/art/poster-true-detective.svg" width="56" height="84" alt="Original poster art for True Detective, a lone figure on a dusk highway">
+            <div><h3>True Detective</h3><div class="meta">Season 1 · HBO Max · 24 Jan 2026<br><b>7h 19m</b> · Drama</div></div>
+            <div class="rate">8.8<small>RATED</small></div>
+          </div>
+          <div class="work-row">
+            <img src="assets/art/poster-the-boys.svg" width="56" height="84" alt="Original poster art for The Boys, red and blue neon against a dark city">
+            <div><h3>The Boys</h3><div class="meta">Season 5 · Amazon Prime · 8 Apr 2026<br><b>8h 32m</b> · Action</div></div>
+            <div class="rate">8.5<small>RATED</small></div>
+          </div>
+          <div class="work-row">
+            <img src="assets/art/poster-the-bear.svg" width="56" height="84" alt="Original poster art for The Bear, warm kitchen lamps and steel counters">
+            <div><h3>The Bear</h3><div class="meta">Season 5 · Disney Plus · 26 Jun 2026<br><b>4h 44m</b> · 8.5 rating</div></div>
+            <div class="rate">8.5<small>RATED</small></div>
+          </div>
+          <div class="work-row">
+            <img src="assets/art/poster-slow-horses.svg" width="56" height="84" alt="Original poster art for Slow Horses, rainy slate London rooftops">
+            <div><h3>Slow Horses</h3><div class="meta">Season 6 · Apple TV · 16 Sep 2026<br><b>5h 02m</b> · Crime</div></div>
+            <div class="rate">8.4<small>RATED</small></div>
+          </div>
+        </div>
+        <div class="panel panel-soft">
+          <p class="label">The longest sits</p>
+          <div class="hours-list">
+            <div class="hour-row"><div><p class="t">Homeland All Seasons</p><div class="m">Netflix · 1 Jan 2026 · rated 8.3</div></div><div class="h">88<small>hrs</small></div></div>
+            <div class="hour-row"><div><p class="t">Boston Blue</p><div class="m">Season 1 · Amazon Prime · 19 Jan 2026</div></div><div class="h">20<small>hrs</small></div></div>
+            <div class="hour-row"><div><p class="t">The Mentalist</p><div class="m">Season 1 · Netflix · 28 Jun 2026 · rated 8.2</div></div><div class="h">19<small>hrs</small></div></div>
+            <div class="hour-row"><div><p class="t">CIA</p><div class="m">Season 2 · Universal+ Amazon Channel · 6 Oct 2026</div></div><div class="h">16<small>hrs</small></div></div>
+            <div class="hour-row"><div><p class="t">Daredevil</p><div class="m">Season 1 · Apple TV+ · 6 Apr 2026 · rated 8.2</div></div><div class="h">13<small>hrs</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="recent" aria-labelledby="recent-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="label">December 2026</p>
+          <h2 id="recent-title">What was on the screen</h2>
+        </div>
+        <p>The last rows of the year. Netflix carried five of the six December entries, including the final watch of 2026.</p>
+      </div>
+      <div class="recent-grid">
+        <article class="recent-card"><div><span class="date">18 Dec 2026</span><h3>The Hunting Wives</h3><div class="meta">Season 2 · Series<br>Netflix · Drama · 7h 29m</div></div><div class="foot"><span>Rated</span><b>6.8</b></div></article>
+        <article class="recent-card"><div><span class="date">11 Dec 2026</span><h3>The Body</h3><div class="meta">Season 1 · Series<br>Netflix · Mystery · 7h 26m</div></div><div class="foot"><span>Rated</span><b>8.1</b></div></article>
+        <article class="recent-card"><div><span class="date">11 Dec 2026</span><h3>The Hunting Wives</h3><div class="meta">Season 1 · Series<br>Netflix · Drama · 6h 29m</div></div><div class="foot"><span>Rated</span><b>6.8</b></div></article>
+        <article class="recent-card"><div><span class="date">11 Dec 2026</span><h3>Onslaught</h3><div class="meta">Film · Movie<br>Apple TV Store · Action · 1h 32m</div></div><div class="foot"><span>Rated</span><b>5.4</b></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="taste" aria-labelledby="taste-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="label">Taste map</p>
+          <h2 id="taste-title">A year tilted toward tension</h2>
+        </div>
+        <p>Thriller and Drama took the largest share of 2026 hours. Bubble size shows hours watched in that genre.</p>
+      </div>
+      <div class="taste-grid">
+        <div class="panel map-panel">
+          <div class="bubble-field" role="img" aria-label="2026 taste map: Thriller 179 hours, Drama 170 hours, Crime 112 hours, Action 87 hours, Comedy 51 hours, Romance 22 hours, Documentary 19 hours, Mystery 18 hours.">
+            <div class="bubble" style="--x:24%;--y:30%;--s:168px"><b>Thriller</b><small>179 hrs</small></div>
+            <div class="bubble" style="--x:54%;--y:25%;--s:160px"><b>Drama</b><small>170 hrs</small></div>
+            <div class="bubble" style="--x:80%;--y:42%;--s:126px"><b>Crime</b><small>112 hrs</small></div>
+            <div class="bubble" style="--x:13%;--y:77%;--s:108px"><b>Action</b><small>87 hrs</small></div>
+            <div class="bubble" style="--x:79%;--y:80%;--s:82px"><b>Comedy</b><small>51 hrs</small></div>
+            <div class="bubble small" style="--x:38%;--y:84%;--s:62px"><b>Romance</b><small>22 hrs</small></div>
+            <div class="bubble small" style="--x:47%;--y:62%;--s:56px"><b>Documentary</b><small>19 hrs</small></div>
+            <div class="bubble small" style="--x:91%;--y:13%;--s:52px"><b>Mystery</b><small>18 hrs</small></div>
+          </div>
+        </div>
+        <div class="taste-side">
+          <div class="panel">
+            <p class="label">Where the hours went</p>
+            <h3 style="font-family:var(--serif);font-weight:400;font-size:25px;margin:0 0 4px;letter-spacing:-.015em">Top services in 2026</h3>
+            <div class="bar-list" aria-label="Hours by streaming service in 2026">
+              <div class="bar-item"><span class="name">Netflix</span><div class="track"><div class="fill" style="--w:100%"></div></div><span class="val">303 hrs</span></div>
+              <div class="bar-item"><span class="name">Amazon Prime</span><div class="track"><div class="fill" style="--w:41%"></div></div><span class="val">123 hrs</span></div>
+              <div class="bar-item"><span class="name">Apple TV+</span><div class="track"><div class="fill" style="--w:29%"></div></div><span class="val">88 hrs</span></div>
+              <div class="bar-item"><span class="name">HBO Max</span><div class="track"><div class="fill" style="--w:12%"></div></div><span class="val">35 hrs</span></div>
+              <div class="bar-item"><span class="name">Apple TV</span><div class="track"><div class="fill" style="--w:11%"></div></div><span class="val">33 hrs</span></div>
+              <div class="bar-item"><span class="name">SkyShowtime</span><div class="track"><div class="fill" style="--w:5%"></div></div><span class="val">16 hrs</span></div>
+            </div>
+          </div>
+          <div class="panel quote-card">
+            <p>“111 titles is 48 fewer than 2025, but the average score stayed close: 7.3 against 7.5.”</p>
+            <small>2026 against 2025, from the watchlist</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calendar" aria-labelledby="calendar-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="label">Release calendar</p>
+          <h2 id="calendar-title">The next room is already booked</h2>
+        </div>
+        <p>Real listings from the public calendar for 2 January to 4 March 2027. 163 films and 459 episodes are in the window.</p>
+      </div>
+      <div class="calendar-grid">
+        <article class="recent-card"><div><span class="date">3 Jan 2027</span><h3>Harry Potter</h3><div class="meta">Season 1 · Episode 3<br>HBO Max · Fantasy · Series</div></div><div class="foot"><span>Rated</span><b>7.5</b></div></article>
+        <article class="recent-card"><div><span class="date">8 Jan 2027</span><h3>Golmaal 5</h3><div class="meta">Film · Theater<br>Action · Comedy · Horror</div></div><div class="foot"><span>Calendar</span><b>Theater</b></div></article>
+        <article class="recent-card"><div><span class="date">8 Jan 2027</span><h3>Cloud Girl</h3><div class="meta">Film · Theater<br>Animation · Adventure · Fantasy</div></div><div class="foot"><span>Rated</span><b>8.0</b></div></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="submit">
+  <div class="wrap foot-inner">
+    <span>Concept 01 · The Screening Room · Real data from Content Tracker (400 titles, 2026 watchlist, calendar window 2027-01-02 to 2027-03-04).</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+</body>
+</html>

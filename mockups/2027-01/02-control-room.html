@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0f211c">
+<title>Control Room · Content Tracker · All Time</title>
+<style>
+  @font-face{font-family:"Newsreader";src:url("assets/fonts/newsreader-latin.woff2") format("woff2");font-weight:400 500;font-style:normal;font-display:swap}
+  @font-face{font-family:"Bricolage Grotesque";src:url("assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+  :root{
+    --bg:#eef0ea; --surface:#f8f9f5; --surface-2:#e5e8e0; --ink:#111a16; --mid:#39463f; --muted:#5c6a62;
+    --line:#cfd6cc; --line-strong:#aeb9ae; --forest:#0f211c; --forest-2:#17352d; --forest-ink:#f3eee1;
+    --signal:#c34f25; --signal-soft:#f5d7c9; --teal:#26756c; --teal-soft:#d3e8e2; --gold:#8a6420;
+    --ui:"Bricolage Grotesque",system-ui,sans-serif; --serif:"Newsreader",Georgia,serif; --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--forest)}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:14px;line-height:1.45;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button,input{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  .skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--signal);color:#fff;padding:9px 12px;font-weight:600;border-radius:2px;transition:top .15s ease}
+  .skip:focus{top:12px}
+  .shell{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
+  .side{background:var(--forest);color:var(--forest-ink);padding:22px 16px 18px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .side-brand{display:flex;align-items:center;gap:9px;padding:0 8px 20px;font-family:var(--serif);font-size:20px;letter-spacing:-.01em;border-bottom:1px solid rgba(243,238,225,.14)}
+  .side-brand svg{width:22px;height:22px;color:#f2a56b;flex:0 0 22px}
+  .side-label{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#a9b9ae;padding:20px 8px 8px}
+  .side-nav{display:flex;flex-direction:column;gap:3px}
+  .side-nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:2px;font-size:13px;color:#cbd6cd;border-left:2px solid transparent;transition:background .15s ease,color .15s ease}
+  .side-nav a:hover{background:rgba(243,238,225,.08);color:#fff}
+  .side-nav a[aria-current="page"]{background:rgba(243,238,225,.11);color:#fff;border-left-color:#f2a56b;font-weight:600}
+  .side-nav .tag{font-family:var(--mono);font-size:11px;color:#e4efe6;background:rgba(243,238,225,.16);padding:1px 5px;border-radius:2px}
+  .side-foot{margin-top:auto;border-top:1px solid rgba(243,238,225,.14);padding:16px 8px 0;font-size:12px;color:#b6c6bb;line-height:1.55}
+  .side-foot b{display:block;color:#f5efe2;font-family:var(--serif);font-size:18px;font-weight:400;margin-bottom:2px}
+  .main{min-width:0;padding:22px 28px 36px;background-image:linear-gradient(rgba(17,26,22,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(17,26,22,.035) 1px,transparent 1px);background-size:28px 28px}
+  .topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--line-strong);margin-bottom:18px}
+  .topbar h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.2vw,42px);line-height:.95;letter-spacing:-.03em;margin:0}
+  .topbar .sub{font-size:12px;color:var(--muted);margin-top:5px}
+  .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .search{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:0 10px;min-width:210px;height:36px}
+  .search svg{width:15px;height:15px;color:var(--muted);flex:0 0 15px}
+  .search input{border:0;background:transparent;outline:0;width:100%;font-size:12px;min-width:0}
+  .search input::placeholder{color:#77847b}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border-radius:2px;border:1px solid var(--line-strong);background:var(--surface);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+  .btn:hover{background:var(--surface-2);border-color:var(--ink)}
+  .btn-primary{background:var(--forest);border-color:var(--forest);color:var(--forest-ink)}
+  .btn-primary:hover{background:#1b3a31;border-color:#1b3a31}
+  .btn svg{width:13px;height:13px}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:14px 14px 12px;min-width:0;position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line-strong)}
+  .kpi.signal::before{background:var(--signal)}
+  .kpi.teal::before{background:var(--teal)}
+  .kpi .k{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .kpi .k span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .kpi .v{font-family:var(--serif);font-size:clamp(28px,3vw,38px);line-height:1;letter-spacing:-.03em;margin-top:5px;font-variant-numeric:tabular-nums}
+  .kpi .v small{font-family:var(--ui);font-size:12px;letter-spacing:0;color:var(--mid);margin-left:2px}
+  .kpi .note{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35}
+  .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:16px;min-width:0}
+  .card-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+  .card h2,.card h3{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.05;letter-spacing:-.02em;margin:0}
+  .card .meta{font-size:11px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+  .span7{grid-column:span 7}.span5{grid-column:span 5}.span4{grid-column:span 4}.span8{grid-column:span 8}.span12{grid-column:span 12}
+  .stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .year-chart{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;height:170px;padding:18px 4px 0;border-bottom:1px solid var(--line)}
+  .year-col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;min-width:0}
+  .year-col .val{font-family:var(--mono);font-size:12px;color:var(--mid);font-variant-numeric:tabular-nums}
+  .year-col .bar{width:min(100%,72px);height:var(--h);background:var(--forest);border-radius:2px 2px 0 0;position:relative;min-height:6px;transition:background .15s ease}
+  .year-col:nth-child(2) .bar{background:var(--teal)}
+  .year-col:nth-child(3) .bar{background:var(--signal)}
+  .year-col:hover .bar{filter:brightness(1.1)}
+  .year-names{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;text-align:center;font-size:12px;color:var(--mid)}
+  .mini-months{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .mini-months .cap{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .mini-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:54px}
+  .mini-bars i{display:block;height:var(--h);min-height:2px;background:#8b9f92;border-radius:1px 1px 0 0}
+  .mini-bars i.hot{background:var(--signal)}
+  .mini-labels{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:5px;font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center}
+  .goal-row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center}
+  .goal-ring{position:relative;width:104px;height:104px}
+  .goal-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .goal-ring .num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:25px;letter-spacing:-.02em}
+  .goal-copy .big{font-family:var(--serif);font-size:32px;line-height:1;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+  .goal-copy p{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+  .compare{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .compare .row{display:grid;grid-template-columns:56px minmax(0,1fr) 68px;gap:8px;align-items:center;font-size:12px;margin-top:8px}
+  .compare .track{height:7px;background:var(--surface-2);border-radius:1px;overflow:hidden}
+  .compare .fill{height:100%;width:var(--w);background:var(--teal)}
+  .compare .row:last-child .fill{background:var(--signal)}
+  .compare .v{font-family:var(--mono);font-size:11px;text-align:right;color:var(--mid)}
+  .bar-rows{display:flex;flex-direction:column;gap:9px}
+  .bar-row{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:12px}
+  .bar-row .name{color:var(--mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-row .track{height:7px;background:var(--surface-2);overflow:hidden;border-radius:1px}
+  .bar-row .fill{height:100%;width:var(--w);background:var(--forest)}
+  .bar-row .fill.alt{background:var(--teal)}
+  .bar-row .fill.warm{background:var(--signal)}
+  .bar-row .v{font-family:var(--mono);font-size:11px;color:var(--mid);text-align:right}
+  .state-list{display:flex;flex-direction:column;gap:8px}
+  .state{border:1px solid var(--line);border-radius:2px;padding:9px 10px;background:var(--surface);min-width:0}
+  .state .cap{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .skeleton{display:flex;flex-direction:column;gap:5px}
+  .skeleton i{display:block;height:7px;border-radius:1px;background:linear-gradient(90deg,var(--surface-2) 0%,#d7ddd4 50%,var(--surface-2) 100%);background-size:200% 100%;animation:shimmer 1.8s linear infinite}
+  .skeleton i:nth-child(1){width:64%}.skeleton i:nth-child(2){width:88%}.skeleton i:nth-child(3){width:45%}
+  .state p{margin:0;font-size:12px;color:var(--mid);line-height:1.4}
+  .state .err{color:#94351a;font-weight:600}
+  .state .retry{margin-top:7px;font-size:11px;font-weight:700;border:1px solid var(--line-strong);background:var(--surface-2);padding:4px 8px;border-radius:2px;cursor:pointer}
+  .state .retry:hover{border-color:var(--signal);color:#94351a}
+  .state .empty-n{font-family:var(--serif);font-size:24px;line-height:1;margin-bottom:2px}
+  .table-wrap{overflow-x:auto;border-top:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:12px;min-width:620px}
+  th{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 8px;border-bottom:1px solid #e1e5dd;vertical-align:middle;font-size:12px;color:var(--mid);white-space:nowrap}
+  tbody tr:hover td{background:#f0f2ec}
+  tbody tr:last-child td{border-bottom:0}
+  td.title{color:var(--ink);font-weight:600;white-space:normal;min-width:140px}
+  .cell-sub{display:none;font-weight:400;color:var(--muted);font-size:11px;line-height:1.35;margin-top:2px}
+  td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+  .rating{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 5px;border:1px solid var(--line);border-radius:2px;color:var(--ink);background:var(--surface)}
+  .rating.high{border-color:#b8cfc7;background:var(--teal-soft);color:#13463f}
+  .table-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:10px;font-family:var(--mono)}
+  .calendar-list{display:flex;flex-direction:column;gap:0}
+  .cal-item{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .cal-item:first-child{padding-top:0}.cal-item:last-child{border-bottom:0;padding-bottom:0}
+  .cal-date{font-family:var(--mono);font-size:11px;color:#93361a;line-height:1.3}
+  .cal-date b{display:block;font-family:var(--serif);font-size:20px;font-weight:400;color:var(--ink);line-height:1}
+  .cal-item h4{font-family:var(--serif);font-weight:400;font-size:18px;line-height:1.1;margin:0;letter-spacing:-.01em}
+  .cal-item p{margin:3px 0 0;font-size:11px;color:var(--muted);line-height:1.35}
+  .rated-list{display:flex;flex-direction:column}
+  .rated-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+  .rated-row:first-child{padding-top:0}.rated-row:last-child{border-bottom:0;padding-bottom:0}
+  .rated-row .rank{font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .rated-row .t{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rated-row .m{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rated-row .r{font-family:var(--mono);font-size:11px;color:var(--ink);background:var(--surface-2);padding:2px 5px;border-radius:2px}
+  footer{grid-column:1/-1;font-size:11px;color:var(--muted);padding-top:4px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  footer a{border-bottom:1px solid var(--line-strong);color:var(--mid)}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  @media (max-width:1100px){
+    .shell{grid-template-columns:190px minmax(0,1fr)}
+    .main{padding:18px 18px 30px}
+    .span7,.span5{grid-column:span 12}
+    .span4{grid-column:span 6}
+    .span8{grid-column:span 12}
+    .span4.states{grid-column:span 12}
+    .span4.states .state-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:820px){
+    .shell{grid-template-columns:minmax(0,1fr)}
+    .side{position:static;height:auto;padding:14px 16px 12px;overflow:visible}
+    .side-brand{padding:0 0 12px;border-bottom:0;font-size:19px}
+    .side-label{display:none}
+    .side-nav{flex-direction:row;flex-wrap:wrap;gap:4px}
+    .side-nav a{border-left:0;border-bottom:2px solid transparent;padding:6px 8px;font-size:12px}
+    .side-nav a[aria-current="page"]{border-left:0;border-bottom-color:#f2a56b}
+    .side-nav .tag{display:none}
+    .side-foot{display:none}
+    .main{padding:16px 14px 26px}
+    .topbar{align-items:flex-start;flex-direction:column;gap:12px}
+    .top-actions{width:100%}
+    .search{flex:1 1 160px;min-width:0}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .span4,.span4.states{grid-column:span 12}
+    .span4.states .state-list{grid-template-columns:minmax(0,1fr)}
+    .year-chart{height:150px}
+    .goal-row{grid-template-columns:88px minmax(0,1fr)}
+    .goal-ring{width:88px;height:88px}
+    .goal-ring .num{font-size:21px}
+    table{min-width:0}
+    .col-type,.col-genre,.col-platform{display:none}
+    td.title{min-width:0}
+    .cell-sub{display:block}
+    td,th{padding:8px 6px}
+    .table-wrap{overflow-x:visible}
+  }
+  @media (max-width:420px){
+    .kpi .v{font-size:27px}
+    .year-col .bar{width:76%}
+    .bar-row{grid-template-columns:86px minmax(0,1fr) 42px}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="side" aria-label="Sidebar navigation">
+    <a class="side-brand" href="#top" aria-label="Content Tracker Control Room">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="14" rx="1.5"/><path d="M8 2.8 10.2 4.5M14 2.8 16.2 4.5M2.5 9h19M7 18.5V21h10v-2.5"/></svg>
+      Content Tracker
+    </a>
+    <div class="side-label">Views</div>
+    <nav class="side-nav" aria-label="Main views">
+      <a href="#top">Readme</a>
+      <a href="#top">Current Year <span class="tag">0</span></a>
+      <a href="#main" aria-current="page">All Time <span class="tag">400</span></a>
+      <a href="#table">Data <span class="tag">400</span></a>
+      <a href="#table">Timeline</a>
+      <a href="#calendar">Calendar</a>
+      <a href="#footer">Submit</a>
+    </nav>
+    <div class="side-foot">
+      <b>Parth’s watchlist</b>
+      400 titles across 2024, 2025 and 2026.<br>
+      303 shows, 97 films.<br>
+      334 days with a watch logged.
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="topbar" id="top">
+      <div>
+        <h1>All time numbers</h1>
+        <div class="sub">Every year on record · 2024 to 2026 · 400 rows</div>
+      </div>
+      <div class="top-actions">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search the watchlist</span>
+          <input type="search" placeholder="Search 400 titles…" aria-label="Search the watchlist" autocomplete="off">
+        </label>
+        <button class="btn" type="button">Filters</button>
+        <button class="btn btn-primary" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a title</button>
+      </div>
+    </header>
+
+    <section class="kpis" aria-label="All time totals">
+      <div class="kpi">
+        <div class="k"><span>Titles on record</span><span>ALL</span></div>
+        <div class="v">400</div>
+        <div class="note">303 shows · 97 films</div>
+      </div>
+      <div class="kpi signal">
+        <div class="k"><span>All time screentime</span><span>HRS</span></div>
+        <div class="v">3,122<small>hrs</small></div>
+        <div class="note">About 130 days of screen time</div>
+      </div>
+      <div class="kpi teal">
+        <div class="k"><span>Average rating</span><span>/10</span></div>
+        <div class="v">7.52</div>
+        <div class="note">399 of 400 titles carry a rating</div>
+      </div>
+      <div class="kpi">
+        <div class="k"><span>2026 goal</span><span>LOCKED</span></div>
+        <div class="v">70<small>%</small></div>
+        <div class="note">697 of 1,000 hours reached</div>
+      </div>
+    </section>
+
+    <div class="dash">
+      <section class="card span7" aria-labelledby="chart-title">
+        <div class="card-head">
+          <h2 id="chart-title">Three years, one ledger</h2>
+          <span class="meta">HOURS · 2024 / 2025 / 2026</span>
+        </div>
+        <div class="year-chart" role="img" aria-label="Hours by year: 2024 1,073 hours, 2025 1,352 hours, 2026 697 hours.">
+          <div class="year-col"><span class="val">1,073</span><div class="bar" style="--h:79%"></div></div>
+          <div class="year-col"><span class="val">1,352</span><div class="bar" style="--h:100%"></div></div>
+          <div class="year-col"><span class="val">697</span><div class="bar" style="--h:52%"></div></div>
+        </div>
+        <div class="year-names"><span>2024 · 130 titles</span><span>2025 · 159 titles</span><span>2026 · 111 titles</span></div>
+        <div class="mini-months">
+          <div class="cap"><span>2026 month by month</span><span>697 hrs total</span></div>
+          <div class="mini-bars" role="img" aria-label="2026 monthly hours: January 141, February 162, March 14, April 64, May 46, June 65, July 10, August 39, September 46, October 68, November 10, December 33.">
+            <i class="hot" style="--h:87%" title="January 141"></i><i class="hot" style="--h:100%" title="February 162"></i><i style="--h:9%" title="March 14"></i><i style="--h:40%" title="April 64"></i><i style="--h:28%" title="May 46"></i><i style="--h:40%" title="June 65"></i><i style="--h:6%" title="July 10"></i><i style="--h:24%" title="August 39"></i><i style="--h:28%" title="September 46"></i><i style="--h:42%" title="October 68"></i><i style="--h:6%" title="November 10"></i><i style="--h:20%" title="December 33"></i>
+          </div>
+          <div class="mini-labels" aria-hidden="true"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+        </div>
+      </section>
+
+      <section class="card span5" aria-labelledby="goal-title">
+        <div class="card-head">
+          <h2 id="goal-title">Goal and pace</h2>
+          <span class="meta">2026</span>
+        </div>
+        <div class="goal-row">
+          <div class="goal-ring" role="img" aria-label="70 percent of the 2026 goal reached">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#e1e5dd" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#c34f25" stroke-width="10" stroke-linecap="butt" stroke-dasharray="314.16" stroke-dashoffset="94.25"/></svg>
+            <div class="num">70%</div>
+          </div>
+          <div class="goal-copy">
+            <div class="big">697 / 1,000</div>
+            <p>Hours watched against the locked 2026 goal. 303 hours short at the close of the year.</p>
+          </div>
+        </div>
+        <div class="compare">
+          <div class="cap" style="font-size:12px;color:var(--muted)">Same months, January to October</div>
+          <div class="row"><span>2025</span><div class="track"><div class="fill" style="--w:100%"></div></div><span class="v">1,222 hrs</span></div>
+          <div class="row"><span>2026</span><div class="track"><div class="fill" style="--w:53.5%"></div></div><span class="v">654 hrs</span></div>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--muted);line-height:1.4">139 titles in Jan to Oct 2025 against 103 in Jan to Oct 2026.</p>
+        </div>
+      </section>
+
+      <section class="card span4" aria-labelledby="platform-title">
+        <div class="card-head">
+          <h2 id="platform-title">Services in 2026</h2>
+          <span class="meta">HOURS</span>
+        </div>
+        <div class="bar-rows" aria-label="Hours by service in 2026">
+          <div class="bar-row"><span class="name">Netflix</span><div class="track"><div class="fill" style="--w:100%"></div></div><span class="v">303</span></div>
+          <div class="bar-row"><span class="name">Amazon Prime</span><div class="track"><div class="fill" style="--w:41%"></div></div><span class="v">123</span></div>
+          <div class="bar-row"><span class="name">Apple TV+</span><div class="track"><div class="fill" style="--w:29%"></div></div><span class="v">88</span></div>
+          <div class="bar-row"><span class="name">HBO Max</span><div class="track"><div class="fill alt" style="--w:12%"></div></div><span class="v">35</span></div>
+          <div class="bar-row"><span class="name">Apple TV</span><div class="track"><div class="fill alt" style="--w:11%"></div></div><span class="v">33</span></div>
+          <div class="bar-row"><span class="name">SkyShowtime</span><div class="track"><div class="fill warm" style="--w:5%"></div></div><span class="v">16</span></div>
+        </div>
+      </section>
+
+      <section class="card span4" aria-labelledby="genre-title">
+        <div class="card-head">
+          <h2 id="genre-title">Genres in 2026</h2>
+          <span class="meta">HOURS</span>
+        </div>
+        <div class="bar-rows" aria-label="Hours by genre in 2026">
+          <div class="bar-row"><span class="name">Thriller</span><div class="track"><div class="fill alt" style="--w:100%"></div></div><span class="v">179</span></div>
+          <div class="bar-row"><span class="name">Drama</span><div class="track"><div class="fill" style="--w:95%"></div></div><span class="v">170</span></div>
+          <div class="bar-row"><span class="name">Crime</span><div class="track"><div class="fill" style="--w:63%"></div></div><span class="v">112</span></div>
+          <div class="bar-row"><span class="name">Action</span><div class="track"><div class="fill" style="--w:49%"></div></div><span class="v">87</span></div>
+          <div class="bar-row"><span class="name">Comedy</span><div class="track"><div class="fill warm" style="--w:29%"></div></div><span class="v">51</span></div>
+          <div class="bar-row"><span class="name">Romance</span><div class="track"><div class="fill warm" style="--w:12%"></div></div><span class="v">22</span></div>
+        </div>
+      </section>
+
+      <section class="card span4 states" aria-labelledby="states-title">
+        <div class="card-head">
+          <h2 id="states-title">States, not surprises</h2>
+          <span class="meta">UI</span>
+        </div>
+        <div class="state-list">
+          <div class="state">
+            <div class="cap">Loading</div>
+            <div class="skeleton" role="status" aria-label="Loading suggestions"><i></i><i></i><i></i></div>
+            <p style="margin-top:5px">Loading suggestions…</p>
+          </div>
+          <div class="state">
+            <div class="cap">Error</div>
+            <p class="err">Couldn’t load your watchlist</p>
+            <p>The watchlist service didn’t respond.</p>
+            <button class="retry" type="button">Try again</button>
+          </div>
+          <div class="state">
+            <div class="cap">Empty · 2027</div>
+            <div class="empty-n">0 hrs</div>
+            <p>0 titles watched in 2027. A clean slate.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card span8" id="table" aria-labelledby="table-title">
+        <div class="card-head">
+          <h2 id="table-title">Recently watched</h2>
+          <span class="meta">14 OF 400 ROWS · BY DATE</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Date</th><th scope="col">Title</th><th scope="col" class="col-type">Type</th><th scope="col" class="col-genre">Genre</th><th scope="col" class="col-platform">Platform</th><th scope="col" style="text-align:right">Time</th><th scope="col" style="text-align:right">Rating</th></tr></thead>
+            <tbody>
+              <tr><td>18 Dec 26</td><td class="title">The Hunting Wives <span class="cell-sub">S2 · Series · Drama · Netflix</span></td><td class="col-type">Series</td><td class="col-genre">Drama</td><td class="col-platform">Netflix</td><td class="num">7h 29m</td><td class="num"><span class="rating">6.8</span></td></tr>
+              <tr><td>11 Dec 26</td><td class="title">The Body <span class="cell-sub">S1 · Series · Mystery · Netflix</span></td><td class="col-type">Series</td><td class="col-genre">Mystery</td><td class="col-platform">Netflix</td><td class="num">7h 26m</td><td class="num"><span class="rating">8.1</span></td></tr>
+              <tr><td>11 Dec 26</td><td class="title">The Hunting Wives <span class="cell-sub">S1 · Series · Drama · Netflix</span></td><td class="col-type">Series</td><td class="col-genre">Drama</td><td class="col-platform">Netflix</td><td class="num">6h 29m</td><td class="num"><span class="rating">6.8</span></td></tr>
+              <tr><td>11 Dec 26</td><td class="title">Onslaught <span class="cell-sub">Movie · Action · Apple TV Store</span></td><td class="col-type">Movie</td><td class="col-genre">Action</td><td class="col-platform">Apple TV Store</td><td class="num">1h 32m</td><td class="num"><span class="rating">5.4</span></td></tr>
+              <tr><td>4 Dec 26</td><td class="title">Black Doves <span class="cell-sub">S2 · Series · Action &amp; Adventure · Netflix</span></td><td class="col-type">Series</td><td class="col-genre">Action &amp; Adventure</td><td class="col-platform">Netflix</td><td class="num">5h 12m</td><td class="num"><span class="rating">7.2</span></td></tr>
+              <tr><td>2 Dec 26</td><td class="title">Trinity <span class="cell-sub">S1 · Series · War &amp; Politics · Netflix</span></td><td class="col-type">Series</td><td class="col-genre">War &amp; Politics</td><td class="col-platform">Netflix</td><td class="num">4h 29m</td><td class="num"><span class="rating">6.5</span></td></tr>
+              <tr><td>22 Nov 26</td><td class="title">The Altruists <span class="cell-sub">S1 · Series · Crime · Netflix</span></td><td class="col-type">Series</td><td class="col-genre">Crime</td><td class="col-platform">Netflix</td><td class="num">7h 32m</td><td class="num"><span class="rating">6.2</span></td></tr>
+              <tr><td>13 Nov 26</td><td class="title">12 12 12 <span class="cell-sub">S1 · Series · Drama · Apple TV+</span></td><td class="col-type">Series</td><td class="col-genre">Drama</td><td class="col-platform">Apple TV+</td><td class="num">2h 48m</td><td class="num"><span class="rating">6.3</span></td></tr>
+              <tr><td>30 Oct 26</td><td class="title">You, Me, Us <span class="cell-sub">Movie · Drama · Theater</span></td><td class="col-type">Movie</td><td class="col-genre">Drama</td><td class="col-platform">Theater</td><td class="num">1h 45m</td><td class="num"><span class="rating">6.2</span></td></tr>
+              <tr><td>22 Oct 26</td><td class="title">Nobody Wants This <span class="cell-sub">S3 · Series · Comedy · Netflix</span></td><td class="col-type">Series</td><td class="col-genre">Comedy</td><td class="col-platform">Netflix</td><td class="num">4h 45m</td><td class="num"><span class="rating high">7.7</span></td></tr>
+              <tr><td>21 Oct 26</td><td class="title">The Terminal List <span class="cell-sub">S2 · Series · Action &amp; Adventure · Amazon Prime Video</span></td><td class="col-type">Series</td><td class="col-genre">Action &amp; Adventure</td><td class="col-platform">Amazon Prime Video</td><td class="num">6h 46m</td><td class="num"><span class="rating high">7.9</span></td></tr>
+              <tr><td>18 Oct 26</td><td class="title">MobLand <span class="cell-sub">S2 · Series · Crime · SkyShowtime</span></td><td class="col-type">Series</td><td class="col-genre">Crime</td><td class="col-platform">SkyShowtime</td><td class="num">8h 00m</td><td class="num"><span class="rating high">8.3</span></td></tr>
+              <tr><td>17 Oct 26</td><td class="title">MobLand <span class="cell-sub">S1 · Series · Crime · SkyShowtime</span></td><td class="col-type">Series</td><td class="col-genre">Crime</td><td class="col-platform">SkyShowtime</td><td class="num">7h 56m</td><td class="num"><span class="rating high">8.3</span></td></tr>
+              <tr><td>12 Oct 26</td><td class="title">Instadocs: AI Gone Wild <span class="cell-sub">Movie · Documentary · Netflix</span></td><td class="col-type">Movie</td><td class="col-genre">Documentary</td><td class="col-platform">Netflix</td><td class="num">27m</td><td class="num"><span class="rating">6.8</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot"><span>Showing 14 of 400 rows</span><span>All values from watchlist.json · 2 Jan 2027</span></div>
+      </section>
+
+      <div class="stack span4">
+        <section class="card" id="calendar" aria-labelledby="cal-title">
+          <div class="card-head">
+            <h2 id="cal-title">Release calendar</h2>
+            <span class="meta">NEXT 60 DAYS</span>
+          </div>
+          <div class="calendar-list">
+            <div class="cal-item"><div class="cal-date"><b>02</b>JAN</div><div><h4>Cut to Red</h4><p>Film · Theater · Horror</p></div></div>
+            <div class="cal-item"><div class="cal-date"><b>03</b>JAN</div><div><h4>Harry Potter</h4><p>Series · S1 E3 · HBO Max · Fantasy</p></div></div>
+            <div class="cal-item"><div class="cal-date"><b>08</b>JAN</div><div><h4>Golmaal 5</h4><p>Film · Theater · Action, Comedy, Horror</p></div></div>
+            <div class="cal-item"><div class="cal-date"><b>08</b>JAN</div><div><h4>Cloud Girl</h4><p>Film · Theater · Animation, Adventure, Fantasy</p></div></div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="rated-title">
+          <div class="card-head">
+            <h2 id="rated-title">Top rated in 2026</h2>
+            <span class="meta">SCORE</span>
+          </div>
+          <div class="rated-list">
+            <div class="rated-row"><span class="rank">01</span><div><div class="t">True Detective</div><div class="m">S1 · HBO Max · 24 Jan 2026</div></div><span class="r">8.8</span></div>
+            <div class="rated-row"><span class="rank">02</span><div><div class="t">The Boys</div><div class="m">S5 · Amazon Prime · 8 Apr 2026</div></div><span class="r">8.5</span></div>
+            <div class="rated-row"><span class="rank">03</span><div><div class="t">Drive to survive</div><div class="m">S8 · Netflix · 27 Feb 2026</div></div><span class="r">8.5</span></div>
+            <div class="rated-row"><span class="rank">04</span><div><div class="t">The Bear</div><div class="m">S5 · Disney Plus · 26 Jun 2026</div></div><span class="r">8.5</span></div>
+            <div class="rated-row"><span class="rank">05</span><div><div class="t">Slow Horses</div><div class="m">S6 · Apple TV · 16 Sep 2026</div></div><span class="r">8.4</span></div>
+            <div class="rated-row"><span class="rank">06</span><div><div class="t">Rafa</div><div class="m">S1 · Netflix · 29 May 2026</div></div><span class="r">8.4</span></div>
+          </div>
+        </section>
+      </div>
+
+      <footer id="footer">
+        <span>Concept 02 · Control Room · Real data from Content Tracker (400 titles, watchlist.json, calendar.json).</span>
+        <a href="#top">Back to top</a>
+      </footer>
+    </div>
+  </main>
+</div>
+</body>
+</html>

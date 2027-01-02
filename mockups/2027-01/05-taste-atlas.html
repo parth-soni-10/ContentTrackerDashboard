@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#04161a">
+<title>Taste Atlas · Content Tracker · 2026</title>
+<style>
+  @font-face{font-family:"Newsreader";src:url("assets/fonts/newsreader-latin.woff2") format("woff2");font-weight:400 500;font-style:normal;font-display:swap}
+  @font-face{font-family:"Bricolage Grotesque";src:url("assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+  :root{
+    --abyss:#04161a; --deep:#08252b; --glass:rgba(10,37,41,.66); --glass-2:rgba(13,47,49,.72);
+    --ink:#eff8f2; --mid:#bcd7ce; --muted:#93b4ae; --line:rgba(190,235,225,.2); --line-strong:rgba(190,235,225,.38);
+    --sea:#63d8c4; --sea-soft:#b8f3e8; --coral:#ff8a6b; --coral-ink:#1d0b06; --sand:#f0cf93; --sky:#8fc5ff;
+    --serif:"Newsreader",Georgia,serif; --ui:"Bricolage Grotesque",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;background:var(--abyss)}
+  body{margin:0;color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.48;overflow-x:hidden;-webkit-font-smoothing:antialiased;background:var(--abyss)}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--sea);outline-offset:3px}
+  .skip{position:absolute;left:14px;top:-64px;z-index:99;background:var(--sea);color:#031416;padding:10px 14px;border-radius:4px;font-weight:700;transition:top .15s ease}
+  .skip:focus{top:14px}
+  .backdrop{position:fixed;inset:0;z-index:-2;background:#04161a url("assets/art/atlas-texture.svg") center/cover no-repeat}
+  .backdrop::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 18% 8%,rgba(20,106,109,.28),transparent 46%),radial-gradient(ellipse at 88% 24%,rgba(36,84,132,.30),transparent 44%),linear-gradient(180deg,rgba(4,22,26,.62) 0%,rgba(4,22,26,.84) 55%,#04161a 100%)}
+  .wrap{width:min(1260px,calc(100% - 56px));margin-inline:auto}
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(4,22,26,.72);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+  .top-inner{display:flex;align-items:center;gap:22px;min-height:66px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:21px;letter-spacing:-.01em;white-space:nowrap}
+  .brand .orb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#c9fff5,var(--sea) 38%,#0b5d5d 72%,#042a2e);box-shadow:0 0 18px rgba(99,216,196,.45);flex:0 0 26px}
+  .topnav{display:flex;align-items:center;gap:19px;margin-left:auto;flex-wrap:wrap}
+  .topnav a{font-size:13px;color:var(--mid);padding:7px 0;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s ease,border-color .15s ease}
+  .topnav a:hover{color:var(--ink);border-color:var(--line-strong)}
+  .topnav a[aria-current="page"]{color:var(--ink);font-weight:600;border-color:var(--sea)}
+  .top-cta{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(10,37,41,.6);font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink)}
+  .top-cta:hover{border-color:var(--sea);background:rgba(21,65,66,.7)}
+  .atlas-wrap{padding:26px 0 64px;position:relative}
+  .stage{position:relative;border:1px solid var(--line);border-radius:28px;background:linear-gradient(155deg,rgba(14,50,52,.74),rgba(6,28,33,.68));box-shadow:0 34px 90px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(16px);padding:30px 30px 26px;overflow:hidden;isolation:isolate}
+  .stage::before{content:"";position:absolute;width:560px;height:560px;border-radius:50%;right:-170px;top:-200px;background:radial-gradient(circle,rgba(99,216,196,.20),transparent 62%);filter:blur(8px);z-index:-1;pointer-events:none}
+  .stage::after{content:"";position:absolute;width:460px;height:460px;border-radius:50%;left:-160px;bottom:-220px;background:radial-gradient(circle,rgba(143,197,255,.14),transparent 64%);z-index:-1;pointer-events:none}
+  .atlas-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;position:relative;z-index:2}
+  .atlas-head .intro{max-width:680px}
+  .kicker{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--sea-soft);margin:0 0 6px;font-weight:600}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.2vw,68px);line-height:.95;letter-spacing:-.035em;margin:0;text-wrap:balance}
+  h1 em{font-style:italic;color:var(--sea-soft)}
+  .lede{font-family:var(--serif);font-size:clamp(17px,1.55vw,21px);line-height:1.38;color:var(--mid);margin:13px 0 0;max-width:580px}
+  .period-box{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .period-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .segmented{display:inline-flex;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(4,22,26,.55);gap:3px}
+  .segmented button{border:1px solid transparent;background:transparent;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:600;color:var(--mid);cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease}
+  .segmented button:hover{color:var(--ink)}
+  .segmented button[aria-pressed="true"]{background:rgba(99,216,196,.16);border-color:var(--sea);color:var(--sea-soft);box-shadow:0 0 20px rgba(99,216,196,.18)}
+  .summary-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+  .pill{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line);background:rgba(5,25,29,.55);padding:6px 10px;border-radius:999px;font-size:12px;color:var(--mid);white-space:nowrap}
+  .pill b{font-family:var(--serif);font-weight:400;font-size:17px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+  .atlas-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.75fr);gap:20px;align-items:stretch;margin-top:18px;position:relative;z-index:2}
+  .map-shell{position:relative;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 48% 46%,rgba(22,78,79,.36),rgba(5,24,28,.52) 68%);overflow:hidden;min-height:560px}
+  .orbit{position:absolute;border-radius:50%;border:1px solid rgba(190,235,225,.12);pointer-events:none}
+  .orbit.o1{width:520px;height:520px;left:36%;top:52%;transform:translate(-50%,-50%)}
+  .orbit.o2{width:360px;height:360px;left:36%;top:52%;transform:translate(-50%,-50%);border-style:dashed}
+  .orbit.o3{width:740px;height:740px;left:52%;top:50%;transform:translate(-50%,-50%);border-color:rgba(190,235,225,.07)}
+  .map-hint{position:absolute;left:18px;top:16px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);z-index:3}
+  .map-hint .pulse{width:7px;height:7px;border-radius:50%;background:var(--sea);box-shadow:0 0 0 4px rgba(99,216,196,.16);animation:pulse 2.4s ease-in-out infinite}
+  .map{position:relative;height:100%;min-height:560px;z-index:2}
+  .bubble{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(190,235,225,.32);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.22),rgba(99,216,196,.14) 36%,rgba(8,38,42,.76) 74%);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -14px 28px rgba(2,18,22,.35),0 18px 40px rgba(0,0,0,.34);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px;text-align:center;cursor:pointer;transition:width .55s cubic-bezier(.2,.7,.2,1),height .55s cubic-bezier(.2,.7,.2,1),transform .3s cubic-bezier(.2,.7,.2,1),border-color .25s ease,background .3s ease,box-shadow .3s ease;min-width:0}
+  .bubble:hover{transform:translate(-50%,-50%) scale(1.055);border-color:var(--sea-soft);z-index:5}
+  .bubble[aria-pressed="true"]{border-color:var(--sea);background:radial-gradient(circle at 32% 28%,rgba(184,243,232,.44),rgba(33,118,113,.58) 46%,rgba(6,35,39,.86) 80%);box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 0 0 1px rgba(99,216,196,.55),0 0 40px rgba(99,216,196,.28),0 22px 46px rgba(0,0,0,.4);z-index:4}
+  .bubble .bn{font-family:var(--ui);font-weight:600;font-size:13px;line-height:1.12;letter-spacing:-.005em;color:var(--ink);overflow-wrap:break-word}
+  .bubble .bh{font-family:var(--ui);font-size:12px;line-height:1.1;color:var(--sea-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bubble.large .bn{font-family:var(--serif);font-weight:400;font-size:clamp(19px,2vw,25px);line-height:1;letter-spacing:-.02em}
+  .bubble.large .bh{font-size:12px}
+  .inspector{border:1px solid var(--line-strong);border-radius:22px;background:linear-gradient(165deg,rgba(15,52,54,.84),rgba(6,27,32,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.36);backdrop-filter:blur(20px);padding:22px 22px 20px;display:flex;flex-direction:column;min-width:0}
+  .insp-top{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:11px;margin-bottom:14px}
+  .insp-top .cap{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--sea-soft);font-weight:600}
+  .insp-top .stab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+  .insp-genre{font-family:var(--serif);font-weight:400;font-size:clamp(34px,3.3vw,46px);line-height:.94;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
+  .insp-hours{display:flex;align-items:baseline;gap:6px;margin-top:12px}
+  .insp-hours b{font-family:var(--serif);font-weight:400;font-size:56px;line-height:.86;letter-spacing:-.045em;color:var(--sea-soft);font-variant-numeric:tabular-nums}
+  .insp-hours span{font-size:13px;color:var(--mid)}
+  .insp-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .insp-meta div{border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:rgba(4,22,26,.34)}
+  .insp-meta b{display:block;font-family:var(--serif);font-weight:400;font-size:24px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+  .insp-meta span{display:block;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.3}
+  .share-wrap{margin-top:14px}
+  .share-top{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mid);margin-bottom:6px}
+  .share-top b{color:var(--ink);font-weight:600}
+  .share-track{height:7px;border-radius:99px;background:rgba(190,235,225,.14);overflow:hidden}
+  .share-fill{height:100%;width:29%;border-radius:99px;background:linear-gradient(90deg,var(--sea),var(--sea-soft));transition:width .5s cubic-bezier(.2,.7,.2,1)}
+  .top-title{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .top-title .cap{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}
+  .top-title .row{display:flex;align-items:flex-start;gap:11px}
+  .top-title .star{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(240,207,147,.16);border:1px solid rgba(240,207,147,.48);color:var(--sand);font-family:var(--serif);font-size:15px;line-height:1}
+  .top-title .star svg{width:15px;height:15px}
+  .top-title h3{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+  .top-title p{font-size:12px;color:var(--mid);line-height:1.45;margin:5px 0 0}
+  .top-title p b{color:var(--sand);font-weight:600}
+  .insp-note{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.45;display:flex;gap:8px;align-items:flex-start}
+  .insp-note svg{width:14px;height:14px;flex:0 0 14px;margin-top:2px;color:var(--sea)}
+  .dock{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr);gap:16px;margin-top:18px;position:relative;z-index:3}
+  .dock-card{border:1px solid var(--line-strong);border-radius:22px;background:rgba(7,31,35,.78);backdrop-filter:blur(20px);box-shadow:0 24px 60px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.1);padding:18px 18px 16px;min-width:0;display:flex;flex-direction:column}
+  .dock-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+  .dock-head h2{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1;letter-spacing:-.02em;margin:0}
+  .dock-head span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .dock-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+  .dock-row:last-of-type{border-bottom:0;padding-bottom:2px}
+  .dock-row h3{font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.05;letter-spacing:-.015em;margin:0;overflow-wrap:anywhere}
+  .dock-row .m{font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px}
+  .dock-row .v{font-family:var(--serif);font-size:21px;line-height:1;color:var(--sea-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dock-row .v small{font-family:var(--ui);font-size:10px;color:var(--muted);display:block;text-align:right;margin-top:2px;letter-spacing:.03em}
+  .cal-row{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .cal-row:last-of-type{border-bottom:0}
+  .cal-date{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.2}
+  .cal-date b{display:block;font-family:var(--serif);font-weight:400;font-size:23px;line-height:.95;color:var(--ink);letter-spacing:-.02em}
+  .cal-row h3{font-family:var(--serif);font-weight:400;font-size:19px;line-height:1.05;letter-spacing:-.015em;margin:0}
+  .cal-row p{font-size:11px;color:var(--muted);margin:3px 0 0;line-height:1.35}
+  .cal-row .tag{color:var(--sea-soft)}
+  .goal-card .cap{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 10px}
+  .goal-visual{display:flex;align-items:center;gap:14px}
+  .goal-ring{position:relative;width:86px;height:86px;flex:0 0 86px}
+  .goal-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .goal-ring span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:21px;color:var(--ink)}
+  .goal-visual .num{font-family:var(--serif);font-weight:400;font-size:40px;line-height:.86;letter-spacing:-.035em;color:var(--sea-soft);font-variant-numeric:tabular-nums}
+  .goal-visual .num small{display:block;font-family:var(--ui);font-size:11px;letter-spacing:0;color:var(--mid);margin-top:5px;line-height:1.35}
+  .goal-card p{font-size:12px;color:var(--mid);line-height:1.45;margin:12px 0 0}
+  .empty-strip{margin-top:auto;border-top:1px solid var(--line);padding-top:11px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:11px;color:var(--muted)}
+  .empty-strip b{font-family:var(--serif);font-weight:400;font-size:19px;color:var(--ink);line-height:1}
+  footer{padding:0 0 34px;color:var(--muted);font-size:12px}
+  .foot-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+  .foot-inner a{color:var(--mid);border-bottom:1px solid var(--line-strong);padding-bottom:1px}
+  .foot-inner a:hover{color:var(--sea-soft);border-color:var(--sea)}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(99,216,196,.12)}50%{box-shadow:0 0 0 7px rgba(99,216,196,.22)}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+  @media (max-width:1080px){
+    .wrap{width:min(100% - 40px,1260px)}
+    .atlas-body{grid-template-columns:minmax(0,1fr);gap:16px}
+    .map-shell{min-height:540px}
+    .map{min-height:540px}
+    .inspector{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}
+    .insp-top,.insp-genre,.insp-hours,.insp-meta,.share-wrap,.top-title,.insp-note{grid-column:1}
+    .insp-top{grid-column:1/-1}
+    .top-title{grid-column:2;grid-row:2 / span 4;border-top:0;margin-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:20px}
+    .insp-note{grid-column:2;border-top:0;padding-top:0;margin-top:10px;padding-left:20px;border-left:1px solid var(--line)}
+    .dock{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .goal-card{grid-column:1/-1}
+    .goal-card .empty-strip{margin-top:14px}
+  }
+  @media (max-width:820px){
+    .top-inner{flex-wrap:wrap;padding:11px 0;gap:8px 16px;min-height:auto}
+    .topnav{order:3;width:100%;margin-left:0;gap:14px}
+    .top-cta{margin-left:auto}
+    .atlas-wrap{padding:16px 0 44px}
+    .stage{padding:20px 16px 18px;border-radius:22px}
+    .period-box{align-items:flex-start}
+    .summary-chips{justify-content:flex-start}
+    .map-shell{min-height:0;border-radius:18px}
+    .map-hint{position:static;padding:14px 14px 0}
+    .map{height:auto;min-height:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:9px;padding:18px 10px 22px}
+    .orbit{display:none}
+    .bubble{position:relative;left:auto;top:auto;transform:none;width:max(104px,calc(var(--s) * .74));height:max(104px,calc(var(--s) * .74));padding:7px;transition:width .5s cubic-bezier(.2,.7,.2,1),height .5s cubic-bezier(.2,.7,.2,1),border-color .25s ease,background .3s ease,box-shadow .25s ease}
+    .bubble:hover{transform:translateY(-3px) scale(1.03)}
+    .bubble .bn{font-size:12px}
+    .bubble.large .bn{font-size:21px}
+    .inspector{display:flex;gap:0;padding:18px}
+    .top-title{border-left:0;padding-left:0;border-top:1px solid var(--line);margin-top:18px;padding-top:14px;grid-column:auto;grid-row:auto}
+    .insp-note{padding-left:0;border-left:0;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+    .dock{grid-template-columns:minmax(0,1fr);gap:14px}
+    .goal-card{grid-column:auto}
+    .dock-card{border-radius:18px}
+  }
+  @media (max-width:520px){
+    .wrap{width:min(100% - 28px,1260px)}
+    h1{font-size:clamp(38px,11.5vw,52px)}
+    .lede{font-size:17px}
+    .topnav{gap:12px}
+    .topnav a{font-size:12px}
+    .stage{padding:18px 12px 14px}
+    .atlas-body{margin-top:14px}
+    .map{gap:7px;padding:14px 4px 18px}
+    .bubble{width:max(104px,calc(var(--s) * .68));height:max(104px,calc(var(--s) * .68))}
+    .bubble .bn{font-size:12px}
+    .bubble.large .bn{font-size:20px}
+    .inspector{padding:16px}
+    .insp-hours b{font-size:50px}
+    .dock-card{padding:16px}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#atlas">Skip to the atlas</a>
+<div class="backdrop" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap top-inner">
+    <a class="brand" href="#top" aria-label="Content Tracker, Taste Atlas">
+      <span class="orb" aria-hidden="true"></span>
+      Taste Atlas
+    </a>
+    <nav class="topnav" aria-label="Main views">
+      <a href="#top">Readme</a>
+      <a href="#atlas" aria-current="page">Current Year</a>
+      <a href="#atlas">All Time</a>
+      <a href="#dock">Data</a>
+      <a href="#dock">Timeline</a>
+      <a href="#calendar-dock">Calendar</a>
+      <a href="#submit">Submit</a>
+    </nav>
+    <a class="top-cta" href="#atlas">Explore the map</a>
+  </div>
+</header>
+
+<main class="atlas-wrap" id="atlas">
+  <div class="wrap">
+    <section class="stage" aria-labelledby="atlas-title">
+      <div class="atlas-head">
+        <div class="intro">
+          <p class="kicker">Taste atlas · <span data-period-label>2026</span></p>
+          <h1 id="atlas-title">The shape of a year,<br><em>mapped in genres.</em></h1>
+          <p class="lede"><span data-total-hours>697</span> hours across <span data-total-titles>111</span> titles <span data-period-phrase>in 2026</span>. Each bubble is a genre, sized by hours watched. Select one to read its top title and its share of the period.</p>
+        </div>
+        <div class="period-box">
+          <span class="period-label" id="period-label">Period</span>
+          <div class="segmented" role="group" aria-labelledby="period-label">
+            <button type="button" data-period="2026" aria-pressed="true">2026</button>
+            <button type="button" data-period="all" aria-pressed="false">All time</button>
+          </div>
+          <div class="summary-chips" aria-label="Atlas totals">
+            <span class="pill"><b data-total-hours>697</b> hrs</span>
+            <span class="pill"><b data-total-titles>111</b> titles</span>
+            <span class="pill"><b>9</b> genres</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="atlas-body">
+        <div class="map-shell">
+          <div class="orbit o1" aria-hidden="true"></div>
+          <div class="orbit o2" aria-hidden="true"></div>
+          <div class="orbit o3" aria-hidden="true"></div>
+          <div class="map-hint"><span class="pulse" aria-hidden="true"></span> Nine genres · click a bubble to inspect</div>
+          <div class="map" id="map" role="group" aria-label="Genre bubbles, sized by hours watched">
+            <button type="button" class="bubble" data-genre="Drama" aria-pressed="false" style="--x:26%;--y:32%;--s:120px"><span class="bn">Drama</span><span class="bh">170 hrs</span></button>
+            <button type="button" class="bubble large" data-genre="Thriller" aria-pressed="true" style="--x:57%;--y:22%;--s:204px"><span class="bn">Thriller</span><span class="bh">179 hrs</span></button>
+            <button type="button" class="bubble" data-genre="Comedy" aria-pressed="false" style="--x:76%;--y:47%;--s:110px"><span class="bn">Comedy</span><span class="bh">51 hrs</span></button>
+            <button type="button" class="bubble" data-genre="Crime" aria-pressed="false" style="--x:47%;--y:55%;--s:160px"><span class="bn">Crime</span><span class="bh">112 hrs</span></button>
+            <button type="button" class="bubble" data-genre="Action" aria-pressed="false" style="--x:18%;--y:68%;--s:140px"><span class="bn">Action</span><span class="bh">87 hrs</span></button>
+            <button type="button" class="bubble" data-genre="Sci-Fi" aria-pressed="false" style="--x:86%;--y:18%;--s:94px"><span class="bn">Sci-Fi</span><span class="bh">2.6 hrs</span></button>
+            <button type="button" class="bubble" data-genre="Romance" aria-pressed="false" style="--x:86%;--y:74%;--s:88px"><span class="bn">Romance</span><span class="bh">22 hrs</span></button>
+            <button type="button" class="bubble" data-genre="Documentary" aria-pressed="false" style="--x:30%;--y:86%;--s:86px"><span class="bn">Documentary</span><span class="bh">19 hrs</span></button>
+            <button type="button" class="bubble" data-genre="Action & Adventure" aria-pressed="false" style="--x:58%;--y:86%;--s:82px"><span class="bn">Action &amp; Adventure</span><span class="bh">12 hrs</span></button>
+          </div>
+        </div>
+
+        <aside class="inspector" aria-labelledby="insp-genre" aria-live="polite">
+          <div class="insp-top"><span class="cap">Inspector</span><span class="stab" data-period-label>2026</span></div>
+          <h2 class="insp-genre" id="insp-genre" data-insp-genre>Thriller</h2>
+          <div class="insp-hours"><b data-insp-hours>179</b><span>hours watched</span></div>
+          <div class="insp-meta">
+            <div><b data-insp-count>14</b><span>titles in this genre</span></div>
+            <div><b data-insp-share>26%</b><span>share of period hours</span></div>
+          </div>
+          <div class="share-wrap">
+            <div class="share-top"><span>Share of <span data-share-label>2026</span> hours</span><b data-insp-ratio>179 / 697</b></div>
+            <div class="share-track"><div class="share-fill" data-insp-fill style="width:26%"></div></div>
+          </div>
+          <div class="top-title">
+            <p class="cap">Top rated in this genre</p>
+            <div class="row">
+              <span class="star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9L12 2.6Z"/></svg></span>
+              <div>
+                <h3 data-insp-top>Homeland All Seasons</h3>
+                <p><b data-insp-score>8.3</b> / 10 · <span data-insp-platform>Netflix</span></p>
+              </div>
+            </div>
+          </div>
+          <p class="insp-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg><span data-insp-note>Thriller is the No. 1 genre by hours in 2026. Select another bubble to compare.</span></p>
+        </aside>
+      </div>
+    </section>
+
+    <div class="dock" id="dock">
+      <section class="dock-card" aria-labelledby="recent-title">
+        <div class="dock-head"><h2 id="recent-title">Latest titles</h2><span>Dec 2026</span></div>
+        <div class="dock-row"><div><h3>The Hunting Wives</h3><div class="m">S2 · Netflix · Drama · 7h 29m · 18 Dec 2026</div></div><span class="v">6.8<small>RATED</small></span></div>
+        <div class="dock-row"><div><h3>The Body</h3><div class="m">S1 · Netflix · Mystery · 7h 26m · 11 Dec 2026</div></div><span class="v">8.1<small>RATED</small></span></div>
+        <div class="dock-row"><div><h3>Onslaught</h3><div class="m">Film · Apple TV Store · Action · 1h 32m · 11 Dec 2026</div></div><span class="v">5.4<small>RATED</small></span></div>
+        <div class="dock-row"><div><h3>Black Doves</h3><div class="m">S2 · Netflix · Action &amp; Adventure · 5h 12m · 4 Dec 2026</div></div><span class="v">7.2<small>RATED</small></span></div>
+      </section>
+
+      <section class="dock-card" id="calendar-dock" aria-labelledby="cal-title">
+        <div class="dock-head"><h2 id="cal-title">Release radar</h2><span>Jan 2027</span></div>
+        <div class="cal-row"><div class="cal-date"><b>02</b>Jan</div><div><h3>Cut to Red</h3><p>Film · <span class="tag">Theater</span> · Horror</p></div></div>
+        <div class="cal-row"><div class="cal-date"><b>03</b>Jan</div><div><h3>Harry Potter</h3><p>S1 E3 · <span class="tag">HBO Max</span> · Fantasy, Supernatural</p></div></div>
+        <div class="cal-row"><div class="cal-date"><b>08</b>Jan</div><div><h3>Golmaal 5</h3><p>Film · <span class="tag">Theater</span> · Action, Comedy, Horror</p></div></div>
+        <div class="cal-row"><div class="cal-date"><b>08</b>Jan</div><div><h3>Cloud Girl</h3><p>Film · <span class="tag">Theater</span> · Animation, Adventure, Fantasy</p></div></div>
+      </section>
+
+      <section class="dock-card goal-card" aria-labelledby="goal-title">
+        <p class="cap" id="goal-title">2026 goal</p>
+        <div class="goal-visual">
+          <div class="goal-ring" role="img" aria-label="70 percent of the 2026 goal reached">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(190,235,225,.16)" stroke-width="9"/><circle cx="60" cy="60" r="50" fill="none" stroke="#63d8c4" stroke-width="9" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="94.25"/></svg>
+            <span>70%</span>
+          </div>
+          <div class="num">697<small>of 1,000 hours reached. 303 hours short.</small></div>
+        </div>
+        <p>The goal is locked for 2026. All time the ledger holds 400 titles and 3,122 hours.</p>
+        <div class="empty-strip"><span>2027 so far</span><b>0 hrs · 0 titles</b></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="submit">
+  <div class="wrap foot-inner">
+    <span>Concept 05 · Taste Atlas · Real data from Content Tracker (400 titles, watchlist.json, calendar.json).</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var data = {
+    "2026": {
+      label: "2026", phrase: "in 2026", shareLabel: "2026", totalHours: 697, totalTitles: 111, max: 179,
+      genres: {
+        "Drama": { hours: 170, count: 29, top: "True Detective", score: 8.8, platform: "HBO Max" },
+        "Thriller": { hours: 179, count: 14, top: "Homeland All Seasons", score: 8.3, platform: "Netflix" },
+        "Comedy": { hours: 51, count: 12, top: "The Big Short", score: 7.8, platform: "OSN+" },
+        "Crime": { hours: 112, count: 15, top: "Slow Horses", score: 8.4, platform: "Apple TV" },
+        "Action": { hours: 87, count: 11, top: "The Boys", score: 8.5, platform: "Amazon Prime" },
+        "Sci-Fi": { hours: 2.6, count: 1, top: "Project Hail Mary", score: 8.2, platform: "Theater" },
+        "Romance": { hours: 22, count: 9, top: "Office Romance", score: 8.2, platform: "Netflix" },
+        "Documentary": { hours: 19, count: 10, top: "Rafa", score: 8.4, platform: "Netflix" },
+        "Action & Adventure": { hours: 12, count: 2, top: "The Terminal List", score: 7.9, platform: "Amazon Prime Video" }
+      }
+    },
+    "all": {
+      label: "All time", phrase: "on record", shareLabel: "all-time", totalHours: 3122, totalTitles: 400, max: 1029,
+      genres: {
+        "Drama": { hours: 1029, count: 98, top: "Chernobyl", score: 9.3, platform: "HBO Max" },
+        "Thriller": { hours: 448, count: 58, top: "Stranger Things", score: 8.6, platform: "Netflix" },
+        "Comedy": { hours: 485, count: 60, top: "Modern Family", score: 8.5, platform: "Hulu" },
+        "Crime": { hours: 460, count: 45, top: "Better Call Saul", score: 9.0, platform: "Netflix" },
+        "Action": { hours: 253, count: 46, top: "The Boys", score: 8.5, platform: "Amazon Prime" },
+        "Sci-Fi": { hours: 141, count: 24, top: "Black Mirror", score: 8.7, platform: "Netflix" },
+        "Romance": { hours: 108, count: 22, top: "When Life Gives You Tangerines", score: 9.0, platform: "Netflix" },
+        "Documentary": { hours: 88, count: 24, top: "Drive to survive", score: 8.5, platform: "Netflix" },
+        "Action & Adventure": { hours: 24, count: 4, top: "Peacemaker", score: 8.2, platform: "HBO Max" }
+      }
+    }
+  };
+
+  var state = { period: "2026", genre: "Thriller" };
+  var bubbles = Array.prototype.slice.call(document.querySelectorAll(".bubble"));
+  var periodButtons = Array.prototype.slice.call(document.querySelectorAll(".segmented button"));
+  var fmt = function(n){ return (Math.round(n * 10) / 10).toLocaleString("en-US"); };
+
+  function rankOf(period, genre){
+    var keys = Object.keys(data[period].genres);
+    keys.sort(function(a,b){ return data[period].genres[b].hours - data[period].genres[a].hours; });
+    return keys.indexOf(genre) + 1;
+  }
+
+  function render(){
+    var p = data[state.period];
+    var g = p.genres[state.genre];
+
+    document.querySelectorAll("[data-period-label]").forEach(function(el){ el.textContent = p.label; });
+    document.querySelectorAll("[data-total-hours]").forEach(function(el){ el.textContent = fmt(p.totalHours); });
+    document.querySelectorAll("[data-total-titles]").forEach(function(el){ el.textContent = p.totalTitles; });
+    document.querySelectorAll("[data-period-phrase]").forEach(function(el){ el.textContent = p.phrase; });
+    document.querySelectorAll("[data-share-label]").forEach(function(el){ el.textContent = p.shareLabel; });
+    periodButtons.forEach(function(btn){ btn.setAttribute("aria-pressed", String(btn.dataset.period === state.period)); });
+
+    bubbles.forEach(function(btn){
+      var name = btn.dataset.genre;
+      var item = p.genres[name];
+      var size = 78 + Math.pow(item.hours / p.max, 0.58) * (204 - 78);
+      btn.style.setProperty("--s", size.toFixed(1) + "px");
+      btn.querySelector(".bh").textContent = fmt(item.hours) + " hrs";
+      btn.setAttribute("aria-pressed", String(name === state.genre));
+      btn.setAttribute("aria-label", name + ": " + fmt(item.hours) + " hours, " + item.count + " titles. Select to inspect.");
+      btn.classList.toggle("large", size > 150);
+    });
+
+    document.querySelector("[data-insp-genre]").textContent = state.genre;
+    document.querySelector("[data-insp-hours]").textContent = fmt(g.hours);
+    document.querySelector("[data-insp-count]").textContent = g.count;
+    var share = (g.hours / p.totalHours) * 100;
+    document.querySelector("[data-insp-share]").textContent = share < 1 ? "<1%" : Math.round(share) + "%";
+    document.querySelector("[data-insp-ratio]").textContent = fmt(g.hours) + " / " + fmt(p.totalHours);
+    document.querySelector("[data-insp-fill]").style.width = Math.max(1.5, share).toFixed(1) + "%";
+    document.querySelector("[data-insp-top]").textContent = g.top;
+    document.querySelector("[data-insp-score]").textContent = g.score.toFixed(1);
+    document.querySelector("[data-insp-platform]").textContent = g.platform;
+    var rank = rankOf(state.period, state.genre);
+    var ord = rank === 1 ? "No. 1" : "No. " + rank;
+    document.querySelector("[data-insp-note]").textContent = state.genre + " is the " + ord + " genre by hours in " + (state.period === "all" ? "the all time ledger" : p.label) + ". Select another bubble to compare.";
+  }
+
+  bubbles.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.genre = btn.dataset.genre;
+      render();
+    });
+  });
+  periodButtons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.period = btn.dataset.period;
+      render();
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>
