@@ -101,6 +101,136 @@ export function minifyCss(css) {
 }
 
 /**
+ * Split a selector list on top-level commas, keeping :is(...), :not(...) and
+ * attribute values together.
+ */
+function splitSelectorList(text) {
+  const parts = [];
+  let start = 0;
+  let quote = "";
+  let depth = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === "\\") i += 1;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === "(" || ch === "[") depth += 1;
+    else if (ch === ")" || ch === "]") depth -= 1;
+    else if (ch === "," && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts;
+}
+
+/** Classes and ids a single selector can match, with quoted strings ignored. */
+function selectorTokens(selector) {
+  const clean = selector.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g, '""');
+  return {
+    classes: [...clean.matchAll(/\.([A-Za-z_][A-Za-z0-9_-]*)/g)].map(match => match[1]),
+    ids: [...clean.matchAll(/#([A-Za-z_][A-Za-z0-9_-]*)/g)].map(match => match[1]),
+  };
+}
+
+/**
+ * Remove style rules that cannot match a document's elements.
+ *
+ * `used` names the classes and ids present in the documents a route serves.
+ * A selector survives only when every class and id it names is in those sets;
+ * a selector with no class or id (tokens, elements, :root) survives. Rules with
+ * a comma list keep only the selectors that can match, and an at-rule wrapper
+ * (@media, @supports, @layer, @container, @document) is dropped when no rule
+ * inside it survives. @font-face, @keyframes and other statement at-rules are
+ * kept verbatim. Comments are stripped first; the caller minifies the result.
+ *
+ * This is used only for the written pages' own bundle: they have no client app
+ * that adds view classes, so their markup plus the theme/reveal runtime classes
+ * is the whole vocabulary. The app's core and kit sheets are not purged by it,
+ * because app.js and the view modules create their class names at runtime.
+ */
+export function purgeCss(css, used = {}) {
+  const classes = used.classes instanceof Set ? used.classes : new Set(used.classes || []);
+  const ids = used.ids instanceof Set ? used.ids : new Set(used.ids || []);
+
+  const purgeRules = source => {
+    let out = "";
+    let i = 0;
+    while (i < source.length) {
+      while (i < source.length && /\s/.test(source[i])) i += 1;
+      if (i >= source.length) break;
+      let j = i;
+      let quote = "";
+      let parens = 0;
+      let brackets = 0;
+      let open = -1;
+      for (; j < source.length; j += 1) {
+        const ch = source[j];
+        if (quote) {
+          if (ch === "\\") j += 1;
+          else if (ch === quote) quote = "";
+          continue;
+        }
+        if (ch === '"' || ch === "'") quote = ch;
+        else if (ch === "(") parens += 1;
+        else if (ch === ")") parens -= 1;
+        else if (ch === "[") brackets += 1;
+        else if (ch === "]") brackets -= 1;
+        else if (ch === "{" && parens === 0 && brackets === 0) { open = j; break; }
+        else if (ch === ";" && parens === 0 && brackets === 0) { open = j; break; }
+      }
+      if (open < 0) break;
+      const prelude = source.slice(i, open).trim();
+      if (source[open] === ";") {
+        if (prelude) out += prelude + ";";
+        i = open + 1;
+        continue;
+      }
+      let k = open + 1;
+      let depth = 1;
+      quote = "";
+      for (; k < source.length; k += 1) {
+        const ch = source[k];
+        if (quote) {
+          if (ch === "\\") k += 1;
+          else if (ch === quote) quote = "";
+          continue;
+        }
+        if (ch === '"' || ch === "'") quote = ch;
+        else if (ch === "{") depth += 1;
+        else if (ch === "}") {
+          depth -= 1;
+          if (depth === 0) break;
+        }
+      }
+      const body = source.slice(open + 1, k);
+      i = k + 1;
+      if (prelude.startsWith("@")) {
+        if (/^@(media|supports|layer|container|document)\b/i.test(prelude)) {
+          const inner = purgeRules(body);
+          if (inner.trim()) out += prelude + "{" + inner + "}";
+        } else {
+          out += prelude + "{" + body + "}";
+        }
+        continue;
+      }
+      const kept = splitSelectorList(prelude).filter(selector => {
+        const tokens = selectorTokens(selector);
+        return tokens.classes.every(name => classes.has(name)) && tokens.ids.every(name => ids.has(name));
+      });
+      if (kept.length) out += kept.map(selector => selector.trim()).join(",") + "{" + body + "}";
+    }
+    return out;
+  };
+
+  return purgeRules(stripCssComments(css));
+}
+
+/**
  * Remove comments and redundant whitespace from a classic script without
  * rewriting a token or an expression.
  *
@@ -318,6 +448,7 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
 
   let next = html;
   let cssName = "";
+  let docsName = "";
   const kitByPage = {};
   const kitFiles = new Map();
   if (coreStyles.length) {
@@ -344,6 +475,65 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
   for (const view of ViewRoutes.VIEWS) {
     const wanted = new Set(view.kits.map(name => name + ".css"));
     kitByPage[view.page] = addKitBundle(styles.filter(style => wanted.has(style.href) && !isCore(style)));
+  }
+
+  /* ── Written pages: one purged, minified document bundle ───────────────
+     The written pages (/about, /help, /status, /404, …) linked two readable
+     sources: styles.css and doc-page.css. Together they shipped every app-view
+     rule (calendar, tables, admin, charts) to a prose page. They have no
+     client app that invents view classes: their markup, the theme-init classes
+     and polish.js's reveal/grow classes are the complete vocabulary, plus
+     status-table which the server adds to /status. Purge every rule that cannot
+     match any written page, concatenate styles.css then doc-page.css in source
+     order, minify, and give the result a content-addressed name. The readable
+     source files stay in the repository and the staged copy for their existing
+     fixed-name cache rules. */
+  const writtenPages = readdirSync(dir).filter(name => name.endsWith(".html") && name !== "index.html").sort();
+  if (writtenPages.length) {
+    const docClasses = new Set(["dark", "no-js", "js", "ct-reveal", "ct-reveal-in", "ct-grow", "ct-grow-in", "status-table"]);
+    const docIds = new Set();
+    const pageDocs = [];
+    for (const page of writtenPages) {
+      const pageHtml = readFileSync(join(dir, page), "utf8");
+      const links = [...pageHtml.matchAll(CSS_LINK)]
+        .map(match => match[1].replace(/^\//, ""))
+        .filter(href => href === "styles.css" || href === "doc-page.css");
+      if (!links.length) continue;
+      for (const match of pageHtml.matchAll(/class=(?:"([^"]*)"|'([^']*)')/g)) {
+        for (const name of (match[1] || match[2] || "").split(/\s+/)) if (name) docClasses.add(name);
+      }
+      for (const match of pageHtml.matchAll(/id=(?:"([^"]*)"|'([^']*)')/g)) {
+        const id = match[1] || match[2] || "";
+        if (id) docIds.add(id);
+      }
+      pageDocs.push({ page, html: pageHtml, links });
+    }
+    if (pageDocs.length) {
+      const ordered = [...pageDocs[0].links];
+      for (const info of pageDocs.slice(1)) {
+        if (info.links.join("|") !== ordered.join("|")) throw new Error(`bundle: ${info.page} links different written-page stylesheets`);
+      }
+      const sourceByName = new Map(styles.map(style => [basename(style.href), style]));
+      const rawDocCss = ordered.map(name => {
+        const style = sourceByName.get(name);
+        if (!style) throw new Error(`bundle: written pages need missing ${name}`);
+        return style.css;
+      }).join("\n");
+      const docCss = minifyCss(purgeCss(rawDocCss, { classes: docClasses, ids: docIds }));
+      docsName = `docs.${hash(docCss)}.css`;
+      writeFileSync(join(dir, docsName), docCss);
+      written.push(docsName);
+      addedHeaders.push(docsName);
+      for (const info of pageDocs) {
+        let placed = false;
+        const rewritten = info.html.replace(/^([ \t]*)<link[^>]+rel="stylesheet"[^>]*href="\/(?:styles\.css|doc-page\.css)[^"]*"[^>]*>\r?\n?/gm, (match, indent) => {
+          if (placed) return "";
+          placed = true;
+          return `${indent}<link rel="stylesheet" href="/${docsName}">\n`;
+        });
+        if (rewritten !== info.html) writeFileSync(join(dir, info.page), rewritten);
+      }
+    }
   }
   // An unknown route falls back to every kit, never to a page with a missing
   // widget: over-fetching is the safe direction.
@@ -452,8 +642,8 @@ export function bundleAssets(dir, { log = () => {} } = {}) {
   }
   if (missing.length) throw new Error(`bundle: the page references missing files: ${[...new Set(missing)].join(", ")}`);
 
-  log(`bundle: ${styles.length} stylesheet(s) -> ${cssName || "(none)"} + ${kitFiles.size} kit bundle(s), ${scripts.length} script(s) hashed, ${addedHeaders.length} header rule(s).`);
-  return { css: cssName, cssByPage: kitByPage, kitFiles: [...kitFiles.keys()], scripts: scripts.map(script => basename(script.href)), written, headers: addedHeaders };
+  log(`bundle: ${styles.length} stylesheet(s) -> ${cssName || "(none)"} + ${kitFiles.size} kit bundle(s) + ${docsName || "(none)"} document bundle, ${scripts.length} script(s) hashed, ${addedHeaders.length} header rule(s).`);
+  return { css: cssName, cssByPage: kitByPage, kitFiles: [...kitFiles.keys()], docs: docsName, scripts: scripts.map(script => basename(script.href)), written, headers: addedHeaders };
 }
 
 const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
