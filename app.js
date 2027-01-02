@@ -1357,7 +1357,8 @@ function syncFilterSelect(id, value) {
 
 // ── PLATFORM BARS HELPER ──────────────────────────────────────────────────
 function buildPlatBars(platCounts) {
-  const maxVal = platCounts[0] ? platCounts[0][1] : 1;
+  if (!platCounts.length) return '<div class="tm-empty">No platform data for this view</div>';
+  const maxVal = platCounts[0][1];
   return platCounts.map(([name, count]) => {
     const key = providerKey(name);
     const pct = (count / maxVal * 100).toFixed(0);

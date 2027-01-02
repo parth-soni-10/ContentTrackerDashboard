@@ -2086,6 +2086,86 @@ test("the Platform column lines up with its header and long platform names wrap 
   }
 });
 
+test("the Current Year By platform card shows an empty state when empty and bars when it has data", async () => {
+  const year = String(new Date().getFullYear());
+  const lastYear = String(Number(year) - 1);
+  const rowsFor = value => ROWS.map(row => ({
+    ...row,
+    Year: value,
+    "Watch Date": row["Watch Date"].replace(/-\d{2}$/, `-${value.slice(-2)}`),
+  }));
+  try {
+    // Current year empty: the default fixture rows are last year.
+    server.state.rows = rowsFor(lastYear);
+    for (const [px, mobile] of [[390, true], [768, true], [1280, false]]) {
+      await browser.width(px, mobile, 900);
+      await browser.navigate(base + "/current");
+      const ready = await browser.waitFor("!!document.querySelector('.plat-bars') && !!document.querySelector('.treemap .tm-empty')", 15000);
+      assert.ok(ready, `${px}px: the Current Year cards did not render`);
+      await sleep(120);
+      const m = await browser.evaluate(`(() => {
+        const bars = document.querySelector('.plat-bars');
+        const empty = bars.querySelector('.tm-empty');
+        const genreEmpty = document.querySelector('.treemap .tm-empty');
+        const card = bars.closest('.chart-card');
+        const style = el => {
+          const cs = getComputedStyle(el);
+          return { fontFamily: cs.fontFamily, fontSize: cs.fontSize, color: cs.color, padding: cs.padding };
+        };
+        const r = empty ? empty.getBoundingClientRect() : null;
+        return {
+          htmlLength: bars.innerHTML.length,
+          children: bars.children.length,
+          rows: bars.querySelectorAll('.plat-row').length,
+          emptyText: empty ? empty.innerText.trim() : null,
+          emptyVisible: !!empty && r.height > 0 && r.width > 0 && getComputedStyle(empty).display !== 'none' && getComputedStyle(empty).visibility !== 'hidden',
+          genreText: genreEmpty ? genreEmpty.innerText.trim() : null,
+          emptyStyle: empty ? style(empty) : null,
+          genreStyle: genreEmpty ? style(genreEmpty) : null,
+          cardHeight: card ? card.getBoundingClientRect().height : 0,
+          scroll: document.documentElement.scrollWidth,
+          client: document.documentElement.clientWidth,
+        };
+      })()`);
+      assert.ok(m.htmlLength > 0 && m.children === 1, `${px}px: .plat-bars is blank for an empty year`);
+      assert.equal(m.emptyText, "No platform data for this view", `${px}px: the By platform empty-state text is missing`);
+      assert.ok(m.emptyVisible, `${px}px: the By platform empty-state message is not visible`);
+      assert.equal(m.genreText, "No genre data for this view", `${px}px: the By genre empty state changed`);
+      assert.deepEqual(m.emptyStyle, m.genreStyle, `${px}px: the By platform empty state does not match the By genre style`);
+      assert.equal(m.rows, 0, `${px}px: an empty year should show no platform bars`);
+      assert.ok(m.cardHeight > 0, `${px}px: the By platform card has no height`);
+      assert.ok(m.scroll <= m.client + 1, `${px}px: Current Year scrolls sideways (${m.scroll} vs ${m.client})`);
+    }
+
+    // Real bars: move the fixture rows into the current year.
+    server.state.rows = rowsFor(year);
+    for (const [px, mobile] of [[390, true], [768, true], [1280, false]]) {
+      await browser.width(px, mobile, 900);
+      await browser.navigate(base + "/current");
+      const ready = await browser.waitFor("document.querySelectorAll('.plat-bars .plat-row').length > 0", 15000);
+      assert.ok(ready, `${px}px: the real platform bars did not render`);
+      await sleep(300);
+      const m = await browser.evaluate(`(() => {
+        const bars = document.querySelector('.plat-bars');
+        const rows = [...bars.querySelectorAll('.plat-row')].map(row => ({
+          label: (row.querySelector('.plat-label')?.innerText || '').trim(),
+          count: (row.querySelector('.plat-count')?.innerText || '').trim(),
+          fillData: row.querySelector('.plat-fill')?.dataset.w || null,
+          fillCssWidth: row.querySelector('.plat-fill') ? getComputedStyle(row.querySelector('.plat-fill')).width : null,
+        }));
+        return { rows, empty: !!bars.querySelector('.tm-empty'), scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth };
+      })()`);
+      assert.equal(m.empty, false, `${px}px: real bars still show the empty state`);
+      assert.ok(m.rows.length >= 2, `${px}px: real platform bars did not render (${m.rows.length})`);
+      assert.ok(m.rows.every(r => r.label && Number(r.count) > 0), `${px}px: a platform bar is missing its label or count`);
+      assert.ok(m.rows.some(r => parseFloat(r.fillCssWidth) > 0 && Number(r.fillData) > 0), `${px}px: platform bar fills have zero width`);
+      assert.ok(m.scroll <= m.client + 1, `${px}px: Current Year with bars scrolls sideways`);
+    }
+  } finally {
+    server.state.rows = ROWS;
+  }
+});
+
 test("a long title does not clip its episode count at 768px", async () => {
   const longRow = {
     _row: 601, Name: "The Hunting Wives", Season: "2", Type: "Series", "Details/Genre": "Drama",
