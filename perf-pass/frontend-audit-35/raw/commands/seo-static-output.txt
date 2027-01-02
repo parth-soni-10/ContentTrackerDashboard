@@ -1,0 +1,254 @@
+{
+  "routes": {
+    "/": {
+      "status": 200,
+      "titleLen": 59,
+      "descriptionLen": 154,
+      "canonical": "https://contenttrackerdashboard.pages.dev/",
+      "jsonLdBlocks": 1,
+      "jsonLdTypes": [
+        "Organization",
+        "Person",
+        "WebSite",
+        "BreadcrumbList",
+        "SoftwareApplication"
+      ],
+      "h1Count": 1,
+      "ogImage": "https://contenttrackerdashboard.pages.dev/og-image.png",
+      "shareImageStatus": 200,
+      "shareImageBytes": 72345
+    },
+    "/current": {
+      "status": 200,
+      "titleLen": 30,
+      "descriptionLen": 136,
+      "canonical": "https://contenttrackerdashboard.pages.dev/current",
+      "jsonLdBlocks": 1,
+      "jsonLdTypes": [
+        "Organization",
+        "Person",
+        "WebSite",
+        "SoftwareApplication",
+        "CollectionPage",
+        "BreadcrumbList"
+      ],
+      "h1Count": 1,
+      "ogImage": "https://contenttrackerdashboard.pages.dev/og-image.png",
+      "shareImageStatus": 200,
+      "shareImageBytes": 72345
+    },
+    "/alltime": {
+      "status": 200,
+      "titleLen": 26,
+      "descriptionLen": 131,
+      "canonical": "https://contenttrackerdashboard.pages.dev/alltime",
+      "jsonLdBlocks": 1,
+      "jsonLdTypes": [
+        "Organization",
+        "Person",
+        "WebSite",
+        "SoftwareApplication",
+        "CollectionPage",
+        "BreadcrumbList"
+      ],
+      "h1Count": 1,
+      "ogImage": "https://contenttrackerdashboard.pages.dev/og-image.png",
+      "shareImageStatus": 200,
+      "shareImageBytes": 72345
+    },
+    "/data": {
+      "status": 200,
+      "titleLen": 22,
+      "descriptionLen": 145,
+      "canonical": "https://contenttrackerdashboard.pages.dev/data",
+      "jsonLdBlocks": 1,
+      "jsonLdTypes": [
+        "Organization",
+        "Person",
+        "WebSite",
+        "SoftwareApplication",
+        "CollectionPage",
+        "BreadcrumbList"
+      ],
+      "h1Count": 1,
+      "ogImage": "https://contenttrackerdashboard.pages.dev/og-image.png",
+      "shareImageStatus": 200,
+      "shareImageBytes": 72345
+    },
+    "/calendar": {
+      "status": 200,
+      "titleLen": 34,
+      "descriptionLen": 133,
+      "canonical": "https://contenttrackerdashboard.pages.dev/calendar",
+      "jsonLdBlocks": 1,
+      "jsonLdTypes": [
+        "Organization",
+        "Person",
+        "WebSite",
+        "SoftwareApplication",
+        "CollectionPage",
+        "BreadcrumbList"
+      ],
+      "h1Count": 1,
+      "ogImage": "https://contenttrackerdashboard.pages.dev/og-image.png",
+      "shareImageStatus": 200,
+      "shareImageBytes": 72345
+    },
+    "/timeline": {
+      "status": 200,
+      "titleLen": 26,
+      "descriptionLen": 117,
+      "canonical": "https://contenttrackerdashboard.pages.dev/timeline",
+      "jsonLdBlocks": 1,
+      "jsonLdTypes": [
+        "Organization",
+        "Person",
+        "WebSite",
+        "SoftwareApplication",
+        "CollectionPage",
+        "BreadcrumbList"
+      ],
+      "h1Count": 1,
+      "ogImage": "https://contenttrackerdashboard.pages.dev/og-image.png",
+      "shareImageStatus": 200,
+      "shareImageBytes": 72345
+    },
+    "/about": {
+      "status": 200,
+      "titleLen": 60,
+      "descriptionLen": 143,
+      "canonical": "https://contenttrackerdashboard.pages.dev/about",
+      "jsonLdBlocks": 1,
+      "jsonLdTypes": [
+        "AboutPage",
+        "BreadcrumbList",
+        "Organization",
+        "WebSite"
+      ],
+      "h1Count": 1,
+      "ogImage": "https://contenttrackerdashboard.pages.dev/og-image.png",
+      "shareImageStatus": 200,
+      "shareImageBytes": 72345
+    },
+    "/help": {
+      "status": 200,
+      "titleLen": 32,
+      "descriptionLen": 142,
+      "canonical": "https://contenttrackerdashboard.pages.dev/help",
+      "jsonLdBlocks": 1,
+      "jsonLdTypes": [
+        "FAQPage",
+        "BreadcrumbList",
+        "Organization",
+        "WebSite"
+      ],
+      "h1Count": 1,
+      "ogImage": "https://contenttrackerdashboard.pages.dev/og-image.png",
+      "shareImageStatus": 200,
+      "shareImageBytes": 72345
+    }
+  },
+  "sitemap": {
+    "urlCount": 64,
+    "all200": true,
+    "bad": []
+  },
+  "404": {
+    "status": 404,
+    "bytes": 2808,
+    "title": "Page not found - Content Tracker",
+    "robotsMeta": "noindex",
+    "hasH1": true
+  },
+  "static": {
+    "assets": [
+      {
+        "file": "bundle.0fa5884ee1.css",
+        "raw": 197476,
+        "gzip": 31022,
+        "br": 25704
+      },
+      {
+        "file": "docs.53ffd93e6b.css",
+        "raw": 36403,
+        "gzip": 7463,
+        "br": 6556
+      },
+      {
+        "file": "app.ffd377b0d4.js",
+        "raw": 45877,
+        "gzip": 14779,
+        "br": 12937
+      },
+      {
+        "file": "shared.e06cb9c9e9.js",
+        "raw": 1643,
+        "gzip": 787,
+        "br": 659
+      },
+      {
+        "file": "theme-init.70e47c91eb.js",
+        "raw": 406,
+        "gzip": 260,
+        "br": 205
+      },
+      {
+        "file": "view-routes.1376775c56.js",
+        "raw": 4523,
+        "gzip": 1317,
+        "br": 1117
+      },
+      {
+        "file": "view-meta.9ec3a597b6.js",
+        "raw": 2173,
+        "gzip": 914,
+        "br": 719
+      },
+      {
+        "file": "view-filters.8844e13e69.js",
+        "raw": 1180,
+        "gzip": 536,
+        "br": 451
+      },
+      {
+        "file": "polish.025fc0cc73.js",
+        "raw": 9353,
+        "gzip": 2724,
+        "br": 2362
+      },
+      {
+        "file": "gooey-nav.00d1a041e7.js",
+        "raw": 7823,
+        "gzip": 2661,
+        "br": 2328
+      },
+      {
+        "file": "admin-write.1b1a3adaf6.js",
+        "raw": 5135,
+        "gzip": 2068,
+        "br": 1780
+      }
+    ],
+    "fontDisplay": [
+      "swap"
+    ],
+    "printRules": [
+      "/workspace/chats/78dddb2fc29335ad22a5c057/ContentTrackerDashboard/inline-menu.css:197:@media print {"
+    ],
+    "indexScripts": [
+      "theme-init.70e47c91eb.js",
+      "gooey-nav.00d1a041e7.js",
+      "admin-write.1b1a3adaf6.js",
+      "shared.e06cb9c9e9.js",
+      "polish.025fc0cc73.js",
+      "view-routes.1376775c56.js",
+      "view-meta.9ec3a597b6.js",
+      "view-filters.8844e13e69.js",
+      "app.ffd377b0d4.js"
+    ],
+    "indexStylesheets": [
+      "<link rel=\"stylesheet\" id=\"route-css\" data-route-css=\"readme\" href=\"kits.7b1cc0fe58.css\">",
+      "<link rel=\"stylesheet\" id=\"core-css\" href=\"bundle.0fa5884ee1.css\">"
+    ]
+  }
+}

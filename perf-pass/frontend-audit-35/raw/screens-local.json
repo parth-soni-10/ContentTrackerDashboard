@@ -1,0 +1,4658 @@
+[
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/",
+    "width": 1440,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 5435,
+    "screenshot": "local_home_1440_light.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 1425,
+    "docClientWidth": 1440,
+    "bodyScrollWidth": 1425,
+    "docScrollHeight": 968,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 24,
+        "h": 18.6,
+        "text": "RSS"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 604,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/about",
+    "width": 1440,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 1390,
+    "screenshot": "local_about_1440_light.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "About Content Tracker - a personal media analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 1425,
+    "docClientWidth": 1440,
+    "bodyScrollWidth": 1425,
+    "docScrollHeight": 2019,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 52,
+        "h": 16,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 64,
+        "h": 16,
+        "text": "LinkedIn"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 204,
+        "h": 16,
+        "text": "parth-portfolio-wb.pages.dev"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Dashboard"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Markdown"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 71,
+        "h": 18.6,
+        "text": "Current Year"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 26,
+        "h": 18.6,
+        "text": "Data"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "About Content Tracker"
+      },
+      {
+        "tag": "H2",
+        "text": "What this site is"
+      },
+      {
+        "tag": "H2",
+        "text": "Why it exists"
+      },
+      {
+        "tag": "H2",
+        "text": "What it tracks"
+      },
+      {
+        "tag": "H2",
+        "text": "How it is built"
+      },
+      {
+        "tag": "H2",
+        "text": "Who maintains it"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "About Content Tracker"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 96,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/help",
+    "width": 1440,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 1281,
+    "screenshot": "local_help_1440_light.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "Help & FAQ - Content Tracker",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 1425,
+    "docClientWidth": 1440,
+    "bodyScrollWidth": 1425,
+    "docScrollHeight": 2375,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "Submit page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 84,
+        "h": 16,
+        "text": "/calendar.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 138,
+        "h": 16,
+        "text": "/calendar/netflix.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 118,
+        "h": 16,
+        "text": "RSS at /feed.xml"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "privacy page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 92,
+        "h": 16,
+        "text": "Contact page"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Dashboard"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Markdown"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 71,
+        "h": 18.6,
+        "text": "Current Year"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 26,
+        "h": 18.6,
+        "text": "Data"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Help & FAQ"
+      },
+      {
+        "tag": "H2",
+        "text": "How are viewing hours calculated?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is the same show listed more than once?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a film or series missing from the watchlist?"
+      },
+      {
+        "tag": "H2",
+        "text": "How does the year-over-year comparison work?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a release missing from the calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "Which streaming services does the calendar cover?"
+      },
+      {
+        "tag": "H2",
+        "text": "Can I subscribe to the release calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "What do the ratings show?"
+      },
+      {
+        "tag": "H2",
+        "text": "Does the site track visitors?"
+      },
+      {
+        "tag": "H2",
+        "text": "How do I report a correction?"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Help & FAQ"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 56,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/calendar",
+    "width": 1440,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 5434,
+    "screenshot": "local_calendar_1440_light.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=none&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=DE%2CFR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NL%2CES&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=CA%2CAU&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=2027-01-01%2C2027-01-01&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IT%2CBR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=MX%2CJP&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=PL%2CPT&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IE%2CNZ&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=KR%2CSE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NO%2CDK&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=GB%2CIN&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=SG&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=ZA%2CAE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 1425,
+    "docClientWidth": 1440,
+    "bodyScrollWidth": 1425,
+    "docScrollHeight": 968,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 24,
+        "h": 18.6,
+        "text": "RSS"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 80,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/",
+    "width": 1440,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 5288,
+    "screenshot": "local_home_1440_dark.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 1425,
+    "docClientWidth": 1440,
+    "bodyScrollWidth": 1425,
+    "docScrollHeight": 968,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 24,
+        "h": 18.6,
+        "text": "RSS"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 376,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/about",
+    "width": 1440,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 1338,
+    "screenshot": "local_about_1440_dark.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "About Content Tracker - a personal media analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 1425,
+    "docClientWidth": 1440,
+    "bodyScrollWidth": 1425,
+    "docScrollHeight": 2019,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 52,
+        "h": 16,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 64,
+        "h": 16,
+        "text": "LinkedIn"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 204,
+        "h": 16,
+        "text": "parth-portfolio-wb.pages.dev"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Dashboard"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Markdown"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 71,
+        "h": 18.6,
+        "text": "Current Year"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 26,
+        "h": 18.6,
+        "text": "Data"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "About Content Tracker"
+      },
+      {
+        "tag": "H2",
+        "text": "What this site is"
+      },
+      {
+        "tag": "H2",
+        "text": "Why it exists"
+      },
+      {
+        "tag": "H2",
+        "text": "What it tracks"
+      },
+      {
+        "tag": "H2",
+        "text": "How it is built"
+      },
+      {
+        "tag": "H2",
+        "text": "Who maintains it"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "About Content Tracker"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 108,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/help",
+    "width": 1440,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 1305,
+    "screenshot": "local_help_1440_dark.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "Help & FAQ - Content Tracker",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 1425,
+    "docClientWidth": 1440,
+    "bodyScrollWidth": 1425,
+    "docScrollHeight": 2375,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "Submit page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 84,
+        "h": 16,
+        "text": "/calendar.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 138,
+        "h": 16,
+        "text": "/calendar/netflix.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 118,
+        "h": 16,
+        "text": "RSS at /feed.xml"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "privacy page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 92,
+        "h": 16,
+        "text": "Contact page"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Dashboard"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Markdown"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 71,
+        "h": 18.6,
+        "text": "Current Year"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 26,
+        "h": 18.6,
+        "text": "Data"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Help & FAQ"
+      },
+      {
+        "tag": "H2",
+        "text": "How are viewing hours calculated?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is the same show listed more than once?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a film or series missing from the watchlist?"
+      },
+      {
+        "tag": "H2",
+        "text": "How does the year-over-year comparison work?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a release missing from the calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "Which streaming services does the calendar cover?"
+      },
+      {
+        "tag": "H2",
+        "text": "Can I subscribe to the release calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "What do the ratings show?"
+      },
+      {
+        "tag": "H2",
+        "text": "Does the site track visitors?"
+      },
+      {
+        "tag": "H2",
+        "text": "How do I report a correction?"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Help & FAQ"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 60,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/calendar",
+    "width": 1440,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 5487,
+    "screenshot": "local_calendar_1440_dark.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=none&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=2027-01-01%2C2027-01-01&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NL%2CES&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=DE%2CFR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=MX%2CJP&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=KR%2CSE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IT%2CBR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=GB%2CIN&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=PL%2CPT&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IE%2CNZ&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=ZA%2CAE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NO%2CDK&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=CA%2CAU&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=SG&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 1425,
+    "docClientWidth": 1440,
+    "bodyScrollWidth": 1425,
+    "docScrollHeight": 968,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 24,
+        "h": 18.6,
+        "text": "RSS"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 116,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/",
+    "width": 1280,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 5286,
+    "screenshot": "local_home_1280_light.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 1265,
+    "docClientWidth": 1280,
+    "bodyScrollWidth": 1265,
+    "docScrollHeight": 968,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 24,
+        "h": 18.6,
+        "text": "RSS"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 412,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/about",
+    "width": 1280,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 1327,
+    "screenshot": "local_about_1280_light.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "About Content Tracker - a personal media analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 1265,
+    "docClientWidth": 1280,
+    "bodyScrollWidth": 1265,
+    "docScrollHeight": 2019,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 52,
+        "h": 16,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 64,
+        "h": 16,
+        "text": "LinkedIn"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 204,
+        "h": 16,
+        "text": "parth-portfolio-wb.pages.dev"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Dashboard"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Markdown"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 71,
+        "h": 18.6,
+        "text": "Current Year"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 26,
+        "h": 18.6,
+        "text": "Data"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "About Content Tracker"
+      },
+      {
+        "tag": "H2",
+        "text": "What this site is"
+      },
+      {
+        "tag": "H2",
+        "text": "Why it exists"
+      },
+      {
+        "tag": "H2",
+        "text": "What it tracks"
+      },
+      {
+        "tag": "H2",
+        "text": "How it is built"
+      },
+      {
+        "tag": "H2",
+        "text": "Who maintains it"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "About Content Tracker"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 88,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/help",
+    "width": 1280,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 1282,
+    "screenshot": "local_help_1280_light.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "Help & FAQ - Content Tracker",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 1265,
+    "docClientWidth": 1280,
+    "bodyScrollWidth": 1265,
+    "docScrollHeight": 2375,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "Submit page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 84,
+        "h": 16,
+        "text": "/calendar.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 138,
+        "h": 16,
+        "text": "/calendar/netflix.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 118,
+        "h": 16,
+        "text": "RSS at /feed.xml"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "privacy page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 92,
+        "h": 16,
+        "text": "Contact page"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Dashboard"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Markdown"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 71,
+        "h": 18.6,
+        "text": "Current Year"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 26,
+        "h": 18.6,
+        "text": "Data"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Help & FAQ"
+      },
+      {
+        "tag": "H2",
+        "text": "How are viewing hours calculated?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is the same show listed more than once?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a film or series missing from the watchlist?"
+      },
+      {
+        "tag": "H2",
+        "text": "How does the year-over-year comparison work?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a release missing from the calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "Which streaming services does the calendar cover?"
+      },
+      {
+        "tag": "H2",
+        "text": "Can I subscribe to the release calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "What do the ratings show?"
+      },
+      {
+        "tag": "H2",
+        "text": "Does the site track visitors?"
+      },
+      {
+        "tag": "H2",
+        "text": "How do I report a correction?"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Help & FAQ"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 52,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/calendar",
+    "width": 1280,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 5442,
+    "screenshot": "local_calendar_1280_light.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=none&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=2027-01-01%2C2027-01-01&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NL%2CES&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=DE%2CFR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=MX%2CJP&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IT%2CBR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=GB%2CIN&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=PL%2CPT&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IE%2CNZ&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=KR%2CSE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NO%2CDK&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=CA%2CAU&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=SG&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=ZA%2CAE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 1265,
+    "docClientWidth": 1280,
+    "bodyScrollWidth": 1265,
+    "docScrollHeight": 968,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 24,
+        "h": 18.6,
+        "text": "RSS"
+      },
+      {
+        "sel": "html>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 120,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/",
+    "width": 1280,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 1795,
+    "screenshot": "local_home_1280_dark.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 1265,
+    "docClientWidth": 1280,
+    "bodyScrollWidth": 1265,
+    "docScrollHeight": 968,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 24,
+        "h": 18.6,
+        "text": "RSS"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 420,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/about",
+    "width": 1280,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 1328,
+    "screenshot": "local_about_1280_dark.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "About Content Tracker - a personal media analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 1265,
+    "docClientWidth": 1280,
+    "bodyScrollWidth": 1265,
+    "docScrollHeight": 2019,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 52,
+        "h": 16,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 64,
+        "h": 16,
+        "text": "LinkedIn"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 204,
+        "h": 16,
+        "text": "parth-portfolio-wb.pages.dev"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Dashboard"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Markdown"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 71,
+        "h": 18.6,
+        "text": "Current Year"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 26,
+        "h": 18.6,
+        "text": "Data"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "About Content Tracker"
+      },
+      {
+        "tag": "H2",
+        "text": "What this site is"
+      },
+      {
+        "tag": "H2",
+        "text": "Why it exists"
+      },
+      {
+        "tag": "H2",
+        "text": "What it tracks"
+      },
+      {
+        "tag": "H2",
+        "text": "How it is built"
+      },
+      {
+        "tag": "H2",
+        "text": "Who maintains it"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "About Content Tracker"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 88,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/help",
+    "width": 1280,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 1323,
+    "screenshot": "local_help_1280_dark.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "Help & FAQ - Content Tracker",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 1265,
+    "docClientWidth": 1280,
+    "bodyScrollWidth": 1265,
+    "docScrollHeight": 2375,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "Submit page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 84,
+        "h": 16,
+        "text": "/calendar.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 138,
+        "h": 16,
+        "text": "/calendar/netflix.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 118,
+        "h": 16,
+        "text": "RSS at /feed.xml"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "privacy page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 92,
+        "h": 16,
+        "text": "Contact page"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Dashboard"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 61,
+        "h": 18.6,
+        "text": "Markdown"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 71,
+        "h": 18.6,
+        "text": "Current Year"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 26,
+        "h": 18.6,
+        "text": "Data"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Help & FAQ"
+      },
+      {
+        "tag": "H2",
+        "text": "How are viewing hours calculated?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is the same show listed more than once?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a film or series missing from the watchlist?"
+      },
+      {
+        "tag": "H2",
+        "text": "How does the year-over-year comparison work?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a release missing from the calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "Which streaming services does the calendar cover?"
+      },
+      {
+        "tag": "H2",
+        "text": "Can I subscribe to the release calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "What do the ratings show?"
+      },
+      {
+        "tag": "H2",
+        "text": "Does the site track visitors?"
+      },
+      {
+        "tag": "H2",
+        "text": "How do I report a correction?"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Help & FAQ"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 76,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/calendar",
+    "width": 1280,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 5448,
+    "screenshot": "local_calendar_1280_dark.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=none&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=2027-01-01%2C2027-01-01&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=GB%2CIN&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=CA%2CAU&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NL%2CES&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IT%2CBR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=MX%2CJP&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=KR%2CSE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=DE%2CFR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=PL%2CPT&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IE%2CNZ&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=ZA%2CAE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=SG&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NO%2CDK&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 1265,
+    "docClientWidth": 1280,
+    "bodyScrollWidth": 1265,
+    "docScrollHeight": 968,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 33,
+        "h": 18.6,
+        "text": "About"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 25,
+        "h": 18.6,
+        "text": "Help"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 31,
+        "h": 18.6,
+        "text": "Press"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 36,
+        "h": 18.6,
+        "text": "Status"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 35,
+        "h": 18.6,
+        "text": "Terms"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 42,
+        "h": 18.6,
+        "text": "Privacy"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 44,
+        "h": 18.6,
+        "text": "Contact"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 39,
+        "h": 18.6,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 47,
+        "h": 18.6,
+        "text": "Sitemap"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 24,
+        "h": 18.6,
+        "text": "RSS"
+      },
+      {
+        "sel": "html.dark>body>footer.doc-foot>a",
+        "w": 51,
+        "h": 18.6,
+        "text": "Calendar"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 116,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/",
+    "width": 768,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 5382,
+    "screenshot": "local_home_768_light.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 753,
+    "docClientWidth": 768,
+    "bodyScrollWidth": 753,
+    "docScrollHeight": 1117,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 452,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/about",
+    "width": 768,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 1336,
+    "screenshot": "local_about_768_light.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "About Content Tracker - a personal media analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 753,
+    "docClientWidth": 768,
+    "bodyScrollWidth": 753,
+    "docScrollHeight": 2111,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 52,
+        "h": 16,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 64,
+        "h": 16,
+        "text": "LinkedIn"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 204,
+        "h": 16,
+        "text": "parth-portfolio-wb.pages.dev"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "About Content Tracker"
+      },
+      {
+        "tag": "H2",
+        "text": "What this site is"
+      },
+      {
+        "tag": "H2",
+        "text": "Why it exists"
+      },
+      {
+        "tag": "H2",
+        "text": "What it tracks"
+      },
+      {
+        "tag": "H2",
+        "text": "How it is built"
+      },
+      {
+        "tag": "H2",
+        "text": "Who maintains it"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "About Content Tracker"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 96,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/help",
+    "width": 768,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 1298,
+    "screenshot": "local_help_768_light.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "Help & FAQ - Content Tracker",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 753,
+    "docClientWidth": 768,
+    "bodyScrollWidth": 753,
+    "docScrollHeight": 2468,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "Submit page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 84,
+        "h": 16,
+        "text": "/calendar.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 138,
+        "h": 16,
+        "text": "/calendar/netflix.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 118,
+        "h": 16,
+        "text": "RSS at /feed.xml"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "privacy page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 92,
+        "h": 16,
+        "text": "Contact page"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Help & FAQ"
+      },
+      {
+        "tag": "H2",
+        "text": "How are viewing hours calculated?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is the same show listed more than once?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a film or series missing from the watchlist?"
+      },
+      {
+        "tag": "H2",
+        "text": "How does the year-over-year comparison work?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a release missing from the calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "Which streaming services does the calendar cover?"
+      },
+      {
+        "tag": "H2",
+        "text": "Can I subscribe to the release calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "What do the ratings show?"
+      },
+      {
+        "tag": "H2",
+        "text": "Does the site track visitors?"
+      },
+      {
+        "tag": "H2",
+        "text": "How do I report a correction?"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Help & FAQ"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 64,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/calendar",
+    "width": 768,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 5504,
+    "screenshot": "local_calendar_768_light.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=none&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=DE%2CFR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=GB%2CIN&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=2027-01-01%2C2027-01-01&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IT%2CBR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=MX%2CJP&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NL%2CES&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NO%2CDK&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=PL%2CPT&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IE%2CNZ&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=KR%2CSE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=CA%2CAU&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=SG&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=ZA%2CAE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 753,
+    "docClientWidth": 768,
+    "bodyScrollWidth": 753,
+    "docScrollHeight": 1117,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 124,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/",
+    "width": 768,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 5150,
+    "screenshot": "local_home_768_dark.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 753,
+    "docClientWidth": 768,
+    "bodyScrollWidth": 753,
+    "docScrollHeight": 1117,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 340,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/about",
+    "width": 768,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 1428,
+    "screenshot": "local_about_768_dark.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "About Content Tracker - a personal media analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 753,
+    "docClientWidth": 768,
+    "bodyScrollWidth": 753,
+    "docScrollHeight": 2111,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 52,
+        "h": 16,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 64,
+        "h": 16,
+        "text": "LinkedIn"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 204,
+        "h": 16,
+        "text": "parth-portfolio-wb.pages.dev"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "About Content Tracker"
+      },
+      {
+        "tag": "H2",
+        "text": "What this site is"
+      },
+      {
+        "tag": "H2",
+        "text": "Why it exists"
+      },
+      {
+        "tag": "H2",
+        "text": "What it tracks"
+      },
+      {
+        "tag": "H2",
+        "text": "How it is built"
+      },
+      {
+        "tag": "H2",
+        "text": "Who maintains it"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "About Content Tracker"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 168,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/help",
+    "width": 768,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 1296,
+    "screenshot": "local_help_768_dark.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "Help & FAQ - Content Tracker",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 753,
+    "docClientWidth": 768,
+    "bodyScrollWidth": 753,
+    "docScrollHeight": 2468,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "Submit page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 84,
+        "h": 16,
+        "text": "/calendar.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 138,
+        "h": 16,
+        "text": "/calendar/netflix.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 118,
+        "h": 16,
+        "text": "RSS at /feed.xml"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "privacy page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 92,
+        "h": 16,
+        "text": "Contact page"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Help & FAQ"
+      },
+      {
+        "tag": "H2",
+        "text": "How are viewing hours calculated?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is the same show listed more than once?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a film or series missing from the watchlist?"
+      },
+      {
+        "tag": "H2",
+        "text": "How does the year-over-year comparison work?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a release missing from the calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "Which streaming services does the calendar cover?"
+      },
+      {
+        "tag": "H2",
+        "text": "Can I subscribe to the release calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "What do the ratings show?"
+      },
+      {
+        "tag": "H2",
+        "text": "Does the site track visitors?"
+      },
+      {
+        "tag": "H2",
+        "text": "How do I report a correction?"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Help & FAQ"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 48,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/calendar",
+    "width": 768,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 5478,
+    "screenshot": "local_calendar_768_dark.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=none&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=DE%2CFR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=GB%2CIN&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=2027-01-01%2C2027-01-01&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IT%2CBR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=MX%2CJP&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NL%2CES&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NO%2CDK&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=PL%2CPT&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IE%2CNZ&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=KR%2CSE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=CA%2CAU&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=SG&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=ZA%2CAE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 753,
+    "docClientWidth": 768,
+    "bodyScrollWidth": 753,
+    "docScrollHeight": 1117,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 140,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/",
+    "width": 390,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 5610,
+    "screenshot": "local_home_390_light.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 390,
+    "docClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "docScrollHeight": 989,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 568,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/about",
+    "width": 390,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 1346,
+    "screenshot": "local_about_390_light.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "About Content Tracker - a personal media analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 390,
+    "docClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "docScrollHeight": 2994,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "privacy page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 52,
+        "h": 16,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 64,
+        "h": 16,
+        "text": "LinkedIn"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 204,
+        "h": 16,
+        "text": "parth-portfolio-wb.pages.dev"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "About Content Tracker"
+      },
+      {
+        "tag": "H2",
+        "text": "What this site is"
+      },
+      {
+        "tag": "H2",
+        "text": "Why it exists"
+      },
+      {
+        "tag": "H2",
+        "text": "What it tracks"
+      },
+      {
+        "tag": "H2",
+        "text": "How it is built"
+      },
+      {
+        "tag": "H2",
+        "text": "Who maintains it"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "About Content Tracker"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 104,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/help",
+    "width": 390,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 1352,
+    "screenshot": "local_help_390_light.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "Help & FAQ - Content Tracker",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 390,
+    "docClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "docScrollHeight": 3443,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "Submit page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 84,
+        "h": 16,
+        "text": "/calendar.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 138,
+        "h": 16,
+        "text": "/calendar/netflix.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 118,
+        "h": 16,
+        "text": "RSS at /feed.xml"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "privacy page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 92,
+        "h": 16,
+        "text": "Contact page"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Help & FAQ"
+      },
+      {
+        "tag": "H2",
+        "text": "How are viewing hours calculated?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is the same show listed more than once?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a film or series missing from the watchlist?"
+      },
+      {
+        "tag": "H2",
+        "text": "How does the year-over-year comparison work?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a release missing from the calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "Which streaming services does the calendar cover?"
+      },
+      {
+        "tag": "H2",
+        "text": "Can I subscribe to the release calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "What do the ratings show?"
+      },
+      {
+        "tag": "H2",
+        "text": "Does the site track visitors?"
+      },
+      {
+        "tag": "H2",
+        "text": "How do I report a correction?"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Help & FAQ"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 84,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/calendar",
+    "width": 390,
+    "theme": "light",
+    "status": 200,
+    "loadMs": 5407,
+    "screenshot": "local_calendar_390_light.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=none&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=2027-01-01%2C2027-01-01&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NL%2CES&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=DE%2CFR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=MX%2CJP&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=KR%2CSE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IT%2CBR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=GB%2CIN&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=PL%2CPT&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IE%2CNZ&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=ZA%2CAE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NO%2CDK&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=CA%2CAU&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=SG&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "",
+    "bodyBg": "rgb(241, 238, 230)",
+    "bodyColor": "rgb(27, 26, 22)",
+    "docScrollWidth": 390,
+    "docClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "docScrollHeight": 989,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 64,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/",
+    "width": 390,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 5153,
+    "screenshot": "local_home_390_dark.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 390,
+    "docClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "docScrollHeight": 989,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 336,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/about",
+    "width": 390,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 1399,
+    "screenshot": "local_about_390_dark.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "About Content Tracker - a personal media analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 390,
+    "docClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "docScrollHeight": 2994,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "privacy page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 52,
+        "h": 16,
+        "text": "llms.txt"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 64,
+        "h": 16,
+        "text": "LinkedIn"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 204,
+        "h": 16,
+        "text": "parth-portfolio-wb.pages.dev"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "About Content Tracker"
+      },
+      {
+        "tag": "H2",
+        "text": "What this site is"
+      },
+      {
+        "tag": "H2",
+        "text": "Why it exists"
+      },
+      {
+        "tag": "H2",
+        "text": "What it tracks"
+      },
+      {
+        "tag": "H2",
+        "text": "How it is built"
+      },
+      {
+        "tag": "H2",
+        "text": "Who maintains it"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "About Content Tracker"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 140,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/help",
+    "width": 390,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 1338,
+    "screenshot": "local_help_390_dark.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [],
+    "externalHosts": [],
+    "title": "Help & FAQ - Content Tracker",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 390,
+    "docClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "docScrollHeight": 3443,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "Submit page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 84,
+        "h": 16,
+        "text": "/calendar.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 138,
+        "h": 16,
+        "text": "/calendar/netflix.ics"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 118,
+        "h": 16,
+        "text": "RSS at /feed.xml"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 88,
+        "h": 16,
+        "text": "privacy page"
+      },
+      {
+        "sel": "main#doc.doc-main>div.doc-card>p>a",
+        "w": 92,
+        "h": 16,
+        "text": "Contact page"
+      }
+    ],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Help & FAQ"
+      },
+      {
+        "tag": "H2",
+        "text": "How are viewing hours calculated?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is the same show listed more than once?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a film or series missing from the watchlist?"
+      },
+      {
+        "tag": "H2",
+        "text": "How does the year-over-year comparison work?"
+      },
+      {
+        "tag": "H2",
+        "text": "Why is a release missing from the calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "Which streaming services does the calendar cover?"
+      },
+      {
+        "tag": "H2",
+        "text": "Can I subscribe to the release calendar?"
+      },
+      {
+        "tag": "H2",
+        "text": "What do the ratings show?"
+      },
+      {
+        "tag": "H2",
+        "text": "Does the site track visitors?"
+      },
+      {
+        "tag": "H2",
+        "text": "How do I report a correction?"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Help & FAQ"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 1,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#doc",
+    "tokens": {},
+    "perf": {
+      "lcp": 96,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  },
+  {
+    "tag": "local",
+    "base": "http://127.0.0.1:8899",
+    "route": "/calendar",
+    "width": 390,
+    "theme": "dark",
+    "status": 200,
+    "loadMs": 5423,
+    "screenshot": "local_calendar_390_dark.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "bad": [
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=none&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=DE%2CFR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=CA%2CAU&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=2027-01-01%2C2027-01-01&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IT%2CBR&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=MX%2CJP&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NL%2CES&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=NO%2CDK&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=PL%2CPT&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=IE%2CNZ&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=KR%2CSE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=GB%2CIN&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=SG&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=ZA%2CAE&include=movies&data=3",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist?goal=1",
+      "404 http://127.0.0.1:8899/.netlify/functions/watchlist"
+    ],
+    "externalHosts": [],
+    "title": "Content Tracker - media watchlist & analytics dashboard",
+    "lang": "en",
+    "themeClass": "dark",
+    "bodyBg": "rgb(17, 24, 21)",
+    "bodyColor": "rgb(232, 227, 214)",
+    "docScrollWidth": 390,
+    "docClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "docScrollHeight": 989,
+    "overflowPx": 0,
+    "offRight": [],
+    "offLeft": [],
+    "clipped": [],
+    "tiny": [],
+    "unnamedControls": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Couldn't load your watchlist"
+      }
+    ],
+    "skips": [],
+    "h1": [
+      "Couldn't load your watchlist"
+    ],
+    "imgs": {
+      "count": 0,
+      "missingAlt": [],
+      "noDimensionAttrs": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "external": 0
+    },
+    "forms": {
+      "controls": 0,
+      "unlabeled": []
+    },
+    "landmarks": {
+      "header": 0,
+      "nav": 1,
+      "main": 1,
+      "footer": 1
+    },
+    "skipLink": "#app",
+    "tokens": {},
+    "perf": {
+      "lcp": 68,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  }
+]

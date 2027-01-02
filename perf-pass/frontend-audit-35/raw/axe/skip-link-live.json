@@ -1,0 +1,418 @@
+[
+  {
+    "tag": "live",
+    "width": 390,
+    "route": "/",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 3,
+      "mainTop": 147,
+      "activeTop": 147
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 390,
+    "route": "/current",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 16,
+      "mainTop": 134,
+      "activeTop": 134
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 390,
+    "route": "/alltime",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 58,
+      "mainTop": 92,
+      "activeTop": 92
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 390,
+    "route": "/data",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "",
+      "active": "main#app",
+      "scrollY": 58,
+      "mainTop": 92,
+      "activeTop": 92
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 390,
+    "route": "/calendar",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 96,
+      "mainTop": 54,
+      "activeTop": 54
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 390,
+    "route": "/timeline",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 16,
+      "mainTop": 134,
+      "activeTop": 134
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 390,
+    "route": "/about",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#doc",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#doc",
+      "active": "main#doc",
+      "scrollY": 213,
+      "mainTop": 0,
+      "activeTop": 0
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 390,
+    "route": "/help",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#doc",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#doc",
+      "active": "main#doc",
+      "scrollY": 213,
+      "mainTop": 0,
+      "activeTop": 0
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 1280,
+    "route": "/",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 3,
+      "mainTop": 65,
+      "activeTop": 65
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 1280,
+    "route": "/current",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 26,
+      "mainTop": 42,
+      "activeTop": 42
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 1280,
+    "route": "/alltime",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 58,
+      "mainTop": 10,
+      "activeTop": 10
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 1280,
+    "route": "/data",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "",
+      "active": "main#app",
+      "scrollY": 67,
+      "mainTop": 1,
+      "activeTop": 1
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 1280,
+    "route": "/calendar",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 3,
+      "mainTop": 65,
+      "activeTop": 65
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 1280,
+    "route": "/timeline",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#app",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 67,
+      "mainTop": 1,
+      "activeTop": 1
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 1280,
+    "route": "/about",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#doc",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#doc",
+      "active": "main#doc",
+      "scrollY": 188,
+      "mainTop": 0,
+      "activeTop": 0
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  },
+  {
+    "tag": "live",
+    "width": 1280,
+    "route": "/help",
+    "before": {
+      "tag": "a",
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "href": "#doc",
+      "top": 8,
+      "left": 16,
+      "w": 130,
+      "h": 45,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "outline": "solid 2px rgb(185, 68, 42)"
+    },
+    "after": {
+      "hash": "#doc",
+      "active": "main#doc",
+      "scrollY": 188,
+      "mainTop": 0,
+      "activeTop": 0
+    },
+    "firstTabIsSkip": true,
+    "skipVisible": true
+  }
+]

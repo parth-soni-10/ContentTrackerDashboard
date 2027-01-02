@@ -1,0 +1,196 @@
+=== robots.txt ===
+# The whole site is one dashboard plus seven written pages, and everything published
+# is meant to be crawled; the job here is to point at the sitemap and at the
+# agent guide. /llms.txt explains when the site is worth using and which public
+# JSON endpoints an agent may read.
+User-agent: *
+Allow: /
+
+Sitemap: https://contenttrackerdashboard.pages.dev/sitemap.xml
+
+=== sitemap.xml ===
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The dashboard, the eight public SPA views and the written pages.
+
+     This file is the base of the served sitemap, not the whole of it: the
+     router (functions/_sitemap.js) parses it and rewrites the lastmod element of the
+     data views and the status page from the data's own timestamps, then appends the
+     month archives (one page per month, when the month has at least three
+     releases). The written pages keep the stamps below, which
+     `node tools/build-meta.mjs` derives from their source commits.
+
+     A dynamic view therefore reports when its data changed, not when its source
+     file was committed, and omits the element entirely when the data has no
+     timestamp to give. Each month archive carries the first day of the month it
+     covers - the same date the page shows and its structured data holds - so a
+     rebuild cannot restamp it, also written by the router. A month that has not
+     started yet is listed without the element. Feeds, JSON APIs, robots.txt and llms.txt are
+     deliberately absent: machine endpoints create coverage noise without adding
+     a page to index. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://contenttrackerdashboard.pages.dev/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/about</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/help</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/press</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/status</loc>
+    <lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/terms</loc>
+    <lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/contact</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/privacy</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/current</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/alltime</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/data</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/timeline</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/suggestions</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/submit</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2027-02</loc></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2027-02/daily</loc></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2027-01</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-12</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-12/daily</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-11</loc><lastmod>2026-11-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-11/daily</loc><lastmod>2026-11-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-10</loc><lastmod>2026-10-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-10/daily</loc><lastmod>2026-10-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-09</loc><lastmod>2026-09-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-09/daily</loc><lastmod>2026-09-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-08</loc><lastmod>2026-08-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-08/daily</loc><lastmod>2026-08-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-07</loc><lastmod>2026-07-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-07/daily</loc><lastmod>2026-07-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-06</loc><lastmod>2026-06-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-06/daily</loc><lastmod>2026-06-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-05</loc><lastmod>2026-05-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-05/daily</loc><lastmod>2026-05-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-04</loc><lastmod>2026-04-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-04/daily</loc><lastmod>2026-04-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-03</loc><lastmod>2026-03-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-03/daily</loc><lastmod>2026-03-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-02</loc><lastmod>2026-02-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-02/daily</loc><lastmod>2026-02-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-01</loc><lastmod>2026-01-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2026-01/daily</loc><lastmod>2026-01-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-12</loc><lastmod>2025-12-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-12/daily</loc><lastmod>2025-12-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-11</loc><lastmod>2025-11-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-11/daily</loc><lastmod>2025-11-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-10</loc><lastmod>2025-10-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-10/daily</loc><lastmod>2025-10-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-09</loc><lastmod>2025-09-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-09/daily</loc><lastmod>2025-09-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-08</loc><lastmod>2025-08-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-08/daily</loc><lastmod>2025-08-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-07</loc><lastmod>2025-07-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-07/daily</loc><lastmod>2025-07-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-06</loc><lastmod>2025-06-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-06/daily</loc><lastmod>2025-06-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-05</loc><lastmod>2025-05-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-05/daily</loc><lastmod>2025-05-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-04</loc><lastmod>2025-04-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-04/daily</loc><lastmod>2025-04-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-03</loc><lastmod>2025-03-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-03/daily</loc><lastmod>2025-03-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-02</loc><lastmod>2025-02-01</lastmod></url>
+  <url><loc>https://contenttrackerdashboard.pages.dev/calendar/2025-02/daily</loc><lastmod>2025-02-01</lastmod></url>
+</urlset>
+
+=== 404 real response ===
+HTTP/2 404 
+date: Sat, 02 Jan 2027 12:46:35 GMT
+content-type: text/html; charset=utf-8
+content-length: 2808
+access-control-allow-origin: *
+cache-control: no-store
+etag: "165fd3e20252453ce2c812da90a3dd97"
+last-modified: Sat, 02 Jan 2027 03:47:45 GMT
+link: <https://image.tmdb.org>; rel=preconnect, <https://static.tvmaze.com>; rel=preconnect
+strict-transport-security: max-age=31536000; includeSubDomains
+vary: Accept
+x-robots-tag: noindex
+content-security-policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https://image.tmdb.org https://static.tvmaze.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self' https://dashboards-home-portal.pages.dev
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://b.nel.cloudflare.com/report?s=v2%3Atb547Ydtlp4jljyscAUsN8aPwTyFn4AhIYCaKamb1JwP4rG2UiE7LwhpeLGF8dOSmhLG5rb5sgC7plxzZHwI%2BlICiTr8ihuKVMDgZR0imyla3QAyNQy3One0puAQnOTWhtmUnR1o3et5xRKqhYxb0LkhD4o%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a739de11e8ad7bbc-IAD
+alt-svc: h3=":443"; ma=86400
+
+--- body
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f1eee6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111815" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex">
+  <title>Page not found - Content Tracker</title>
+  <meta name="description" content="That address does not exist on Content Tracker. The dashboard, About, Contact and Privacy pages are linked here.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <!-- Only the theme initializer runs here; it applies the saved light/dark
+       preference before first paint. The sheet is same-origin because the
+       deployed CSP is style-src 'self' with no 'unsafe-inline'. -->
+  <link rel="preload" href="/fonts/newsreader-latin.woff2?v=4" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2?v=4" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/docs.53ffd93e6b.css">
+  <script src="/theme-init.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#doc">Skip to content</a>
+
+<nav>
+  <a class="nav-brand" href="/" aria-label="Content Tracker home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg> Content Tracker</a>
+  <div class="nav-tabs">
+    <a class="nav-tab" href="/">Dashboard</a>
+    <a class="nav-tab" href="/about">About</a>
+    <a class="nav-tab" href="/contact">Contact</a>
+    <a class="nav-tab" href="/privacy">Privacy</a>
+  </div>
+</nav>
+
+<main id="doc" tabindex="-1" class="doc-error">
+  <div class="doc-card">
+    <div class="doc-code" aria-hidden="true">404</div>
+    <h1>Page not found</h1>
+    <p>That address does not exist on Content Tracker. It may be mistyped, or the page may have moved when the site was reorganised.</p>
+    <p>Nothing has been lost: this is a missing page, not a page that failed to load. The watchlist itself is unchanged, and the dashboard is one click away below.</p>
+    <div class="doc-actions">
+      <a href="/">Back to the dashboard</a>
+      <a href="/about">About the site</a>
+      <a href="/contact">Report a broken link</a>
+    </div>
+    <p class="doc-meta">Agents: request any page with <code>Accept: text/markdown</code> for a Markdown body. The machine index is at <a href="/llms.txt">/llms.txt</a>, and every page is listed in the <a href="/sitemap.xml">sitemap</a>.</p>
+  </div>
+</main>
+<script src="/polish.js" defer></script>
+</body>
+</html>
+
+
+=== llms.txt head ===
+# Content Tracker
+
+> Content Tracker is a personal media watchlist and analytics dashboard at https://contenttrackerdashboard.pages.dev. It records every film and series its author watches - with genre, platform, episode count, screentime and watch date - and turns that history into viewing statistics, filters and year-over-year comparisons.
+
+Content Tracker is one person's viewing history (about 400 titles), not a public catalogue or a ratings database. Browsers get the HTML application; agents can request the Markdown representation of any page, or read the public watchlist JSON. There are no accounts, no advertising and no cross-site tracking; Cloudflare Web Analytics provides cookieless aggregate page views and Core Web Vitals.
+
+## When to use this
+
+Use Content Tracker when the question is about **this author's viewing history or this site's data**:
+
+- What has Parth Shirish Soni watched recently, this year, or in a given year - titles, seasons, genres and platforms.
+- How many hours or titles were watched in a period, and how that compares with the same months of the previous year.
+- Which streaming platform or genre dominates the watchlist, or which months were the heaviest.
+- Whether a specific film or series is already in the watchlist, and on which date and platform it was watched.
+- What is releasing on the streaming services the watchlist follows, for a given month and region (the Calendar pages and the calendar endpoint).
+- Questions about how the dashboard is built, what it stores, or how to report a correction (the About, Privacy and Contact pages).
+
+Do not use Content Tracker as a general film database: it only covers titles its author watched, so absence means "not watched or not logged", not "does not exist". It has no box-office, audience or industry figures, and it is not a recommendations service for third parties. For catalogues and ratings use TMDB or IMDb instead.
+
+How an agent should call it:

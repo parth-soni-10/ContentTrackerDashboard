@@ -1,0 +1,207 @@
+{
+  "tag": "live",
+  "base": "https://contenttrackerdashboard.pages.dev",
+  "form": {
+    "empty": {
+      "msgText": "Please enter a title.",
+      "msgHTML": "<div class=\"sf-error\">Please enter a title.</div>",
+      "titleAriaInvalid": "true",
+      "titleAriaDescribedby": "sf-msg",
+      "activeElement": "sf-title",
+      "msgRole": "status"
+    },
+    "filled": {
+      "chars": "10",
+      "titleValue": "Audit test title",
+      "submitDisabled": false
+    },
+    "suggestionError": {
+      "sidebarText": "Recent Suggestions No suggestions yet. Stats Total suggestions 0 Top genre - Top platform -",
+      "retryButton": false
+    }
+  },
+  "calendarError": {
+    "error": {
+      "loadingVisible": false,
+      "mainText": "Couldn't load the release calendar. Unable to load the calendar Try again",
+      "retry": true
+    },
+    "apiRequestsSeen": [
+      "https://contenttrackerdashboard.pages.dev/calendar",
+      "https://contenttrackerdashboard.pages.dev/views/calendar.js",
+      "https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=none&data=3",
+      "https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=episodes&backfill=2027-01-01%2C2027-01-01&data=3",
+      "https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=US&include=movies&data=3",
+      "https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=GB%2CIN&include=movies&data=3",
+      "https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=CA%2CAU&include=movies&data=3",
+      "https://contenttrackerdashboard.pages.dev/.netlify/functions/calendar?from=2027-01-01&to=2027-01-31&region=all&regions=DE%2CFR&include=movies&data=3"
+    ]
+  },
+  "dataError": {
+    "mainText": "All shows & movies Full watchlist, sorted by watch date All Years All Years 2026 2025 2024 All Platforms All Platforms Amazon Prime Video Angel Studios Apple TV Store Apple TV+ CBS CineMember Disney+ Eurosport FOX HBO Max Hulu JioCinema Lionsgate+ Amazon Chann",
+    "emptyState": null,
+    "noteCard": null
+  },
+  "print": [
+    {
+      "width": 390,
+      "theme": "light",
+      "nav": {
+        "display": "grid",
+        "vis": "visible",
+        "w": 375,
+        "h": 150,
+        "bg": "rgb(241, 238, 230)",
+        "color": "rgb(27, 26, 22)"
+      },
+      "footer": {
+        "display": "flex",
+        "vis": "visible",
+        "w": 375,
+        "h": 145,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(101, 95, 83)"
+      },
+      "header": {
+        "display": "flex",
+        "vis": "visible",
+        "w": 375,
+        "h": 96,
+        "bg": "rgb(241, 238, 230)",
+        "color": "rgb(27, 26, 22)"
+      },
+      "main": {
+        "display": "block",
+        "vis": "visible",
+        "w": 375,
+        "h": 7343,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(27, 26, 22)"
+      },
+      "bodyBg": "rgb(241, 238, 230)",
+      "bodyColor": "rgb(27, 26, 22)",
+      "docH": 7638,
+      "screenshot": "print_calendar_390_light.png"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "nav": {
+        "display": "grid",
+        "vis": "visible",
+        "w": 375,
+        "h": 150,
+        "bg": "rgb(12, 18, 16)",
+        "color": "rgb(232, 227, 214)"
+      },
+      "footer": {
+        "display": "flex",
+        "vis": "visible",
+        "w": 375,
+        "h": 145,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(159, 155, 143)"
+      },
+      "header": {
+        "display": "flex",
+        "vis": "visible",
+        "w": 375,
+        "h": 96,
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)"
+      },
+      "main": {
+        "display": "block",
+        "vis": "visible",
+        "w": 375,
+        "h": 1339,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(232, 227, 214)"
+      },
+      "bodyBg": "rgb(17, 24, 21)",
+      "bodyColor": "rgb(232, 227, 214)",
+      "docH": 1634,
+      "screenshot": "print_calendar_390_dark.png"
+    },
+    {
+      "width": 1280,
+      "theme": "light",
+      "nav": {
+        "display": "flex",
+        "vis": "visible",
+        "w": 1265,
+        "h": 68,
+        "bg": "rgb(241, 238, 230)",
+        "color": "rgb(27, 26, 22)"
+      },
+      "footer": {
+        "display": "flex",
+        "vis": "visible",
+        "w": 1265,
+        "h": 68,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(101, 95, 83)"
+      },
+      "header": {
+        "display": "flex",
+        "vis": "visible",
+        "w": 1265,
+        "h": 170,
+        "bg": "rgb(241, 238, 230)",
+        "color": "rgb(27, 26, 22)"
+      },
+      "main": {
+        "display": "block",
+        "vis": "visible",
+        "w": 1265,
+        "h": 1189,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(27, 26, 22)"
+      },
+      "bodyBg": "rgb(241, 238, 230)",
+      "bodyColor": "rgb(27, 26, 22)",
+      "docH": 1325,
+      "screenshot": "print_calendar_1280_light.png"
+    },
+    {
+      "width": 1280,
+      "theme": "dark",
+      "nav": {
+        "display": "flex",
+        "vis": "visible",
+        "w": 1265,
+        "h": 68,
+        "bg": "rgb(12, 18, 16)",
+        "color": "rgb(232, 227, 214)"
+      },
+      "footer": {
+        "display": "flex",
+        "vis": "visible",
+        "w": 1265,
+        "h": 68,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(159, 155, 143)"
+      },
+      "header": {
+        "display": "flex",
+        "vis": "visible",
+        "w": 1265,
+        "h": 170,
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)"
+      },
+      "main": {
+        "display": "block",
+        "vis": "visible",
+        "w": 1265,
+        "h": 1189,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(232, 227, 214)"
+      },
+      "bodyBg": "rgb(17, 24, 21)",
+      "bodyColor": "rgb(232, 227, 214)",
+      "docH": 1325,
+      "screenshot": "print_calendar_1280_dark.png"
+    }
+  ]
+}
