@@ -78,6 +78,7 @@ and the shared overlays/shadows (`--scrim`, `--scrim-soft`, `--ripple`,
 | `--type-18` | `18px` |
 | `--type-19` | `19px` |
 | `--type-22` | `22px` |
+| `--type-23` | `23px` |
 | `--type-24` | `24px` |
 | `--type-26` | `26px` |
 | `--type-34` | `34px` |
@@ -86,10 +87,10 @@ and the shared overlays/shadows (`--scrim`, `--scrim-soft`, `--ripple`,
 uppercase tracking; every other label is sentence case with no label tracking.
 
 **Type scale:** the rendered scale runs 12, 12.5, 13, 13.5, 14, 14.5, 15, 16,
-17, 18, 19, 20, 22, 24, 26, 28, 34px, plus the fluid display and stat clamps
+17, 18, 19, 20, 22, 23, 24, 26, 28, 34px, plus the fluid display and stat clamps
 (`--type-display`, `--type-stat`). Every fixed size used three or more times
 is a token above; the remaining raw sizes are one-offs inside a single rule or
-clamp (16.5, 21, 23, 30, 31, 32, 36, 38, 44, 46, 48, 64, 68px).
+clamp (16.5, 21, 30, 31, 32, 36, 38, 44, 46, 48, 64, 68px).
 
 ### Spacing tokens
 

@@ -29,11 +29,11 @@
   --jr-active: var(--green);
   --jr-text: var(--text-mid);
   --jr-active-text: var(--on-green);
-  --jr-gap: 8px;
+  --jr-gap: var(--space-1);
   --jr-radius: var(--r-18);
-  --jr-h: 36px;
-  --jr-font: 13px;
-  --jr-px: 16px;
+  --jr-h: var(--space-36px);
+  --jr-font: var(--type-caption);
+  --jr-px: var(--space-2);
   --jr-pad-x: 0px;
   --jr-pad-y: 0px;
   padding: var(--jr-pad-y) var(--jr-pad-x);

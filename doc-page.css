@@ -49,13 +49,15 @@ html.archive.no-js .nav-tabs {
    The same boxes the application paints, so the hand-over from the static
    introduction to the live dashboard does not change the layout. */
 .static-doc { align-items: start; }
-.static-doc h2 { font-family: var(--serif); font-size: 23px; font-weight: 600; letter-spacing: 0; color: var(--text); margin: var(--space-28px) 0 var(--space-10px); display: flex; align-items: center; gap: var(--space-1); }
-.static-doc h2::before { content: ''; width: 5px; height: 5px; flex: none; background: var(--green); }
+.static-doc h2, .doc-card h2 { font-family: var(--serif); font-size: var(--type-23); font-weight: 600; letter-spacing: 0; color: var(--text); margin-bottom: var(--space-10px); display: flex; align-items: center; gap: var(--space-1); }
+.static-doc h2 { margin: var(--space-28px) 0 var(--space-10px); }
+.static-doc h2::before, .doc-card h2::before { content: ''; width: 5px; height: 5px; flex: none; background: var(--green); }
 .static-doc h2:first-child { margin-top: 0; }
-.static-doc h3 { font-family: var(--serif); font-size: var(--type-17); font-weight: 600; color: var(--text); margin: var(--space-20px) 0 var(--space-6px); }
-.static-doc p, .static-doc li { font-size: var(--type-14); line-height: 1.75; color: var(--text-mid); }
-.static-doc p + p { margin-top: var(--space-10px); }
-.static-doc ul { margin: var(--space-1) 0 0; padding-left: var(--space-20px); display: grid; gap: var(--space-6px); }
+.static-doc h3, .doc-card h3 { font-family: var(--serif); font-size: var(--type-17); font-weight: 600; color: var(--text); margin: var(--space-20px) 0 var(--space-6px); }
+.static-doc p, .static-doc li, .doc-card p, .doc-card li { font-size: var(--type-14); line-height: 1.75; color: var(--text-mid); }
+.static-doc p + p, .doc-card p + p { margin-top: var(--space-10px); }
+.static-doc ul, .doc-card ul { margin: var(--space-1) 0 0; padding-left: var(--space-20px); display: grid; gap: var(--space-1); }
+.static-doc ul { gap: var(--space-6px); }
 /* A month archive can hold a thousand releases, so each row is one <li> with
    the title as the only heavy text and one <i> for platform and rating. The
    markup is compact on purpose; the type is the same as the old <strong> and
@@ -63,23 +65,16 @@ html.archive.no-js .nav-tabs {
 .archive-list li { font-weight: 700; }
 .archive-list li::marker { font-weight: 400; }
 .archive-list li i { font-style: normal; font-weight: 400; color: var(--text-soft); font-size: var(--type-caption); }
-.static-doc a { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
-.static-doc code { font-family: var(--ui), sans-serif; font-size: var(--type-12-5); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--r-5); padding: var(--space-1px) var(--space-5px); }
+.static-doc a, .doc-card a { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
+.static-doc code, .doc-card code { font-family: var(--ui), sans-serif; font-size: var(--type-12-5); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--r-5); padding: var(--space-1px) var(--space-5px); }
 
 /* ── WRITTEN PAGES ─────────────────────────────────────────────────────────
    /about, /contact and /privacy. One readable column, the same header band as
    the app's pages, and cards for the body so the pages belong to the site. */
 .doc-main { max-width: 900px; width: 100%; margin: 0 auto; padding: var(--space-4) var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: var(--space-20px); }
 .doc-card { background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--green); border-radius: var(--r); box-shadow: var(--shadow-sm); padding: var(--space-26px) var(--space-30px); }
-.doc-card h2 { font-family: var(--serif); font-size: 23px; font-weight: 600; letter-spacing: 0; color: var(--text); margin-bottom: var(--space-10px); display: flex; align-items: center; gap: var(--space-1); }
-.doc-card h2::before { content: ''; width: 5px; height: 5px; flex: none; background: var(--green); }
-.doc-card h3 { font-family: var(--serif); font-size: var(--type-17); font-weight: 600; color: var(--text); margin: var(--space-20px) 0 var(--space-6px); }
 .doc-card h3:first-of-type { margin-top: var(--space-14px); }
-.doc-card p, .doc-card li { font-size: var(--type-14); line-height: 1.75; color: var(--text-mid); }
-.doc-card p + p { margin-top: var(--space-10px); }
-.doc-card ul { margin: var(--space-1) 0 0; padding-left: var(--space-20px); display: grid; gap: var(--space-1); }
-.doc-card a { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
-.doc-card code { font-family: var(--ui), sans-serif; font-size: var(--type-12-5); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--r-5); padding: var(--space-1px) var(--space-5px); word-break: break-word; }
+.doc-card code { word-break: break-word; }
 .doc-lead { font-size: var(--type-15) !important; color: var(--text) !important; }
 .doc-meta { font-size: var(--type-12-5); color: var(--text-soft); margin-top: var(--space-14px); }
 
@@ -163,7 +158,6 @@ html.archive.no-js .nav-tabs {
   font-family: var(--ui) !important; font-size: var(--type-24) !important; font-weight: 600 !important;
   letter-spacing: -.03em !important; color: var(--text) !important; margin-bottom: var(--space-10px) !important;
 }
-.doc-card h2::before, .static-doc h2::before { display: none !important; }
 .doc-card h3, .static-doc h3 { font-family: var(--ui) !important; font-size: var(--type-17) !important; font-weight: 600 !important; }
 .doc-card p, .doc-card li, .static-doc p, .static-doc li {
   font-family: var(--sans) !important; font-size: 16.5px !important; line-height: 1.7 !important; color: var(--text-mid) !important;
@@ -202,11 +196,9 @@ html.archive.no-js .nav-tabs {
    Each of these three tables has one right edge and one left edge, and the
    status table reads as label + value rather than as a page of headings.
    ========================================================================== */
-.press-table th, .press-table td { padding: var(--space-1) var(--space-10px); }
 /* The first column starts on the card's text edge and the last ends on it. */
 .press-table th:first-child, .press-table td:first-child { padding-left: 0; }
 .press-table th:last-child, .press-table td:last-child { padding-right: 0; }
-.press-table td:last-child, .press-table th:last-child { text-align: right; }
 
 /* The data-status table is a fact list, not a share column: values read left,
    in the same size as their labels, and a run of digits keeps its widths. */
