@@ -1,0 +1,3 @@
+SUGGESTION_ERROR {"retry":false}
+DATA_EMPTY {"empty":"No titles match your filters","found":"Skip to content\nContent Tracker\nReadme\nCurrent Year\nAll Time\nData\nTimeline\nCalendar\nRandom Pick\nSubmit\nAll shows & movie"}
+DATA_ERROR {"dat":"Name Type Genre Platform Screentime Rating Watch Date▼ The Hunting Wives S2 8 eps Series Drama Netflix 449 mins ★ ★ ★ ★ ★ 6.8 18 Dec 2026 The Body S1 8 eps Series Mystery Netflix 446 mins ★ ★ ★ ★ ★ 8.1 11 Dec 2026 The Hunting Wives S1 8 eps Series Drama Netfli","empty":null,"retry":false}

@@ -1,0 +1,114 @@
+[
+  {
+    "route": "/about",
+    "width": 1280,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "cls": "skip-link",
+        "text": "Skip to content",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 130,
+          "h": 45
+        }
+      },
+      {
+        "tag": "a",
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 160,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "cls": "nav-tab",
+        "text": "Dashboard",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 67,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "cls": "nav-tab active",
+        "text": "About",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 38,
+          "h": 67
+        }
+      }
+    ]
+  },
+  {
+    "route": "/help",
+    "width": 1280,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "cls": "skip-link",
+        "text": "Skip to content",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 130,
+          "h": 45
+        }
+      },
+      {
+        "tag": "a",
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 160,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "cls": "nav-tab",
+        "text": "Dashboard",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 67,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "cls": "nav-tab",
+        "text": "About",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 38,
+          "h": 67
+        }
+      }
+    ]
+  }
+]

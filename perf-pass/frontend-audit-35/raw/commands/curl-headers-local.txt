@@ -1,0 +1,32 @@
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https://image.tmdb.org https://static.tvmaze.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self' https://dashboards-home-portal.pages.dev
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=()
+Link: <https://image.tmdb.org>; rel=preconnect, <https://static.tvmaze.com>; rel=preconnect
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-cache, must-revalidate, max-age=0
+Content-Encoding: br
+Content-Length: 5990
+Date: Sat, 02 Jan 2027 12:56:16 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https://image.tmdb.org https://static.tvmaze.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self' https://dashboards-home-portal.pages.dev
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=()
+Link: <https://image.tmdb.org>; rel=preconnect, <https://static.tvmaze.com>; rel=preconnect
+Content-Type: text/css; charset=utf-8
+Cache-Control: public, max-age=300, stale-while-revalidate=86400
+Content-Encoding: br
+Content-Length: 25704
+Date: Sat, 02 Jan 2027 12:56:16 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+

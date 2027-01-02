@@ -1,0 +1,57 @@
+AXE 390 light / viol 0 inc 1 contrastPass 21 contrastInc 23
+AXE 390 light /current viol 0 inc 1 contrastPass 43 contrastInc 0
+AXE 390 light /alltime viol 0 inc 1 contrastPass 46 contrastInc 0
+AXE 390 light /data viol 0 inc 1 contrastPass 42 contrastInc 0
+AXE 390 light /calendar viol 0 inc 2 contrastPass 60 contrastInc 4
+AXE 390 light /timeline viol 0 inc 2 contrastPass 55 contrastInc 4
+AXE 390 light /about viol 0 inc 0 contrastPass 29 contrastInc 0
+AXE 390 light /help viol 0 inc 0 contrastPass 27 contrastInc 0
+AXE 390 dark / viol 0 inc 1 contrastPass 21 contrastInc 23
+AXE 390 dark /current viol 0 inc 1 contrastPass 43 contrastInc 0
+AXE 390 dark /alltime viol 0 inc 1 contrastPass 46 contrastInc 0
+AXE 390 dark /data viol 0 inc 1 contrastPass 42 contrastInc 0
+AXE 390 dark /calendar viol 0 inc 2 contrastPass 59 contrastInc 4
+AXE 390 dark /timeline viol 0 inc 2 contrastPass 55 contrastInc 4
+AXE 390 dark /about viol 0 inc 0 contrastPass 29 contrastInc 0
+AXE 390 dark /help viol 0 inc 0 contrastPass 27 contrastInc 0
+AXE 1280 light / viol 0 inc 1 contrastPass 79 contrastInc 23
+AXE 1280 light /current viol 1 inc 1 contrastPass 50 contrastInc 0
+AXE 1280 light /alltime viol 0 inc 1 contrastPass 67 contrastInc 0
+AXE 1280 light /data viol 0 inc 2 contrastPass 292 contrastInc 126
+AXE 1280 light /calendar viol 0 inc 2 contrastPass 257 contrastInc 236
+AXE 1280 light /timeline viol 0 inc 2 contrastPass 54 contrastInc 5
+AXE 1280 light /about viol 0 inc 0 contrastPass 29 contrastInc 0
+AXE 1280 light /help viol 0 inc 0 contrastPass 32 contrastInc 0
+AXE 1280 dark / viol 0 inc 1 contrastPass 79 contrastInc 23
+AXE 1280 dark /current viol 1 inc 1 contrastPass 50 contrastInc 0
+AXE 1280 dark /alltime viol 0 inc 1 contrastPass 67 contrastInc 0
+AXE 1280 dark /data viol 0 inc 2 contrastPass 292 contrastInc 126
+AXE 1280 dark /calendar viol 0 inc 2 contrastPass 257 contrastInc 236
+AXE 1280 dark /timeline viol 0 inc 2 contrastPass 54 contrastInc 5
+AXE 1280 dark /about viol 0 inc 0 contrastPass 29 contrastInc 0
+AXE 1280 dark /help viol 0 inc 0 contrastPass 32 contrastInc 0
+FOCUS 390 / stops 24 noRing 0 skip {"cls":"","text":"Press","visibleAboveTop":true,"top":3359,"transform":"none","href":"/press"} -> {"hash":"","active":"body#","scrollY":0,"mainTop":213}
+FOCUS 390 /current stops 23 noRing 0 skip {"cls":"skip-link","text":"Skip to content","visibleAboveTop":true,"top":8,"transform":"matrix(1, 0, 0, 1, 0, 0)","href":"#app"} -> {"hash":"#app","active":"main#app","scrollY":0,"mainTop":150}
+FOCUS 390 /alltime stops 24 noRing 0 skip {"cls":"taste-bubble is-series ct-grow","text":"","visibleAboveTop":true,"top":2635,"transform":"matrix(0, 0, 0, 0, -5.14844, -5.14844)","href":null} -> {"hash":"","active":"main#app","scrollY":129,"mainTop":21}
+FOCUS 390 /data stops 24 noRing 0 skip {"cls":"sortable","text":"Screentime","visibleAboveTop":true,"top":867,"transform":"none","href":null} -> {"hash":"","active":"th#","scrollY":450,"mainTop":-300}
+FOCUS 390 /calendar stops 24 noRing 0 skip {"cls":"cal-item-title","text":"Irandu Vaanam","visibleAboveTop":true,"top":1028,"transform":"none","href":"https://www.imdb.com/find/?q=Irandu%20Vaanam%202027&s=tt"} -> {"hash":"","active":"a#","scrollY":568,"mainTop":-418}
+FOCUS 390 /timeline stops 24 noRing 0 skip {"cls":"tl-more","text":"Show 4 more","visibleAboveTop":true,"top":5576,"transform":"none","href":null} -> {"hash":"","active":"button#","scrollY":1219,"mainTop":-1069}
+FOCUS 390 /about stops 24 noRing 0 skip {"cls":"","text":"Data","visibleAboveTop":true,"top":2909,"transform":"none","href":"/data"} -> {"hash":"","active":"body#","scrollY":0,"mainTop":150}
+FOCUS 390 /help stops 24 noRing 0 skip {"cls":"","text":"Sitemap","visibleAboveTop":true,"top":3311,"transform":"none","href":"/sitemap.xml"} -> {"hash":"","active":"body#","scrollY":0,"mainTop":null}
+FOCUS 1280 / stops 24 noRing 0 skip {"cls":"","text":"Help","visibleAboveTop":true,"top":1309,"transform":"none","href":"/help"} -> {"hash":"","active":"body#","scrollY":0,"mainTop":188}
+FOCUS 1280 /current stops 23 noRing 0 skip {"cls":"skip-link","text":"Skip to content","visibleAboveTop":true,"top":8,"transform":"matrix(1, 0, 0, 1, 0, 0)","href":"#app"} -> {"hash":"#app","active":"main#app","scrollY":0,"mainTop":68}
+FOCUS 1280 /alltime stops 24 noRing 0 skip {"cls":"taste-bubble is-series ct-grow","text":"","visibleAboveTop":true,"top":1349,"transform":"matrix(0, 0, 0, 0, -6.69531, -6.69531)","href":null} -> {"hash":"","active":"main#app","scrollY":0,"mainTop":68}
+FOCUS 1280 /data stops 24 noRing 0 skip {"cls":"sortable","text":"Episodes","visibleAboveTop":true,"top":448,"transform":"none","href":null} -> {"hash":"","active":"th#","scrollY":0,"mainTop":68}
+FOCUS 1280 /calendar stops 24 noRing 0 skip {"cls":"cal-item-title","text":"Irandu Vaanam","visibleAboveTop":true,"top":796,"transform":"none","href":"https://www.imdb.com/find/?q=Irandu%20Vaanam%202027&s=tt"} -> {"hash":"","active":"a#","scrollY":0,"mainTop":68}
+FOCUS 1280 /timeline stops 24 noRing 0 skip {"cls":"tl-more","text":"Show 4 more","visibleAboveTop":true,"top":5217,"transform":"none","href":null} -> {"hash":"","active":"button#","scrollY":1017,"mainTop":-949}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Execution context was destroyed, most likely because of a navigation
+    at /workspace/chats/78dddb2fc29335ad22a5c057/ContentTrackerDashboard/perf-pass/frontend-audit-35/scripts/accessibility.mjs:100:34 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v24.22.1

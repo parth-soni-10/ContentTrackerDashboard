@@ -1,0 +1,1184 @@
+[
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "color-contrast"
+    ],
+    "contrastPassNodes": 21,
+    "contrastIncompleteNodes": 23,
+    "contrastIncomplete": [
+      {
+        "target": [
+          "h1"
+        ],
+        "html": "<h1>Parth's watchlist</h1>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-desc"
+        ],
+        "html": "<p class=\"readme-desc\">Screentime, genres, platforms and years, from the list.</p>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ru-title"
+        ],
+        "html": "<span class=\"ru-title\">The Hunting Wives S2</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ru-meta"
+        ],
+        "html": "<span class=\"ru-meta\">Last watched 18 Dec 2026, Show, Drama</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-label"
+        ],
+        "html": "<div class=\"rs-label\">Total titles</div>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-val"
+        ],
+        "html": "<div class=\"rs-val\">398</div>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-sub > .rs-count:nth-child(1)"
+        ],
+        "html": "<span class=\"rs-count\">303 shows</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-sub > .rs-count-alt.rs-count"
+        ],
+        "html": "<span class=\"rs-count rs-count-alt\">97 movies</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/current",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ],
+    "contrastPassNodes": 43,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/alltime",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ],
+    "contrastPassNodes": 46,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/data",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ],
+    "contrastPassNodes": 42,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/calendar",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 2,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ],
+    "contrastPassNodes": 60,
+    "contrastIncompleteNodes": 4,
+    "contrastIncomplete": [
+      {
+        "target": [
+          "#cal-month-8"
+        ],
+        "html": "<button class=\"cal-month-tab jelly-radio__chip\" type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sep 2027\" aria-controls=\"cal-main\" id=\"cal-month-8\" d",
+        "summary": "Fix any of the following: Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+        "target": [
+          "#cal-month-9"
+        ],
+        "html": "<button class=\"cal-month-tab jelly-radio__chip\" type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Oct 2027\" aria-controls=\"cal-main\" id=\"cal-month-9\" d",
+        "summary": "Fix any of the following: Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+        "target": [
+          "#cal-month-10"
+        ],
+        "html": "<button class=\"cal-month-tab jelly-radio__chip\" type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Nov 2027\" aria-controls=\"cal-main\" id=\"cal-month-10\" ",
+        "summary": "Fix any of the following: Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+        "target": [
+          "#cal-month-11"
+        ],
+        "html": "<button class=\"cal-month-tab jelly-radio__chip\" type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Dec 2027\" aria-controls=\"cal-main\" id=\"cal-month-11\" ",
+        "summary": "Fix any of the following: Element's background color could not be determined because it's partially obscured by another element"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/timeline",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 2,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ],
+    "contrastPassNodes": 55,
+    "contrastIncompleteNodes": 4,
+    "contrastIncomplete": [
+      {
+        "target": [
+          "text[x=\"0\"]"
+        ],
+        "html": "<text class=\"ac-axis\" x=\"0\" y=\"145\">Feb 26</text>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ac-axis-end"
+        ],
+        "html": "<text class=\"ac-axis ac-axis-end\" x=\"358\" y=\"145\" text-anchor=\"end\">Jan 27</text>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".tlc-caption"
+        ],
+        "html": "<span class=\"tlc-caption\">Timeline</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined due to a pseudo element"
+      },
+      {
+        "target": [
+          ".tlc-count"
+        ],
+        "html": "<span class=\"tlc-count\">6</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined due to a pseudo element"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/about",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 0,
+    "incompleteIds": [],
+    "contrastPassNodes": 29,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/help",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 0,
+    "incompleteIds": [],
+    "contrastPassNodes": 27,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "color-contrast"
+    ],
+    "contrastPassNodes": 21,
+    "contrastIncompleteNodes": 23,
+    "contrastIncomplete": [
+      {
+        "target": [
+          "h1"
+        ],
+        "html": "<h1>Parth's watchlist</h1>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-desc"
+        ],
+        "html": "<p class=\"readme-desc\">Screentime, genres, platforms and years, from the list.</p>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ru-title"
+        ],
+        "html": "<span class=\"ru-title\">The Hunting Wives S2</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ru-meta"
+        ],
+        "html": "<span class=\"ru-meta\">Last watched 18 Dec 2026, Show, Drama</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-label"
+        ],
+        "html": "<div class=\"rs-label\">Total titles</div>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-val"
+        ],
+        "html": "<div class=\"rs-val\">393</div>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-sub > .rs-count:nth-child(1)"
+        ],
+        "html": "<span class=\"rs-count\">303 shows</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-sub > .rs-count-alt.rs-count"
+        ],
+        "html": "<span class=\"rs-count rs-count-alt\">97 movies</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/current",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ],
+    "contrastPassNodes": 43,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/alltime",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ],
+    "contrastPassNodes": 46,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/data",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ],
+    "contrastPassNodes": 42,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/calendar",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 2,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ],
+    "contrastPassNodes": 59,
+    "contrastIncompleteNodes": 4,
+    "contrastIncomplete": [
+      {
+        "target": [
+          "#cal-month-8"
+        ],
+        "html": "<button class=\"cal-month-tab jelly-radio__chip\" type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sep 2027\" aria-controls=\"cal-main\" id=\"cal-month-8\" d",
+        "summary": "Fix any of the following: Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+        "target": [
+          "#cal-month-9"
+        ],
+        "html": "<button class=\"cal-month-tab jelly-radio__chip\" type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Oct 2027\" aria-controls=\"cal-main\" id=\"cal-month-9\" d",
+        "summary": "Fix any of the following: Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+        "target": [
+          "#cal-month-10"
+        ],
+        "html": "<button class=\"cal-month-tab jelly-radio__chip\" type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Nov 2027\" aria-controls=\"cal-main\" id=\"cal-month-10\" ",
+        "summary": "Fix any of the following: Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+        "target": [
+          "#cal-month-11"
+        ],
+        "html": "<button class=\"cal-month-tab jelly-radio__chip\" type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Dec 2027\" aria-controls=\"cal-main\" id=\"cal-month-11\" ",
+        "summary": "Fix any of the following: Element's background color could not be determined because it's partially obscured by another element"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/timeline",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 2,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ],
+    "contrastPassNodes": 55,
+    "contrastIncompleteNodes": 4,
+    "contrastIncomplete": [
+      {
+        "target": [
+          "text[x=\"0\"]"
+        ],
+        "html": "<text class=\"ac-axis\" x=\"0\" y=\"145\">Feb 26</text>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ac-axis-end"
+        ],
+        "html": "<text class=\"ac-axis ac-axis-end\" x=\"358\" y=\"145\" text-anchor=\"end\">Jan 27</text>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".tlc-caption"
+        ],
+        "html": "<span class=\"tlc-caption\">Timeline</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined due to a pseudo element"
+      },
+      {
+        "target": [
+          ".tlc-count"
+        ],
+        "html": "<span class=\"tlc-count\">6</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined due to a pseudo element"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/about",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 0,
+    "incompleteIds": [],
+    "contrastPassNodes": 29,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/help",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 0,
+    "incompleteIds": [],
+    "contrastPassNodes": 27,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "color-contrast"
+    ],
+    "contrastPassNodes": 79,
+    "contrastIncompleteNodes": 23,
+    "contrastIncomplete": [
+      {
+        "target": [
+          "h1"
+        ],
+        "html": "<h1>Parth's watchlist</h1>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-desc"
+        ],
+        "html": "<p class=\"readme-desc\">Screentime, genres, platforms and years, from the list.</p>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ru-title"
+        ],
+        "html": "<span class=\"ru-title\">The Hunting Wives S2</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ru-meta"
+        ],
+        "html": "<span class=\"ru-meta\">Last watched 18 Dec 2026, Show, Drama</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-label"
+        ],
+        "html": "<div class=\"rs-label\">Total titles</div>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-val"
+        ],
+        "html": "<div class=\"rs-val\">398</div>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-sub > .rs-count:nth-child(1)"
+        ],
+        "html": "<span class=\"rs-count\">303 shows</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-sub > .rs-count-alt.rs-count"
+        ],
+        "html": "<span class=\"rs-count rs-count-alt\">97 movies</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/current",
+    "width": 1280,
+    "theme": "light",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              ".treemap > .tm-empty"
+            ],
+            "html": "<div class=\"tm-empty\">No genre data for this view</div>",
+            "failureSummary": "Fix any of the following: Element has insufficient color contrast of 3.72 (foreground color: #655f53, background color: #cdc6b6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ],
+    "contrastPassNodes": 50,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/alltime",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ],
+    "contrastPassNodes": 67,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/data",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 2,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ],
+    "contrastPassNodes": 292,
+    "contrastIncompleteNodes": 126,
+    "contrastIncomplete": [
+      {
+        "target": [
+          ".sort-arrow"
+        ],
+        "html": "<span class=\"sort-arrow\"> ▼</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          ".has-imdb:nth-child(1) > .rating-cell[data-rk=\"the hunting wives\"] > .rt-stars > .on.rt-star:nth-child(1)"
+        ],
+        "html": "<span class=\"rt-star on\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          ".has-imdb:nth-child(1) > .rating-cell[data-rk=\"the hunting wives\"] > .rt-stars > .on.rt-star:nth-child(2)"
+        ],
+        "html": "<span class=\"rt-star on\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          ".has-imdb:nth-child(1) > .rating-cell[data-rk=\"the hunting wives\"] > .rt-stars > .on.rt-star:nth-child(3)"
+        ],
+        "html": "<span class=\"rt-star on\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          ".has-imdb:nth-child(1) > .rating-cell[data-rk=\"the hunting wives\"] > .rt-stars > .rt-star:nth-child(4)"
+        ],
+        "html": "<span class=\"rt-star\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          ".has-imdb:nth-child(1) > .rating-cell[data-rk=\"the hunting wives\"] > .rt-stars > .rt-star:nth-child(5)"
+        ],
+        "html": "<span class=\"rt-star\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          "td[data-rk=\"the body\"] > .rt-stars > .on.rt-star:nth-child(1)"
+        ],
+        "html": "<span class=\"rt-star on\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          "td[data-rk=\"the body\"] > .rt-stars > .on.rt-star:nth-child(2)"
+        ],
+        "html": "<span class=\"rt-star on\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/calendar",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 2,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ],
+    "contrastPassNodes": 257,
+    "contrastIncompleteNodes": 236,
+    "contrastIncomplete": [
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(1) > .cal-item-text > .cal-item-meta > .cal-tag"
+        ],
+        "html": "<span class=\"cal-tag\">Film</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(1) > .cal-item-text > .cal-item-meta > .cal-plat"
+        ],
+        "html": "<span class=\"cal-plat\"><span class=\"pm pm-theater\" aria-hidden=\"true\"><svg class=\"i\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#i-film\"></use></svg></span",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(2) > .cal-item-text > .cal-item-meta > .new.cal-tag"
+        ],
+        "html": "<span class=\"cal-tag new\">Series premiere</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(2) > .cal-item-text > .cal-item-meta > .cal-plat"
+        ],
+        "html": "<span class=\"cal-plat\">",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(3) > .cal-item-text > .cal-item-meta > .cal-tag"
+        ],
+        "html": "<span class=\"cal-tag\">Film</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(3) > .cal-item-text > .cal-item-meta > .cal-plat"
+        ],
+        "html": "<span class=\"cal-plat\"><span class=\"pm pm-theater\" aria-hidden=\"true\"><svg class=\"i\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#i-film\"></use></svg></span",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".today > .cal-cell-body > .cal-item:nth-child(1) > .cal-item-text > .cal-item-meta > .cal-tag"
+        ],
+        "html": "<span class=\"cal-tag\">Film</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".today > .cal-cell-body > .cal-item:nth-child(1) > .cal-item-text > .cal-item-meta > .cal-plat"
+        ],
+        "html": "<span class=\"cal-plat\"><span class=\"pm pm-theater\" aria-hidden=\"true\"><svg class=\"i\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#i-film\"></use></svg></span",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/timeline",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 2,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ],
+    "contrastPassNodes": 54,
+    "contrastIncompleteNodes": 5,
+    "contrastIncomplete": [
+      {
+        "target": [
+          "text[x=\"0\"]"
+        ],
+        "html": "<text class=\"ac-axis\" x=\"0\" y=\"145\">Feb 26</text>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ac-axis-end"
+        ],
+        "html": "<text class=\"ac-axis ac-axis-end\" x=\"1201\" y=\"145\" text-anchor=\"end\">Jan 27</text>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".tlc-caption"
+        ],
+        "html": "<span class=\"tlc-caption\">Timeline</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined due to a pseudo element"
+      },
+      {
+        "target": [
+          ".tlc-label"
+        ],
+        "html": "<span class=\"tlc-label\">December 2026</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined due to a pseudo element"
+      },
+      {
+        "target": [
+          ".tlc-count"
+        ],
+        "html": "<span class=\"tlc-count\">6</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined due to a pseudo element"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/about",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 0,
+    "incompleteIds": [],
+    "contrastPassNodes": 29,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/help",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "incompleteCount": 0,
+    "incompleteIds": [],
+    "contrastPassNodes": 32,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "color-contrast"
+    ],
+    "contrastPassNodes": 79,
+    "contrastIncompleteNodes": 23,
+    "contrastIncomplete": [
+      {
+        "target": [
+          "h1"
+        ],
+        "html": "<h1>Parth's watchlist</h1>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-desc"
+        ],
+        "html": "<p class=\"readme-desc\">Screentime, genres, platforms and years, from the list.</p>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ru-title"
+        ],
+        "html": "<span class=\"ru-title\">The Hunting Wives S2</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ru-meta"
+        ],
+        "html": "<span class=\"ru-meta\">Last watched 18 Dec 2026, Show, Drama</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-label"
+        ],
+        "html": "<div class=\"rs-label\">Total titles</div>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-val"
+        ],
+        "html": "<div class=\"rs-val\">399</div>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-sub > .rs-count:nth-child(1)"
+        ],
+        "html": "<span class=\"rs-count\">303 shows</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".readme-stat:nth-child(1) > .rs-sub > .rs-count-alt.rs-count"
+        ],
+        "html": "<span class=\"rs-count rs-count-alt\">97 movies</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/current",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              ".treemap > .tm-empty"
+            ],
+            "html": "<div class=\"tm-empty\">No genre data for this view</div>",
+            "failureSummary": "Fix any of the following: Element has insufficient color contrast of 3.86 (foreground color: #9f9b8f, background color: #33413a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ],
+    "contrastPassNodes": 50,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/alltime",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 1,
+    "incompleteIds": [
+      "aria-valid-attr-value"
+    ],
+    "contrastPassNodes": 67,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/data",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 2,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ],
+    "contrastPassNodes": 292,
+    "contrastIncompleteNodes": 126,
+    "contrastIncomplete": [
+      {
+        "target": [
+          ".sort-arrow"
+        ],
+        "html": "<span class=\"sort-arrow\"> ▼</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          ".has-imdb:nth-child(1) > .rating-cell[data-rk=\"the hunting wives\"] > .rt-stars > .on.rt-star:nth-child(1)"
+        ],
+        "html": "<span class=\"rt-star on\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          ".has-imdb:nth-child(1) > .rating-cell[data-rk=\"the hunting wives\"] > .rt-stars > .on.rt-star:nth-child(2)"
+        ],
+        "html": "<span class=\"rt-star on\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          ".has-imdb:nth-child(1) > .rating-cell[data-rk=\"the hunting wives\"] > .rt-stars > .on.rt-star:nth-child(3)"
+        ],
+        "html": "<span class=\"rt-star on\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          ".has-imdb:nth-child(1) > .rating-cell[data-rk=\"the hunting wives\"] > .rt-stars > .rt-star:nth-child(4)"
+        ],
+        "html": "<span class=\"rt-star\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          ".has-imdb:nth-child(1) > .rating-cell[data-rk=\"the hunting wives\"] > .rt-stars > .rt-star:nth-child(5)"
+        ],
+        "html": "<span class=\"rt-star\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          "td[data-rk=\"the body\"] > .rt-stars > .on.rt-star:nth-child(1)"
+        ],
+        "html": "<span class=\"rt-star on\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      },
+      {
+        "target": [
+          "td[data-rk=\"the body\"] > .rt-stars > .on.rt-star:nth-child(2)"
+        ],
+        "html": "<span class=\"rt-star on\">★</span>",
+        "summary": "Fix any of the following: Element content contains only non-text characters"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/calendar",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 2,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ],
+    "contrastPassNodes": 257,
+    "contrastIncompleteNodes": 236,
+    "contrastIncomplete": [
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(1) > .cal-item-text > .cal-item-meta > .cal-tag"
+        ],
+        "html": "<span class=\"cal-tag\">Film</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(1) > .cal-item-text > .cal-item-meta > .cal-plat"
+        ],
+        "html": "<span class=\"cal-plat\"><span class=\"pm pm-theater\" aria-hidden=\"true\"><svg class=\"i\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#i-film\"></use></svg></span",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(2) > .cal-item-text > .cal-item-meta > .new.cal-tag"
+        ],
+        "html": "<span class=\"cal-tag new\">Series premiere</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(2) > .cal-item-text > .cal-item-meta > .cal-plat"
+        ],
+        "html": "<span class=\"cal-plat\">",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(3) > .cal-item-text > .cal-item-meta > .cal-tag"
+        ],
+        "html": "<span class=\"cal-tag\">Film</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".past > .cal-cell-body > .cal-item:nth-child(3) > .cal-item-text > .cal-item-meta > .cal-plat"
+        ],
+        "html": "<span class=\"cal-plat\"><span class=\"pm pm-theater\" aria-hidden=\"true\"><svg class=\"i\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#i-film\"></use></svg></span",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".today > .cal-cell-body > .cal-item:nth-child(1) > .cal-item-text > .cal-item-meta > .cal-tag"
+        ],
+        "html": "<span class=\"cal-tag\">Film</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "target": [
+          ".today > .cal-cell-body > .cal-item:nth-child(1) > .cal-item-text > .cal-item-meta > .cal-plat"
+        ],
+        "html": "<span class=\"cal-plat\"><span class=\"pm pm-theater\" aria-hidden=\"true\"><svg class=\"i\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#i-film\"></use></svg></span",
+        "summary": "Fix any of the following: Element's background color could not be determined because it is overlapped by another element"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/timeline",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 2,
+    "incompleteIds": [
+      "aria-valid-attr-value",
+      "color-contrast"
+    ],
+    "contrastPassNodes": 54,
+    "contrastIncompleteNodes": 5,
+    "contrastIncomplete": [
+      {
+        "target": [
+          "text[x=\"0\"]"
+        ],
+        "html": "<text class=\"ac-axis\" x=\"0\" y=\"145\">Feb 26</text>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".ac-axis-end"
+        ],
+        "html": "<text class=\"ac-axis ac-axis-end\" x=\"1201\" y=\"145\" text-anchor=\"end\">Jan 27</text>",
+        "summary": "Fix any of the following: Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "target": [
+          ".tlc-caption"
+        ],
+        "html": "<span class=\"tlc-caption\">Timeline</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined due to a pseudo element"
+      },
+      {
+        "target": [
+          ".tlc-label"
+        ],
+        "html": "<span class=\"tlc-label\">December 2026</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined due to a pseudo element"
+      },
+      {
+        "target": [
+          ".tlc-count"
+        ],
+        "html": "<span class=\"tlc-count\">6</span>",
+        "summary": "Fix any of the following: Element's background color could not be determined due to a pseudo element"
+      }
+    ],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/about",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 0,
+    "incompleteIds": [],
+    "contrastPassNodes": 29,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  },
+  {
+    "tag": "live",
+    "base": "https://contenttrackerdashboard.pages.dev",
+    "route": "/help",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "incompleteCount": 0,
+    "incompleteIds": [],
+    "contrastPassNodes": 32,
+    "contrastIncompleteNodes": 0,
+    "contrastIncomplete": [],
+    "error": null
+  }
+]

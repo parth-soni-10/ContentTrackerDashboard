@@ -1,0 +1,102 @@
+=== live headers: / ===
+HTTP/2 103 
+link: <https://image.tmdb.org>; rel=preconnect, <https://static.tvmaze.com>; rel=preconnect
+
+HTTP/2 200 
+date: Sat, 02 Jan 2027 12:46:23 GMT
+content-type: text/html; charset=utf-8
+access-control-allow-origin: *
+cache-control: public, max-age=0, must-revalidate
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+last-modified: Sat, 02 Jan 2027 03:47:45 GMT
+link: </index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby", <https://image.tmdb.org>; rel=preconnect, <https://static.tvmaze.com>; rel=preconnect
+strict-transport-security: max-age=31536000; includeSubDomains
+vary: Accept
+content-security-policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https://image.tmdb.org https://static.tvmaze.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self' https://dashboards-home-portal.pages.dev
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://b.nel.cloudflare.com/report?s=v2%3AioW93zdMGcXwFBoS6v143naX3gxX3RcAIWgN3MntlTpe4vh12KAerNIygszdstG7cLo9EEXqCN4L3QjyEVVex4fTkoU6OxTVwpNnyapr6DK7K87sjmaq4olytlBQsZ%2B%2ByRrQNaOxakctIAD8EPf4KrMTN6U%3D"}]}
+etag: W/"bfbc4d620f8a7f82555fbea35c8b37a1"
+content-encoding: br
+server: cloudflare
+cf-ray: a739ddc7783caeda-IAD
+alt-svc: h3=":443"; ma=86400
+server-timing: earlyhints
+
+
+=== live headers: /data ===
+HTTP/2 103 
+link: <https://image.tmdb.org>; rel=preconnect, <https://static.tvmaze.com>; rel=preconnect
+
+HTTP/2 200 
+date: Sat, 02 Jan 2027 12:46:26 GMT
+content-type: text/html; charset=utf-8
+access-control-allow-origin: *
+cache-control: public, max-age=0, must-revalidate
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+last-modified: Sun, 27 Dec 2026 00:31:01 GMT
+link: </data.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby", <https://image.tmdb.org>; rel=preconnect, <https://static.tvmaze.com>; rel=preconnect
+strict-transport-security: max-age=31536000; includeSubDomains
+vary: Accept
+content-security-policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https://image.tmdb.org https://static.tvmaze.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self' https://dashboards-home-portal.pages.dev
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://b.nel.cloudflare.com/report?s=v2%3AxM%2FnHGNsBL%2FaATvKryGIfvMbE9%2Fs9JMTOVdCmp1YNdMFp59KwhY5EGd3IFocSvZJXe8m8lvaS9etnjfR8V7e165tduLo5DxLIzfFxz8%2BCp9NRta4F97nwkVLuvMIiiLSMYOgG7XeoOsOq6UYgbjU%2F7IILhw%3D"}]}
+etag: W/"9ef61f5ce2c40f7efd98665ad4904c39"
+content-encoding: br
+server: cloudflare
+cf-ray: a739ddd4c911e06b-IAD
+alt-svc: h3=":443"; ma=86400
+server-timing: earlyhints
+
+
+=== live asset headers (bundle css, app js, font, og-image) ===
+--- //static.cloudflareinsights.com/beacon.min.js
+--- /calendar-feed.json
+HTTP/2 200 
+content-type: application/feed+json; charset=utf-8
+content-length: 186425
+cache-control: public, max-age=900, stale-while-revalidate=3600
+server: cloudflare
+alt-svc: h3=":443"; ma=86400
+--- /chart.umd.js
+HTTP/2 404 
+content-type: text/html; charset=utf-8
+cache-control: no-store
+last-modified: Sat, 02 Jan 2027 03:47:45 GMT
+vary: Accept
+etag: W/"165fd3e20252453ce2c812da90a3dd97"
+content-encoding: br
+server: cloudflare
+alt-svc: h3=":443"; ma=86400
+--- /fonts/bricolage-grotesque-latin.woff2?v=4
+HTTP/2 200 
+content-type: font/woff2
+content-length: 42188
+cache-control: public, max-age=31536000, immutable
+etag: "2cc651fd50286dcedfb971ed6b2a52c8"
+server: cloudflare
+alt-svc: h3=":443"; ma=86400
+--- /fonts/newsreader-latin.woff2?v=4
+--- /og-image.png
+--- /robots.txt
+HTTP/2 200 
+content-type: text/plain; charset=utf-8
+cache-control: public, max-age=0, must-revalidate
+etag: W/"dfda5d818399d57f95d99b2c2359113b"
+content-encoding: br
+server: cloudflare
+alt-svc: h3=":443"; ma=86400
+--- /sitemap.xml
+HTTP/2 200 
+content-type: application/xml; charset=utf-8
+cache-control: public, max-age=0, must-revalidate
+cdn-cache-control: public, s-maxage=300, stale-while-revalidate=600
+etag: W/"8a555854c206e4d5aa37bf8d730ea1e4"
+content-encoding: br
+server: cloudflare
+alt-svc: h3=":443"; ma=86400

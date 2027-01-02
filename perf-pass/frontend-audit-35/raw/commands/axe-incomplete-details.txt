@@ -1,0 +1,220 @@
+
+ROUTE /
+INCOMPLETE color-contrast nodes 23 sample [
+  {
+    target: [ 'h1' ],
+    html: "<h1>Parth's watchlist</h1>",
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because element contains an image node"
+  },
+  {
+    target: [ '.readme-desc' ],
+    html: '<p class="readme-desc">Screentime, genres, platforms and years, from the list.</p>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because element contains an image node"
+  },
+  {
+    target: [ '.ru-title' ],
+    html: '<span class="ru-title">The Hunting Wives S2</span>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because element contains an image node"
+  },
+  {
+    target: [ '.ru-meta' ],
+    html: '<span class="ru-meta">Last watched 18 Dec 2026, Show, Drama</span>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because element contains an image node"
+  },
+  {
+    target: [ '.readme-stat:nth-child(1) > .rs-label' ],
+    html: '<div class="rs-label">Total titles</div>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because element contains an image node"
+  }
+]
+
+ROUTE /data
+INCOMPLETE aria-valid-attr-value nodes 6 sample [
+  {
+    target: [ '#gs-1-trigger' ],
+    html: '<button type="button" class="glide-select__trigger" id="gs-1-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="gs-1-list" aria-label="Year">',
+    summary: 'Fix all of the following:\n' +
+      '  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls="gs-1-list"'
+  },
+  {
+    target: [ '#gs-2-trigger' ],
+    html: '<button type="button" class="glide-select__trigger" id="gs-2-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="gs-2-list" aria-label="Platform">',
+    summary: 'Fix all of the following:\n' +
+      '  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls="gs-2-list"'
+  },
+  {
+    target: [ '#gs-3-trigger' ],
+    html: '<button type="button" class="glide-select__trigger" id="gs-3-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="gs-3-list" aria-label="Type">',
+    summary: 'Fix all of the following:\n' +
+      '  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls="gs-3-list"'
+  },
+  {
+    target: [ '#gs-4-trigger' ],
+    html: '<button type="button" class="glide-select__trigger" id="gs-4-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="gs-4-list" aria-label="Genre">',
+    summary: 'Fix all of the following:\n' +
+      '  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls="gs-4-list"'
+  },
+  {
+    target: [ '#gs-5-trigger' ],
+    html: '<button type="button" class="glide-select__trigger" id="gs-5-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="gs-5-list" aria-label="Month">',
+    summary: 'Fix all of the following:\n' +
+      '  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls="gs-5-list"'
+  }
+]
+INCOMPLETE color-contrast nodes 126 sample [
+  {
+    target: [ '.sort-arrow' ],
+    html: '<span class="sort-arrow"> ▼</span>',
+    summary: 'Fix any of the following:\n' +
+      '  Element content contains only non-text characters'
+  },
+  {
+    target: [
+      '.has-imdb:nth-child(1) > .rating-cell[data-rk="the hunting wives"] > .rt-stars > .on.rt-star:nth-child(1)'
+    ],
+    html: '<span class="rt-star on">★</span>',
+    summary: 'Fix any of the following:\n' +
+      '  Element content contains only non-text characters'
+  },
+  {
+    target: [
+      '.has-imdb:nth-child(1) > .rating-cell[data-rk="the hunting wives"] > .rt-stars > .on.rt-star:nth-child(2)'
+    ],
+    html: '<span class="rt-star on">★</span>',
+    summary: 'Fix any of the following:\n' +
+      '  Element content contains only non-text characters'
+  },
+  {
+    target: [
+      '.has-imdb:nth-child(1) > .rating-cell[data-rk="the hunting wives"] > .rt-stars > .on.rt-star:nth-child(3)'
+    ],
+    html: '<span class="rt-star on">★</span>',
+    summary: 'Fix any of the following:\n' +
+      '  Element content contains only non-text characters'
+  },
+  {
+    target: [
+      '.has-imdb:nth-child(1) > .rating-cell[data-rk="the hunting wives"] > .rt-stars > .rt-star:nth-child(4)'
+    ],
+    html: '<span class="rt-star">★</span>',
+    summary: 'Fix any of the following:\n' +
+      '  Element content contains only non-text characters'
+  }
+]
+
+ROUTE /calendar
+INCOMPLETE aria-valid-attr-value nodes 4 sample [
+  {
+    target: [ '#gs-1-trigger' ],
+    html: '<button type="button" class="glide-select__trigger" id="gs-1-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="gs-1-list" aria-label="Show">',
+    summary: 'Fix all of the following:\n' +
+      '  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls="gs-1-list"'
+  },
+  {
+    target: [ '#gs-2-trigger' ],
+    html: '<button type="button" class="glide-select__trigger" id="gs-2-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="gs-2-list" aria-label="Type">',
+    summary: 'Fix all of the following:\n' +
+      '  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls="gs-2-list"'
+  },
+  {
+    target: [ '#gs-3-trigger' ],
+    html: '<button type="button" class="glide-select__trigger" id="gs-3-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="gs-3-list" aria-label="Platform">',
+    summary: 'Fix all of the following:\n' +
+      '  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls="gs-3-list"'
+  },
+  {
+    target: [ '#gs-4-trigger' ],
+    html: '<button type="button" class="glide-select__trigger" id="gs-4-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="gs-4-list" aria-label="Film relea',
+    summary: 'Fix all of the following:\n' +
+      '  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls="gs-4-list"'
+  }
+]
+INCOMPLETE color-contrast nodes 236 sample [
+  {
+    target: [
+      '.past > .cal-cell-body > .cal-item:nth-child(1) > .cal-item-text > .cal-item-meta > .cal-tag'
+    ],
+    html: '<span class="cal-tag">Film</span>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because it is overlapped by another element"
+  },
+  {
+    target: [
+      '.past > .cal-cell-body > .cal-item:nth-child(1) > .cal-item-text > .cal-item-meta > .cal-plat'
+    ],
+    html: '<span class="cal-plat"><span class="pm pm-theater" aria-hidden="true"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-film"></use></svg></span>Theater</span>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because it is overlapped by another element"
+  },
+  {
+    target: [
+      '.past > .cal-cell-body > .cal-item:nth-child(2) > .cal-item-text > .cal-item-meta > .new.cal-tag'
+    ],
+    html: '<span class="cal-tag new">Series premiere</span>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because it is overlapped by another element"
+  },
+  {
+    target: [
+      '.past > .cal-cell-body > .cal-item:nth-child(2) > .cal-item-text > .cal-item-meta > .cal-plat'
+    ],
+    html: '<span class="cal-plat">',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because it is overlapped by another element"
+  },
+  {
+    target: [
+      '.past > .cal-cell-body > .cal-item:nth-child(3) > .cal-item-text > .cal-item-meta > .cal-tag'
+    ],
+    html: '<span class="cal-tag">Film</span>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because it is overlapped by another element"
+  }
+]
+
+ROUTE /timeline
+INCOMPLETE aria-valid-attr-value nodes 1 sample [
+  {
+    target: [ '.tlc-trigger' ],
+    html: '<button type="button" class="tlc-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="tlc-menu-1">',
+    summary: 'Fix all of the following:\n' +
+      '  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls="tlc-menu-1"'
+  }
+]
+INCOMPLETE color-contrast nodes 5 sample [
+  {
+    target: [ 'text[x="0"]' ],
+    html: '<text class="ac-axis" x="0" y="145">Feb 26</text>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because element contains an image node"
+  },
+  {
+    target: [ '.ac-axis-end' ],
+    html: '<text class="ac-axis ac-axis-end" x="1201" y="145" text-anchor="end">Jan 27</text>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined because element contains an image node"
+  },
+  {
+    target: [ '.tlc-caption' ],
+    html: '<span class="tlc-caption">Timeline</span>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined due to a pseudo element"
+  },
+  {
+    target: [ '.tlc-label' ],
+    html: '<span class="tlc-label">December 2026</span>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined due to a pseudo element"
+  },
+  {
+    target: [ '.tlc-count' ],
+    html: '<span class="tlc-count">6</span>',
+    summary: 'Fix any of the following:\n' +
+      "  Element's background color could not be determined due to a pseudo element"
+  }
+]

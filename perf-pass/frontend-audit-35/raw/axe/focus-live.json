@@ -1,0 +1,1108 @@
+[
+  {
+    "tag": "live",
+    "route": "/",
+    "width": 390,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 306,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab active",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 48,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 72,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 45,
+          "h": 44
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "",
+      "text": "Press",
+      "visibleAboveTop": true,
+      "top": 3359,
+      "transform": "none",
+      "href": "/press"
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "body#",
+      "scrollY": 0,
+      "mainTop": 213
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/current",
+    "width": 390,
+    "tabStops": 23,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 306,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 47,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab active",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 72,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 45,
+          "h": 44
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "visibleAboveTop": true,
+      "top": 8,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "href": "#app"
+    },
+    "skipAfter": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 0,
+      "mainTop": 150
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/alltime",
+    "width": 390,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 306,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 47,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 72,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab active",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 45,
+          "h": 44
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "taste-bubble is-series ct-grow",
+      "text": "",
+      "visibleAboveTop": true,
+      "top": 2635,
+      "transform": "matrix(0, 0, 0, 0, -5.14844, -5.14844)",
+      "href": null
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "main#app",
+      "scrollY": 129,
+      "mainTop": 21
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/data",
+    "width": 390,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 306,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 47,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 72,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 45,
+          "h": 44
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "sortable",
+      "text": "Screentime",
+      "visibleAboveTop": true,
+      "top": 867,
+      "transform": "none",
+      "href": null
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "th#",
+      "scrollY": 450,
+      "mainTop": -300
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/calendar",
+    "width": 390,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 306,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 47,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 72,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 45,
+          "h": 44
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "cal-item-title",
+      "text": "Irandu Vaanam",
+      "visibleAboveTop": true,
+      "top": 1028,
+      "transform": "none",
+      "href": "https://www.imdb.com/find/?q=Irandu%20Vaanam%202027&s=tt"
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "a#",
+      "scrollY": 568,
+      "mainTop": -418
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/timeline",
+    "width": 390,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 306,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 47,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 72,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 45,
+          "h": 44
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "tl-more",
+      "text": "Show 4 more",
+      "visibleAboveTop": true,
+      "top": 5576,
+      "transform": "none",
+      "href": null
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "button#",
+      "scrollY": 1219,
+      "mainTop": -1069
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/about",
+    "width": 390,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 350,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Dashboard",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 67,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab active",
+        "text": "About",
+        "href": "/about",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Help",
+        "href": "/help",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 44,
+          "h": 44
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "",
+      "text": "Data",
+      "visibleAboveTop": true,
+      "top": 2909,
+      "transform": "none",
+      "href": "/data"
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "body#",
+      "scrollY": 0,
+      "mainTop": 150
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/help",
+    "width": 390,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 350,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Dashboard",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 67,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "About",
+        "href": "/about",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab active",
+        "text": "Help",
+        "href": "/help",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 44,
+          "h": 44
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "",
+      "text": "Sitemap",
+      "visibleAboveTop": true,
+      "top": 3311,
+      "transform": "none",
+      "href": "/sitemap.xml"
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "body#",
+      "scrollY": 0,
+      "mainTop": null
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/",
+    "width": 1280,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 160,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab active",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 51,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 76,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 47,
+          "h": 67
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "",
+      "text": "Help",
+      "visibleAboveTop": true,
+      "top": 1309,
+      "transform": "none",
+      "href": "/help"
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "body#",
+      "scrollY": 0,
+      "mainTop": 188
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/current",
+    "width": 1280,
+    "tabStops": 23,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 160,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 50,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab active",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 80,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 47,
+          "h": 67
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "skip-link",
+      "text": "Skip to content",
+      "visibleAboveTop": true,
+      "top": 8,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "href": "#app"
+    },
+    "skipAfter": {
+      "hash": "#app",
+      "active": "main#app",
+      "scrollY": 0,
+      "mainTop": 68
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/alltime",
+    "width": 1280,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 160,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 50,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 76,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab active",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 47,
+          "h": 67
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "taste-bubble is-series ct-grow",
+      "text": "",
+      "visibleAboveTop": true,
+      "top": 1349,
+      "transform": "matrix(0, 0, 0, 0, -6.69531, -6.69531)",
+      "href": null
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "main#app",
+      "scrollY": 0,
+      "mainTop": 68
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/data",
+    "width": 1280,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 160,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 50,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 76,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 47,
+          "h": 67
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "sortable",
+      "text": "Episodes",
+      "visibleAboveTop": true,
+      "top": 448,
+      "transform": "none",
+      "href": null
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "th#",
+      "scrollY": 0,
+      "mainTop": 68
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/calendar",
+    "width": 1280,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 160,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 50,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 76,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 47,
+          "h": 67
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "cal-item-title",
+      "text": "Irandu Vaanam",
+      "visibleAboveTop": true,
+      "top": 796,
+      "transform": "none",
+      "href": "https://www.imdb.com/find/?q=Irandu%20Vaanam%202027&s=tt"
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "a#",
+      "scrollY": 0,
+      "mainTop": 68
+    }
+  },
+  {
+    "tag": "live",
+    "route": "/timeline",
+    "width": 1280,
+    "tabStops": 24,
+    "noVisibleFocus": [],
+    "firstStops": [
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-brand",
+        "text": "Content Tracker",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 160,
+          "h": 44
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Readme",
+        "href": "/",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 50,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "Current Year",
+        "href": "/current",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 76,
+          "h": 67
+        }
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "cls": "nav-tab",
+        "text": "All Time",
+        "href": "/alltime",
+        "outline": "solid 2px rgb(185, 68, 42)",
+        "boxShadow": "none",
+        "focusVisible": true,
+        "rect": {
+          "w": 47,
+          "h": 67
+        }
+      }
+    ],
+    "skipBefore": {
+      "cls": "tl-more",
+      "text": "Show 4 more",
+      "visibleAboveTop": true,
+      "top": 5217,
+      "transform": "none",
+      "href": null
+    },
+    "skipAfter": {
+      "hash": "",
+      "active": "button#",
+      "scrollY": 1017,
+      "mainTop": -949
+    }
+  }
+]
