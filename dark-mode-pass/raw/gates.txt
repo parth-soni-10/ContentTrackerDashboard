@@ -1,0 +1,39 @@
+=== npm test (from run after CSS + guard changes) ===
+✔ the calendar is the same without a service-feed key (2.360896ms)
+✔ a title asked for by name is attributed when TMDB lists no service (2.352269ms)
+✔ a TV name-search result is not returned as a film (1.020471ms)
+✔ a film record TMDB does not have is a fallback, not a warning (5.398888ms)
+✔ a write that changed nothing is not reported as a saved entry (1.96753ms)
+✔ a two-letter code that is not a country falls back to US (1.934158ms)
+✔ a region the picker does not offer is still honoured (1.204934ms)
+✔ a film's TMDB genres survive into the calendar payload (4.377573ms)
+ℹ tests 461
+ℹ suites 0
+ℹ pass 461
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169996.720145
+TEST_EXIT=0
+
+=== node tools/design-rules.mjs --check ===
+design check passed: 11 rules, core tokens match styles.css, 0 raw colour values, 0 raw radius values and 0 hardcoded spacing values outside token blocks; 0 spacing one-off value(s) flagged for the UI pass
+DESIGN_EXIT=0
+
+=== node tools/build-meta.mjs --check ===
+(node:9032) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/chats/78dddb2fc29335ad22a5c057/ContentTrackerDashboard/functions/_sitemap-stamp.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/chats/78dddb2fc29335ad22a5c057/ContentTrackerDashboard/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+build-meta: current (15 pages).
+META_EXIT=0
+
+=== node tools/deploy-pages.mjs --assets . --out .pages-dist ===
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/chats/78dddb2fc29335ad22a5c057/ContentTrackerDashboard/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+build-meta: wrote 15 page stamps.
+bundle: 19 stylesheet(s) -> bundle.9a6b8a0c3c.css + 9 kit bundle(s) + docs.73fb858e01.css document bundle, 9 script(s) hashed, 20 header rule(s).
+Staged 133 files into .pages-dist.
+BUILD_EXIT=0

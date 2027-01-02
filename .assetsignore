@@ -60,5 +60,7 @@ functions/
 ui-check-shots/
 # UI quality pass evidence, never served.
 ui-quality-pass/
+# Dark-mode finish pass evidence, never served.
+dark-mode-pass/
 # Local scratch and measurement output, never served.
 _audit/

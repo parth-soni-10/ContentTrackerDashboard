@@ -1,0 +1,424 @@
+{
+  "selectMenu": {
+    "sel": ".glide-select__menu",
+    "bg": "rgb(24, 33, 29)",
+    "color": "rgb(195, 190, 177)",
+    "shadow": "none",
+    "border": "1px rgb(232, 227, 214)",
+    "filter": "none",
+    "opacity": "1",
+    "w": 190,
+    "h": 320
+  },
+  "heroPhoto": {
+    "sel": ".readme-hero-photo",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(232, 227, 214)",
+    "shadow": "none",
+    "border": "0px rgb(232, 227, 214)",
+    "filter": "blur(28px) saturate(1.2) brightness(0.95)",
+    "opacity": "0.45",
+    "w": 1455,
+    "h": 404
+  },
+  "heroImg": {
+    "sel": ".readme-hero-photo img",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(232, 227, 214)",
+    "shadow": "none",
+    "border": "0px rgb(232, 227, 214)",
+    "filter": "none",
+    "opacity": "1",
+    "w": 1455,
+    "h": 404
+  },
+  "readmeSidebar": {
+    "sel": ".readme-sidebar",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(232, 227, 214)",
+    "shadow": "none",
+    "border": "0px rgb(232, 227, 214)",
+    "filter": "none",
+    "opacity": "1",
+    "w": 340,
+    "h": 800
+  },
+  "readmeFact": {
+    "sel": ".readme-sidebar .fact-card",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(232, 227, 214)",
+    "shadow": "rgba(232, 227, 214, 0.14) 0px 1px 0px 0px inset",
+    "border": "1px rgb(232, 227, 214)",
+    "filter": "none",
+    "opacity": "1",
+    "w": 340,
+    "h": 311
+  },
+  "statSidebar": null,
+  "heroHTML": "<div class=\"readme-hero has-photo\">\n      <div class=\"readme-hero-photo\" aria-hidden=\"true\"><img class=\"hero-photo\" alt=\"\" loading=\"lazy\" width=\"56\" height=\"84\" src=\"https://image.tmdb.org/t/p/w185/iKL02GmejLCGBJr7XHU82vvqA1C.jpg\" data-poster=\"The Hunting Wives\" data-type=\"tv\" data-row=\"415\" srcset=\"https://image.tmdb.org/t/p/w92/iKL02GmejLCGBJr7XHU82vvqA1C.jpg 92w, https://image.tmdb.org/t/p/w185/iKL02GmejLCGBJr7XHU82vvqA1C.jpg 185w\" sizes=\"42px\"></div>\n      <div class=\"readme-top\">\n        <d",
+  "statSidebarAlltime": {
+    "sel": ".stat-sidebar",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(232, 227, 214)",
+    "shadow": "none",
+    "border": "0px rgb(232, 227, 214)",
+    "filter": "none",
+    "opacity": "0",
+    "w": 320,
+    "h": 294
+  },
+  "kpi": {
+    "sel": ".kpi-card",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(232, 227, 214)",
+    "shadow": "none",
+    "border": "0px rgb(232, 227, 214)",
+    "filter": "none",
+    "opacity": "1",
+    "w": 300,
+    "h": 125
+  },
+  "tasteMapCard": {
+    "sel": ".taste-map-card",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(232, 227, 214)",
+    "shadow": "rgba(232, 227, 214, 0.14) 0px 1px 0px 0px inset",
+    "border": "1px rgb(232, 227, 214)",
+    "filter": "none",
+    "opacity": "0",
+    "w": 1201,
+    "h": 1626
+  },
+  "tmCell": {
+    "sel": ".tm-cell",
+    "bg": "color(srgb 0.208941 0.200314 0.170824)",
+    "color": "rgb(232, 227, 214)",
+    "shadow": "none",
+    "border": "3px rgb(207, 146, 120)",
+    "filter": "none",
+    "opacity": "1",
+    "w": 269,
+    "h": 218
+  },
+  "acTip": null,
+  "suggMood": {
+    "sel": ".sugg-mood",
+    "bg": "rgb(24, 33, 29)",
+    "color": "rgb(232, 227, 214)",
+    "shadow": "none",
+    "border": "1px rgb(70, 86, 78)",
+    "filter": "none",
+    "opacity": "1",
+    "w": 304,
+    "h": 72
+  },
+  "resultCard": {
+    "sel": ".result-card",
+    "bg": "rgb(24, 33, 29)",
+    "color": "rgb(232, 227, 214)",
+    "shadow": "none",
+    "border": "2px rgb(232, 227, 214)",
+    "filter": "none",
+    "opacity": "1",
+    "w": 833,
+    "h": 280
+  },
+  "fixtures": {
+    "sheet": {
+      "sel": ".sc-sheet",
+      "bg": "rgb(17, 24, 21)",
+      "color": "rgb(232, 227, 214)",
+      "shadow": "none",
+      "border": "1px rgb(232, 227, 214)"
+    },
+    "scrim": {
+      "sel": ".sc-scrim",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(232, 227, 214)",
+      "shadow": "none",
+      "border": "0px rgb(232, 227, 214)"
+    },
+    "inlineMenu": {
+      "sel": ".im-menu",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(232, 227, 214)",
+      "shadow": "none",
+      "border": "0px rgb(232, 227, 214)"
+    },
+    "datePopover": {
+      "sel": ".ct-date__popover",
+      "bg": "rgb(24, 33, 29)",
+      "color": "rgb(232, 227, 214)",
+      "shadow": "rgba(0, 0, 0, 0.55) 0px 18px 44px 0px, rgba(0, 0, 0, 0.35) 0px 2px 6px 0px",
+      "border": "2px rgb(207, 146, 120)"
+    },
+    "ctTip": {
+      "sel": ".ct-tip",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(232, 227, 214)",
+      "shadow": "none",
+      "border": "0px rgb(232, 227, 214)"
+    },
+    "acTip": {
+      "sel": ".ac-tip",
+      "bg": "rgb(17, 24, 21)",
+      "color": "rgb(232, 227, 214)",
+      "shadow": "none",
+      "border": "1px rgb(70, 86, 78)"
+    },
+    "drawerPanel": {
+      "sel": ".cal-drawer-panel",
+      "bg": "rgb(24, 33, 29)",
+      "color": "rgb(232, 227, 214)",
+      "shadow": "none",
+      "border": "0px rgb(232, 227, 214)"
+    },
+    "drawerTop": {
+      "sel": ".cal-drawer-top",
+      "bg": "rgb(24, 33, 29)",
+      "color": "rgb(232, 227, 214)",
+      "shadow": "none",
+      "border": "0px rgb(232, 227, 214)"
+    }
+  },
+  "headers": {
+    "/current": {
+      "header": {
+        "sel": ".page-header",
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1265,
+        "h": 120
+      },
+      "filters": null,
+      "h1": {
+        "sel": "h1",
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1201,
+        "h": 51
+      },
+      "docCard": null
+    },
+    "/alltime": {
+      "header": {
+        "sel": ".page-header",
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1265,
+        "h": 120
+      },
+      "filters": null,
+      "h1": {
+        "sel": "h1",
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1201,
+        "h": 51
+      },
+      "docCard": null
+    },
+    "/data": {
+      "header": {
+        "sel": ".page-header",
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1265,
+        "h": 170
+      },
+      "filters": {
+        "sel": ".data-filters",
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1265,
+        "h": 77
+      },
+      "h1": {
+        "sel": "h1",
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1201,
+        "h": 51
+      },
+      "docCard": null
+    },
+    "/timeline": {
+      "header": {
+        "sel": ".page-header",
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1265,
+        "h": 120
+      },
+      "filters": null,
+      "h1": {
+        "sel": "h1",
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1201,
+        "h": 51
+      },
+      "docCard": null
+    },
+    "/calendar": {
+      "header": {
+        "sel": ".page-header",
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1265,
+        "h": 170
+      },
+      "filters": {
+        "sel": ".data-filters",
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1265,
+        "h": 77
+      },
+      "h1": {
+        "sel": "h1",
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1201,
+        "h": 51
+      },
+      "docCard": null
+    },
+    "/suggestions": {
+      "header": {
+        "sel": ".page-header",
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1265,
+        "h": 128
+      },
+      "filters": null,
+      "h1": {
+        "sel": "h1",
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1201,
+        "h": 48
+      },
+      "docCard": null
+    },
+    "/submit": {
+      "header": {
+        "sel": ".page-header",
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1265,
+        "h": 120
+      },
+      "filters": null,
+      "h1": {
+        "sel": "h1",
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1201,
+        "h": 51
+      },
+      "docCard": null
+    },
+    "/about": {
+      "header": {
+        "sel": ".page-header",
+        "bg": "rgb(17, 24, 21)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1265,
+        "h": 120
+      },
+      "filters": null,
+      "h1": {
+        "sel": "h1",
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "none",
+        "border": "0px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1201,
+        "h": 51
+      },
+      "docCard": {
+        "sel": ".doc-card",
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(232, 227, 214)",
+        "shadow": "rgba(232, 227, 214, 0.14) 0px 1px 0px 0px inset",
+        "border": "1px rgb(232, 227, 214)",
+        "filter": "none",
+        "opacity": "1",
+        "w": 1201,
+        "h": 301
+      }
+    }
+  }
+}
