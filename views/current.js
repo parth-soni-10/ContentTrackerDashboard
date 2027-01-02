@@ -71,7 +71,7 @@ function updateCurrentYear() {
   const genCounts  = countBy(d, 'genre').slice(0, 5);
   const totalGen   = genCounts.reduce((s, g) => s + g[1], 0);
   const topGenre   = genCounts[0] || ['-', 0];
-  const bestMo     = Object.entries(countByMonth(d)).sort((a, b) => b[1] - a[1])[0] || ['-', 0];
+  const bestMo     = bestMonth(d);
 
   // ── Pre-compute ALL dynamic classes before template literals ──────────
   const showsPct   = d.length ? (shows / d.length * 100).toFixed(0) : 0;

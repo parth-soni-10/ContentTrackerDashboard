@@ -50,7 +50,7 @@ function updateAllTime() {
   const totalGen   = genCounts.reduce((s, g) => s + g[1], 0);
   const topPlat    = platCounts[0] || ['-', 0];
   const topGenre   = genCounts[0]  || ['-', 0];
-  const bestMo     = Object.entries(countByMonth(d)).sort((a, b) => b[1] - a[1])[0] || ['-', 0];
+  const bestMo     = bestMonth(d);
   const distinctMonthsAt = new Set(d.filter(r => r.month).map(r => r.year + '-' + r.month)).size;
   const avgMo      = distinctMonthsAt ? (d.length / distinctMonthsAt).toFixed(1) : '-';
 

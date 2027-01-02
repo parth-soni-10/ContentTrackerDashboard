@@ -19,7 +19,7 @@ function renderReadme() {
   const prevST   = prevData.reduce((s, r) => s + r.screentime, 0);
   const topPlat  = countBy(rawData, 'platform')[0];
   const topGenre = countBy(rawData, 'genre')[0];
-  const bestMo   = Object.entries(countByMonth(rawData)).sort((a, b) => b[1] - a[1])[0];
+  const bestMo   = bestMonth(rawData);
   const distinctMonths = new Set(rawData.filter(r => r.month).map(r => r.year + '-' + r.month)).size;
   const avgMo    = distinctMonths ? (total / distinctMonths).toFixed(1) : '-';
 
@@ -120,7 +120,7 @@ function renderReadme() {
 
   const cyTopGenre = countBy(cyrData, 'genre')[0] || ['-', 0];
   const cyTopPlat = countBy(cyrData, 'platform')[0] || ['-', 0];
-  const cyBestMo = Object.entries(countByMonth(cyrData)).sort((a, b) => b[1] - a[1])[0] || ['-', 0];
+  const cyBestMo = bestMonth(cyrData);
 
   // Pre-compute dynamic classes - avoids single quotes inside template literals
   const diffBadgeClass = diff >= 0 ? 'badge badge-green' : 'badge badge-red';

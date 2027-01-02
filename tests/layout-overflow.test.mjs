@@ -2266,6 +2266,121 @@ test("the Readme recap card uses current-year streak and split, not all-time val
   }
 });
 
+test("Best month is '-' for a zero-title year and the real month when the year has titles", async () => {
+  const year = new Date().getFullYear();
+  const lastYear = year - 1;
+  const yy = String(year).slice(-2);
+  const ly = String(lastYear).slice(-2);
+  const row = (n, dayMonth, month, y) => ({
+    _row: n, Name: `Month ${n}`, Season: "S1", Type: "Series", "Details/Genre": "Drama",
+    Platform: "Netflix", "Episode Count": "1", Screentime: "100",
+    "Watch Date": dayMonth, Month: month, Year: String(y), Rating: "",
+  });
+  const previousYear = [
+    row(1, `1-Dec-${ly}`, "December", lastYear),
+    row(2, `2-Dec-${ly}`, "December", lastYear),
+    row(3, `3-Dec-${ly}`, "December", lastYear),
+  ];
+  const thisYear = [
+    row(4, `2-Mar-${yy}`, "March", year),
+    row(5, `3-Mar-${yy}`, "March", year),
+    row(6, `4-Apr-${yy}`, "April", year),
+  ];
+  const readCurrent = () => browser.evaluate(`(() => {
+    const norm = s => String(s || '').replace(/\\s+/g, ' ').trim();
+    const card = [...document.querySelectorAll('.stat-sidebar .stat-card')]
+      .find(c => norm(c.querySelector('.stat-label')?.innerText) === 'Best month');
+    return {
+      month: norm(card?.querySelector('.stat-val')?.innerText),
+      badge: norm(card?.querySelector('.stat-badge2')?.innerText),
+      text: norm(card?.innerText),
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    };
+  })()`);
+  const readReadme = () => browser.evaluate(`(() => {
+    const norm = s => String(s || '').replace(/\\s+/g, ' ').trim();
+    const cell = label => {
+      const c = [...document.querySelectorAll('.recap-cell')].find(x => norm(x.querySelector('.recap-lbl')?.innerText) === label);
+      return c ? norm(c.querySelector('.recap-val')?.innerText) : null;
+    };
+    const fact = label => {
+      const f = [...document.querySelectorAll('.fact-row')].find(x => norm(x.querySelector('.fact-l')?.innerText) === label);
+      return f ? norm(f.querySelector('.fact-r')?.innerText) : null;
+    };
+    return {
+      title: norm(document.querySelector('.recap-title')?.innerText),
+      recapBestMonth: cell('best month'),
+      quickFactsBestMonth: fact('Best month'),
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    };
+  })()`);
+  const widths = [[390, true], [768, true], [1280, false]];
+  await browser.navigate(base + "/current");
+  try {
+    // Zero-title current year: no month may be named as best.
+    server.state.rows = previousYear;
+    for (const [px, mobile] of widths) {
+      await browser.width(px, mobile, 900);
+      const tag = `zero-${px}`;
+      await browser.evaluate("localStorage.removeItem('ct-data-snap-v1'); true");
+      await browser.navigate(base + `/current?issue89=${tag}`);
+      const ready = `location.search === '?issue89=${tag}' && document.querySelectorAll('.stat-sidebar .stat-card').length >= 4`;
+      assert.ok(await browser.waitFor(ready, 15000), `${px}px: Current Year did not render with the empty-year fixture`);
+      await sleep(120);
+      const m = await readCurrent();
+      assert.equal(m.month, "-", `${px}px: a zero-title year names ${m.month} as best month`);
+      assert.equal(m.badge, "0 titles", `${px}px: the empty Best month badge changed (${m.badge})`);
+      assert.equal(m.text, "Best month - 0 titles", `${px}px: the Best month stat reads ${m.text}`);
+      assert.ok(m.scroll <= m.client + 1, `${px}px: Current Year scrolls sideways (${m.scroll} vs ${m.client})`);
+
+      const rtag = `zero-readme-${px}`;
+      await browser.evaluate("localStorage.removeItem('ct-data-snap-v1'); true");
+      await browser.navigate(base + `/?issue89=${rtag}`);
+      const rready = `location.search === '?issue89=${rtag}' && document.querySelectorAll('.recap-cell').length === 6 && document.querySelectorAll('.fact-row').length > 0`;
+      assert.ok(await browser.waitFor(rready, 15000), `${px}px: Readme did not render with the empty-year fixture`);
+      await sleep(120);
+      const r = await readReadme();
+      assert.equal(r.title, `Your year in ${year}`, `${px}px: the recap card is for the wrong year`);
+      assert.equal(r.recapBestMonth, "-", `${px}px: a zero-title year recap names ${r.recapBestMonth} as best month`);
+      assert.equal(r.quickFactsBestMonth, "December", `${px}px: the all-time Best month fact changed (${r.quickFactsBestMonth})`);
+      assert.ok(r.scroll <= r.client + 1, `${px}px: Readme scrolls sideways (${r.scroll} vs ${r.client})`);
+    }
+
+    // Real data: March has 2 current-year titles, April has 1; all-time has December 3.
+    server.state.rows = [...previousYear, ...thisYear];
+    for (const [px, mobile] of widths) {
+      await browser.width(px, mobile, 900);
+      const tag = `real-${px}`;
+      await browser.evaluate("localStorage.removeItem('ct-data-snap-v1'); true");
+      await browser.navigate(base + `/current?issue89=${tag}`);
+      const ready = `location.search === '?issue89=${tag}' && document.querySelectorAll('.stat-sidebar .stat-card').length >= 4`;
+      assert.ok(await browser.waitFor(ready, 15000), `${px}px: Current Year did not render with real months`);
+      await sleep(120);
+      const m = await readCurrent();
+      assert.equal(m.month, "March", `${px}px: the real best month is wrong (${m.month})`);
+      assert.equal(m.badge, "2 titles", `${px}px: the real best month count is wrong (${m.badge})`);
+      assert.equal(m.text, "Best month March 2 titles", `${px}px: the Best month stat reads ${m.text}`);
+      assert.ok(m.scroll <= m.client + 1, `${px}px: Current Year with real months scrolls sideways (${m.scroll} vs ${m.client})`);
+
+      const rtag = `real-readme-${px}`;
+      await browser.evaluate("localStorage.removeItem('ct-data-snap-v1'); true");
+      await browser.navigate(base + `/?issue89=${rtag}`);
+      const rready = `location.search === '?issue89=${rtag}' && document.querySelectorAll('.recap-cell').length === 6 && document.querySelectorAll('.fact-row').length > 0`;
+      assert.ok(await browser.waitFor(rready, 15000), `${px}px: Readme did not render with real months`);
+      await sleep(120);
+      const r = await readReadme();
+      assert.equal(r.title, `Your year in ${year}`, `${px}px: the recap card is for the wrong year`);
+      assert.equal(r.recapBestMonth, "March", `${px}px: the real recap best month is wrong (${r.recapBestMonth})`);
+      assert.equal(r.quickFactsBestMonth, "December", `${px}px: the all-time Best month fact is wrong (${r.quickFactsBestMonth})`);
+      assert.ok(r.scroll <= r.client + 1, `${px}px: Readme with real months scrolls sideways (${r.scroll} vs ${r.client})`);
+    }
+  } finally {
+    server.state.rows = ROWS;
+  }
+});
+
 test("a long title does not clip its episode count at 768px", async () => {
   const longRow = {
     _row: 601, Name: "The Hunting Wives", Season: "2", Type: "Series", "Details/Genre": "Drama",

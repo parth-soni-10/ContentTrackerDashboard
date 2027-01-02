@@ -1139,10 +1139,7 @@ function uniqueVals(key) {
   return [...new Set(rawData.map(r => r[key]).filter(Boolean))].sort();
 }
 
-// A title, or a search box's text, reduced to its letters and digits. A comma
-// or a colon is not what anyone remembers about a title, so it cannot be what
-// decides a search misses the row that is sitting right there: "you me us" has
-// to find "You, Me, Us", and the calendar's own filter asks the same question.
+// Letters and digits only, so "you me us" finds "You, Me, Us".
 function titleKey(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 }
@@ -1170,6 +1167,9 @@ function countByMonth(arr) {
   MONTHS.forEach(mo => m[mo] = 0);
   arr.forEach(r => { if (m[r.month] !== undefined) m[r.month]++; });
   return m;
+}
+function bestMonth(arr) {
+  return Object.entries(countByMonth(arr)).filter(m => m[1]).sort((a, b) => b[1] - a[1])[0] || ['-', 0];
 }
 
 function destroyCharts() {
