@@ -1,0 +1,788 @@
+{
+  "base": "https://contenttrackerdashboard.pages.dev",
+  "at": "2027-01-02T13:30:46.810Z",
+  "pages": {
+    "current_1280_light": {
+      "text": "No genre data for this view",
+      "color": "rgb(101, 95, 83)",
+      "bgSelf": "rgba(0, 0, 0, 0)",
+      "parentBg": "rgb(205, 198, 182)",
+      "parentClass": "treemap",
+      "fontSize": "12px",
+      "rect": {
+        "x": 33,
+        "y": 804,
+        "w": 183,
+        "h": 218
+      },
+      "colorHex": "#655f53",
+      "bgHex": "#cdc6b6",
+      "ratio": 3.73
+    },
+    "current_1280_dark": {
+      "text": "No genre data for this view",
+      "color": "rgb(159, 155, 143)",
+      "bgSelf": "rgba(0, 0, 0, 0)",
+      "parentBg": "rgb(51, 65, 58)",
+      "parentClass": "treemap",
+      "fontSize": "12px",
+      "rect": {
+        "x": 33,
+        "y": 804,
+        "w": 183,
+        "h": 218
+      },
+      "colorHex": "#9f9b8f",
+      "bgHex": "#33413a",
+      "ratio": 3.86
+    },
+    "alltime_390_light": {
+      "bubbleCount": 400,
+      "minW": 8.5,
+      "maxW": 17,
+      "small": 400,
+      "overlapPairs": 1091,
+      "sample": [
+        {
+          "w": 10.7,
+          "h": 10.7,
+          "x": 93.8,
+          "y": 2545.2,
+          "label": "Succession S3, Series, Drama, HBO Max, Jan 2024, 9.4 hrs. Open in Data"
+        },
+        {
+          "w": 11,
+          "h": 11,
+          "x": 93.8,
+          "y": 2568.2,
+          "label": "Suits S1, Series, Drama, Peacock, Jan 2024, 12 hrs. Open in Data"
+        },
+        {
+          "w": 10.8,
+          "h": 10.8,
+          "x": 93.8,
+          "y": 2591.2,
+          "label": "Alert: Missing Persons Unit S1, Series, Drama, Sony Liv, Jan 2024, 10 hrs. Open in Data"
+        },
+        {
+          "w": 10.4,
+          "h": 10.4,
+          "x": 101.5,
+          "y": 2614.2,
+          "label": "House of Cards S6, Series, Drama, Netflix, Feb 2024, 7.3 hrs. Open in Data"
+        },
+        {
+          "w": 11.5,
+          "h": 11.5,
+          "x": 101.5,
+          "y": 2637.2,
+          "label": "Suits S6, Series, Drama, Peacock, Feb 2024, 16 hrs. Open in Data"
+        }
+      ],
+      "lanes": [
+        {
+          "h": 376,
+          "n": 98
+        },
+        {
+          "h": 284,
+          "n": 62
+        },
+        {
+          "h": 261,
+          "n": 58
+        },
+        {
+          "h": 192,
+          "n": 47
+        },
+        {
+          "h": 192,
+          "n": 45
+        },
+        {
+          "h": 123,
+          "n": 26
+        },
+        {
+          "h": 169,
+          "n": 24
+        },
+        {
+          "h": 100,
+          "n": 22
+        },
+        {
+          "h": 100,
+          "n": 18
+        }
+      ],
+      "mapWidth": 358,
+      "scrollW": 390,
+      "clientW": 390,
+      "smallTargets": [
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Years 2026 2025 2024"
+        },
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Amazon Prime Video Angel Studios Apple TV"
+        },
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Action Action & Adventure Animation Comed"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.7,
+          "h": 10.7,
+          "text": "Succession S3, Series, Drama, HBO Max, Jan 20"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 11,
+          "h": 11,
+          "text": "Suits S1, Series, Drama, Peacock, Jan 2024, 1"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.8,
+          "h": 10.8,
+          "text": "Alert: Missing Persons Unit S1, Series, Drama"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.4,
+          "h": 10.4,
+          "text": "House of Cards S6, Series, Drama, Netflix, Fe"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 11.5,
+          "h": 11.5,
+          "text": "Suits S6, Series, Drama, Peacock, Feb 2024, 1"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 11.5,
+          "h": 11.5,
+          "text": "Suits S2, Series, Drama, Peacock, Mar 2024, 1"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 12.1,
+          "h": 12.1,
+          "text": "Blacklist S7, Series, Drama, Netflix, Mar 202"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10,
+          "h": 10,
+          "text": "Silicon Valley S2, Series, Drama, HBO Max, Ap"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-movie",
+          "w": 9.3,
+          "h": 9.3,
+          "text": "Challengers, Movie, Drama, Amazon Prime Video"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 14.7,
+          "h": 14.7,
+          "text": "All Rise S1, Series, Drama, HBO Max, May 2024"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 11.5,
+          "h": 11.5,
+          "text": "Suits S4, Series, Drama, Peacock, May 2024, 1"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.3,
+          "h": 10.3,
+          "text": "The Summer I Turned Pretty S2, Series, Drama,"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.1,
+          "h": 10.1,
+          "text": "Chernobyl S1, Series, Drama, HBO Max, Jun 202"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.2,
+          "h": 10.2,
+          "text": "Air S1, Series, Drama, Amazon Prime Video, Ju"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.8,
+          "h": 10.8,
+          "text": "Alert: Missing Persons Unit S3, Series, Drama"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-movie",
+          "w": 9.2,
+          "h": 9.2,
+          "text": "If I Stay, Movie, Drama, Amazon Prime Video, "
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 9.7,
+          "h": 9.7,
+          "text": "Tiny Beautiful Things S1, Series, Drama, Hulu"
+        }
+      ],
+      "smallTargetCount": 411
+    },
+    "alltime_390_dark": {
+      "bubbleCount": 400,
+      "minW": 8.5,
+      "maxW": 17,
+      "small": 400,
+      "overlapPairs": 1091,
+      "sample": [
+        {
+          "w": 10.7,
+          "h": 10.7,
+          "x": 93.8,
+          "y": 2545.2,
+          "label": "Succession S3, Series, Drama, HBO Max, Jan 2024, 9.4 hrs. Open in Data"
+        },
+        {
+          "w": 11,
+          "h": 11,
+          "x": 93.8,
+          "y": 2568.2,
+          "label": "Suits S1, Series, Drama, Peacock, Jan 2024, 12 hrs. Open in Data"
+        },
+        {
+          "w": 10.8,
+          "h": 10.8,
+          "x": 93.8,
+          "y": 2591.2,
+          "label": "Alert: Missing Persons Unit S1, Series, Drama, Sony Liv, Jan 2024, 10 hrs. Open in Data"
+        },
+        {
+          "w": 10.4,
+          "h": 10.4,
+          "x": 101.5,
+          "y": 2614.2,
+          "label": "House of Cards S6, Series, Drama, Netflix, Feb 2024, 7.3 hrs. Open in Data"
+        },
+        {
+          "w": 11.5,
+          "h": 11.5,
+          "x": 101.5,
+          "y": 2637.2,
+          "label": "Suits S6, Series, Drama, Peacock, Feb 2024, 16 hrs. Open in Data"
+        }
+      ],
+      "lanes": [
+        {
+          "h": 376,
+          "n": 98
+        },
+        {
+          "h": 284,
+          "n": 62
+        },
+        {
+          "h": 261,
+          "n": 58
+        },
+        {
+          "h": 192,
+          "n": 47
+        },
+        {
+          "h": 192,
+          "n": 45
+        },
+        {
+          "h": 123,
+          "n": 26
+        },
+        {
+          "h": 169,
+          "n": 24
+        },
+        {
+          "h": 100,
+          "n": 22
+        },
+        {
+          "h": 100,
+          "n": 18
+        }
+      ],
+      "mapWidth": 358,
+      "scrollW": 390,
+      "clientW": 390,
+      "smallTargets": [
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Years 2026 2025 2024"
+        },
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Amazon Prime Video Angel Studios Apple TV"
+        },
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Action Action & Adventure Animation Comed"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.7,
+          "h": 10.7,
+          "text": "Succession S3, Series, Drama, HBO Max, Jan 20"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 11,
+          "h": 11,
+          "text": "Suits S1, Series, Drama, Peacock, Jan 2024, 1"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.8,
+          "h": 10.8,
+          "text": "Alert: Missing Persons Unit S1, Series, Drama"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.4,
+          "h": 10.4,
+          "text": "House of Cards S6, Series, Drama, Netflix, Fe"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 11.5,
+          "h": 11.5,
+          "text": "Suits S6, Series, Drama, Peacock, Feb 2024, 1"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 11.5,
+          "h": 11.5,
+          "text": "Suits S2, Series, Drama, Peacock, Mar 2024, 1"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 12.1,
+          "h": 12.1,
+          "text": "Blacklist S7, Series, Drama, Netflix, Mar 202"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10,
+          "h": 10,
+          "text": "Silicon Valley S2, Series, Drama, HBO Max, Ap"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-movie",
+          "w": 9.3,
+          "h": 9.3,
+          "text": "Challengers, Movie, Drama, Amazon Prime Video"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 14.7,
+          "h": 14.7,
+          "text": "All Rise S1, Series, Drama, HBO Max, May 2024"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 11.5,
+          "h": 11.5,
+          "text": "Suits S4, Series, Drama, Peacock, May 2024, 1"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.3,
+          "h": 10.3,
+          "text": "The Summer I Turned Pretty S2, Series, Drama,"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.1,
+          "h": 10.1,
+          "text": "Chernobyl S1, Series, Drama, HBO Max, Jun 202"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.2,
+          "h": 10.2,
+          "text": "Air S1, Series, Drama, Amazon Prime Video, Ju"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 10.8,
+          "h": 10.8,
+          "text": "Alert: Missing Persons Unit S3, Series, Drama"
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-movie",
+          "w": 9.2,
+          "h": 9.2,
+          "text": "If I Stay, Movie, Drama, Amazon Prime Video, "
+        },
+        {
+          "tag": "button",
+          "cls": "taste-bubble is-series",
+          "w": 9.7,
+          "h": 9.7,
+          "text": "Tiny Beautiful Things S1, Series, Drama, Hulu"
+        }
+      ],
+      "smallTargetCount": 411
+    },
+    "home_390_light": {
+      "goal": [
+        {
+          "sel": ".goal-edit",
+          "tag": "div",
+          "cls": "goal-edit",
+          "w": 358,
+          "h": 48,
+          "text": "− 1 0 0 0 hrs + Set",
+          "font": "16px",
+          "minH": "0px"
+        },
+        {
+          "sel": ".goal-edit .stp",
+          "tag": "div",
+          "cls": "stp",
+          "w": 304,
+          "h": 33,
+          "text": "− 1 0 0 0 hrs +",
+          "font": "14px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-btn",
+          "tag": "button",
+          "cls": "stp-btn stp-dec",
+          "w": 27,
+          "h": 27,
+          "text": "−",
+          "font": "15.68px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-btn",
+          "tag": "button",
+          "cls": "stp-btn stp-inc",
+          "w": 27,
+          "h": 27,
+          "text": "+",
+          "font": "15.68px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-value",
+          "tag": "div",
+          "cls": "stp-value",
+          "w": 64.9,
+          "h": 18.7,
+          "text": "1 0 0 0 hrs",
+          "font": "14px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit #goal-set",
+          "tag": "button",
+          "cls": "try-btn btn-compact",
+          "w": 46,
+          "h": 48,
+          "text": "Set",
+          "font": "12px",
+          "minH": "0px"
+        }
+      ],
+      "smallTargets": [
+        {
+          "tag": "button",
+          "cls": "stp-btn stp-dec",
+          "w": 27,
+          "h": 27,
+          "text": "−"
+        },
+        {
+          "tag": "div",
+          "cls": "stp-value",
+          "w": 64.9,
+          "h": 18.7,
+          "text": "1 0 0 0 hrs"
+        },
+        {
+          "tag": "button",
+          "cls": "stp-btn stp-inc",
+          "w": 27,
+          "h": 27,
+          "text": "+"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 33,
+          "h": 44,
+          "text": "About"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 25,
+          "h": 44,
+          "text": "Help"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 31,
+          "h": 44,
+          "text": "Press"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 36,
+          "h": 44,
+          "text": "Status"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 35,
+          "h": 44,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 42,
+          "h": 44,
+          "text": "Privacy"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 39,
+          "h": 44,
+          "text": "llms.txt"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 24,
+          "h": 44,
+          "text": "RSS"
+        }
+      ],
+      "smallTargetCount": 11,
+      "scrollW": 390,
+      "clientW": 390
+    },
+    "home_390_dark": {
+      "goal": [
+        {
+          "sel": ".goal-edit",
+          "tag": "div",
+          "cls": "goal-edit",
+          "w": 358,
+          "h": 48,
+          "text": "− 1 0 0 0 hrs + Set",
+          "font": "16px",
+          "minH": "0px"
+        },
+        {
+          "sel": ".goal-edit .stp",
+          "tag": "div",
+          "cls": "stp",
+          "w": 304,
+          "h": 33,
+          "text": "− 1 0 0 0 hrs +",
+          "font": "14px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-btn",
+          "tag": "button",
+          "cls": "stp-btn stp-dec",
+          "w": 27,
+          "h": 27,
+          "text": "−",
+          "font": "15.68px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-btn",
+          "tag": "button",
+          "cls": "stp-btn stp-inc",
+          "w": 27,
+          "h": 27,
+          "text": "+",
+          "font": "15.68px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-value",
+          "tag": "div",
+          "cls": "stp-value",
+          "w": 64.9,
+          "h": 18.7,
+          "text": "1 0 0 0 hrs",
+          "font": "14px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit #goal-set",
+          "tag": "button",
+          "cls": "try-btn btn-compact",
+          "w": 46,
+          "h": 48,
+          "text": "Set",
+          "font": "12px",
+          "minH": "0px"
+        }
+      ],
+      "smallTargets": [
+        {
+          "tag": "button",
+          "cls": "stp-btn stp-dec",
+          "w": 27,
+          "h": 27,
+          "text": "−"
+        },
+        {
+          "tag": "div",
+          "cls": "stp-value",
+          "w": 64.9,
+          "h": 18.7,
+          "text": "1 0 0 0 hrs"
+        },
+        {
+          "tag": "button",
+          "cls": "stp-btn stp-inc",
+          "w": 27,
+          "h": 27,
+          "text": "+"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 33,
+          "h": 44,
+          "text": "About"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 25,
+          "h": 44,
+          "text": "Help"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 31,
+          "h": 44,
+          "text": "Press"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 36,
+          "h": 44,
+          "text": "Status"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 35,
+          "h": 44,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 42,
+          "h": 44,
+          "text": "Privacy"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 39,
+          "h": 44,
+          "text": "llms.txt"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 24,
+          "h": 44,
+          "text": "RSS"
+        }
+      ],
+      "smallTargetCount": 11,
+      "scrollW": 390,
+      "clientW": 390
+    }
+  }
+}

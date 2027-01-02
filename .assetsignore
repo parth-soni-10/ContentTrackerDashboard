@@ -58,3 +58,7 @@ functions/
 
 # UI check screenshots: evidence for the 10-point pass, never served.
 ui-check-shots/
+# UI quality pass evidence, never served.
+ui-quality-pass/
+# Local scratch and measurement output, never served.
+_audit/

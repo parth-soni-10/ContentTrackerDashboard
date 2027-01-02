@@ -1,0 +1,620 @@
+{
+  "base": "http://127.0.0.1:8898",
+  "at": "2027-01-02T13:53:05.543Z",
+  "pages": {
+    "current_1280_light": {
+      "text": "No genre data for this view",
+      "color": "rgb(74, 68, 57)",
+      "bgSelf": "rgba(0, 0, 0, 0)",
+      "parentBg": "rgb(205, 198, 182)",
+      "parentClass": "treemap",
+      "fontSize": "12px",
+      "rect": {
+        "x": 33,
+        "y": 804,
+        "w": 183,
+        "h": 218
+      },
+      "colorHex": "#4a4439",
+      "bgHex": "#cdc6b6",
+      "ratio": 5.67
+    },
+    "current_1280_dark": {
+      "text": "No genre data for this view",
+      "color": "rgb(195, 190, 177)",
+      "bgSelf": "rgba(0, 0, 0, 0)",
+      "parentBg": "rgb(51, 65, 58)",
+      "parentClass": "treemap",
+      "fontSize": "12px",
+      "rect": {
+        "x": 33,
+        "y": 804,
+        "w": 183,
+        "h": 218
+      },
+      "colorHex": "#c3beb1",
+      "bgHex": "#33413a",
+      "ratio": 5.78
+    },
+    "alltime_390_light": {
+      "bubbleCount": 400,
+      "minW": 44,
+      "maxW": 44,
+      "small": 0,
+      "overlapPairs": 1091,
+      "sample": [
+        {
+          "w": 44,
+          "h": 44,
+          "x": 93.8,
+          "y": 2545.2,
+          "label": "Succession S3, Series, Drama, HBO Max, Jan 2024, 9.4 hrs. Open in Data"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "x": 93.8,
+          "y": 2568.2,
+          "label": "Suits S1, Series, Drama, Peacock, Jan 2024, 12 hrs. Open in Data"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "x": 93.8,
+          "y": 2591.2,
+          "label": "Alert: Missing Persons Unit S1, Series, Drama, Sony Liv, Jan 2024, 10 hrs. Open in Data"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "x": 101.5,
+          "y": 2614.2,
+          "label": "House of Cards S6, Series, Drama, Netflix, Feb 2024, 7.3 hrs. Open in Data"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "x": 101.5,
+          "y": 2637.2,
+          "label": "Suits S6, Series, Drama, Peacock, Feb 2024, 16 hrs. Open in Data"
+        }
+      ],
+      "lanes": [
+        {
+          "h": 376,
+          "n": 98
+        },
+        {
+          "h": 284,
+          "n": 62
+        },
+        {
+          "h": 261,
+          "n": 58
+        },
+        {
+          "h": 192,
+          "n": 47
+        },
+        {
+          "h": 192,
+          "n": 45
+        },
+        {
+          "h": 123,
+          "n": 26
+        },
+        {
+          "h": 169,
+          "n": 24
+        },
+        {
+          "h": 100,
+          "n": 22
+        },
+        {
+          "h": 100,
+          "n": 18
+        }
+      ],
+      "mapWidth": 358,
+      "scrollW": 390,
+      "clientW": 390,
+      "smallTargets": [
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Years 2026 2025 2024"
+        },
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Amazon Prime Video Angel Studios Apple TV"
+        },
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Action Action & Adventure Animation Comed"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 33,
+          "h": 44,
+          "text": "About"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 25,
+          "h": 44,
+          "text": "Help"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 31,
+          "h": 44,
+          "text": "Press"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 36,
+          "h": 44,
+          "text": "Status"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 35,
+          "h": 44,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 42,
+          "h": 44,
+          "text": "Privacy"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 39,
+          "h": 44,
+          "text": "llms.txt"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 24,
+          "h": 44,
+          "text": "RSS"
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "alltime_390_dark": {
+      "bubbleCount": 400,
+      "minW": 44,
+      "maxW": 44,
+      "small": 0,
+      "overlapPairs": 1091,
+      "sample": [
+        {
+          "w": 44,
+          "h": 44,
+          "x": 93.8,
+          "y": 2545.2,
+          "label": "Succession S3, Series, Drama, HBO Max, Jan 2024, 9.4 hrs. Open in Data"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "x": 93.8,
+          "y": 2568.2,
+          "label": "Suits S1, Series, Drama, Peacock, Jan 2024, 12 hrs. Open in Data"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "x": 93.8,
+          "y": 2591.2,
+          "label": "Alert: Missing Persons Unit S1, Series, Drama, Sony Liv, Jan 2024, 10 hrs. Open in Data"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "x": 101.5,
+          "y": 2614.2,
+          "label": "House of Cards S6, Series, Drama, Netflix, Feb 2024, 7.3 hrs. Open in Data"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "x": 101.5,
+          "y": 2637.2,
+          "label": "Suits S6, Series, Drama, Peacock, Feb 2024, 16 hrs. Open in Data"
+        }
+      ],
+      "lanes": [
+        {
+          "h": 376,
+          "n": 98
+        },
+        {
+          "h": 284,
+          "n": 62
+        },
+        {
+          "h": 261,
+          "n": 58
+        },
+        {
+          "h": 192,
+          "n": 47
+        },
+        {
+          "h": 192,
+          "n": 45
+        },
+        {
+          "h": 123,
+          "n": 26
+        },
+        {
+          "h": 169,
+          "n": 24
+        },
+        {
+          "h": 100,
+          "n": 22
+        },
+        {
+          "h": 100,
+          "n": 18
+        }
+      ],
+      "mapWidth": 358,
+      "scrollW": 390,
+      "clientW": 390,
+      "smallTargets": [
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Years 2026 2025 2024"
+        },
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Amazon Prime Video Angel Studios Apple TV"
+        },
+        {
+          "tag": "select",
+          "cls": "glide-select-native",
+          "w": 1,
+          "h": 1,
+          "text": "All Action Action & Adventure Animation Comed"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 33,
+          "h": 44,
+          "text": "About"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 25,
+          "h": 44,
+          "text": "Help"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 31,
+          "h": 44,
+          "text": "Press"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 36,
+          "h": 44,
+          "text": "Status"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 35,
+          "h": 44,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 42,
+          "h": 44,
+          "text": "Privacy"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 39,
+          "h": 44,
+          "text": "llms.txt"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 24,
+          "h": 44,
+          "text": "RSS"
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "home_390_light": {
+      "goal": [
+        {
+          "sel": ".goal-edit",
+          "tag": "div",
+          "cls": "goal-edit",
+          "w": 358,
+          "h": 50,
+          "text": "− 1 0 0 0 hrs + Set",
+          "font": "16px",
+          "minH": "0px"
+        },
+        {
+          "sel": ".goal-edit .stp",
+          "tag": "div",
+          "cls": "stp",
+          "w": 304,
+          "h": 50,
+          "text": "− 1 0 0 0 hrs +",
+          "font": "14px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-btn",
+          "tag": "button",
+          "cls": "stp-btn stp-dec",
+          "w": 44,
+          "h": 44,
+          "text": "−",
+          "font": "15.68px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-btn",
+          "tag": "button",
+          "cls": "stp-btn stp-inc",
+          "w": 44,
+          "h": 44,
+          "text": "+",
+          "font": "15.68px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-value",
+          "tag": "div",
+          "cls": "stp-value",
+          "w": 64.9,
+          "h": 44,
+          "text": "1 0 0 0 hrs",
+          "font": "14px",
+          "minH": "44px"
+        },
+        {
+          "sel": ".goal-edit #goal-set",
+          "tag": "button",
+          "cls": "try-btn btn-compact",
+          "w": 46,
+          "h": 48,
+          "text": "Set",
+          "font": "12px",
+          "minH": "0px"
+        }
+      ],
+      "smallTargets": [
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 33,
+          "h": 44,
+          "text": "About"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 25,
+          "h": 44,
+          "text": "Help"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 31,
+          "h": 44,
+          "text": "Press"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 36,
+          "h": 44,
+          "text": "Status"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 35,
+          "h": 44,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 42,
+          "h": 44,
+          "text": "Privacy"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 39,
+          "h": 44,
+          "text": "llms.txt"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 24,
+          "h": 44,
+          "text": "RSS"
+        }
+      ],
+      "smallTargetCount": 8,
+      "scrollW": 390,
+      "clientW": 390
+    },
+    "home_390_dark": {
+      "goal": [
+        {
+          "sel": ".goal-edit",
+          "tag": "div",
+          "cls": "goal-edit",
+          "w": 358,
+          "h": 50,
+          "text": "− 1 0 0 0 hrs + Set",
+          "font": "16px",
+          "minH": "0px"
+        },
+        {
+          "sel": ".goal-edit .stp",
+          "tag": "div",
+          "cls": "stp",
+          "w": 304,
+          "h": 50,
+          "text": "− 1 0 0 0 hrs +",
+          "font": "14px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-btn",
+          "tag": "button",
+          "cls": "stp-btn stp-dec",
+          "w": 44,
+          "h": 44,
+          "text": "−",
+          "font": "15.68px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-btn",
+          "tag": "button",
+          "cls": "stp-btn stp-inc",
+          "w": 44,
+          "h": 44,
+          "text": "+",
+          "font": "15.68px",
+          "minH": "auto"
+        },
+        {
+          "sel": ".goal-edit .stp-value",
+          "tag": "div",
+          "cls": "stp-value",
+          "w": 64.9,
+          "h": 44,
+          "text": "1 0 0 0 hrs",
+          "font": "14px",
+          "minH": "44px"
+        },
+        {
+          "sel": ".goal-edit #goal-set",
+          "tag": "button",
+          "cls": "try-btn btn-compact",
+          "w": 46,
+          "h": 48,
+          "text": "Set",
+          "font": "12px",
+          "minH": "0px"
+        }
+      ],
+      "smallTargets": [
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 33,
+          "h": 44,
+          "text": "About"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 25,
+          "h": 44,
+          "text": "Help"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 31,
+          "h": 44,
+          "text": "Press"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 36,
+          "h": 44,
+          "text": "Status"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 35,
+          "h": 44,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 42,
+          "h": 44,
+          "text": "Privacy"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 39,
+          "h": 44,
+          "text": "llms.txt"
+        },
+        {
+          "tag": "a",
+          "cls": "",
+          "w": 24,
+          "h": 44,
+          "text": "RSS"
+        }
+      ],
+      "smallTargetCount": 8,
+      "scrollW": 390,
+      "clientW": 390
+    }
+  }
+}

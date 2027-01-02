@@ -62,7 +62,7 @@ test("the design check passes and has no doc/token drift", () => {
   assert.deepEqual(result.spacingViolations, []);
   assert.deepEqual(auditDesign(), []);
   assert.ok(Object.keys(SCALE_TOKENS).length >= 40, "the fine scale tokens are declared");
-  assert.ok(Array.isArray(result.spacingOneOffs), "one-off spacing values are reported, not hidden");
+  assert.deepEqual(result.spacingOneOffs, [], `spacing one-off values remain: ${JSON.stringify(result.spacingOneOffs)}`);
 });
 
 test("no hardcoded spacing values live outside the token blocks", () => {
@@ -91,7 +91,19 @@ test("body and secondary text tokens meet 4.5:1 on the real surfaces in both the
       }
     }
   }
+  for (const [theme, group] of Object.entries({ light: CORE_TOKENS.light, dark: CORE_TOKENS.dark })) {
+    const ratio = contrastRatio(group["--text-mid"], group["--border"]);
+    assert.ok(ratio >= 4.5, `${theme} --text-mid on the treemap --border ground is ${ratio.toFixed(2)}:1, under 4.5:1`);
+  }
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.tm-empty \{[^}]*color: var\(--text-mid\) !important;/,
+    "the treemap empty state uses the secondary ink on its --border ground");
+  assert.match(css, /\.taste-map \.taste-bubble \{[^}]*width: var\(--control-h\);[^}]*height: var\(--control-h\);/,
+    "the taste map buttons use the 44px control height as their target");
+  assert.match(css, /\.goal-edit \.stp \.stp-btn \{[^}]*width: var\(--control-h\);[^}]*height: var\(--control-h\);/,
+    "the goal stepper buttons use the 44px control height");
+  assert.match(css, /\.goal-edit \.stp \{[^}]*--stp-unit-ink: var\(--text-mid\);/,
+    "the goal stepper unit uses the secondary ink, not a washed currentColor mix");
   assert.match(css, /\.timeline \.tlc-count \{ color: var\(--text\);/,
     "the one measured contrast failure (tlc-count at 3.44:1 on green-pale) uses the primary ink");
   assert.match(css, /--control-h: 44px;/, "the shared control height is the 44px touch target");

@@ -1,0 +1,42 @@
+[
+  {
+    "route": "/",
+    "width": 390,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 83,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  },
+  {
+    "route": "/",
+    "width": 390,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 83,
+    "contrastIncompleteNodes": 0,
+    "incompleteIds": []
+  },
+  {
+    "route": "/",
+    "width": 1280,
+    "theme": "light",
+    "violations": [],
+    "contrastPassNodes": 107,
+    "contrastIncompleteNodes": 24,
+    "incompleteIds": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "/",
+    "width": 1280,
+    "theme": "dark",
+    "violations": [],
+    "contrastPassNodes": 107,
+    "contrastIncompleteNodes": 24,
+    "incompleteIds": [
+      "color-contrast"
+    ]
+  }
+]

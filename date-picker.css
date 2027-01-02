@@ -242,9 +242,9 @@ html.dark .ct-date__popover {
   position: absolute;
   bottom: 4px;
   left: 50%;
-  width: 3px;
-  height: 3px;
-  margin-left: -1.5px;
+  width: var(--space-3px);
+  height: var(--space-3px);
+  margin-left: calc(var(--space-3px) / -2);
   border-radius: var(--r-circle);
   background: var(--gold);
 }

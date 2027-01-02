@@ -226,6 +226,7 @@ function paintTasteMap(host, rows) {
     return;
   }
   const readout = document.getElementById('taste-readout');
+  const mapPoints = [];
   const body = document.createElement('div');
   body.className = 'taste-map-body';
   body.style.setProperty('--tm-label-w', layout.labelW + 'px');
@@ -264,16 +265,15 @@ function paintTasteMap(host, rows) {
       button.className = 'taste-bubble ' + (point.isMovie ? 'is-movie' : 'is-series');
       button.style.left = point.x.toFixed(1) + 'px';
       button.style.top = point.top.toFixed(1) + 'px';
-      button.style.width = (point.r * 2).toFixed(1) + 'px';
-      button.style.height = (point.r * 2).toFixed(1) + 'px';
+      // The button is the 44px target; the dot inside keeps the screentime size.
+      button.style.setProperty('--dot', (point.r * 2).toFixed(1) + 'px');
       button.setAttribute('aria-label', point.row.name + (point.row.season ? ' S' + point.row.season : '') + ', ' + point.kind + ', ' + (point.row.genre || 'genre unknown') + ', ' + (point.row.platform || 'no platform') + ', ' + point.when + ', ' + point.hours + '. Open in Data');
       const detail = point.row.name + (point.row.season ? ' · S' + point.row.season : '') + ' — ' + point.kind + ' · ' + (point.row.genre || 'Genre unknown') + ' · ' + (point.row.platform || 'No platform') + ' · ' + point.when + ' · ' + point.hours;
       const showDetail = () => { if (readout) { readout.textContent = detail; readout.classList.add('is-active'); } };
-      button.addEventListener('mouseenter', showDetail);
-      button.addEventListener('pointerenter', showDetail);
-      button.addEventListener('mouseover', showDetail);
+      const openPoint = () => goToDataTitle(point.row.name);
       button.addEventListener('focus', showDetail);
-      button.addEventListener('click', () => goToDataTitle(point.row.name));
+      button.addEventListener('click', openPoint);
+      mapPoints.push({ button: button, x: point.x, top: point.top, showDetail: showDetail, open: openPoint });
       lane.appendChild(button);
     });
     plot.appendChild(lane);
@@ -282,6 +282,46 @@ function paintTasteMap(host, rows) {
   body.appendChild(plot);
   host.appendChild(body);
   host.appendChild(axis);
+
+  // Targets are 44px but can overlap on a dense map. Pointer taps therefore go
+  // to the nearest dot centre inside that box, so the topmost box never steals
+  // a neighbour's tap. Keyboard focus and Enter still use each button directly.
+  let hovered = null;
+  const nearestPoint = (event) => {
+    const rect = plot.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+    const half = Math.max(1, (mapPoints[0] ? mapPoints[0].button.offsetWidth : 44) / 2);
+    let best = null;
+    let bestDistance = Infinity;
+    mapPoints.forEach((item) => {
+      if (Math.abs(px - item.x) > half || Math.abs(py - item.top) > half) return;
+      const distance = (px - item.x) * (px - item.x) + (py - item.top) * (py - item.top);
+      if (distance < bestDistance) { bestDistance = distance; best = item; }
+    });
+    return best;
+  };
+  const setHovered = (item) => {
+    if (hovered === item) return;
+    if (hovered) hovered.button.classList.remove('is-hover');
+    hovered = item;
+    if (hovered) hovered.button.classList.add('is-hover');
+    plot.classList.toggle('is-pointing', !!hovered);
+  };
+  plot.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+    const item = nearestPoint(event);
+    setHovered(item);
+    if (item) item.showDetail();
+  });
+  plot.addEventListener('pointerleave', () => setHovered(null));
+  plot.addEventListener('click', (event) => {
+    if (event.target && event.target.closest && event.target.closest('.taste-bubble')) return;
+    const item = nearestPoint(event);
+    if (!item) return;
+    item.showDetail();
+    item.open();
+  });
 }
 
 function renderTasteMap(host, rows) {

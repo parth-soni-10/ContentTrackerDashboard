@@ -140,9 +140,10 @@ clamp (16.5, 21, 30, 31, 32, 36, 38, 44, 46, 48, 64, 68px).
 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 56,
 64px, plus `-1px`, `-4px` and `100%`. The layout rhythm is `--space-1` to
 `--space-6` (8/16/24/32/48/64px); dense component steps are the value-named
-`--space-Npx` tokens. A few true one-offs remain inline and are reported by
-`auditSpacingFiles`: `-8px`, `13px`, `-1.5px`, `62px`, `-23px`, `-22px`, `-2px`,
-`34px`, `4vw`, `6vw`, `72px`, `42px`, `-6px`, `104px`.
+`--space-Npx` tokens. No spacing one-offs remain: every margin, padding and gap
+resolves to a spacing token (or a `calc()` of one), and `auditSpacingFiles`
+reports 0 values. Fluid clamps keep their viewport term (`4vw`, `6vw`) between
+two tokens.
 
 ### Radius scale
 
@@ -264,6 +265,11 @@ success tick is only painted after the store or response backs it.
   introduction without moving the layout. There is no loading overlay.
 - A failed read says so with a retry instead of painting the empty state. A
   success tick is only painted after the store or response backs it.
+- The taste map keeps each bubble button at the 44px `--control-h` target around
+  a dot sized by screentime. Pointer taps go to the nearest dot centre inside that
+  box, so dense targets cannot cover each other; keyboard focus uses the button.
+- The treemap empty state uses `--text-mid` because its ground is `--border`.
+  The home goal stepper buttons and value are 44px (`--control-h`).
 
 ## Reusable rules file
 

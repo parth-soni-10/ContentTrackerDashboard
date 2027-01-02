@@ -118,7 +118,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 0 62px;
+  padding: 0 var(--space-6);
   color: var(--sc-muted);
   text-align: center;
   line-height: 1.2;
@@ -145,11 +145,10 @@
   place-items: center;
   width: 46px;
   height: 46px;
-  margin-top: -23px;
   border-radius: var(--r-circle);
   background: var(--sc-accent);
   color: var(--sc-on-accent);
-  transform: translateX(var(--sc-x));
+  transform: translateX(var(--sc-x)) translateY(-50%);
   transition: transform var(--motion-200) cubic-bezier(0.2, 0.9, 0.25, 1), opacity var(--motion-180) ease;
   box-shadow: var(--shadow-editor);
 }
@@ -203,7 +202,7 @@
 }
 .sc-track.is-done .sc-knob {
   opacity: 0;
-  transform: translateX(var(--sc-x)) scale(0.6);
+  transform: translateX(var(--sc-x)) translateY(-50%) scale(0.6);
 }
 
 .sc-track.is-done .sc-ico-arrow,
@@ -302,5 +301,5 @@
 @media (max-width: 420px) {
   .sc-sheet { padding: var(--space-18px) var(--space-2) var(--space-12px); border-radius: var(--r-20); }
   .sc-track { height: 54px; }
-  .sc-knob { width: 44px; height: 44px; margin-top: -22px; }
+  .sc-knob { width: 44px; height: 44px; }
 }

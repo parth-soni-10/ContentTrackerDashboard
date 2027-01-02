@@ -1,0 +1,134 @@
+{
+  "base": "http://127.0.0.1:8898",
+  "at": "2027-01-02T13:52:54.070Z",
+  "shots": {
+    "alltime_390_light": "ui-quality-pass/after/alltime_390_light.png",
+    "alltime_390_dark": "ui-quality-pass/after/alltime_390_dark.png",
+    "home_390_light": "ui-quality-pass/after/home_390_light.png",
+    "home_390_dark": "ui-quality-pass/after/home_390_dark.png",
+    "current_1280_light": "ui-quality-pass/after/current_1280_light.png",
+    "current_1280_dark": "ui-quality-pass/after/current_1280_dark.png"
+  },
+  "data": {
+    "alltime_390_light": {
+      "count": 400,
+      "minTarget": 44,
+      "maxTarget": 44,
+      "minDot": 8.5,
+      "maxDot": 17,
+      "rows": [
+        376,
+        284,
+        261,
+        192,
+        192,
+        123,
+        169,
+        100,
+        100
+      ],
+      "pageH": 4583,
+      "scrollW": 390,
+      "clientW": 390,
+      "errors": []
+    },
+    "alltime_390_dark": {
+      "count": 400,
+      "minTarget": 44,
+      "maxTarget": 44,
+      "minDot": 8.5,
+      "maxDot": 17,
+      "rows": [
+        376,
+        284,
+        261,
+        192,
+        192,
+        123,
+        169,
+        100,
+        100
+      ],
+      "pageH": 4583,
+      "scrollW": 390,
+      "clientW": 390,
+      "errors": []
+    },
+    "home_390_light": {
+      "targets": [
+        {
+          "sel": ".goal-edit .stp-btn",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "sel": ".goal-edit .stp-btn",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "sel": ".goal-edit .stp-value",
+          "w": 64.9,
+          "h": 44
+        }
+      ],
+      "unit": {
+        "text": "hrs",
+        "color": "rgb(74, 68, 57)",
+        "fontSize": "12px"
+      },
+      "pageH": 3489,
+      "scrollW": 390,
+      "clientW": 390,
+      "errors": []
+    },
+    "home_390_dark": {
+      "targets": [
+        {
+          "sel": ".goal-edit .stp-btn",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "sel": ".goal-edit .stp-btn",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "sel": ".goal-edit .stp-value",
+          "w": 64.9,
+          "h": 44
+        }
+      ],
+      "unit": {
+        "text": "hrs",
+        "color": "rgb(195, 190, 177)",
+        "fontSize": "12px"
+      },
+      "pageH": 3489,
+      "scrollW": 390,
+      "clientW": 390,
+      "errors": []
+    },
+    "current_1280_light": {
+      "text": "No genre data for this view",
+      "color": "rgb(74, 68, 57)",
+      "bg": "rgb(205, 198, 182)",
+      "fontSize": "12px",
+      "scrollW": 1265,
+      "clientW": 1280,
+      "pageH": 1165,
+      "errors": []
+    },
+    "current_1280_dark": {
+      "text": "No genre data for this view",
+      "color": "rgb(195, 190, 177)",
+      "bg": "rgb(51, 65, 58)",
+      "fontSize": "12px",
+      "scrollW": 1265,
+      "clientW": 1280,
+      "pageH": 1165,
+      "errors": []
+    }
+  }
+}

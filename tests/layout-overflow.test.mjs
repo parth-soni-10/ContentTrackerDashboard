@@ -2654,3 +2654,55 @@ test("the sortable headers open a focus tooltip that Escape closes, and the goal
   assert.equal(dismissed.onLeave.describedby, null);
   server.state.rows = ROWS;
 });
+
+test("phone touch targets meet 44px and a taste-map tap opens the nearest title", async () => {
+  await browser.width(390, true, 900);
+  await browser.navigate(base + "/alltime");
+  assert.ok(await browser.waitFor("document.querySelectorAll('.taste-bubble').length === 6", 15000), "the taste map did not draw the fixture rows");
+  await sleep(250);
+  const map = await browser.evaluate(`(() => {
+    const bubbles = [...document.querySelectorAll('.taste-bubble')];
+    const boxes = bubbles.map(b => ({
+      w: b.offsetWidth,
+      h: b.offsetHeight,
+      dot: parseFloat(getComputedStyle(b, '::after').width) || 0,
+    }));
+    return {
+      count: bubbles.length,
+      minW: Math.min(...boxes.map(b => b.w)),
+      minH: Math.min(...boxes.map(b => b.h)),
+      maxDot: Math.max(...boxes.map(b => b.dot)),
+      pointerEvents: getComputedStyle(bubbles[0]).pointerEvents,
+    };
+  })()`);
+  assert.equal(map.count, 6, "the taste map lost a fixture bubble");
+  assert.ok(map.minW >= 44 && map.minH >= 44, `a taste-map button is ${map.minW}x${map.minH}, under the 44px touch target`);
+  assert.ok(map.maxDot < 44, `the visible taste-map dot grew to ${map.maxDot}px instead of staying sized by screentime`);
+  assert.equal(map.pointerEvents, "none", "the plot must route taps so overlapping targets cannot steal a neighbour");
+
+  await browser.evaluate(`(() => { document.querySelector('.taste-bubble').scrollIntoView({ block: 'center' }); return true; })()`);
+  assert.ok(await browser.waitFor("(() => { const r = document.querySelector('.taste-bubble').getBoundingClientRect(); return r.width >= 44 && r.height >= 44; })()", 5000), "the first taste-map bubble did not reveal");
+  const point = await browser.evaluate(`(() => {
+    const b = document.querySelector('.taste-bubble');
+    const r = b.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, label: b.getAttribute('aria-label') };
+  })()`);
+  assert.match(point.label, /^Alpha\b/, "the first fixture bubble is not Alpha");
+  await browser.click(point.x, point.y);
+  assert.ok(await browser.waitFor("document.body.dataset.page === 'data'", 12000), "a pointer tap on a taste-map bubble did not open Data");
+  const where = decodeURIComponent(await browser.evaluate("location.pathname + location.search"));
+  assert.match(where, /^\/data\?search=Alpha$/, `the nearest bubble was not Alpha: ${where}`);
+
+  await browser.width(390, true, 900);
+  await browser.navigate(base + "/");
+  assert.ok(await browser.waitFor("!!document.querySelector('.goal-edit .stp')", 15000), "the home goal stepper did not render");
+  await sleep(200);
+  const targets = await browser.evaluate(`(() => [...document.querySelectorAll('.goal-edit .stp-btn, .goal-edit .stp-value')].map(el => {
+    const r = el.getBoundingClientRect();
+    return { cls: el.className, w: r.width, h: r.height };
+  }))()`);
+  assert.equal(targets.length, 3, "the goal stepper lost a control");
+  for (const t of targets) {
+    assert.ok(t.w >= 43.5 && t.h >= 43.5, `${t.cls} is ${t.w.toFixed(1)}x${t.h.toFixed(1)}, under the 44px touch target`);
+  }
+});
