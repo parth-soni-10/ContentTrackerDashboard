@@ -114,7 +114,7 @@ function apiResponse(pathname, search, state, body) {
     if (params.get("sheet") === "Suggestions") return state.suggestions;
     return state.rows;
   }
-  if (pathname === "/.netlify/functions/calendar") return CALENDAR;
+  if (pathname === "/.netlify/functions/calendar") return { ...CALENDAR, warnings: state.calendarWarnings || [] };
   if (pathname === "/.netlify/functions/admin-entry" && body && body.action === "delete") {
     state.rows = state.rows.filter(row => row._row !== Number(body.row));
     return { rowNumber: Number(body.row) };
@@ -132,7 +132,7 @@ function apiResponse(pathname, search, state, body) {
 }
 
 function startServer() {
-  const state = { suggestions: [], rows: ROWS };
+  const state = { suggestions: [], rows: ROWS, calendarWarnings: [] };
   // What the router reads through the asset binding: the shell it turns into an
   // archive, and the committed snapshots it renders into it.
   const assets = {
@@ -1808,6 +1808,84 @@ test("the calendar no-results note is visible with the empty wide grid", async (
     assert.equal(narrow.noneDisplay, "none", `.cal-none must stay hidden at ${px}px`);
     assert.ok(narrow.agendaVisible, `the agenda empty-state must stay visible at ${px}px`);
     assert.match(narrow.agendaText, /Nothing matches these filters/, `the agenda message is missing at ${px}px`);
+  }
+});
+
+test("the calendar shows API warnings as a partial-data notice", async () => {
+  const warning = "Watchmode releases · rate limited (Watchmode allows 120 requests a minute)";
+  try {
+    // An empty warnings array must render no notice.
+    server.state.calendarWarnings = [];
+    await browser.width(1280, false, 900);
+    await browser.navigate(base + "/calendar");
+    assert.ok(await browser.waitFor("!!document.querySelector('.cal-grid-body .cal-cell')", 15000), "calendar data did not paint");
+    await browser.evaluate("localStorage.removeItem('ct-theme')");
+    await browser.navigate(base + "/calendar");
+    assert.ok(await browser.waitFor("!!document.querySelector('.cal-grid-body .cal-cell')", 15000), "calendar data did not repaint");
+    assert.equal(await browser.evaluate("document.querySelectorAll('.cal-warnings').length"), 0, "an empty warnings array must render no notice");
+
+    // A stubbed non-empty warnings array, in the test server only, must render.
+    server.state.calendarWarnings = [warning];
+    for (const theme of ["light", "dark"]) {
+      for (const [px, mobile] of [[390, true], [768, true], [1280, false]]) {
+        await browser.width(px, mobile, 900);
+        await browser.evaluate(`localStorage.setItem('ct-theme', ${JSON.stringify(theme)})`);
+        await browser.navigate(base + "/calendar");
+        const ready = await browser.waitFor("!!document.querySelector('.cal-warnings') && !!document.querySelector('.cal-grid-body .cal-cell, .cal-agenda-day')", 15000);
+        assert.ok(ready, `${theme} ${px}px: the warning notice did not render`);
+        await sleep(200);
+        const m = await browser.evaluate(`(() => {
+          const el = document.querySelector('.cal-warnings');
+          const r = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          const parse = value => {
+            const match = String(value).match(/rgba?\\(([^)]+)\\)/);
+            if (!match) return null;
+            const parts = match[1].split(',').map(v => parseFloat(v));
+            return { r: parts[0], g: parts[1], b: parts[2] };
+          };
+          const lum = c => {
+            const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+            return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+          };
+          const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+          const bg = parse(style.backgroundColor);
+          const heading = el.querySelector('strong'), item = el.querySelector('li');
+          const shown = [...document.querySelectorAll('.cal-grid, .cal-agenda')].find(node => node.getBoundingClientRect().height > 0);
+          return {
+            theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+            display: style.display, visibility: style.visibility, opacity: Number(style.opacity),
+            background: bg,
+            heading: heading ? heading.innerText.trim() : '',
+            headingContrast: heading && bg ? ratio(parse(getComputedStyle(heading).color), bg) : 0,
+            itemContrast: item && bg ? ratio(parse(getComputedStyle(item).color), bg) : 0,
+            items: [...el.querySelectorAll('li')].map(li => li.innerText.trim()),
+            text: el.innerText.replace(/\\s+/g, ' ').trim(),
+            top: Math.round(r.top), bottom: Math.round(r.bottom), height: Math.round(r.height),
+            width: Math.round(r.width), innerWidth, innerHeight,
+            scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth,
+            gridTop: shown ? Math.round(shown.getBoundingClientRect().top) : null,
+          };
+        })()`);
+        const where = `${theme} ${px}px`;
+        assert.equal(m.theme, theme, `${where}: theme did not apply`);
+        assert.notEqual(m.display, "none", `${where}: the warning notice is hidden`);
+        assert.equal(m.visibility, "visible", `${where}: the warning notice is not visible`);
+        assert.ok(m.opacity > 0, `${where}: the warning notice has zero opacity`);
+        assert.equal(m.heading, "Some release data may be partial.", `${where}: heading does not say the data may be partial`);
+        assert.deepEqual(m.items, [warning], `${where}: the source warning text is missing or changed`);
+        assert.match(m.text, /Watchmode releases · rate limited/, `${where}: the source is not named`);
+        assert.ok(m.height > 0 && m.width > 0, `${where}: the warning notice has no size`);
+        assert.ok(m.top >= 0 && m.bottom <= m.innerHeight, `${where}: warning notice is outside the first screen (top ${m.top}, bottom ${m.bottom}, viewport ${m.innerHeight})`);
+        assert.ok(m.gridTop !== null && m.top < m.gridTop, `${where}: warning notice is below the calendar (${m.top} vs ${m.gridTop})`);
+        assert.ok(m.scroll <= m.client + 1, `${where}: warning notice causes sideways scroll (${m.scroll} vs ${m.client})`);
+        assert.ok(m.headingContrast >= 4.5, `${where}: heading contrast ${m.headingContrast.toFixed(2)} is below 4.5`);
+        assert.ok(m.itemContrast >= 4.5, `${where}: source text contrast ${m.itemContrast.toFixed(2)} is below 4.5`);
+      }
+    }
+  } finally {
+    server.state.calendarWarnings = [];
+    try { await browser.evaluate("localStorage.removeItem('ct-theme')"); } catch {}
   }
 });
 

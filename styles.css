@@ -912,6 +912,11 @@ html.dark .cal-drawer-top { background: var(--green-mid); }
 /* A background refresh that failed, while the last good window is still up: an
    aside, not an alarm - the data on screen is real, only its age is. */
 .cal-notice { margin-bottom: var(--space-14px); padding: var(--space-9px) var(--space-14px); font-size: var(--type-12-5); }
+/* API source warnings: a rate-limited source or failed request can leave the
+   month partial, so the notice sits above the calendar in both layouts. */
+.cal-warnings { margin-bottom: var(--space-14px); padding: var(--space-10px) var(--space-14px); background: var(--gold-pale); border: 1px solid var(--gold); border-left: 3px solid var(--gold); border-radius: var(--r); color: var(--text); font-size: var(--type-13-5); }
+.cal-warnings strong { display: block; margin-bottom: var(--space-4px); font-family: var(--ui); font-weight: 600; }
+.cal-warnings ul { display: grid; gap: var(--space-2px); margin: 0; padding-left: var(--space-18px); color: var(--text-mid); }
 
 /* ── YEAR SCOPES ── */
 /* This year is browsed month by month, next year as a whole. The tabs are above
